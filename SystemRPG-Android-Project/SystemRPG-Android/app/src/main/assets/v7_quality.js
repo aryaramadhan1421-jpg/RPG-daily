@@ -81,25 +81,10 @@
     const pending=gameState && gameState.v7PendingQuestOps;
     const count=pending && pending.changes ? Object.keys(pending.changes).length:0;
     const status=count?`<p class="v7-bulk-pending">🕒 ${count} ${t('perubahan dijadwalkan mulai','changes scheduled for','件の変更：')} ${pending.applyOn} <button type="button" id="v7-bulk-cancel">${t('Batalkan perubahan','Cancel scheduled changes','変更を取り消す')}</button></p>`:'';
-    const mode=managing?`<div class="v7-bulk-panel">
-      <p>${selected.size} ${t('Quest dipilih','Quests selected','クエスト選択中')} · ${t('Berlaku besok; tidak mengubah progres hari ini','Applies tomorrow; today’s progress stays unchanged','変更は明日から。今日の進捗には影響しません')}</p>
-      <div class="v7-bulk-row"><button type="button" id="v7-bulk-all">${t('Pilih Semua yang Ditampilkan','Select All Shown','表示中をすべて選択')}</button><button type="button" id="v7-bulk-none">${t('Batalkan Pilihan','Clear Selection','選択を解除')}</button></div>
-      <p class="v7-bulk-helper">${t('Hanya Quest pada filter aktif yang dipilih.','Only Quests shown by your current filters are selected.','現在のフィルターに表示されたクエストのみ選択します。')}</p>
-      <div class="v7-bulk-row"><select id="v7-bulk-time" aria-label="Time"><option value="">${t('Waktu: jangan ubah','Time: keep','時間：変更なし')}</option>${TIME_SLOTS.map(slot=>`<option value="${slot}">${({Pagi:t('Pagi','Morning','朝'),Siang:t('Siang','Noon','昼'),Sore:t('Sore','Evening','夕方'),Malam:t('Malam','Night','夜'),Fleksibel:t('Fleksibel','Flexible','自由')})[slot]}</option>`).join('')}</select>
-      <select id="v7-bulk-days" aria-label="Schedule"><option value="">${t('Jadwal: jangan ubah','Schedule: keep','曜日：変更なし')}</option><option value="all">${t('Setiap hari','Every day','毎日')}</option><option value="weekdays">${t('Senin–Jumat','Mon–Fri','月〜金')}</option><option value="weekend">${t('Sabtu–Minggu','Sat–Sun','土日')}</option><option value="custom">${t('Hari pilihan…','Custom days…','曜日を選択…')}</option></select></div>
-      <div class="v7-bulk-custom" id="v7-bulk-custom" hidden>${[t('Min','Sun','日'),t('Sen','Mon','月'),t('Sel','Tue','火'),t('Rab','Wed','水'),t('Kam','Thu','木'),t('Jum','Fri','金'),t('Sab','Sat','土')].map((day,i)=>`<label><input type="checkbox" data-day="${i}" checked>${day}</label>`).join('')}</div>
-      <div class="v7-bulk-row"><button id="v7-bulk-save" type="button">${t('Simpan perubahan','Schedule edits','変更を予約')}</button><button id="v7-bulk-delete" class="v7-bulk-danger" type="button">${t('Hapus terpilih','Delete selected','選択項目を削除')}</button></div>
-    </div>`:'';
-    host.innerHTML=`<button type="button" id="v7-bulk-toggle" class="v7-bulk-toggle" aria-expanded="${managing}" aria-controls="v7-quest-manager-panel">☑ ${managing?t('Selesai','Done','完了'):t('Kelola','Manage','管理')}</button>`;
-    panel.innerHTML=status+mode;
-    panel.hidden=!(managing||count);
-    host.querySelector('#v7-bulk-toggle').onclick=()=>{managing=!managing;selected.clear();if(typeof SoundFX!=='undefined')SoundFX.playClick();if(typeof renderQuests==='function')renderQuests();};
-    const all=panel.querySelector('#v7-bulk-all');if(all)all.onclick=()=>{for(const id of visibleIds())selected.add(id);decorateQuestCards();};
-    const none=panel.querySelector('#v7-bulk-none');if(none)none.onclick=()=>{selected.clear();decorateQuestCards();};
-    const schedControl=panel.querySelector('#v7-bulk-days');
-    if(schedControl)schedControl.onchange=()=>{panel.querySelector('#v7-bulk-custom').hidden=schedControl.value!=='custom';};
-    const save=panel.querySelector('#v7-bulk-save');if(save)save.onclick=()=>queue(false);
-    const del=panel.querySelector('#v7-bulk-delete');if(del)del.onclick=()=>queue(true);
+    managing=false;selected.clear();
+    host.innerHTML=`<button type="button" id="v7-bulk-toggle" class="v7-bulk-toggle v871-danger" ${gameState.quests.length?'':'disabled'}>🗑 ${t('Hapus Semua','Clear All','すべて削除')}</button>`;
+    panel.innerHTML=status;panel.hidden=!count;
+    host.querySelector('#v7-bulk-toggle').onclick=clearAll;
     const cancel=panel.querySelector('#v7-bulk-cancel');if(cancel)cancel.onclick=async()=>{
       if(!(await ask(t('Batalkan semua perubahan Quest terjadwal?','Cancel all scheduled Quest changes?','予約済みの変更を全て取り消しますか？'))))return;
       const old=gameState.v7PendingQuestOps;delete gameState.v7PendingQuestOps;
@@ -107,35 +92,24 @@
       renderControls();
     };
   }
-  async function queue(isDelete) {
-    const ids=[...selected].filter(id=>gameState.quests.some(q=>String(q.id)===id));
-    if(!ids.length){inform(t('Pilih Quest dahulu.','Select Quests first.','クエストを選択してください。'));return false;}
-    const slot=document.getElementById('v7-bulk-time')?.value||'';
-    const sched=document.getElementById('v7-bulk-days')?.value||'';
-    if(!isDelete&&!slot&&!sched){inform(t('Pilih waktu atau jadwal yang ingin diubah.','Select a time or schedule change.','時間または曜日を選択してください。'));return false;}
-    const customDays=sched==='custom'?[...document.querySelectorAll('#v7-bulk-custom input:checked')].map(el=>Number(el.dataset.day)):[];
-    if(!isDelete&&sched==='custom'&&!customDays.length){inform(t('Pilih setidaknya satu hari.','Select at least one day.','曜日を一つ以上選んでください。'));return false;}
-    if(isDelete){
-      const token=t('HAPUS','DELETE','削除');
-      if(!(await ask(t(`Hapus ${ids.length} Quest mulai besok? History dan Raid terdahulu tidak akan dihapus. Ketik ${token} untuk konfirmasi.`,
-        `Delete ${ids.length} Quests starting tomorrow? Existing History and Raid stay intact. Type ${token} to confirm.`,
-        `${ids.length}件を明日から削除します。過去の履歴とレイドは保持。確認：${token}を入力してください。`),token)))return false;
-    } else if(!(await ask(t(`Terapkan perubahan ke ${ids.length} Quest mulai besok?`, `Schedule changes to ${ids.length} Quests starting tomorrow?`,`${ids.length}件の変更を明日から適用しますか？`))))return false;
-    const prev=gameState.v7PendingQuestOps?JSON.parse(JSON.stringify(gameState.v7PendingQuestOps)):null;
-    const pending=data();pending.applyOn=tomorrow();
-    for(const id of ids){
-      const change={...(pending.changes[id]||{})};
-      if(isDelete)pending.changes[id]={remove:true};
-      else {
-        if(slot && TIME_SLOTS.includes(slot))change.timeSlot=slot;
-        if(sched)change.activeDays=sched==='weekdays'?[1,2,3,4,5]:sched==='weekend'?[0,6]:sched==='custom'?customDays:[0,1,2,3,4,5,6];
-        pending.changes[id]=change;
-      }
-    }
-    if(saveState()===false){if(prev)gameState.v7PendingQuestOps=prev;else delete gameState.v7PendingQuestOps;inform(t('Gagal menyimpan; perubahan dibatalkan.','Save failed; changes canceled.','保存できませんでした。'));return false;}
-    selected.clear();managing=false;renderQuests();
-    if(typeof spawnFloatingReward==='function')spawnFloatingReward(t('✓ Perubahan Quest dijadwalkan untuk besok','✓ Quest changes scheduled for tomorrow','✓ 明日からの変更を予約しました'));
-    return true;
+  function canClearNow(){
+    const key=typeof formatDateKey==='function'?formatDateKey(new Date()):'';
+    const h=gameState.history||{};
+    // Only an untouched day can change its denominator immediately. Existing gameplay is scheduled for next day.
+    return gameState.lastRealDate===key && !gameState.pendingDailyReport && !gameState.quests.some(q=>q.completed||Number(q.currentCount)>0||q.v8Tier) &&
+      gameState.lastStreakDate!==key && !(gameState.dailyScheduleSnapshots?.[key]?.completedIds||[]).length &&
+      !Object.keys(h.slotCombosClaimed||{}).some(k=>k.startsWith(key+'_')) &&
+      !Object.keys(h.evaluations||{}).length && !(h.dailyCounts?.[key]>0) && Number(gameState.player?.level||1)===1 && Number(gameState.player?.streak||0)===0;
+  }
+  async function clearAll(){
+    const ids=gameState.quests.map(q=>String(q.id));if(!ids.length)return false;
+    const immediate=canClearNow(),token=t('HAPUS','DELETE','削除');
+    if(!(await ask(immediate?t(`Hapus semua ${ids.length} Quest sekarang? Progres dan riwayat lama tetap utuh. Ketik ${token}.`,`Clear all ${ids.length} Quests now? Progress and history remain. Type ${token}.`,`${ids.length}件を今すぐ削除します。進行状況と履歴は保持します。${token}と入力してください。`):t(`Jadwalkan penghapusan ${ids.length} Quest setelah evaluasi hari ini? Ketik ${token}.`,`Schedule removal of ${ids.length} Quests after today's evaluation? Type ${token}.`, `本日の評価後に${ids.length}件を削除しますか？${token}と入力してください。`),token)))return false;
+    const snapshot=JSON.stringify(gameState);
+    if(immediate&&canClearNow()){const set=new Set(ids);gameState.quests=gameState.quests.filter(q=>!set.has(String(q.id)));if(gameState.v7PendingQuestOps){for(const id of ids)delete gameState.v7PendingQuestOps.changes[id];if(!Object.keys(gameState.v7PendingQuestOps.changes).length)delete gameState.v7PendingQuestOps;}}
+    else {const pending=data();pending.applyOn=tomorrow();for(const id of ids)pending.changes[id]={remove:true};}
+    if(saveState()!==true){gameState=JSON.parse(snapshot);inform(t('Gagal menyimpan; perubahan dibatalkan.','Save failed; changes canceled.','保存できませんでした。'));return false;}
+    renderAll();if(typeof syncSystemReminders==='function')syncSystemReminders();return true;
   }
   function decorateQuestCards() {
     const host=document.getElementById('v7-quest-manager');if(!host)return;
@@ -155,5 +129,5 @@
   }
   document.addEventListener('DOMContentLoaded',decorateQuestCards);
   window.addEventListener('system-language-changed',()=>{renderControls();decorateQuestCards();});
-  window.V7Quality={pureApply,questsForDate,applyPendingQuestOps,decorateQuestCards,isManaging:()=>managing};
+  window.V7Quality={pureApply,questsForDate,applyPendingQuestOps,decorateQuestCards,clearAll,canClearNow,isManaging:()=>managing};
 })();

@@ -4007,6 +4007,8 @@ function clearShopSearch() {
 // V7: Survival economy must be stable. User-created real-life rewards stay editable.
 const V7_FIXED_SURVIVAL_ITEMS=Object.freeze({
     s1:{title:'Minor Health Potion (+25% Max HP)',cost:250,type:'potion',healPct:0.25,desc:'Memulihkan 25% Max HP secara instan.'},
+    s_v871_greater:{title:'Greater Health Potion (+50% Max HP)',cost:400,type:'potion',healPct:0.5,desc:'Memulihkan 50% Max HP secara instan.'},
+    s_v871_superior:{title:'Superior Health Potion (+75% Max HP)',cost:550,type:'potion',healPct:0.75,desc:'Memulihkan 75% Max HP secara instan.'},
     s_elixir:{title:'Elixir of Vitality (+100% Max HP)',cost:650,type:'elixir',healPct:1.0,desc:'Memulihkan HP hingga penuh (100% Max HP) dalam kondisi darurat.'},
     s3:{title:'Streak Freeze (Pelindung Streak • Maks 2)',cost:850,type:'shield',healPct:0,desc:'Otomatis menahan Streak saat terlewat (Maksimal stok 2 di inventori).'}
 });
@@ -4052,6 +4054,8 @@ function saveEditedShopItem(e) {
 }
 
 const V6_SHOP_TRANSLATIONS={
+ s_v871_greater:{en:'Restores 50% of maximum HP instantly.',ja:'最大HPの50%を即座に回復します。'},
+ s_v871_superior:{en:'Restores 75% of maximum HP instantly.',ja:'最大HPの75%を即座に回復します。'},
  s1:{en:'Restores 25% of maximum HP instantly.',ja:'最大HPの25%を即座に回復します。'},
  s_elixir:{en:'Fully restores HP (100% of maximum HP) in an emergency.',ja:'緊急時にHPを最大値まで全回復します。'},
  s3:{en:'Automatically protects your streak on a missed day (maximum 2 in inventory).',ja:'未達成の日にストリークを自動保護します（所持上限2個）。'},
@@ -4063,7 +4067,7 @@ function v6ShopDescription(item){
  const l=v6UiLang(),t=V6_SHOP_TRANSLATIONS[item.id];
  if(!t||l==='id')return item.desc||'Reward Kustom';
  // Only translate original default items, not user-edited descriptions.
- const defaults={s1:'Memulihkan 25% Max HP secara instan.',s_elixir:'Memulihkan HP hingga penuh (100% Max HP) dalam kondisi darurat.',s3:'Otomatis menahan Streak saat terlewat (Maksimal stok 2 di inventori).',s_snack:'Reward ringan untuk mengapresiasi konsistensi harian.',s2:'Reward dunia nyata untuk menyegarkan pikiran.',s4:'Reward untuk menikmati waktu bermain game tanpa rasa bersalah.'};
+ const defaults={s_v871_greater:'Memulihkan 50% Max HP secara instan.',s_v871_superior:'Memulihkan 75% Max HP secara instan.',s1:'Memulihkan 25% Max HP secara instan.',s_elixir:'Memulihkan HP hingga penuh (100% Max HP) dalam kondisi darurat.',s3:'Otomatis menahan Streak saat terlewat (Maksimal stok 2 di inventori).',s_snack:'Reward ringan untuk mengapresiasi konsistensi harian.',s2:'Reward dunia nyata untuk menyegarkan pikiran.',s4:'Reward untuk menikmati waktu bermain game tanpa rasa bersalah.'};
  if(item.desc!==defaults[item.id])return item.desc||'';
  return t[l]||item.desc;
 }
@@ -4166,7 +4170,7 @@ function renderShop() {
                 ${isFixedSurvivalItem(item.id)?`<span class="v7-fixed-lock" title="${v6Text('Harga dasar dan efek item tetap','Fixed base price and effect','基本価格と効果は固定です')}">🔒</span>`:`<button onclick="openEditShopModal('${item.id}')" style="color: #94a3b8; padding: 4px;" title="${v6Text('Edit Item','Edit Item','アイテムを編集')}">
                     <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 </button>`}
-                ${!['s1', 's_elixir', 's2', 's3', 's4'].includes(item.id) ? `
+                ${!isFixedSurvivalItem(item.id) && !['s2','s4'].includes(item.id) ? `
                 <button onclick="deleteShopItem('${item.id}')" style="color: #64748b; padding: 4px;" title="${v6Text('Hapus Item','Delete Item','アイテムを削除')}">
                     <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
@@ -4335,8 +4339,9 @@ function buyShopItem(id) {
         return;
     }
 
-    SoundFX.playCoin();
+    const snapshot=JSON.stringify(gameState);
     gameState.player.gold -= finalCost;
+    let feedback;
 
     let effectNote = 'Reward Dunia Nyata';
     if (item.type === 'potion' || item.type === 'elixir') {
@@ -4346,20 +4351,20 @@ function buyShopItem(id) {
         gameState.player.hp = Math.min(gameState.player.maxHp, gameState.player.hp + rawHeal);
         const actualHealed = gameState.player.hp - oldHp;
         effectNote = `Pulih +${actualHealed} HP (${Math.round(pct * 100)}% Max HP)`;
-        spawnFloatingReward(`🧪 +${actualHealed} HP Dipulihkan! (${gameState.player.hp}/${gameState.player.maxHp})`);
+        feedback=v6Text(`🧪 +${actualHealed} HP Dipulihkan!`,`🧪 +${actualHealed} HP restored!`,`🧪 HP +${actualHealed} 回復！`)+` (${gameState.player.hp}/${gameState.player.maxHp})`;
     } else if (item.type === 'shield') {
         gameState.player.shields = Math.min(MAX_STREAK_SHIELDS, (gameState.player.shields || 0) + 1);
         effectNote = `Streak Shield (${gameState.player.shields}/${MAX_STREAK_SHIELDS})`;
-        spawnFloatingReward(`🛡️ +1 Streak Freeze! (Stok: ${gameState.player.shields}/${MAX_STREAK_SHIELDS})`);
+        feedback=`🛡️ +1 Streak Freeze! (${gameState.player.shields}/${MAX_STREAK_SHIELDS})`;
     } else {
         effectNote = 'Reward Dunia Nyata';
-        spawnFloatingReward(`🎁 Reward Diklaim: ${item.title}`);
+        feedback=v6Text('🎁 Reward Diklaim: ','🎁 Reward claimed: ','🎁 報酬獲得：')+item.title;
     }
 
     recordRedeemHistory(item.title, finalCost, item.type, effectNote);
 
-    saveState();
-    renderAll();
+    if(saveState()!==true){gameState=JSON.parse(snapshot);spawnFloatingReward(v6Text('Gagal menyimpan pembelian.','Purchase save failed.','購入を保存できませんでした。'));return;}
+    SoundFX.playCoin();spawnFloatingReward(feedback);renderAll();
 }
 
 function deleteShopItem(id) {
@@ -6010,11 +6015,28 @@ function parseTreasuryAmountInput(text, currency = getTreasuryCurrency()) {
     return Number.isFinite(value)&&value>0&&value<=999999999999?value:NaN;
 }
 
-function handleTreasuryAmountInput(input) {
-    if (!input) return;
-    const wasBlank = !String(input.value || '').trim();
-    if(wasBlank)input.value='';
-    else if(document.activeElement!==input)input.value=formatTreasuryAmountTyping(input.value);
+function handleTreasuryAmountInput(input, event, currency = getTreasuryCurrency()) {
+    if (!input || event?.isComposing) return;
+    const raw=String(input.value || '');
+    // A pasted malformed grouping stays invalid instead of silently changing its value.
+    if(event?.inputType==='insertFromPaste' && raw.includes('.') && !/^\d{1,3}(?:\.\d{3})+(?:,\d*)?$/.test(raw))return;
+    if(!/^[\d.]+(?:,\d*)?$/.test(raw)||!/^\d+(?:,\d*)?$/.test(raw.replace(/\./g,'')))return;
+    const pos=input.selectionStart??raw.length, count=raw.slice(0,pos).replace(/\./g,'').length;
+    const next=formatTreasuryAmountTyping(raw.replace(/\./g,''),currency);
+    if(next===raw)return;
+    input.value=next;
+    let i=0,n=0;while(i<next.length&&n<count){if(next[i]!=='.')n++;i++;}
+    try{input.setSelectionRange(i,i);}catch(_){}
+}
+function bindTreasurySeparatorKeys(input,currency){
+    input.addEventListener('beforeinput',e=>{
+        if(!['deleteContentBackward','deleteContentForward'].includes(e.inputType)||input.selectionStart!==input.selectionEnd)return;
+        const pos=input.selectionStart,v=input.value,back=e.inputType==='deleteContentBackward';
+        if((back?v[pos-1]:v[pos])!=='.')return;
+        const digit=back?pos-2:pos+1;if(digit<0||digit>=v.length||!/[0-9]/.test(v[digit]))return;
+        e.preventDefault();input.value=v.slice(0,digit)+v.slice(digit+1);const p=back?digit:pos;input.setSelectionRange(p,p);
+        handleTreasuryAmountInput(input,null,currency());
+    });
 }
 
 function formatRupiah(num, currency = getTreasuryCurrency()) {
@@ -6037,6 +6059,8 @@ function updateTreasuryCategoryOptions() {
     catEl.replaceChildren(...list.map(c=>{const o=document.createElement('option');o.value=c;o.textContent=tTreasury(c);return o;}));
     const preferred=window.V87Treasury?.lastCategory(typeEl.value);
     if(prevVal && list.includes(prevVal)) catEl.value=prevVal; else if(list.includes(preferred))catEl.value=preferred;
+    catEl.dataset.v871Category=catEl.value;
+    if(window.V87Treasury?.manageCategories){for(const [value,label] of [["__v871_add",v6Text("＋ Tambah kategori","＋ Add category","＋ カテゴリ追加")],["__v871_manage",v6Text("⚙ Kelola kategori","⚙ Manage categories","⚙ カテゴリ管理")]]){const o=document.createElement("option");o.value=value;o.textContent=label;catEl.append(o);}}
     window.V87Treasury?.suggest();
 }
 
@@ -9822,7 +9846,7 @@ window.addEventListener('DOMContentLoaded', () => {
    const panel=document.createElement('section');panel.style.cssText=css+'width:min(100%,420px);max-height:85vh;overflow:auto;box-shadow:0 12px 50px #000;';
    const h=document.createElement('h2');h.textContent=title;h.style.cssText='font-weight:900;color:#67e8f9;margin-bottom:12px;font-size:17px;';panel.appendChild(h);
    const body=document.createElement('div');body.style.cssText='display:grid;gap:10px;';panel.appendChild(body);
-   const close=document.createElement('button');close.textContent='TUTUP';close.style.cssText=btn+'margin-top:14px;width:100%;';close.onclick=()=>overlay.remove();panel.appendChild(close);
+   const close=document.createElement('button');close.textContent=v6Text('TUTUP','CLOSE','閉じる');close.style.cssText=btn+'margin-top:14px;width:100%;';close.onclick=()=>overlay.remove();panel.appendChild(close);
    overlay.appendChild(panel);document.body.appendChild(overlay);render(body,()=>overlay.remove());
  }
  function line(body,text){const el=document.createElement('div');el.textContent=text;el.style.cssText='font-size:12px;line-height:1.5;color:#cbd5e1;';body.appendChild(el);return el;}
@@ -9831,7 +9855,7 @@ window.addEventListener('DOMContentLoaded', () => {
  function slot(i){try{let s=localStorage.getItem(SLOT_PREFIX+i);if(!s)return null;if(s===V84History.marker){s=window.AndroidBridge?.loadV84Slot?.(i);if(!s)throw Error('Slot unavailable');}const obj=JSON.parse(s);const {state}=parseBackup(obj);return {obj,state};}catch(_){return {invalid:true};}}
  function writeSlot(i,raw){const key=SLOT_PREFIX+i,old=localStorage.getItem(key);if(old!==V84History.marker){try{localStorage.setItem(key,raw);return;}catch(e){if(!window.AndroidBridge?.saveV84Slot)throw e;}}if(window.AndroidBridge?.saveV84Slot?.(i,raw)!==true)throw Error('Slot save failed');if(old!==V84History.marker)localStorage.setItem(key,V84History.marker);}
  function desc(s){if(!s)return 'KOSONG';if(s.invalid)return 'DATA RUSAK — jangan digunakan';return `${new Date(s.obj.createdAt).toLocaleString('id-ID')} · ${String(s.state.player.name||'Hunter').slice(0,30)} · ${s.state.quests.length} Quest`;}
- function confirmScreen(title,info,onYes){modal(title,(b,close)=>{line(b,info);action(b,'YA, LANJUTKAN',()=>{close();onYes();});action(b,'BATAL',close);});}
+ function confirmScreen(title,info,onYes){modal(title,(b,close)=>{line(b,info);action(b,v6Text('YA, LANJUTKAN','YES, CONTINUE','はい、続ける'),()=>{close();onYes();});action(b,v6Text('BATAL','CANCEL','キャンセル'),close);});}
  function restore(obj){
    let checked;try{checked=parseBackup(obj);}catch(e){notice('LOAD GAGAL',e.message);return;}
    const name=String(checked.state.player.name||'Hunter').slice(0,50);
@@ -9851,7 +9875,16 @@ window.addEventListener('DOMContentLoaded', () => {
    for(let i=1;i<=3;i++){const n=i,s=slot(n);action(b,`SLOT ${n} · ${desc(s)}`,()=>{
      const doSave=()=>{try{const obj=readBackup();writeSlot(n,JSON.stringify(obj));notice('SAVE BERHASIL',`Progres tersimpan di Slot ${n}. Slot ini berada di data aplikasi, bukan file HP.`);}catch(e){notice('SAVE GAGAL',e.message);}};
      if(s)confirmScreen('TIMPA SLOT '+n,'Cadangan lama di slot ini akan diganti. Lanjutkan?',doSave);else doSave();
-   });}
+   });
+     if(s){const del=action(b,v6Text('🗑 Hapus Slot ','🗑 Delete Slot ','🗑 スロット削除 ')+n,()=>{
+       confirmScreen(v6Text('HAPUS SLOT ','DELETE SLOT ','スロット削除 ')+n,v6Text('Hanya salinan pada slot ini yang dihapus. Progres aktif dan backup lain tetap aman.','Only this slot copy is deleted. Active progress and other backups remain intact.','このスロットのコピーのみ削除します。現在の進行状況と他のバックアップは保持されます。'),()=>{
+         try{const key=SLOT_PREFIX+n,old=localStorage.getItem(key);if(old===null)throw Error('Slot empty');
+           if(old===V84History.marker){if(window.AndroidBridge?.deleteV871Slot?.(n)!==true)throw Error(v6Text('Penghapusan slot native gagal.','Native slot deletion failed.','ネイティブスロットの削除に失敗しました。'));}
+           localStorage.removeItem(key);if(localStorage.getItem(key)!==null)throw Error('Slot not cleared');
+           window.sysrpgOpenSaveCenter();
+         }catch(e){notice(v6Text('HAPUS GAGAL','DELETE FAILED','削除失敗'),e.message);}
+       });});del.classList.add('v871-danger');}
+   }
    line(b,'Penting: Slot lokal ikut terhapus jika data aplikasi dibersihkan atau aplikasi di-uninstall. Gunakan Export ke HP untuk cadangan tambahan.');
  });};
  window.sysrpgOpenLoadCenter=function(){modal('📂 HUNTER LOAD GAME',(b)=>{
@@ -9880,7 +9913,7 @@ window.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('click',e=>{
         const el=e.target.closest?.('button,summary');
         if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')return;
-        if(!el.closest('#tab-status,#tab-dungeon,#tab-shop,#tab-treasury,.v8-overlay,#v7-cosmetic-preview-overlay,#v7-story-overlay,#v7-claim-overlay,.v86-btn,.v86-tx'))return;
+        if(!el.closest('#tab-status,#tab-dungeon,#tab-shop,#tab-treasury,.v8-overlay,#v7-cosmetic-preview-overlay,#v7-story-overlay,#v7-claim-overlay,#sysrpg-save-overlay,#v7-motivation-overlay,#v7-quest-manager,#v7-quest-manager-panel,.v7-quest-dialog,.v86-btn,.v86-tx'))return;
         const before=clicks;
         setTimeout(()=>{if(clicks===before)SoundFX.playClick();},0);
     },true);

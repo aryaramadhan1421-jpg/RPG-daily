@@ -1445,11 +1445,11 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
+                <div class="v871-tx-fields">
                     <div>
                         <label id="tx-amount-label" for="tx-amount" style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Nominal</label>
                         <div class="treasury-amount-pair">
-                            <input type="text" id="tx-amount" inputmode="decimal" autocomplete="off" required placeholder="1.250.000" oninput="handleTreasuryAmountInput(this)" class="input-cyber font-display" style="color: #fcd34d; font-weight: 700; min-width: 0;">
+                            <input type="text" id="tx-amount" inputmode="decimal" autocomplete="off" required placeholder="1.250.000" oninput="handleTreasuryAmountInput(this, event)" class="input-cyber font-display" style="color: #fcd34d; font-weight: 700; min-width: 0;">
                             <select id="tx-currency" aria-label="Mata uang" onchange="setTreasuryCurrency(this.value)" class="input-cyber" style="font-size:0.72rem; min-width:0;">
                                 <option value="IDR">IDR</option><option value="USD">USD</option><option value="JPY">JPY</option><option value="AUD">AUD</option><option value="SGD">SGD</option>
                             </select>
