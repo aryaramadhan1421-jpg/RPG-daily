@@ -4007,8 +4007,6 @@ function clearShopSearch() {
 // V7: Survival economy must be stable. User-created real-life rewards stay editable.
 const V7_FIXED_SURVIVAL_ITEMS=Object.freeze({
     s1:{title:'Minor Health Potion (+25% Max HP)',cost:250,type:'potion',healPct:0.25,desc:'Memulihkan 25% Max HP secara instan.'},
-    s_v871_greater:{title:'Greater Health Potion (+50% Max HP)',cost:400,type:'potion',healPct:0.5,desc:'Memulihkan 50% Max HP secara instan.'},
-    s_v871_superior:{title:'Superior Health Potion (+75% Max HP)',cost:550,type:'potion',healPct:0.75,desc:'Memulihkan 75% Max HP secara instan.'},
     s_elixir:{title:'Elixir of Vitality (+100% Max HP)',cost:650,type:'elixir',healPct:1.0,desc:'Memulihkan HP hingga penuh (100% Max HP) dalam kondisi darurat.'},
     s3:{title:'Streak Freeze (Pelindung Streak • Maks 2)',cost:850,type:'shield',healPct:0,desc:'Otomatis menahan Streak saat terlewat (Maksimal stok 2 di inventori).'}
 });
@@ -4054,8 +4052,6 @@ function saveEditedShopItem(e) {
 }
 
 const V6_SHOP_TRANSLATIONS={
- s_v871_greater:{en:'Restores 50% of maximum HP instantly.',ja:'最大HPの50%を即座に回復します。'},
- s_v871_superior:{en:'Restores 75% of maximum HP instantly.',ja:'最大HPの75%を即座に回復します。'},
  s1:{en:'Restores 25% of maximum HP instantly.',ja:'最大HPの25%を即座に回復します。'},
  s_elixir:{en:'Fully restores HP (100% of maximum HP) in an emergency.',ja:'緊急時にHPを最大値まで全回復します。'},
  s3:{en:'Automatically protects your streak on a missed day (maximum 2 in inventory).',ja:'未達成の日にストリークを自動保護します（所持上限2個）。'},
@@ -4067,7 +4063,7 @@ function v6ShopDescription(item){
  const l=v6UiLang(),t=V6_SHOP_TRANSLATIONS[item.id];
  if(!t||l==='id')return item.desc||'Reward Kustom';
  // Only translate original default items, not user-edited descriptions.
- const defaults={s_v871_greater:'Memulihkan 50% Max HP secara instan.',s_v871_superior:'Memulihkan 75% Max HP secara instan.',s1:'Memulihkan 25% Max HP secara instan.',s_elixir:'Memulihkan HP hingga penuh (100% Max HP) dalam kondisi darurat.',s3:'Otomatis menahan Streak saat terlewat (Maksimal stok 2 di inventori).',s_snack:'Reward ringan untuk mengapresiasi konsistensi harian.',s2:'Reward dunia nyata untuk menyegarkan pikiran.',s4:'Reward untuk menikmati waktu bermain game tanpa rasa bersalah.'};
+ const defaults={s1:'Memulihkan 25% Max HP secara instan.',s_elixir:'Memulihkan HP hingga penuh (100% Max HP) dalam kondisi darurat.',s3:'Otomatis menahan Streak saat terlewat (Maksimal stok 2 di inventori).',s_snack:'Reward ringan untuk mengapresiasi konsistensi harian.',s2:'Reward dunia nyata untuk menyegarkan pikiran.',s4:'Reward untuk menikmati waktu bermain game tanpa rasa bersalah.'};
  if(item.desc!==defaults[item.id])return item.desc||'';
  return t[l]||item.desc;
 }
@@ -4170,7 +4166,7 @@ function renderShop() {
                 ${isFixedSurvivalItem(item.id)?`<span class="v7-fixed-lock" title="${v6Text('Harga dasar dan efek item tetap','Fixed base price and effect','基本価格と効果は固定です')}">🔒</span>`:`<button onclick="openEditShopModal('${item.id}')" style="color: #94a3b8; padding: 4px;" title="${v6Text('Edit Item','Edit Item','アイテムを編集')}">
                     <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 </button>`}
-                ${!isFixedSurvivalItem(item.id) && !['s2','s4'].includes(item.id) ? `
+                ${!['s1', 's_elixir', 's2', 's3', 's4'].includes(item.id) ? `
                 <button onclick="deleteShopItem('${item.id}')" style="color: #64748b; padding: 4px;" title="${v6Text('Hapus Item','Delete Item','アイテムを削除')}">
                     <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
@@ -4339,9 +4335,8 @@ function buyShopItem(id) {
         return;
     }
 
-    const snapshot=JSON.stringify(gameState);
+    SoundFX.playCoin();
     gameState.player.gold -= finalCost;
-    let feedback;
 
     let effectNote = 'Reward Dunia Nyata';
     if (item.type === 'potion' || item.type === 'elixir') {
@@ -4351,20 +4346,20 @@ function buyShopItem(id) {
         gameState.player.hp = Math.min(gameState.player.maxHp, gameState.player.hp + rawHeal);
         const actualHealed = gameState.player.hp - oldHp;
         effectNote = `Pulih +${actualHealed} HP (${Math.round(pct * 100)}% Max HP)`;
-        feedback=v6Text(`🧪 +${actualHealed} HP Dipulihkan!`,`🧪 +${actualHealed} HP restored!`,`🧪 HP +${actualHealed} 回復！`)+` (${gameState.player.hp}/${gameState.player.maxHp})`;
+        spawnFloatingReward(`🧪 +${actualHealed} HP Dipulihkan! (${gameState.player.hp}/${gameState.player.maxHp})`);
     } else if (item.type === 'shield') {
         gameState.player.shields = Math.min(MAX_STREAK_SHIELDS, (gameState.player.shields || 0) + 1);
         effectNote = `Streak Shield (${gameState.player.shields}/${MAX_STREAK_SHIELDS})`;
-        feedback=`🛡️ +1 Streak Freeze! (${gameState.player.shields}/${MAX_STREAK_SHIELDS})`;
+        spawnFloatingReward(`🛡️ +1 Streak Freeze! (Stok: ${gameState.player.shields}/${MAX_STREAK_SHIELDS})`);
     } else {
         effectNote = 'Reward Dunia Nyata';
-        feedback=v6Text('🎁 Reward Diklaim: ','🎁 Reward claimed: ','🎁 報酬獲得：')+item.title;
+        spawnFloatingReward(`🎁 Reward Diklaim: ${item.title}`);
     }
 
     recordRedeemHistory(item.title, finalCost, item.type, effectNote);
 
-    if(saveState()!==true){gameState=JSON.parse(snapshot);spawnFloatingReward(v6Text('Gagal menyimpan pembelian.','Purchase save failed.','購入を保存できませんでした。'));return;}
-    SoundFX.playCoin();spawnFloatingReward(feedback);renderAll();
+    saveState();
+    renderAll();
 }
 
 function deleteShopItem(id) {
@@ -6015,28 +6010,11 @@ function parseTreasuryAmountInput(text, currency = getTreasuryCurrency()) {
     return Number.isFinite(value)&&value>0&&value<=999999999999?value:NaN;
 }
 
-function handleTreasuryAmountInput(input, event, currency = getTreasuryCurrency()) {
-    if (!input || event?.isComposing) return;
-    const raw=String(input.value || '');
-    // A pasted malformed grouping stays invalid instead of silently changing its value.
-    if(event?.inputType==='insertFromPaste' && raw.includes('.') && !/^\d{1,3}(?:\.\d{3})+(?:,\d*)?$/.test(raw))return;
-    if(!/^[\d.]+(?:,\d*)?$/.test(raw)||!/^\d+(?:,\d*)?$/.test(raw.replace(/\./g,'')))return;
-    const pos=input.selectionStart??raw.length, count=raw.slice(0,pos).replace(/\./g,'').length;
-    const next=formatTreasuryAmountTyping(raw.replace(/\./g,''),currency);
-    if(next===raw)return;
-    input.value=next;
-    let i=0,n=0;while(i<next.length&&n<count){if(next[i]!=='.')n++;i++;}
-    try{input.setSelectionRange(i,i);}catch(_){}
-}
-function bindTreasurySeparatorKeys(input,currency){
-    input.addEventListener('beforeinput',e=>{
-        if(!['deleteContentBackward','deleteContentForward'].includes(e.inputType)||input.selectionStart!==input.selectionEnd)return;
-        const pos=input.selectionStart,v=input.value,back=e.inputType==='deleteContentBackward';
-        if((back?v[pos-1]:v[pos])!=='.')return;
-        const digit=back?pos-2:pos+1;if(digit<0||digit>=v.length||!/[0-9]/.test(v[digit]))return;
-        e.preventDefault();input.value=v.slice(0,digit)+v.slice(digit+1);const p=back?digit:pos;input.setSelectionRange(p,p);
-        handleTreasuryAmountInput(input,null,currency());
-    });
+function handleTreasuryAmountInput(input) {
+    if (!input) return;
+    const wasBlank = !String(input.value || '').trim();
+    if(wasBlank)input.value='';
+    else if(document.activeElement!==input)input.value=formatTreasuryAmountTyping(input.value);
 }
 
 function formatRupiah(num, currency = getTreasuryCurrency()) {
@@ -6059,8 +6037,6 @@ function updateTreasuryCategoryOptions() {
     catEl.replaceChildren(...list.map(c=>{const o=document.createElement('option');o.value=c;o.textContent=tTreasury(c);return o;}));
     const preferred=window.V87Treasury?.lastCategory(typeEl.value);
     if(prevVal && list.includes(prevVal)) catEl.value=prevVal; else if(list.includes(preferred))catEl.value=preferred;
-    catEl.dataset.v871Category=catEl.value;
-    if(window.V87Treasury?.manageCategories){for(const [value,label] of [["__v871_add",v6Text("＋ Tambah kategori","＋ Add category","＋ カテゴリ追加")],["__v871_manage",v6Text("⚙ Kelola kategori","⚙ Manage categories","⚙ カテゴリ管理")]]){const o=document.createElement("option");o.value=value;o.textContent=label;catEl.append(o);}}
     window.V87Treasury?.suggest();
 }
 
@@ -8466,7 +8442,12 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         // One click per tutorial action; respect the existing audio mute switch.
         try {
             if (typeof SoundFX !== 'undefined' && typeof SoundFX.playClick === 'function') {
-                SoundFX.playClick();
+                if(type==='finish' && !SoundFX.muted && SoundFX.uiVolume>0){
+                    SoundFX.init();
+                    const start=SoundFX.ctx.currentTime;
+                    [523.25,659.25,783.99,1046.5].forEach((f,i)=>{const o=SoundFX.ctx.createOscillator(),g=SoundFX.ctx.createGain(),at=start+i*.085;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.10*SoundFX.uiVolume,at);g.gain.exponentialRampToValueAtTime(.001,at+.28);o.connect(g);g.connect(SoundFX.sfxOutput);o.start(at);o.stop(at+.29);});
+                    SoundFX.triggerHaptic('complete');
+                } else if(type!=='finish') SoundFX.playClick();
             }
         } catch (_) {}
     }
@@ -8562,7 +8543,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
             {"tab": "dungeon", "targets": ["#dungeon-timer-text", "#tab-content-dungeon"], "icon": "⏳", "title": "Dungeon Focus & Audio", "desc": "Gunakan timer fokus untuk belajar atau bekerja. Di Dungeon juga tersedia PDF Reader dan Anime Lo-Fi untuk menemani sesi.", "tip": "Mengakhiri sesi lebih awal dapat memicu penalti HP.", "submode": "focus"} ,
             {"tab": "dungeon", "submode": "focus", "targets": ["#rpg-lofi-track", "#dungeon-mode-focus"], "icon": "🎧", "title": "Anime Lo-Fi & Focus", "desc": "Pilih soundtrack offline atau Classic Synth di Dungeon untuk menemani sesi fokus. Semua musik dapat dimainkan tanpa internet.", "tip": "Pilih lagu yang paling nyaman untuk belajar."} ,
             {"tab": "dungeon", "targets": ["#dungeon-subtab-flashcard"], "icon": "🃏", "title": "Flashcard & Review", "desc": "Belajar dengan Flashcard, pilihan jawaban, dan jadwal pengulangan. Buka mode Flashcard di Dungeon untuk membuat deck dan meninjau kartu jatuh tempo.", "tip": "Latihan bebas tersedia untuk mengulang kartu di luar jadwal.", "submode": "flashcard"} ,
-            {"tab": "status", "targets": ["#v6-journal-entry", "#history-log-list"], "icon": "📓", "title": "Hunter Journal & History", "desc": "Tulis refleksi, suasana hati, dan rencana besok di Journal. History mencatat aktivitas dan laporan evaluasi harian.", "tip": "Journal opsional, tetapi berguna untuk melihat perkembangan."} ,
+            {"tab": "status", "targets": ["#v6-journal-entry", "#history-log-list"], "icon": "📓", "title": "Hunter Journal & Memories", "desc": "Tulis bebas atau gunakan refleksi terpandu; draft otomatis tersimpan. Arsip, mood, favorit dan foto tersedia di Journal.", "tip": "Simpan jurnal hari ini untuk reward satu kali; ekspor Memory Backup untuk foto."},
             {"tab": "status", "targets": ["#v7cj-tab-insights", "#v7cj"], "icon": "📊", "title": "Weekly Insights & Hunter Chronicle", "desc": "Buka tombol Insight Mingguan untuk statistik Habits, atau Hunter Chronicle untuk kisah mingguan. Keduanya membaca History, tidak mengubah HP, Streak, atau Raid.", "tip": "Jika riwayat belum lengkap, aplikasi menandai data tidak tersedia."} ,
             {"tab": "dungeon", "targets": ["#v6-library-entry"], "icon": "📚", "title": "Knowledge Library", "desc": "Buka Library untuk membaca materi pengembangan diri dan menyimpan catatan belajar.", "tip": "Bahasa materi mengikuti ketersediaan terjemahan.", "submode": "flashcard"} ,
             {"tab": "dungeon", "submode": "weekly", "targets": ["#dungeon-subtab-weekly", "#v7-raid-content"], "icon": "🐉", "title": "Weekly Boss & Adaptive Raid", "desc": "Setiap Daily Quest memberi damage otomatis hanya sekali per tanggal. Potensi maksimum 100 damage per hari aktif; Normal Clear 40% dan Challenge Clear 60%.", "tip": "Buka Dungeon → Weekly Boss untuk melihat progres. Boss tidak menyerang HP Hunter."} ,
@@ -8570,8 +8551,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
             {"tab": "dungeon", "submode": "weekly", "targets": [".v7-codex-row", "#v7-raid-content"], "icon": "📖", "title": "Abyss Codex & Boss Lore", "desc": "Baca fragmen cerita Boss yang terbuka lewat pertemuan, kemenangan pertama, kemenangan ketiga, dan kelima. Kisah tetap bisa dibaca setelah melewati intro.", "tip": "Cerita dan Raid Archive tersedia di menu Weekly Boss."} ,
             {"tab": "shop", "targets": ["#shop-list"], "icon": "🛒", "title": "System Shop", "desc": "Belanjakan Gold untuk Potion, Elixir, Streak Freeze, dan hadiah pribadi. Harga dasar item Survival terkunci.", "tip": "Periksa saldo Gold sebelum membeli."} ,
             {"tab": "shop", "targets": ["#v7-shop-exchange", "#v7-appearance-details"], "icon": "💠", "title": "Raid Cosmetics & Hunter Appearance", "desc": "Gunakan Raid Crystals untuk membeli Aura atau Portrait Frame alternatif. Frame Rank terbuka gratis saat naik Rank. Preview barang sebelum membeli, lalu atur Frame dan Aura di Shop.", "tip": "Aura dan Frame hanya tampilan, bukan peningkat damage atau atribut."} ,
-            {"tab": "treasury", "targets": ["#tr-net-balance"], "icon": "💰", "title": "Treasury & Keuangan", "desc": "Catat pemasukan dan pengeluaran, pantau saldo, dan lihat ringkasan grafik.", "tip": "Transaksi bisa memberi bonus progres sesuai aturan sistem."} ,
-            {"tab": "status", "targets": ["#btn-font-settings"], "icon": "💾", "title": "Settings: Save & Load Game", "desc": "Buka Settings (ikon roda gigi) untuk Save Game ke slot, Load Game dari slot, dan ekspor backup JSON ke perangkat.", "tip": "Slot di aplikasi bisa hilang jika data aplikasi dihapus; simpan juga backup eksternal."} ,
+            {"tab": "treasury", "targets": ["#tx-amount", "#tr-net-balance"], "icon": "💰", "title": "Smart Treasury", "desc": "Catat pemasukan atau pengeluaran dengan mata uang terpisah. Kalkulator memiliki hasil sementara; tekan = sebelum memakai nominal.", "tip": "Smart Note memakai catatan lama; catatan bersifat opsional. Favorit hanya mengisi formulir."},
+            {"tab": "status", "targets": ["#btn-font-settings"], "icon": "💾", "title": "Save, Load & Backup", "desc": "Save dan Load adalah menu terpisah. Ekspor backup JSON untuk progres, Treasury, jurnal teks dan pengaturan.", "tip": "Foto jurnal memerlukan Memory Backup terpisah; musik pribadi tidak termasuk backup utama."},
             {"tab": "status", "targets": ["#rem-time-pagi", "#v6-auto-day-description"], "icon": "🔔", "title": "Pengingat & Notifikasi", "desc": "Atur jadwal pengingat di STATUS. Notifikasi saat layar terkunci bergantung pada izin alarm/notifikasi dan pembatasan baterai Android.", "tip": "Jika notifikasi terlambat, periksa izin dan pengaturan baterai HP."} ,
         ],
         en: [
@@ -8584,7 +8565,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
             {"tab": "dungeon", "targets": ["#dungeon-timer-text", "#tab-content-dungeon"], "icon": "⏳", "title": "Dungeon Focus & Audio", "desc": "Use the focus timer for study or work. Dungeon also includes a PDF reader and Anime Lo-Fi audio.", "tip": "Ending a session early may cause an HP penalty.", "submode": "focus"} ,
             {"tab": "dungeon", "submode": "focus", "targets": ["#rpg-lofi-track", "#dungeon-mode-focus"], "icon": "🎧", "title": "Anime Lo-Fi & Focus", "desc": "Choose offline soundtracks or Classic Synth in Dungeon while focusing. No internet connection is required.", "tip": "Find a comfortable soundtrack for your sessions."} ,
             {"tab": "dungeon", "targets": ["#dungeon-subtab-flashcard"], "icon": "🃏", "title": "Flashcards & Review", "desc": "Study with flashcards, answer choices, and spaced review. Open Flashcards in Dungeon to create decks and review due cards.", "tip": "Free practice lets you review outside the schedule.", "submode": "flashcard"} ,
-            {"tab": "status", "targets": ["#v6-journal-entry", "#history-log-list"], "icon": "📓", "title": "Hunter Journal & History", "desc": "Record reflections, mood, and tomorrow’s plan in Journal. History tracks activity and daily evaluations.", "tip": "Journal is optional but useful for tracking growth."} ,
+            {"tab": "status", "targets": ["#v6-journal-entry", "#history-log-list"], "icon": "📓", "title": "Hunter Journal & Memories", "desc": "Write freely or use guided reflection; drafts autosave. Find archives, moods, favorites and photos in Journal.", "tip": "Save today’s entry for a once-daily reward; export Memory Backup for photos."},
             {"tab": "status", "targets": ["#v7cj-tab-insights", "#v7cj"], "icon": "📊", "title": "Weekly Insights & Hunter Chronicle", "desc": "Use Weekly Insights for Habit trends and Hunter Chronicle for weekly stories. Both read History without changing HP, Streak, or Raid.", "tip": "Incomplete records are marked as unavailable rather than guessed."} ,
             {"tab": "dungeon", "targets": ["#v6-library-entry"], "icon": "📚", "title": "Knowledge Library", "desc": "Open the Library to read learning material and keep study notes.", "tip": "Material language depends on available translations.", "submode": "flashcard"} ,
             {"tab": "dungeon", "submode": "weekly", "targets": ["#dungeon-subtab-weekly", "#v7-raid-content"], "icon": "🐉", "title": "Weekly Boss & Adaptive Raid", "desc": "Each Daily Quest automatically deals damage only once per date. Every active day offers up to 100 damage; Normal Clear needs 40% and Challenge Clear 60%.", "tip": "Open Dungeon → Weekly Boss to view progress. The Boss never attacks Hunter HP."} ,
@@ -8592,8 +8573,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
             {"tab": "dungeon", "submode": "weekly", "targets": [".v7-codex-row", "#v7-raid-content"], "icon": "📖", "title": "Abyss Codex & Boss Lore", "desc": "Read story chapters unlocked by encounters and your first, third, and fifth victories. Lore stays available even if the intro is skipped.", "tip": "The story and Raid Archive are available from Weekly Boss."} ,
             {"tab": "shop", "targets": ["#shop-list"], "icon": "🛒", "title": "System Shop", "desc": "Spend Gold on Potions, Elixir, Streak Freeze, and personal rewards. Survival item base prices cannot be edited.", "tip": "Check your Gold before buying."} ,
             {"tab": "shop", "targets": ["#v7-shop-exchange", "#v7-appearance-details"], "icon": "💠", "title": "Raid Cosmetics & Hunter Appearance", "desc": "Spend Raid Crystals on Auras and optional Portrait Frames. Earn Rank Frames by ranking up. Preview before buying, then equip Frame and Aura in Shop.", "tip": "Frames and Auras have no stat or damage bonuses."} ,
-            {"tab": "treasury", "targets": ["#tr-net-balance"], "icon": "💰", "title": "Treasury & Finances", "desc": "Track income, expenses, balances, and charts.", "tip": "Transactions may grant progress bonuses under system rules."} ,
-            {"tab": "status", "targets": ["#btn-font-settings"], "icon": "💾", "title": "Settings: Save & Load Game", "desc": "Open Settings (gear icon) to save to slots, load slots, and export a JSON backup to your device.", "tip": "In-app slots can be lost if app data is cleared; keep an external backup too."} ,
+            {"tab": "treasury", "targets": ["#tx-amount", "#tr-net-balance"], "icon": "💰", "title": "Smart Treasury", "desc": "Record income or expenses by currency. The calculator previews results; press = before using the amount.", "tip": "Smart Note uses earlier notes; notes are optional. Favorites only fill the form."},
+            {"tab": "status", "targets": ["#btn-font-settings"], "icon": "💾", "title": "Save, Load & Backup", "desc": "Save and Load are separate menus. Export a JSON backup for progress, Treasury, journal text and settings.", "tip": "Journal photos need a separate Memory Backup; personal music is not in the main backup."},
             {"tab": "status", "targets": ["#rem-time-pagi", "#v6-auto-day-description"], "icon": "🔔", "title": "Reminders & Notifications", "desc": "Set reminder times in STATUS. Locked-screen delivery depends on Android alarm/notification permissions and battery restrictions.", "tip": "If notifications are delayed, check permissions and battery settings."} ,
         ],
         ja: [
@@ -8606,7 +8587,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
             {"tab": "dungeon", "targets": ["#dungeon-timer-text", "#tab-content-dungeon"], "icon": "⏳", "title": "ダンジョン集中モード", "desc": "集中タイマーで勉強や作業。PDFリーダーとアニメLo-Fiも利用できます。", "tip": "途中終了するとHPが減る場合があります。", "submode": "focus"} ,
             {"tab": "dungeon", "submode": "focus", "targets": ["#rpg-lofi-track", "#dungeon-mode-focus"], "icon": "🎧", "title": "アニメLo-Fiと集中モード", "desc": "ダンジョンでオフライン楽曲やClassic Synthを選び、集中時間を楽しめます。通信は不要です。", "tip": "集中しやすい曲を選びましょう。"} ,
             {"tab": "dungeon", "targets": ["#dungeon-subtab-flashcard"], "icon": "🃏", "title": "フラッシュカードと復習", "desc": "選択式フラッシュカードと間隔反復。ダンジョンでデッキを作成し、復習できます。", "tip": "自由練習では予定外のカードも復習できます。", "submode": "flashcard"} ,
-            {"tab": "status", "targets": ["#v6-journal-entry", "#history-log-list"], "icon": "📓", "title": "日記と履歴", "desc": "日記に気分や振り返りを記録。履歴で活動と日次評価を確認できます。", "tip": "日記は任意ですが、成長の振り返りに役立ちます。"} ,
+            {"tab": "status", "targets": ["#v6-journal-entry", "#history-log-list"], "icon": "📓", "title": "日記と思い出", "desc": "自由記述や振り返りを選べます。下書きは自動保存され、履歴・気分・お気に入り・写真を確認できます。", "tip": "今日の日記の報酬は1日1回。写真は思い出のバックアップに含めましょう。"},
             {"tab": "status", "targets": ["#v7cj-tab-insights", "#v7cj"], "icon": "📊", "title": "週間分析とハンター記録", "desc": "週間分析で習慣の傾向を、Hunter Chronicleで物語を確認。履歴を読むだけでHPやレイドの結果は変わりません。", "tip": "記録が不足する週は未集計として表示されます。"} ,
             {"tab": "dungeon", "targets": ["#v6-library-entry"], "icon": "📚", "title": "ナレッジライブラリ", "desc": "ライブラリで学習資料を読み、メモを残しましょう。", "tip": "資料の言語は翻訳の有無によります。", "submode": "flashcard"} ,
             {"tab": "dungeon", "submode": "weekly", "targets": ["#dungeon-subtab-weekly", "#v7-raid-content"], "icon": "🐉", "title": "ウィークリーボス", "desc": "デイリークエストの攻撃は1日1回だけ自動記録。活動日ごとに最大100ダメージ、通常クリアは40%、チャレンジは60%。", "tip": "ダンジョンの週間ボスで進捗を確認。ボスはハンターのHPを減らしません。"} ,
@@ -8614,17 +8595,22 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
             {"tab": "dungeon", "submode": "weekly", "targets": [".v7-codex-row", "#v7-raid-content"], "icon": "📖", "title": "深淵の図鑑と物語", "desc": "遭遇、初勝利、3勝目、5勝目で物語が解放されます。イントロをスキップしても後で読み返せます。", "tip": "週刊ボスの画面から物語とレイド履歴を開けます。"} ,
             {"tab": "shop", "targets": ["#shop-list"], "icon": "🛒", "title": "システムショップ", "desc": "ゴールドでポーション、エリクサー、ストリーク保護やご褒美を購入。回復アイテムの基本価格は固定です。", "tip": "購入前にゴールド残高を確認しましょう。"} ,
             {"tab": "shop", "targets": ["#v7-shop-exchange", "#v7-appearance-details"], "icon": "💠", "title": "レイド装飾とハンターの外見", "desc": "レイドクリスタルでオーラや別のフレームを購入。ランクフレームはランクアップで入手。購入前にプレビューでき、ショップで装備できます。", "tip": "装飾品に能力値やダメージの効果はありません。"} ,
-            {"tab": "treasury", "targets": ["#tr-net-balance"], "icon": "💰", "title": "家計簿", "desc": "収入・支出・残高とグラフを管理します。", "tip": "取引に応じてボーナスが付く場合があります。"} ,
-            {"tab": "status", "targets": ["#btn-font-settings"], "icon": "💾", "title": "設定：セーブとロード", "desc": "設定からスロットへの保存・読込、JSONバックアップの書き出しができます。", "tip": "アプリデータ削除でスロットが消えるため、外部バックアップも保存しましょう。"} ,
+            {"tab": "treasury", "targets": ["#tx-amount", "#tr-net-balance"], "icon": "💰", "title": "スマート家計簿", "desc": "収支を通貨別に記録します。電卓は途中結果を表示し、金額を使う前に＝を押します。", "tip": "過去のメモから候補を表示します。メモは任意で、お気に入りはフォーム入力のみです。"},
+            {"tab": "status", "targets": ["#btn-font-settings"], "icon": "💾", "title": "保存・読込・バックアップ", "desc": "セーブとロードは別メニューです。進捗・家計簿・日記本文・設定はJSONに書き出せます。", "tip": "写真は別の思い出バックアップが必要です。個人音楽はメインバックアップに含まれません。"},
             {"tab": "status", "targets": ["#rem-time-pagi", "#v6-auto-day-description"], "icon": "🔔", "title": "リマインダーと通知", "desc": "STATUSで通知時刻を設定。画面ロック中の通知はAndroidの権限や省電力設定に左右されます。", "tip": "通知が遅れる場合は権限と省電力設定を確認してください。"} ,
         ],
     };
+
 
     // Beta 19: walkthrough moves through each page as a coherent section.
     // Indexes refer to the 20 pre-existing translated steps; no steps were deleted.
     const TUT_PAGE_ORDER = [18,5,0,1,4,9,10,19, 2,3, 6,7,8,11,12,13,14, 15,16, 17];
     for (const lang of ['id','en','ja']) {
         TUT_DATA[lang] = TUT_PAGE_ORDER.map(index => TUT_DATA[lang][index]);
+        const extraSteps = [["status", ["#v82-sanctuary-entry"], "🏠", [["Hunter Sanctuary", "Beli dan pasang dekorasi permanen, pilih suasana kamar, dan lihat preview sebelum membeli.", "Dekorasi tidak memberikan bonus Stat, XP, atau damage."], ["Hunter Sanctuary", "Buy and place permanent furniture, choose an atmosphere and preview before buying.", "Furniture has no Stat, XP or damage bonuses."], ["ハンターの部屋", "家具を購入・配置し、雰囲気を選び、購入前にプレビューできます。", "家具に能力値・経験値・ダメージの効果はありません。"]]], ["treasury", ["#tr-transaction-list", "#v87-quick"], "🧾", [["Riwayat Treasury", "Tekan transaksi untuk detail, edit, favorit, duplikasi, atau pindahkan ke keranjang. Gunakan pencarian, rentang tanggal, dan CSV.", "Edit atau pulihkan transaksi tidak memberi reward tambahan."], ["Treasury history", "Open a transaction for details, edits, favorites, duplication or trash. Use search, date ranges and CSV.", "Editing or restoring does not award extra rewards."], ["取引履歴", "取引を開くと詳細・編集・お気に入り・複製・ゴミ箱移動ができます。検索・期間指定・CSVも利用できます。", "編集や復元で追加報酬は得られません。"]]], ["status", ["#habit-heatmap", "#history-log-list"], "📜", [["Arsip Hunter", "Riwayat aktivitas disimpan untuk jangka panjang dan dapat dicari berdasarkan jenis serta bulan.", "Gunakan laporan dan backup eksternal secara rutin."], ["Hunter Archive", "Long-term activity history can be searched by type and month.", "Keep external backups and use reports regularly."], ["ハンター記録", "活動履歴を長期間保存し、種類や月で検索できます。", "レポートと外部バックアップを定期的に利用しましょう。"]]]];
+        const li=['id','en','ja'].indexOf(lang);
+        for (const [tab,targets,icon,translations] of extraSteps) {const [title,desc,tip]=translations[li]; const step={tab,targets,icon,title,desc,tip}; const after=tab==='treasury'?TUT_DATA[lang].findIndex(x=>x.targets.includes('#tx-amount')):TUT_DATA[lang].findIndex(x=>x.targets.includes('#v6-journal-entry'));TUT_DATA[lang].splice(after+1,0,step);}
+
     }
 
     function detectActiveLang() {
@@ -9796,7 +9782,7 @@ window.addEventListener('system-language-changed',()=>{if(typeof renderShop==='f
 
 window.addEventListener('system-language-changed',()=>{if(typeof V6!=='undefined'&&V6.refreshLanguage)V6.refreshLanguage();});
 
-function v6RefreshEntryLabels(){const l=v6UiLang();const entries=[['v6-journal-entry','HUNTER JOURNAL','Mood · Reflection · Tomorrow’s Goal','Buka Journal →','Open Journal →','日記を開く →'],['v6-library-entry','KNOWLEDGE LIBRARY','The Hunter’s Knowledge Archive · Artikel & Catatan','Buka Library →','Open Library →','ライブラリーを開く →']];for(const [id,title,sub,idBtn,enBtn,jaBtn] of entries){const e=document.getElementById(id);if(!e)continue;const btn=e.querySelector('button');if(btn)btn.textContent=l==='en'?enBtn:l==='ja'?jaBtn:idBtn;const sub=e.querySelector('p');if(sub){sub.textContent=id==='v6-library-entry'?(l==='en'?'Hunter Knowledge Archive · Articles & Notes':l==='ja'?'ハンターの知識アーカイブ · 記事とメモ':'Arsip Pengetahuan Hunter · Artikel & Catatan'):(l==='en'?'Mood · Reflection · Tomorrow’s Goal':l==='ja'?'気分・振り返り・明日の目標':'Suasana Hati · Refleksi · Target Besok');}}}
+function v6RefreshEntryLabels(){const l=v6UiLang();const entries=[['v6-journal-entry','HUNTER JOURNAL','Writing · Mood · Memories','Buka Journal →','Open Journal →','日記を開く →'],['v6-library-entry','KNOWLEDGE LIBRARY','The Hunter’s Knowledge Archive · Artikel & Catatan','Buka Library →','Open Library →','ライブラリーを開く →']];for(const [id,title,sub,idBtn,enBtn,jaBtn] of entries){const e=document.getElementById(id);if(!e)continue;const btn=e.querySelector('button');if(btn)btn.textContent=l==='en'?enBtn:l==='ja'?jaBtn:idBtn;const sub=e.querySelector('p');if(sub){sub.textContent=id==='v6-library-entry'?(l==='en'?'Hunter Knowledge Archive · Articles & Notes':l==='ja'?'ハンターの知識アーカイブ · 記事とメモ':'Arsip Pengetahuan Hunter · Artikel & Catatan'):(l==='en'?'Writing · Mood · Memories':l==='ja'?'日記・気分・思い出':'Catatan · Suasana hati · Kenangan');}}}
 window.addEventListener('system-language-changed',v6RefreshEntryLabels);
 setTimeout(v6RefreshEntryLabels,0);
 
@@ -9846,7 +9832,7 @@ window.addEventListener('DOMContentLoaded', () => {
    const panel=document.createElement('section');panel.style.cssText=css+'width:min(100%,420px);max-height:85vh;overflow:auto;box-shadow:0 12px 50px #000;';
    const h=document.createElement('h2');h.textContent=title;h.style.cssText='font-weight:900;color:#67e8f9;margin-bottom:12px;font-size:17px;';panel.appendChild(h);
    const body=document.createElement('div');body.style.cssText='display:grid;gap:10px;';panel.appendChild(body);
-   const close=document.createElement('button');close.textContent=v6Text('TUTUP','CLOSE','閉じる');close.style.cssText=btn+'margin-top:14px;width:100%;';close.onclick=()=>overlay.remove();panel.appendChild(close);
+   const close=document.createElement('button');close.textContent='TUTUP';close.style.cssText=btn+'margin-top:14px;width:100%;';close.onclick=()=>overlay.remove();panel.appendChild(close);
    overlay.appendChild(panel);document.body.appendChild(overlay);render(body,()=>overlay.remove());
  }
  function line(body,text){const el=document.createElement('div');el.textContent=text;el.style.cssText='font-size:12px;line-height:1.5;color:#cbd5e1;';body.appendChild(el);return el;}
@@ -9855,7 +9841,7 @@ window.addEventListener('DOMContentLoaded', () => {
  function slot(i){try{let s=localStorage.getItem(SLOT_PREFIX+i);if(!s)return null;if(s===V84History.marker){s=window.AndroidBridge?.loadV84Slot?.(i);if(!s)throw Error('Slot unavailable');}const obj=JSON.parse(s);const {state}=parseBackup(obj);return {obj,state};}catch(_){return {invalid:true};}}
  function writeSlot(i,raw){const key=SLOT_PREFIX+i,old=localStorage.getItem(key);if(old!==V84History.marker){try{localStorage.setItem(key,raw);return;}catch(e){if(!window.AndroidBridge?.saveV84Slot)throw e;}}if(window.AndroidBridge?.saveV84Slot?.(i,raw)!==true)throw Error('Slot save failed');if(old!==V84History.marker)localStorage.setItem(key,V84History.marker);}
  function desc(s){if(!s)return 'KOSONG';if(s.invalid)return 'DATA RUSAK — jangan digunakan';return `${new Date(s.obj.createdAt).toLocaleString('id-ID')} · ${String(s.state.player.name||'Hunter').slice(0,30)} · ${s.state.quests.length} Quest`;}
- function confirmScreen(title,info,onYes){modal(title,(b,close)=>{line(b,info);action(b,v6Text('YA, LANJUTKAN','YES, CONTINUE','はい、続ける'),()=>{close();onYes();});action(b,v6Text('BATAL','CANCEL','キャンセル'),close);});}
+ function confirmScreen(title,info,onYes){modal(title,(b,close)=>{line(b,info);action(b,'YA, LANJUTKAN',()=>{close();onYes();});action(b,'BATAL',close);});}
  function restore(obj){
    let checked;try{checked=parseBackup(obj);}catch(e){notice('LOAD GAGAL',e.message);return;}
    const name=String(checked.state.player.name||'Hunter').slice(0,50);
@@ -9875,16 +9861,7 @@ window.addEventListener('DOMContentLoaded', () => {
    for(let i=1;i<=3;i++){const n=i,s=slot(n);action(b,`SLOT ${n} · ${desc(s)}`,()=>{
      const doSave=()=>{try{const obj=readBackup();writeSlot(n,JSON.stringify(obj));notice('SAVE BERHASIL',`Progres tersimpan di Slot ${n}. Slot ini berada di data aplikasi, bukan file HP.`);}catch(e){notice('SAVE GAGAL',e.message);}};
      if(s)confirmScreen('TIMPA SLOT '+n,'Cadangan lama di slot ini akan diganti. Lanjutkan?',doSave);else doSave();
-   });
-     if(s){const del=action(b,v6Text('🗑 Hapus Slot ','🗑 Delete Slot ','🗑 スロット削除 ')+n,()=>{
-       confirmScreen(v6Text('HAPUS SLOT ','DELETE SLOT ','スロット削除 ')+n,v6Text('Hanya salinan pada slot ini yang dihapus. Progres aktif dan backup lain tetap aman.','Only this slot copy is deleted. Active progress and other backups remain intact.','このスロットのコピーのみ削除します。現在の進行状況と他のバックアップは保持されます。'),()=>{
-         try{const key=SLOT_PREFIX+n,old=localStorage.getItem(key);if(old===null)throw Error('Slot empty');
-           if(old===V84History.marker){if(window.AndroidBridge?.deleteV871Slot?.(n)!==true)throw Error(v6Text('Penghapusan slot native gagal.','Native slot deletion failed.','ネイティブスロットの削除に失敗しました。'));}
-           localStorage.removeItem(key);if(localStorage.getItem(key)!==null)throw Error('Slot not cleared');
-           window.sysrpgOpenSaveCenter();
-         }catch(e){notice(v6Text('HAPUS GAGAL','DELETE FAILED','削除失敗'),e.message);}
-       });});del.classList.add('v871-danger');}
-   }
+   });}
    line(b,'Penting: Slot lokal ikut terhapus jika data aplikasi dibersihkan atau aplikasi di-uninstall. Gunakan Export ke HP untuk cadangan tambahan.');
  });};
  window.sysrpgOpenLoadCenter=function(){modal('📂 HUNTER LOAD GAME',(b)=>{
@@ -9913,7 +9890,7 @@ window.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('click',e=>{
         const el=e.target.closest?.('button,summary');
         if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')return;
-        if(!el.closest('#tab-status,#tab-dungeon,#tab-shop,#tab-treasury,.v8-overlay,#v7-cosmetic-preview-overlay,#v7-story-overlay,#v7-claim-overlay,#sysrpg-save-overlay,#v7-motivation-overlay,#v7-quest-manager,#v7-quest-manager-panel,.v7-quest-dialog,.v86-btn,.v86-tx'))return;
+        if(!el.closest('#tab-status,#tab-dungeon,#tab-shop,#tab-treasury,.v8-overlay,#v7-cosmetic-preview-overlay,#v7-story-overlay,#v7-claim-overlay,.v86-btn,.v86-tx'))return;
         const before=clicks;
         setTimeout(()=>{if(clicks===before)SoundFX.playClick();},0);
     },true);
