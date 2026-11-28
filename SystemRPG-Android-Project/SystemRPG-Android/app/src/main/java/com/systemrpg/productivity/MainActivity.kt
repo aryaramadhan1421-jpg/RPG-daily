@@ -401,6 +401,16 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface
         fun saveV84Slot(index: Int, jsonStr: String): Boolean = index in 1..3 && writeStateFile(slotFile(index), jsonStr)
         @JavascriptInterface
+        fun deleteV871Slot(index: Int): Boolean {
+            if (index !in 1..3) return false
+            return try {
+                val file = slotFile(index)
+                file.delete()
+                val base = file.baseFile
+                !base.exists() && !java.io.File(base.path + ".bak").exists() && !java.io.File(base.path + ".new").exists()
+            } catch (_: Exception) { false }
+        }
+        @JavascriptInterface
         fun loadV84Slot(index: Int): String {
             if (index !in 1..3) return ""
             return try { String(slotFile(index).readFully(), Charsets.UTF_8) } catch (_: Exception) { "" }
