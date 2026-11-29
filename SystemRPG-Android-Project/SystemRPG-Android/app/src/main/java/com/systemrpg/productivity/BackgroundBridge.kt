@@ -1,0 +1,61 @@
+package com.systemrpg.productivity
+
+import android.app.*
+import android.content.*
+import android.os.Build
+import android.util.Base64
+import android.webkit.JavascriptInterface
+import org.json.JSONObject
+import java.io.File
+import java.io.RandomAccessFile
+
+/** Native timers are notification-only. RPG rewards are committed by the WebView save transaction. */
+class BackgroundBridge(private val context: Context) {
+    private val app = context.applicationContext
+    @JavascriptInterface fun startDungeon(raw: String): Boolean = try { FocusNotification.start(app, JSONObject(raw)) } catch (_: Exception) { false }
+    @JavascriptInterface fun finishDungeon(id: String, cleared: Boolean): Boolean = try { FocusNotification.finish(app, id, cleared); true } catch (_: Exception) { false }
+    private fun track(id: String): File { require(id.matches(Regex("p-[A-Za-z0-9-]{1,100}"))); return File(File(app.filesDir, "v88-music").apply { mkdirs() }, id) }
+    @JavascriptInterface fun hasTrack(id: String, size: Long): Boolean = try { val f=track(id); f.isFile && size in 1..41943040 && f.length()==size } catch (_: Exception) { false }
+    @JavascriptInterface @Synchronized fun writeTrack(id: String, chunk: String, offset: Long, total: Long): Boolean = try {
+        require(total in 1..41943040 && offset in 0 until total && chunk.length <= 300000)
+        val bytes=Base64.decode(chunk, Base64.DEFAULT); require(bytes.isNotEmpty() && offset+bytes.size<=total)
+        val dest=track(id); val part=File(dest.parentFile, dest.name+".part")
+        RandomAccessFile(part,"rw").use { f -> if(offset==0L)f.setLength(0); require(f.length()==offset); f.seek(offset); f.write(bytes); if(offset+bytes.size==total)f.fd.sync() }
+        if(offset+bytes.size==total) { require(part.renameTo(dest)) }; true
+    } catch (_: Exception) { false }
+    @JavascriptInterface fun deleteTrack(id: String): Boolean = try { val f=track(id); File(f.parentFile,f.name+".part").delete(); !f.exists() || f.delete() } catch (_: Exception) { false }
+    @JavascriptInterface fun startMusic(raw: String): Boolean = try {
+        require(raw.length<=300000); val i=Intent(app, HunterMusicService::class.java).setAction("start").putExtra("payload",raw)
+        if(Build.VERSION.SDK_INT>=26) app.startForegroundService(i) else app.startService(i); true
+    } catch (_: Exception) { false }
+    @JavascriptInterface fun musicCommand(command: String, arg: String): Boolean = try { if(command=="stop"&&!HunterMusicService.dispatch(command,arg)){app.stopService(Intent(app,HunterMusicService::class.java));true}else if(command=="stop")true else HunterMusicService.dispatch(command,arg) } catch (_: Exception) { false }
+    @JavascriptInterface fun musicState(): String = HunterMusicService.snapshot
+}
+
+object FocusNotification {
+    private const val ID=88201
+    private const val CHANNEL="rpg_focus_timer_v88"
+    private const val CLEAR="rpg_focus_clear_v88"
+    private fun prefs(c:Context)=c.getSharedPreferences("rpg_focus_v88",Context.MODE_PRIVATE)
+    private fun manager(c:Context)=requireNotNull(c.getSystemService(NotificationManager::class.java))
+    private fun alarm(c:Context)=requireNotNull(c.getSystemService(AlarmManager::class.java))
+    private fun pi(c:Context)=PendingIntent.getBroadcast(c,ID,Intent(c,FocusAlarmReceiver::class.java),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    private fun launch(c:Context)=PendingIntent.getActivity(c,ID,Intent(c,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    private fun text(l:String,id:String,en:String,ja:String)=when(l){"en"->en;"ja"->ja;else->id}
+    private fun channels(c:Context){if(Build.VERSION.SDK_INT>=26){manager(c).createNotificationChannel(NotificationChannel(CHANNEL,"Dungeon timer",NotificationManager.IMPORTANCE_LOW));manager(c).createNotificationChannel(NotificationChannel(CLEAR,"Dungeon clear",NotificationManager.IMPORTANCE_DEFAULT))}}
+    @Suppress("DEPRECATION") private fun builder(c:Context,ch:String)=if(Build.VERSION.SDK_INT>=26)Notification.Builder(c,ch) else Notification.Builder(c)
+    @Synchronized fun start(c:Context,s:JSONObject):Boolean {
+        val id=s.getString("id");val end=s.getLong("end");val seconds=s.getInt("seconds");val lang=s.optString("lang","id")
+        require(id.startsWith("focus-")&&id.length<100&&seconds in 60..10800&&end>System.currentTimeMillis()&&end-System.currentTimeMillis()<=10800000)
+        val p=prefs(c); if(p.getString("completed","")==id)return true
+        if(!p.edit().putString("id",id).putLong("end",end).putString("lang",lang).commit())return false
+        channels(c); val a=alarm(c);val pending=pi(c)
+        if(Build.VERSION.SDK_INT<31||a.canScheduleExactAlarms()) { try{a.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,end,pending)}catch(_:SecurityException){a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,end,pending)} }else a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,end,pending)
+        val b=builder(c,CHANNEL).setSmallIcon(R.drawable.ic_launcher).setContentTitle("SYSTEM RPG · Deep Focus Raid").setContentText(text(lang,"Fokus berjalan · buka SYSTEM RPG","Focus in progress · open SYSTEM RPG","集中セッション中・アプリを開く")).setWhen(end).setShowWhen(true).setUsesChronometer(true).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(launch(c))
+        if(Build.VERSION.SDK_INT>=24)b.setChronometerCountDown(true) else b.setUsesChronometer(false)
+        return try{manager(c).notify(ID,b.build());Build.VERSION.SDK_INT<24||manager(c).areNotificationsEnabled()}catch(_:SecurityException){false}
+    }
+    @Synchronized fun due(c:Context){val p=prefs(c);val id=p.getString("id",null)?:return;if(System.currentTimeMillis()<p.getLong("end",0))return;finish(c,id,true)}
+    @Synchronized fun finish(c:Context,id:String,cleared:Boolean){val p=prefs(c);if(p.getString("id",null)!=id)return;val lang=p.getString("lang","id")?:"id";alarm(c).cancel(pi(c));manager(c).cancel(ID);val edit=p.edit().remove("id").remove("end");if(cleared)edit.putString("completed",id);if(!edit.commit())return;if(cleared){channels(c);val b=builder(c,CLEAR).setSmallIcon(R.drawable.ic_launcher).setContentTitle("DUNGEON CLEAR!").setContentText(text(lang,"Waktu fokus selesai. Buka SYSTEM RPG untuk memproses reward.","Focus timer finished. Open SYSTEM RPG to process rewards.","集中時間終了。アプリを開いて報酬を処理してください。")).setAutoCancel(true).setContentIntent(launch(c));if(Build.VERSION.SDK_INT<26)b.setDefaults(Notification.DEFAULT_SOUND);try{manager(c).notify(ID,b.build())}catch(_:SecurityException){}}}
+}
+class FocusAlarmReceiver:BroadcastReceiver(){override fun onReceive(context:Context,intent:Intent){try{FocusNotification.due(context)}catch(_:Exception){}}}

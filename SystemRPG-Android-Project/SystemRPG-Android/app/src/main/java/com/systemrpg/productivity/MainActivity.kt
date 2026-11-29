@@ -658,6 +658,7 @@ class MainActivity : ComponentActivity() {
                 cacheMode = WebSettings.LOAD_DEFAULT
             }
             addJavascriptInterface(AndroidBridge(), "AndroidBridge")
+            addJavascriptInterface(BackgroundBridge(this@MainActivity), "AndroidBackground")
             addJavascriptInterface(WidgetBridge(this@MainActivity), "SystemWidget")
             webViewClient = WebViewClient()
 
