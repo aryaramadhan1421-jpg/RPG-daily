@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=9.0">
+    <link rel="stylesheet" href="style.css?v=9.1">
     <style>
         .death-stat-grid {
             display: grid;
@@ -1015,7 +1015,7 @@
                             <button type="button" id="lofi-toggle-btn" onclick="toggleAnimeLofi1Hour()"
                                 class="flex-1 font-display"
                                 style="padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: linear-gradient(to right, #9333ea, #4f46e5); color: #ffffff; font-size: 0.75rem; font-weight: 700; box-shadow: 0 2px 10px rgba(147, 51, 234, 0.35);">
-                                ▶ Putar Anime Lofi (1 Jam)
+                                ▶ Putar Anime Lofi
                             </button>
                             <button type="button" onclick="document.getElementById('lofi-local-mp3').click()"
                                 class="shrink-0"
@@ -1040,6 +1040,7 @@
                             <span id="lofi-volume-label" class="font-display shrink-0" style="font-size: 11px; color: #d8b4fe; font-weight: 700; width: 2.25rem; text-align: right;">45%</span>
                         </div>
                         <div class="rpg-music-picker v874-legacy-picker" hidden><label for="rpg-lofi-track">🎼 Offline Soundtrack</label><div class="lofi-playlist-controls"><button type="button" onclick="cycleRpgLofiTrack(-1)" aria-label="Previous soundtrack" title="Previous">⏮</button><select id="rpg-lofi-track" onchange="selectRpgLofiTrack(this.value)" aria-label="Choose soundtrack"><option value="moonlit">Moonlit Study</option><option value="night">Night Quest</option><option value="rainy-window">Rainy Window</option><option value="sakura-evening">Sakura Evening</option><option value="neon-station">Neon Station</option><option value="quiet-library">Quiet Library</option><option value="midnight-rain">Midnight Rain</option><option value="lantern-street">Lantern Street</option><option value="snowfall-dream">Snowfall Dream</option><option value="dawn-over-campus">Dawn Over Campus</option><option value="spring-original">Spring Original</option><option value="spring-lantern-walk">Spring Lantern Walk</option><option value="synth">Classic Synth</option><option value="custom">MP3 dari HP</option></select><button type="button" onclick="cycleRpgLofiTrack(1)" aria-label="Next soundtrack" title="Next">⏭</button></div></div>
+                        <label class="v91-music-timer"><span id="v91-timer-label">Timer musik</span><select id="v91-timer" onchange="v91SetMusicTimer(this.value)"><option value="1800">30 min</option><option value="3600" selected>1 h</option><option value="7200">2 h</option><option value="10800">3 h</option><option value="0">∞</option></select></label>
                         <div id="v874-lofi-quick" class="v874-lofi-quick"></div>
                         <section class="v8-section" id="v8-music"></section>
                         <audio id="lofi-local-audio-player" loop class="hidden"></audio>
@@ -2049,6 +2050,7 @@
                     <button type="button" onclick="sysrpgOpenLoadCenter()" style="flex:1; min-width:110px; padding:0.7rem 0.4rem; border-radius:0.6rem; border:1px solid #64748b; background:#1e293b; color:#e2e8f0; font-size:12px; font-weight:700;">📂 Load Game</button>
                 </div>
                 <button type="button" onclick="sysrpgExportBackup()" style="width:100%; margin-top:8px; padding:0.6rem; border-radius:0.6rem; border:1px solid #475569; background:#0f172a; color:#cbd5e1; font-size:11px;">📥 Export Backup JSON ke HP</button>
+                <div id="v91-backup-box" hidden><button type="button" id="v91-backup-enable" onclick="v91ChooseBackup()">Auto Backup · Folder</button><button type="button" id="v91-backup-disable" onclick="v91DisableBackup()">Stop</button><p id="v91-backup-status" role="status"></p></div>
                 <input type="file" id="sysrpg-backup-import" accept=".json,application/json" style="display:none" onchange="sysrpgImportBackup(event)">
                 <div style="font-size:10px; color:#94a3b8; line-height:1.5; margin-top:0.5rem;">Save/Load memakai 3 slot lokal. Export JSON ke HP untuk cadangan saat pindah perangkat atau uninstall.</div>
             </div>
@@ -2118,18 +2120,18 @@
     <script src="v7_quality.js"></script>
     <script src="v84_history.js?v=8.4"></script>
     <script src="v87_treasury.js?v=8.7"></script>
-    <script src="app.js?v=9.0"></script>
+    <script src="app.js?v=9.1"></script>
     <script src="v7_lore.js?v=8.2"></script>
     <script src="v7_raid.js?v=9.0"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
     <script src="v7_motivation.js"></script>
     <script src="v7_growth.js?v=8.4"></script>
     <script src="v8_room.js?v=8.8"></script>
-    <script src="v8_ui.js?v=8.9"></script>
+    <script src="v8_ui.js?v=9.1"></script>
 
     <script src="v85_journal.js?v=8.5"></script>
     <script src="v86_treasury.js?v=8.7"></script>
     <script src="v89_kanji.js?v=9.0"></script>
-    <script src="v89_academy.js?v=9.0"></script>
+    <script src="v89_academy.js?v=9.1"></script>
 </body>
 </html>

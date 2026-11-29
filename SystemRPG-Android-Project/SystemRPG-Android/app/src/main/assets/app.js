@@ -1523,6 +1523,7 @@ function saveState() {
                 window.AndroidBridge.saveAutoBackup(serialized);
             }
         } catch (bridgeError) { console.error('Auto-backup Android gagal:', bridgeError); }
+        try { window.v91AutoBackup?.(serialized); } catch(e) { console.warn('External backup:',e); }
         try {
             if (typeof syncHomeScreenWidget === 'function') syncHomeScreenWidget();
             else if (typeof syncAndroidHomeWidget === 'function') syncAndroidHomeWidget();
@@ -5721,6 +5722,11 @@ function cancelNativeSystemReminders() {
     } catch (e) {}
 }
 
+function v91StreakDays(start, length=7) {
+    const actual=formatDateKey(new Date()), active=getCurrentGameDateKey();
+    const map={completed:'1',protected:'2',broken:'3',no_quests:'4'};
+    return Array.from({length},(_,i)=>{const d=new Date(start);d.setDate(d.getDate()+i);const key=formatDateKey(d);if(key>actual)return '0';const e=gameState.history?.evaluations?.[key];if(e&&!e.estimated&&map[e.streakStatus])return map[e.streakStatus];if(key===actual&&key===active){const q=getPendingDailySummary();return !q.total?'4':q.done/q.total>=getStreakThresholdRatio()?'1':'0';}return '0';}).join('');
+}
 function syncHomeScreenWidget() {
     try {
         if (!window.AndroidBridge || typeof gameState === 'undefined' || !gameState.player) return;
@@ -5732,7 +5738,10 @@ function syncHomeScreenWidget() {
        if (typeof window.AndroidBridge.setAppLanguage === 'function') {
             window.AndroidBridge.setAppLanguage(getReminderLang());
         }
-        if (typeof window.AndroidBridge.updateWidgetData === 'function') {
+        if (typeof window.AndroidBridge.updateWidgetDataWithHistory === 'function') {
+            const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);
+            window.AndroidBridge.updateWidgetDataWithHistory(p.streak||0,rankObj.title||'E-Rank',p.level||1,p.hp??100,p.maxHp??100,dailyPct,v91StreakDays(d));
+        } else if (typeof window.AndroidBridge.updateWidgetData === 'function') {
             window.AndroidBridge.updateWidgetData(
                 p.streak || 0,
                 rankObj.title || 'E-Rank',
@@ -6619,7 +6628,9 @@ let lofiPendingPlay = false;
 let lofiLocalName = "";
 let lofiBeatInterval = null;
 let lofiCountdownInterval = null;
-let lofiRemainingSec = 3600;
+function v91LofiLimit(){try{const n=Number(localStorage.getItem('system_rpg_v91_lofi_limit')??3600);return [0,1800,3600,7200,10800].includes(n)?n:3600;}catch(_){return 3600;}}
+function v91LofiReset(){return v91LofiLimit()||Infinity;}
+let lofiRemainingSec = v91LofiReset();
 let lofiStep = 0;
 let lofiUseLocalFile = false;
 let rpgLofiTrack = 'moonlit';
@@ -6695,6 +6706,7 @@ const ANIME_LOFI_PROGRESSION = [
 ];
 
 function formatLofiTime(sec) {
+    if(sec===Infinity)return "∞";
     const m = Math.floor(sec / 60).toString().padStart(2, '0');
     const s = (sec % 60).toString().padStart(2, '0');
     return `${m}:${s}`;
@@ -6938,14 +6950,14 @@ function startLofiCountdown() {
     clearInterval(lofiCountdownInterval);
     lofiCountdownInterval = setInterval(() => {
         if (!lofiIsPlaying || lofiPendingPlay || (lofiUseLocalFile && document.getElementById('lofi-local-audio-player')?.paused)) return;
-        lofiRemainingSec--;
+        if(Number.isFinite(lofiRemainingSec))lofiRemainingSec--;
         const timerEl = document.getElementById('lofi-timer-display');
         if (timerEl) timerEl.textContent = formatLofiTime(Math.max(0, lofiRemainingSec));
 
         if (lofiRemainingSec <= 0) {
             stopAnimeLofi1Hour();
             if (typeof spawnFloatingReward === 'function') {
-                spawnFloatingReward('🎧 Sesi Anime Lofi 1 Jam Selesai!');
+                spawnFloatingReward('🎧 ' + v6Text('Sesi musik selesai!','Music session complete!','音楽セッション完了！') + '');
             }
         }
     }, 1000);
@@ -6966,7 +6978,7 @@ function stopAnimeLofi1Hour() {
 
     const btn = document.getElementById('lofi-toggle-btn');
     const status = document.getElementById('lofi-status-text');
-    if (btn) btn.textContent = v6Text('▶ Putar Anime Lofi (1 Jam)','▶ Play Anime LoFi (1 hour)','▶ アニメLoFi再生（1時間）');
+    if (btn) btn.textContent = v6Text('▶ Putar Anime Lofi','▶ Play Anime LoFi','▶ アニメLoFi再生');
     if (status) status.textContent = v6Text('Dijeda • Siap dilanjutkan kapan saja','Paused • Ready to resume','一時停止・再開できます');
     syncCompactLofiUi();
 }
@@ -6982,7 +6994,7 @@ function toggleAnimeLofi1Hour() {
         return;
     }
 
-    if (lofiRemainingSec <= 0) lofiRemainingSec = 3600;
+    if (lofiRemainingSec <= 0) lofiRemainingSec = v91LofiReset();
     const timerDisplay=document.getElementById('lofi-timer-display');if(timerDisplay)timerDisplay.textContent=formatLofiTime(lofiRemainingSec);
     if (typeof SoundFX !== 'undefined' && SoundFX.stopAmbient) {
         SoundFX.stopAmbient();
@@ -7043,6 +7055,7 @@ function toggleAnimeLofi1Hour() {
 function loadLocalLofiMp3(e) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
+    if(window.V8?.importPersonalTracks){window.V8.importPersonalTracks([file]);e.target.value='';return;}
     const localAudio = document.getElementById('lofi-local-audio-player');
     if (!localAudio) return;
 
@@ -7055,11 +7068,11 @@ function loadLocalLofiMp3(e) {
     lofiLocalName=file.name;
     const selector = document.getElementById('rpg-lofi-track');
     if (selector) selector.value = 'custom';
-    lofiRemainingSec = 3600;
+    lofiRemainingSec = v91LofiReset();
     localAudio.src = URL.createObjectURL(file);
     toggleAnimeLofi1Hour();
     const status = document.getElementById('lofi-status-text');
-    if (status) status.textContent = v6Text(`Memutar: ${file.name.slice(0,24)} (Loop 1 jam)`,`Playing: ${file.name.slice(0,24)} (1-hour loop)`,`再生中：${file.name.slice(0,24)}（1時間ループ）`);
+    if (status) status.textContent = v6Text(`Memutar: ${file.name.slice(0,24)}`,`Playing: ${file.name.slice(0,24)}`,`再生中：${file.name.slice(0,24)}`);
     syncCompactLofiUi();
 }
 
@@ -7553,7 +7566,7 @@ function finishFingerprintUnlock() {
             '📂 Buka PDF': '📂 Open PDF',
             'ANIME LOFI RADIO (1 JAM)': 'ANIME LOFI RADIO (1 HOUR)',
             'Siap menemani fokus Dungeon • Offline Synth': 'Ready to accompany Dungeon focus • Offline Synth',
-            '▶ Putar Anime Lofi (1 Jam)': '▶ Play Anime Lofi (1 Hour)',
+            '▶ Putar Anime Lofi': '▶ Play Anime Lofi (1 Hour)',
             '⏸ Jeda Anime Lofi': '⏸ Pause Anime Lofi',
             '🎵 MP3 HP': '🎵 Phone MP3',
             'ANCIENT GRIMOIRE // PDF READER': 'ANCIENT GRIMOIRE // PDF READER',
@@ -7776,7 +7789,7 @@ function finishFingerprintUnlock() {
             '📂 Buka PDF': '📂 PDFを開く',
             'ANIME LOFI RADIO (1 JAM)': 'アニメ Lo-Fi ラジオ (1時間)',
             'Siap menemani fokus Dungeon • Offline Synth': 'ダンジョン集中をサポート • オフライン音源',
-            '▶ Putar Anime Lofi (1 Jam)': '▶ アニメLo-Fi再生 (1時間)',
+            '▶ Putar Anime Lofi': '▶ アニメLo-Fi再生 (1時間)',
             '⏸ Jeda Anime Lofi': '⏸ アニメLo-Fi一時停止',
             '🎵 MP3 HP': '🎵 端末MP3',
             'ANCIENT GRIMOIRE // PDF READER': '古代の魔導書 // PDFリーダー',
@@ -9913,6 +9926,20 @@ window.addEventListener('DOMContentLoaded', () => {
    for(let i=1;i<=3;i++){const s=slot(i);const button=action(b,`SLOT ${i} · ${desc(s)}`,()=>{if(s&&!s.invalid)restore(s.obj);});if(!s||s.invalid){button.disabled=true;button.style.opacity='.45';}}
    action(b,'📁 IMPORT FILE JSON DARI HP',()=>{document.getElementById('sysrpg-backup-import')?.click();});
  });};
+ window.v91AutoBackup=function(raw,force=false){
+   const bridge=window.AndroidBridge;if(!bridge?.autoBackupEnabled?.()||!raw||!V84History.validRaw(raw))return;
+   const state=JSON.parse(raw);if(!valid(state))return;delete state.v88Dungeon;
+   const storage={[MAIN]:JSON.stringify(state)};EXTRA.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)storage[k]=v;});
+   const stable=JSON.stringify(storage);if(!force&&stable===window.v91LastBackup)return;
+   if(bridge.queueExternalBackup(JSON.stringify({format:FORMAT,version:1,createdAt:new Date().toISOString(),storage}),force))window.v91LastBackup=stable;
+ };
+ window.v91ChooseBackup=function(){if(!confirm(v6Text('Folder cadangan menyimpan Journal dan Treasury tanpa enkripsi. Pilih folder privat milikmu. Lanjut?','Backups include unencrypted Journal and Treasury. Choose a private folder. Continue?','バックアップには暗号化されていない日記・家計が含まれます。個人用フォルダを選びますか？')))return;window.AndroidBridge?.chooseExternalBackup?.();};
+ window.v91DisableBackup=function(){window.AndroidBridge?.disableExternalBackup?.();window.v91RefreshControls();};
+ window.v91RefreshControls=function(){const b=document.getElementById('v91-backup-box'),bridge=window.AndroidBridge;if(b){b.hidden=!bridge?.chooseExternalBackup;if(!b.hidden){document.getElementById('v91-backup-enable').textContent=v6Text('Pilih folder backup otomatis','Choose automatic backup folder','自動バックアップ先を選択');document.getElementById('v91-backup-disable').textContent=v6Text('Nonaktifkan','Disable','無効にする');document.getElementById('v91-backup-status').textContent=bridge.externalBackupStatus?.()||v6Text('Belum aktif','Not enabled','未設定');}}
+ const label=document.getElementById('v91-timer-label');if(label)label.textContent=v6Text('Timer musik','Music timer','音楽タイマー');const sel=document.getElementById('v91-timer');if(sel)sel.value=String(v91LofiLimit());};
+ window.v91BackupSelected=function(){window.v91LastBackup=null;try{window.v91AutoBackup(V84History.read(MAIN),true);}catch(_){}window.v91RefreshControls();};
+ function v91BackupTick(){try{window.v91RefreshControls();if(window.AndroidBridge?.autoBackupEnabled?.()){const status=window.AndroidBridge.externalBackupStatus?.()||'';if(status.includes('ERROR'))window.v91LastBackup=null;window.v91AutoBackup(V84History.read(MAIN));}}catch(_){}}
+ setTimeout(v91BackupTick,1000);setInterval(v91BackupTick,30000);window.addEventListener('system-language-changed',window.v91RefreshControls);document.addEventListener('visibilitychange',()=>{if(!document.hidden)v91BackupTick();});
  window.sysrpgExportBackup=function(){
    try{const obj=readBackup(),filename='SYSTEM_RPG_Backup_'+new Date().toISOString().slice(0,10)+'.json',json=JSON.stringify(obj);
      if(window.AndroidBridge?.exportV84Backup){if(window.AndroidBridge.exportV84Backup(json,filename,v6UiLang())!==true)throw Error(v6Text('Ekspor tidak dapat dimulai.','Export could not start.','エクスポートを開始できません。'));notice(v6Text('EXPORT DIMULAI','EXPORT STARTED','エクスポート開始'),v6Text('Pilih lokasi penyimpanan JSON. Hasil akan dikonfirmasi oleh Android.','Choose where to save the JSON. Android will confirm the result.','JSONの保存先を選択してください。結果はAndroidで通知されます。'));return;}
@@ -9935,7 +9962,7 @@ window.addEventListener('DOMContentLoaded', () => {
         const el=e.target.closest?.('button,summary');
         if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')return;
         // Academy feedback owns answer/rating audio, avoiding a fallback click over the chime.
-        if(el.closest('#v89-academy-panel')&&['answer','match-meaning','kanji-good','kanji-bad'].includes(el.dataset.act))return;
+        if(el.closest('#v89-academy-panel')&&['answer','match-meaning','kanji-good','kanji-bad','kanji-hard','kanji-easy','learn-answer'].includes(el.dataset.act))return;
         if(!el.closest('#tab-status,#tab-dungeon,#tab-shop,#tab-treasury,.v8-overlay,#v7-cosmetic-preview-overlay,#v7-story-overlay,#v7-claim-overlay,#sysrpg-save-overlay,#v7-motivation-overlay,#v7-quest-manager,#v7-quest-manager-panel,.v7-quest-dialog,.v86-btn,.v86-tx'))return;
         const before=clicks;
         setTimeout(()=>{if(clicks===before)SoundFX.playClick();},0);
