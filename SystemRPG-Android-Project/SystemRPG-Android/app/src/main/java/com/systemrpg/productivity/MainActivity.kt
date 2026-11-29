@@ -19,6 +19,9 @@ import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.speech.tts.TextToSpeech
+import android.speech.tts.Voice
+import android.speech.tts.UtteranceProgressListener
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
@@ -48,6 +51,37 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var webView: WebView
     private val CHANNEL_ID = "system_rpg_channel"
+
+    private var academyTts: TextToSpeech? = null
+    @Volatile private var academyVoices: Map<String, Voice> = emptyMap()
+    private fun academyVoiceEvent(error: Boolean = false) {
+        runOnUiThread {
+            if (!isDestroyed && ::webView.isInitialized) {
+                webView.evaluateJavascript(if (error) "window.dispatchEvent(new Event('v89-voice-error'))" else "window.dispatchEvent(new Event('v89-voices-changed'))", null)
+            }
+        }
+    }
+    private fun initAcademyTts() {
+        academyTts = TextToSpeech(this) { status ->
+            fingerprintHapticHandler.post {
+                if (isDestroyed || status != TextToSpeech.SUCCESS) return@post
+                val engine = academyTts ?: return@post
+                try {
+                    val local = engine.voices.orEmpty().filter { !it.isNetworkConnectionRequired && !it.features.orEmpty().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) }
+                    academyVoices = listOf("en", "ja").mapNotNull { code ->
+                        local.filter { it.locale.language == code }.maxByOrNull { it.quality }?.let { code to it }
+                    }.toMap()
+                    engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                        override fun onStart(utteranceId: String?) {}
+                        override fun onDone(utteranceId: String?) {}
+                        @Deprecated("Deprecated in Java")
+                        override fun onError(utteranceId: String?) { academyVoiceEvent(true) }
+                    })
+                } catch (_: Exception) { academyVoices = emptyMap() }
+                academyVoiceEvent()
+            }
+        }
+    }
 
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private val fingerprintHapticHandler = Handler(Looper.getMainLooper())
@@ -172,6 +206,25 @@ class MainActivity : ComponentActivity() {
     }
 
     inner class AndroidBridge {
+        @JavascriptInterface
+        fun academyVoiceAvailable(language: String): Boolean = academyVoices.containsKey(language)
+
+        @JavascriptInterface
+        fun academySpeak(text: String, language: String): Boolean {
+            val voice = academyVoices[language] ?: return false
+            if (text.isBlank() || text.length > 300) return false
+            runOnUiThread {
+                val engine = academyTts
+                if (engine == null || engine.setVoice(voice) != TextToSpeech.SUCCESS) { academyVoiceEvent(true); return@runOnUiThread }
+                engine.setSpeechRate(0.85f)
+                if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "academy-${System.nanoTime()}") != TextToSpeech.SUCCESS) academyVoiceEvent(true)
+            }
+            return true
+        }
+
+        @JavascriptInterface
+        fun academyStopSpeech() { runOnUiThread { academyTts?.stop() } }
+
         @JavascriptInterface
         fun exportV86Csv(csv: String, filename: String, lang: String): Boolean {
             if (csv.isBlank()) return false
@@ -579,11 +632,16 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onPause() {
+        academyTts?.stop()
         stopFingerprintScanHaptic()
         super.onPause()
     }
 
     override fun onDestroy() {
+        academyVoices = emptyMap()
+        academyTts?.stop()
+        academyTts?.shutdown()
+        academyTts = null
         stopFingerprintScanHaptic()
         super.onDestroy()
     }
@@ -629,6 +687,7 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.parseColor("#070B14"))
         )
         super.onCreate(savedInstanceState)
+        try { initAcademyTts() } catch (_: Exception) { academyVoices = emptyMap() }
 
         createHighPriorityNotificationChannel()
         askNotificationPermissionIfNeeded()
