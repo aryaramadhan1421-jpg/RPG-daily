@@ -37,30 +37,93 @@
     // Milestone frames cannot be purchased: earned from Hunter Rank alone.
     // E/D = Awakened, C/B = Arcane, A = Royal, S/National = Sovereign.
     const RANK_FRAMES = Object.freeze([
-        {id:'frame_rank_awakened',kind:'frames',name:'Awakened Frame',css:'#e2e8f0',source:'rank',minRankIndex:0,rankLabel:'E',sigil:'✧'},
-        {id:'frame_rank_d',kind:'frames',name:'Azure Awakened Frame',css:'#60a5fa',source:'rank',minRankIndex:1,rankLabel:'D',sigil:'◇'},
-        {id:'frame_rank_arcane',kind:'frames',name:'Arcane Frame',css:'#34d399',source:'rank',minRankIndex:2,rankLabel:'C',sigil:'✦'},
-        {id:'frame_rank_b',kind:'frames',name:'Strategist Frame',css:'#22d3ee',source:'rank',minRankIndex:3,rankLabel:'B',sigil:'✥'},
-        {id:'frame_rank_royal',kind:'frames',name:'Royal Hunter Frame',css:'#c084fc',source:'rank',minRankIndex:4,rankLabel:'A',sigil:'◆'},
-        {id:'frame_rank_sovereign',kind:'frames',name:'Sovereign Frame',css:'#fbbf24',source:'rank',minRankIndex:5,rankLabel:'S',sigil:'♛'},
-        {id:'frame_rank_national',kind:'frames',name:'National Monarch Frame',css:'#fb7185',source:'rank',minRankIndex:6,rankLabel:'National',sigil:'✺'}
-    ]);
+    {
+        "id": "frame_rank_awakened",
+        "kind": "frames",
+        "name": "Novice Frame",
+        "css": "#94a3b8",
+        "source": "rank",
+        "minRankIndex": 0,
+        "rankLabel": "E",
+        "sigil": "✧"
+    },
+    {
+        "id": "frame_rank_d",
+        "kind": "frames",
+        "name": "Awakened Frame",
+        "css": "#60a5fa",
+        "source": "rank",
+        "minRankIndex": 1,
+        "rankLabel": "D",
+        "sigil": "◇"
+    },
+    {
+        "id": "frame_rank_arcane",
+        "kind": "frames",
+        "name": "Vanguard Frame",
+        "css": "#34d399",
+        "source": "rank",
+        "minRankIndex": 2,
+        "rankLabel": "C",
+        "sigil": "✦"
+    },
+    {
+        "id": "frame_rank_b",
+        "kind": "frames",
+        "name": "Strategist Frame",
+        "css": "#22d3ee",
+        "source": "rank",
+        "minRankIndex": 3,
+        "rankLabel": "B",
+        "sigil": "⟡"
+    },
+    {
+        "id": "frame_rank_royal",
+        "kind": "frames",
+        "name": "Royal Hunter Frame",
+        "css": "#c084fc",
+        "source": "rank",
+        "minRankIndex": 4,
+        "rankLabel": "A",
+        "sigil": "◆"
+    },
+    {
+        "id": "frame_rank_sovereign",
+        "kind": "frames",
+        "name": "Sovereign Frame",
+        "css": "#fbbf24",
+        "source": "rank",
+        "minRankIndex": 5,
+        "rankLabel": "S",
+        "sigil": "♛"
+    },
+    {
+        "id": "frame_rank_national",
+        "kind": "frames",
+        "name": "Shadow Monarch Frame",
+        "css": "#fb7185",
+        "source": "rank",
+        "minRankIndex": 6,
+        "rankLabel": "National",
+        "sigil": "♜"
+    }
+]);
     const EXCHANGE = Object.freeze([
         {id:'frame_moon',kind:'frames',name:'Moonlit Frame',cost:18,css:'#22d3ee'},
         {id:'frame_eclipse',kind:'frames',name:'Eclipse Frame',cost:35,css:'#c084fc'},
         {id:'aura_shadow',kind:'auras',name:'Shadow Aura',cost:20,css:'#22d3ee'},
         {id:'aura_crimson',kind:'auras',name:'Crimson Aura',cost:30,css:'#fb7185'},
-        {id:'aura_eclipse',kind:'auras',name:'Eclipse Aura',cost:0,css:'#c084fc',challengeOnly:true}
-        ,{"id": "v871_raid_0", "kind": "frames", "name": "Verdant Raid Frame", "cost": 22, "css": "#34d399", "sigil": "✧"},
-        {"id": "v871_raid_1", "kind": "frames", "name": "Obsidian Raid Frame", "cost": 28, "css": "#a78bfa", "sigil": "✦"},
-        {"id": "v871_raid_2", "kind": "frames", "name": "Sakura Raid Frame", "cost": 42, "css": "#f9a8d4", "sigil": "❀"},
-        {"id": "v871_raid_3", "kind": "frames", "name": "Glacial Raid Frame", "cost": 50, "css": "#7dd3fc", "sigil": "❄"},
-        {"id": "v871_raid_4", "kind": "frames", "name": "Astral Raid Frame", "cost": 65, "css": "#fbbf24", "sigil": "♛"},
-        {"id": "v871_raid_5", "kind": "auras", "name": "Crimson Raid Aura", "cost": 25, "css": "#fb7185"},
-        {"id": "v871_raid_6", "kind": "auras", "name": "Phantom Raid Aura", "cost": 32, "css": "#94a3b8"},
-        {"id": "v871_raid_7", "kind": "auras", "name": "Jade Raid Aura", "cost": 45, "css": "#2dd4bf"},
-        {"id": "v871_raid_8", "kind": "auras", "name": "Verdant Raid Aura", "cost": 55, "css": "#34d399"},
-        {"id": "v871_raid_9", "kind": "auras", "name": "Obsidian Raid Aura", "cost": 70, "css": "#a78bfa"}
+        {id:'aura_eclipse',kind:'auras',name:'Eclipse Aura',cost:0,css:'#c084fc',challengeOnly:true},
+        {"id":"v871_raid_frames_0","kind":"frames","name":"Jade Sentinel","cost":22,"css":"#34d399","sigil":"◇"},
+        {"id":"v871_raid_frames_1","kind":"frames","name":"Starlit Frame","cost":28,"css":"#93c5fd","sigil":"✦"},
+        {"id":"v871_raid_frames_2","kind":"frames","name":"Frozen Citadel","cost":42,"css":"#67e8f9","sigil":"❄"},
+        {"id":"v871_raid_frames_3","kind":"frames","name":"Abyssal Seal","cost":50,"css":"#a78bfa","sigil":"◆"},
+        {"id":"v871_raid_frames_4","kind":"frames","name":"Phoenix Crest","cost":60,"css":"#fb923c","sigil":"☀"},
+        {"id":"v871_raid_auras_0","kind":"auras","name":"Jade Tempest","cost":24,"css":"#34d399","sigil":"◇"},
+        {"id":"v871_raid_auras_1","kind":"auras","name":"Starlight Aura","cost":32,"css":"#93c5fd","sigil":"✦"},
+        {"id":"v871_raid_auras_2","kind":"auras","name":"Frost Warden","cost":40,"css":"#67e8f9","sigil":"❄"},
+        {"id":"v871_raid_auras_3","kind":"auras","name":"Abyssal Vortex","cost":55,"css":"#a78bfa","sigil":"◆"},
+        {"id":"v871_raid_auras_4","kind":"auras","name":"Phoenix Ascendant","cost":65,"css":"#fb923c","sigil":"☀"}
     ]);
     // Permanent Gold cosmetics; independent of 24-hour relics and Raid Crystal rewards.
     const GOLD_COLLECTION=Object.freeze([
@@ -73,37 +136,37 @@
         {id:'aura_gold_ember',kind:'auras',name:'Solar Ember Aura',cost:7500,css:'#fb923c'},
         {id:'aura_gold_aurora',kind:'auras',name:'Aurora Veil',cost:16000,css:'#34d399'},
         {id:'fp_gold_rune',kind:'fingerprints',name:'Rune Scanner',cost:2500,css:'#a78bfa',sigil:'✧'},
-        {id:'fp_gold_royal',kind:'fingerprints',name:'Royal Scanner',cost:20000,css:'#fbbf24',sigil:'♛'}
-        ,{"id": "v871_gold_weapons_0", "kind": "weapons", "name": "Verdant Blade", "cost": 4500, "css": "#34d399", "shape": "M50 53 56 36 68 25 83 3 91 16 76 36 61 59Z"},
-        {"id": "v871_gold_weapons_1", "kind": "weapons", "name": "Obsidian Blade", "cost": 18000, "css": "#a78bfa", "shape": "M50 53 57 37 69 24 84 4 90 17 77 37 61 59Z"},
-        {"id": "v871_gold_weapons_2", "kind": "weapons", "name": "Sakura Blade", "cost": 5500, "css": "#f9a8d4", "shape": "M50 53 58 38 70 23 85 5 89 18 78 38 61 59Z"},
-        {"id": "v871_gold_weapons_3", "kind": "weapons", "name": "Glacial Blade", "cost": 8000, "css": "#7dd3fc", "shape": "M50 53 59 39 68 25 86 6 91 19 79 39 61 59Z"},
-        {"id": "v871_gold_weapons_4", "kind": "weapons", "name": "Astral Blade", "cost": 24000, "css": "#fbbf24", "shape": "M50 53 56 40 69 24 87 3 90 20 76 40 61 59Z"},
-        {"id": "v871_gold_weapons_5", "kind": "weapons", "name": "Crimson Blade", "cost": 12500, "css": "#fb7185", "shape": "M50 53 57 41 70 23 83 4 89 21 77 36 61 59Z"},
-        {"id": "v871_gold_weapons_6", "kind": "weapons", "name": "Phantom Blade", "cost": 28000, "css": "#94a3b8", "shape": "M50 53 58 42 68 25 84 5 91 22 78 37 61 59Z"},
-        {"id": "v871_gold_weapons_7", "kind": "weapons", "name": "Jade Blade", "cost": 10000, "css": "#2dd4bf", "shape": "M50 53 59 43 69 24 85 6 90 16 79 38 61 59Z"},
-        {"id": "v871_gold_frames_0", "kind": "frames", "name": "Verdant Frame", "cost": 5500, "css": "#34d399", "sigil": "✧"},
-        {"id": "v871_gold_frames_1", "kind": "frames", "name": "Obsidian Frame", "cost": 18000, "css": "#a78bfa", "sigil": "✦"},
-        {"id": "v871_gold_frames_2", "kind": "frames", "name": "Sakura Frame", "cost": 5500, "css": "#f9a8d4", "sigil": "❀"},
-        {"id": "v871_gold_frames_3", "kind": "frames", "name": "Glacial Frame", "cost": 7500, "css": "#7dd3fc", "sigil": "❄"},
-        {"id": "v871_gold_frames_4", "kind": "frames", "name": "Astral Frame", "cost": 28000, "css": "#fbbf24", "sigil": "♛"},
-        {"id": "v871_gold_frames_5", "kind": "frames", "name": "Crimson Frame", "cost": 14000, "css": "#fb7185", "sigil": "◆"},
-        {"id": "v871_gold_frames_6", "kind": "frames", "name": "Phantom Frame", "cost": 24000, "css": "#94a3b8", "sigil": "✥"},
-        {"id": "v871_gold_frames_7", "kind": "frames", "name": "Jade Frame", "cost": 9000, "css": "#2dd4bf", "sigil": "◇"},
-        {"id": "v871_gold_auras_0", "kind": "auras", "name": "Verdant Aura", "cost": 6000, "css": "#34d399"},
-        {"id": "v871_gold_auras_1", "kind": "auras", "name": "Obsidian Aura", "cost": 25000, "css": "#a78bfa"},
-        {"id": "v871_gold_auras_2", "kind": "auras", "name": "Sakura Aura", "cost": 6500, "css": "#f9a8d4"},
-        {"id": "v871_gold_auras_3", "kind": "auras", "name": "Glacial Aura", "cost": 10000, "css": "#7dd3fc"},
-        {"id": "v871_gold_auras_4", "kind": "auras", "name": "Astral Aura", "cost": 32000, "css": "#fbbf24"},
-        {"id": "v871_gold_auras_5", "kind": "auras", "name": "Crimson Aura", "cost": 15000, "css": "#fb7185"},
-        {"id": "v871_gold_auras_6", "kind": "auras", "name": "Phantom Aura", "cost": 28000, "css": "#94a3b8"},
-        {"id": "v871_gold_auras_7", "kind": "auras", "name": "Jade Aura", "cost": 11000, "css": "#2dd4bf"},
-        {"id": "v871_gold_fingerprints_0", "kind": "fingerprints", "name": "Verdant Scanner", "cost": 4000, "css": "#34d399", "sigil": "✧"},
-        {"id": "v871_gold_fingerprints_1", "kind": "fingerprints", "name": "Obsidian Scanner", "cost": 14000, "css": "#a78bfa", "sigil": "✦"},
-        {"id": "v871_gold_fingerprints_2", "kind": "fingerprints", "name": "Sakura Scanner", "cost": 5000, "css": "#f9a8d4", "sigil": "❀"},
-        {"id": "v871_gold_fingerprints_3", "kind": "fingerprints", "name": "Glacial Scanner", "cost": 8500, "css": "#7dd3fc", "sigil": "❄"},
-        {"id": "v871_gold_fingerprints_4", "kind": "fingerprints", "name": "Astral Scanner", "cost": 30000, "css": "#fbbf24", "sigil": "♛"},
-        {"id": "v871_gold_fingerprints_5", "kind": "fingerprints", "name": "Crimson Scanner", "cost": 17000, "css": "#fb7185", "sigil": "◆"}
+        {id:'fp_gold_royal',kind:'fingerprints',name:'Royal Scanner',cost:20000,css:'#fbbf24',sigil:'♛'},
+        {"id":"v871_gold_weapons_0","kind":"weapons","name":"Verdant Edge","cost":4500,"css":"#34d399","shape":"M50 53 57 38 63 40 86 3 92 8 75 44 61 59Z"},
+        {"id":"v871_gold_weapons_1","kind":"weapons","name":"Sakura Katana","cost":5500,"css":"#f9a8d4","shape":"M49 54 59 37 74 31 79 15 94 1 90 31 71 50 62 60Z"},
+        {"id":"v871_gold_weapons_2","kind":"weapons","name":"Glacial Saber","cost":9000,"css":"#7dd3fc","shape":"M51 53 55 34 74 21 86 0 93 8 90 34 70 48 61 59Z"},
+        {"id":"v871_gold_weapons_3","kind":"weapons","name":"Obsidian Blade","cost":18000,"css":"#a78bfa","shape":"M50 53 62 32 68 35 71 19 89 3 96 14 84 37 75 40 62 59Z"},
+        {"id":"v871_gold_weapons_4","kind":"weapons","name":"Ember Cleaver","cost":6500,"css":"#fb923c","shape":"M49 53 57 36 69 34 80 10 90 1 93 22 86 34 70 49 62 60Z"},
+        {"id":"v871_gold_weapons_5","kind":"weapons","name":"Steel Sentinel","cost":2800,"css":"#94a3b8","shape":"M50 53 59 37 65 40 68 24 84 18 91 0 94 24 80 41 61 59Z"},
+        {"id":"v871_gold_weapons_6","kind":"weapons","name":"Sunfire Greatsword","cost":24000,"css":"#fbbf24","shape":"M50 54 58 35 65 38 80 6 89 0 92 14 85 38 71 49 61 60Z"},
+        {"id":"v871_gold_weapons_7","kind":"weapons","name":"Bloodmoon Fang","cost":30000,"css":"#fb7185","shape":"M49 53 55 36 63 40 69 23 79 22 92 1 96 15 84 32 77 43 62 59Z"},
+        {"id":"v871_gold_frames_0","kind":"frames","name":"Verdant Frame","cost":4000,"css":"#34d399","sigil":"✦"},
+        {"id":"v871_gold_frames_1","kind":"frames","name":"Sakura Frame","cost":5500,"css":"#f9a8d4","sigil":"◇"},
+        {"id":"v871_gold_frames_2","kind":"frames","name":"Glacial Frame","cost":8000,"css":"#7dd3fc","sigil":"❄"},
+        {"id":"v871_gold_frames_3","kind":"frames","name":"Void Frame","cost":18000,"css":"#a78bfa","sigil":"◆"},
+        {"id":"v871_gold_frames_4","kind":"frames","name":"Ember Frame","cost":6500,"css":"#fb923c","sigil":"☀"},
+        {"id":"v871_gold_frames_5","kind":"frames","name":"Silver Crest","cost":3000,"css":"#94a3b8","sigil":"✧"},
+        {"id":"v871_gold_frames_6","kind":"frames","name":"Astral Crown","cost":28000,"css":"#fbbf24","sigil":"♛"},
+        {"id":"v871_gold_frames_7","kind":"frames","name":"Bloodmoon Frame","cost":22000,"css":"#fb7185","sigil":"☾"},
+        {"id":"v871_gold_auras_0","kind":"auras","name":"Forest Veil","cost":5000,"css":"#34d399","sigil":"✦"},
+        {"id":"v871_gold_auras_1","kind":"auras","name":"Sakura Mist","cost":7500,"css":"#f9a8d4","sigil":"◇"},
+        {"id":"v871_gold_auras_2","kind":"auras","name":"Glacial Halo","cost":6000,"css":"#7dd3fc","sigil":"❄"},
+        {"id":"v871_gold_auras_3","kind":"auras","name":"Void Emperor","cost":25000,"css":"#a78bfa","sigil":"◆"},
+        {"id":"v871_gold_auras_4","kind":"auras","name":"Ember Storm","cost":12000,"css":"#fb923c","sigil":"☀"},
+        {"id":"v871_gold_auras_5","kind":"auras","name":"Silver Mist","cost":3500,"css":"#94a3b8","sigil":"✧"},
+        {"id":"v871_gold_auras_6","kind":"auras","name":"Solar Crown","cost":28000,"css":"#fbbf24","sigil":"♛"},
+        {"id":"v871_gold_auras_7","kind":"auras","name":"Bloodmoon Aura","cost":20000,"css":"#fb7185","sigil":"☾"},
+        {"id":"v871_gold_fingerprints_0","kind":"fingerprints","name":"Verdant Scanner","cost":3500,"css":"#34d399","sigil":"✦"},
+        {"id":"v871_gold_fingerprints_1","kind":"fingerprints","name":"Sakura Scanner","cost":5500,"css":"#f9a8d4","sigil":"◇"},
+        {"id":"v871_gold_fingerprints_2","kind":"fingerprints","name":"Neural Scanner","cost":4000,"css":"#7dd3fc","sigil":"❄"},
+        {"id":"v871_gold_fingerprints_3","kind":"fingerprints","name":"Void Scanner","cost":16000,"css":"#a78bfa","sigil":"◆"},
+        {"id":"v871_gold_fingerprints_4","kind":"fingerprints","name":"Ember Scanner","cost":7000,"css":"#fb923c","sigil":"☀"},
+        {"id":"v871_gold_fingerprints_5","kind":"fingerprints","name":"Phantom Scanner","cost":14000,"css":"#fb7185","sigil":"✧"}
     ]);
     const COSMETIC_ITEMS=Object.freeze([...RANK_FRAMES,...EXCHANGE,...GOLD_COLLECTION]);
     const SLOT_BY_KIND={frames:'frame',auras:'aura',weapons:'weapon',fingerprints:'fingerprint'};
@@ -134,7 +197,7 @@
     // Idempotent migration and on-rank-up grant. Never sell or revoke rank frames.
     // Commit the owned items and the equipped frame in one save transaction.
     function syncRankFrames() {
-        const v=state(),eligible=RANK_FRAMES.filter(item=>rankIndex()>=item.minRankIndex);
+        const v=state(),highest=Math.max(rankIndex(),Math.min(6,Number(gameState.progressionBalance?.highestHealedRank)||0),...RANK_FRAMES.filter(item=>v.cosmetics.owned.frames.includes(item.id)).map(item=>item.minRankIndex)),eligible=RANK_FRAMES.filter(item=>highest>=item.minRankIndex);
         const previous=v.cosmetics.owned.frames;
         const newItems=eligible.filter(item=>!previous.includes(item.id));
         if(!newItems.length)return false;
@@ -587,7 +650,7 @@ function paintVictory(w,p) {
         const v=state(),item=EXCHANGE.find(x=>x.id===itemId);
         if(!item||item.challengeOnly||v.cosmetics.owned[item.kind].includes(itemId)||v.raidCrystals<item.cost) return false;
         v.raidCrystals-=item.cost;v.cosmetics.owned[item.kind].push(itemId);
-        if(saveState()===false){v.raidCrystals+=item.cost;v.cosmetics.owned[item.kind]=v.cosmetics.owned[item.kind].filter(id=>id!==itemId);return false;}
+        if(saveState()!==true){v.raidCrystals+=item.cost;v.cosmetics.owned[item.kind]=v.cosmetics.owned[item.kind].filter(id=>id!==itemId);return false;}
         render();return true;
     }
     function requestGoldPurchase(id){
@@ -712,7 +775,7 @@ function renderAppearance() {
                 ${esc(t('Tanpa efek','None','なし'))} <small>${!current?'✓':''}</small></button>
               ${controls}
             </div>
-            ${!owned.length?`<p class="v7-appearance-hint">${esc(({frames:t('Bingkai Rank terbuka saat naik Rank.','Rank frames unlock as you rank up.','ランクアップでフレームを解放。'),auras:t('Aura tersedia di Shop atau Challenge.','Auras are available in Shop or Challenge.','オーラはショップやチャレンジで入手。'),weapons:t('Skin pedang tersedia di Shop.','Sword skins are available in Shop.','剣のスキンはショップで入手。'),fingerprints:t('Skin pemindai tersedia di Shop.','Scanner skins are available in Shop.','指紋スキンはショップで入手。')})[kind])}</p>`:''}
+            ${!owned.length?`<p class="v7-appearance-hint">${esc(({frames:t('Bingkai Rank terbuka saat naik Rank. Bingkai alternatif tersedia di Shop.','Rank frames unlock as you rank up. Alternative frames are in the Shop.','ランクアップでフレーム解放。別のフレームはショップで入手できます。'),auras:t('Aura tersedia di Shop dan hadiah Challenge.','Auras are available in the Shop and Challenge rewards.','オーラはショップやチャレンジ報酬で入手できます。'),weapons:t('Skin pedang tersedia di Hunter Shop.','Weapon skins are available in the Hunter Shop.','武器スキンはハンターショップで入手できます。'),fingerprints:t('Skin pemindai Awakening tersedia di Hunter Shop.','Awakening scanner skins are available in the Hunter Shop.','覚醒スキャナースキンはハンターショップで入手できます。')})[kind])}</p>`:''}
         </div>`;
     }).join('');
     const next=RANK_FRAMES.find(item=>!v.cosmetics.owned.frames.includes(item.id));
