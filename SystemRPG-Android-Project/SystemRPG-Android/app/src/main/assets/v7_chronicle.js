@@ -183,6 +183,7 @@
         const head=document.getElementById('v7cj-week');
         if(head)head.textContent=`${dateLabel(wk)} – ${dateLabel(addDays(wk,6))} · ${offset===0?txt('current'):txt('closed')}`;
         const body=document.getElementById('v7cj-body');if(!body)return;
+        const insightOpen=body.querySelector('#v90-week-analysis')?.open||false;
         const growthOpen=body.querySelector('#v7-growth-chronicle')?.open||false;
         const growthScroll=body.querySelector('#v7-growth-chronicle ul')?.scrollTop||0;
         if(tab==='insights') {
@@ -232,7 +233,9 @@
         } else {
             body.innerHTML=`<div class="v7cj-empty"><strong>📖 ${safeText(txt('notReady'))}</strong><p>${safeText(offset===0?txt('noStoryCurrent'):txt('missingStory'))}</p></div>`;
         }
-        if(tab==='insights' && window.V8)window.V8.appendAnalysis(body,wk);
+        if(offset===0){const streak=document.createElement('div');streak.className='v90-streak-summary';streak.textContent='🔥 '+tSafe('Streak aktif','Active streak','現在の連続記録')+': '+Math.max(0,Number(gameState.player.streak)||0)+' '+tSafe('hari','days','日');body.prepend(streak);}
+        if(tab==='insights'){const line=document.createElement('p');line.className='v7cj-note';line.textContent=tSafe('Evaluasi minggu yang dipilih: target tercapai '+summary.metDays+' hari · terlindungi '+summary.protectedDays+' hari. Berbeda dari streak aktif.','Selected week: target met '+summary.metDays+' days · protected '+summary.protectedDays+' days. Separate from active streak.','選択週：目標達成 '+summary.metDays+'日・保護 '+summary.protectedDays+'日。現在の連続記録とは別です。');body.append(line);if(window.V8){const fold=document.createElement('details');fold.id='v90-week-analysis';fold.className='v874-fold';fold.open=insightOpen;const title=document.createElement('summary');title.textContent='🧠 '+tSafe('Analisis Quest Mingguan','Weekly Quest Analysis','週間クエスト分析');fold.append(title);window.V8.appendAnalysis(fold,wk);body.append(fold);}}
+
         if (tab==='chronicle' && window.V7Growth) {window.V7Growth.appendChronicle(body,wk);const g=body.querySelector('#v7-growth-chronicle');if(g){g.open=growthOpen;const list=g.querySelector('ul');if(list)list.scrollTop=growthScroll;}}
     }
     function initialize() {

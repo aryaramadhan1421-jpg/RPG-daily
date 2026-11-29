@@ -755,6 +755,7 @@ function renderAppearance() {
           </div>
         </div>`;
     const extraPreview=['weapon','fingerprint'].map(slot=>{const item=getCosmetic(v.cosmetics.equipped[slot]);return `<div class="v72-equipped-preview">${cosmeticArt(item|| (slot==='weapon'?{kind:'weapons',css:'#67e8f9',shape:'M61 57 89 6 84 1 50 52Z'}:{kind:'fingerprints',css:'#22d3ee'}))}<small>${esc(item?.name||(slot==='weapon'?t('Shadow Sword bawaan','Default Shadow Sword','標準シャドウソード'):t('Fingerprint bawaan','Default Fingerprint','標準指紋')))}</small></div>`;}).join('');
+    const openSlots=new Set([...root.querySelectorAll("details[data-v90-slot][open]")].map(d=>d.dataset.v90Slot));
     const slots=choices.map(([kind,slot,title])=>{
         const current=v.cosmetics.equipped[slot];
         const owned=COSMETIC_ITEMS.filter(item=>item.kind===kind&&v.cosmetics.owned[kind].includes(item.id));
@@ -766,9 +767,9 @@ function renderAppearance() {
                 ${item.source==='rank'?`<span class="v7-appearance-earned">${esc(item.rankLabel)}</span>`:''} <small>${active?'✓':''}</small>
             </button>`;
         }).join('');
-        return `<div class="v7-appearance-slot">
-            <div class="v7-appearance-slot-title"><strong>${{frames:'🖼️',auras:'✨',weapons:'⚔️',fingerprints:'◉'}[kind]} ${esc(title)}</strong>
-              <span>${esc(itemName(current))}</span></div>
+        return `<details class="v7-appearance-slot v874-fold" data-v90-slot="${slot}" ${openSlots.has(slot)?'open':''}>
+            <summary class="v7-appearance-slot-title"><strong>${{frames:'🖼️',auras:'✨',weapons:'⚔️',fingerprints:'◉'}[kind]} ${esc(title)}</strong>
+              <span>${esc(itemName(current))}</span></summary>
             <div class="v7-appearance-choices">
               <button type="button" class="v7-appearance-choice ${!current?'is-active':''}"
                 onclick="V7Raid.unequip('${slot}')" ${!current?'disabled':''} aria-pressed="${!current}">
@@ -776,7 +777,7 @@ function renderAppearance() {
               ${controls}
             </div>
             ${!owned.length?`<p class="v7-appearance-hint">${esc(({frames:t('Bingkai Rank terbuka saat naik Rank. Bingkai alternatif tersedia di Shop.','Rank frames unlock as you rank up. Alternative frames are in the Shop.','ランクアップでフレーム解放。別のフレームはショップで入手できます。'),auras:t('Aura tersedia di Shop dan hadiah Challenge.','Auras are available in the Shop and Challenge rewards.','オーラはショップやチャレンジ報酬で入手できます。'),weapons:t('Skin pedang tersedia di Hunter Shop.','Weapon skins are available in the Hunter Shop.','武器スキンはハンターショップで入手できます。'),fingerprints:t('Skin pemindai Awakening tersedia di Hunter Shop.','Awakening scanner skins are available in the Hunter Shop.','覚醒スキャナースキンはハンターショップで入手できます。')})[kind])}</p>`:''}
-        </div>`;
+        </details>`;
     }).join('');
     const next=RANK_FRAMES.find(item=>!v.cosmetics.owned.frames.includes(item.id));
     const reachedRank=RANK_ORDER[rankIndex()];

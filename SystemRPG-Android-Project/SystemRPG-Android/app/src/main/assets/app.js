@@ -8879,7 +8879,7 @@ const DEFAULT_JP_VOCAB_RAW = [["私", "watashi", "saya / aku"], ["あなた", "a
 const FC_I18N_MAP = {
     id: {
         subtab_focus: 'Focus Raid & Grimoire',
-        subtab_flashcard: 'Flashcard Study (EN / JP)',
+        subtab_flashcard: 'Hunter Academy',
         fc_title: 'FLASHCARD ARENA',
         fc_btn_add: 'Kartu Baru',
         fc_filter_all: 'Semua Kartu',
@@ -8931,7 +8931,7 @@ const FC_I18N_MAP = {
     },
     en: {
         subtab_focus: 'Focus Raid & Grimoire',
-        subtab_flashcard: 'Flashcard Study (EN / JP)',
+        subtab_flashcard: 'Hunter Academy',
         fc_title: 'FLASHCARD ARENA',
         fc_btn_add: 'New Card',
         fc_filter_all: 'All Cards',
@@ -8983,7 +8983,7 @@ const FC_I18N_MAP = {
     },
     ja: {
         subtab_focus: '集中レイド & 魔導書',
-        subtab_flashcard: '単語カード学習 (EN / JP)',
+        subtab_flashcard: 'ハンターアカデミー',
         fc_title: 'フラッシュカードアリーナ',
         fc_btn_add: '新規カード',
         fc_filter_all: 'すべてのカード',
@@ -9934,6 +9934,8 @@ window.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('click',e=>{
         const el=e.target.closest?.('button,summary');
         if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')return;
+        // Academy feedback owns answer/rating audio, avoiding a fallback click over the chime.
+        if(el.closest('#v89-academy-panel')&&['answer','match-meaning','kanji-good','kanji-bad'].includes(el.dataset.act))return;
         if(!el.closest('#tab-status,#tab-dungeon,#tab-shop,#tab-treasury,.v8-overlay,#v7-cosmetic-preview-overlay,#v7-story-overlay,#v7-claim-overlay,#sysrpg-save-overlay,#v7-motivation-overlay,#v7-quest-manager,#v7-quest-manager-panel,.v7-quest-dialog,.v86-btn,.v86-tx'))return;
         const before=clicks;
         setTimeout(()=>{if(clicks===before)SoundFX.playClick();},0);
