@@ -1633,3 +1633,10 @@ body.sysrpg-tutorial-active main::after {
 @media(max-width:360px){.v874-sanctuary-options{grid-template-columns:1fr}.v874-lofi-quick{grid-template-columns:1fr}.v874-lofi-quick label:last-child{grid-column:auto}}
 
 .lofi-transport-btn{font-size:11px;min-height:38px;padding:8px 9px}.v874-lofi-quick select:disabled{opacity:.6}
+
+/* V8.8 compact Quest Board; all three actions remain accessible. */
+#tab-quests .v7-quest-board-header{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+#tab-quests .v7-quest-board-actions{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:stretch}
+#tab-quests .v7-quest-board-actions>*,#tab-quests .v7-quest-manager>button{min-width:0;width:100%;height:100%}
+#tab-quests .v7-quest-board-actions>button,#tab-quests .v7-quest-manager>button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;white-space:normal;text-align:center;line-height:1.25;min-height:56px;padding:7px 3px!important;font-size:11px!important;overflow-wrap:anywhere}
+.v88-preview-room{display:grid;gap:8px}.v88-preview-room>small{color:#94a3b8}.v88-preview-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.v88-native-note{font-size:11px;color:#94a3b8;line-height:1.5}

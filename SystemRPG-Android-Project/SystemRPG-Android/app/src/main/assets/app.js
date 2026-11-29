@@ -4678,9 +4678,9 @@ function startDungeon() {
     SoundFX.playClick();
     const lang = getReminderLang();
     const copy = {
-        id: ['⚠️ PERINGATAN DUNGEON', 'Keluar sebelum timer selesai menyebabkan penalti dasar -10 HP (dapat berkurang oleh pasif WIS), dan seluruh hadiah sesi ini hangus. Lanjut masuk?', 'Batal', 'Masuk Dungeon'],
-        en: ['⚠️ DUNGEON WARNING', 'Leaving before the timer finishes causes a base -10 HP penalty (reduced by WIS passive) and forfeits all session rewards. Enter?', 'Cancel', 'Enter Dungeon'],
-        ja: ['⚠️ ダンジョン警告', 'タイマー終了前に退出すると基本10 HPのペナルティ（WISの軽減あり）を受け、報酬を失います。入場しますか？', 'キャンセル', '入場する']
+        id: ['⚠️ PERINGATAN DUNGEON', 'Membatalkan sesi sebelum timer selesai menyebabkan penalti dasar -10 HP (dapat berkurang oleh pasif WIS), dan seluruh hadiah sesi ini hangus. Lanjut masuk?', 'Batal', 'Masuk Dungeon'],
+        en: ['⚠️ DUNGEON WARNING', 'Cancelling before the timer finishes causes a base -10 HP penalty (reduced by WIS passive) and forfeits all session rewards. Enter?', 'Cancel', 'Enter Dungeon'],
+        ja: ['⚠️ ダンジョン警告', 'タイマー終了前に中止すると基本10 HPのペナルティ（WISの軽減あり）を受け、報酬を失います。入場しますか？', 'キャンセル', '入場する']
     }[lang] || [];
     const modal = document.createElement('div');
     modal.id = 'sysrpg-dungeon-entry-warning';
@@ -4697,70 +4697,41 @@ function startDungeon() {
     };
 }
 
-function beginDungeonSession() {
-    if (isDungeonRunning) return;
-    isDungeonRunning = true;
-
-    ScreenWakeManager.enable();
-
-    if (SoundFX.ambientMode !== 'none' && !SoundFX.muted) {
-        SoundFX.startAmbient(SoundFX.ambientMode);
-    }
-
-    document.getElementById('dungeon-mode-selector').classList.add('hidden');
-    document.getElementById('btn-start-dungeon').classList.add('hidden');
-    document.getElementById('btn-abort-dungeon').classList.remove('hidden');
-
-    const label = document.getElementById('dungeon-status-label');
-    label.textContent = 'IN COMBAT // FOKUS';
-    label.style.color = '#22d3ee';
-
-    dungeonEndTimeMs = Date.now() + (dungeonRemainingSec * 1000);
-    dungeonInterval = setInterval(() => {
-        dungeonRemainingSec = Math.max(0, Math.ceil((dungeonEndTimeMs - Date.now()) / 1000));
-        updateDungeonTimerUI();
-
-        if (dungeonRemainingSec <= 0) {
-            completeDungeon();
-        }
-    }, 500);
+// V8.8: deadline and reward metadata travel with the active save.
+let dungeonSettling=false;
+function dungeonNotice(msg){spawnFloatingReward(msg);}
+function nativeDungeonStart(session){try{const ok=window.AndroidBackground?.startDungeon(JSON.stringify({...session,lang:getReminderLang()}));if(ok===false)dungeonNotice(v6Text('Notifikasi tidak tersedia; timer tetap berjalan.','Notification unavailable; timer still runs.','通知は利用できませんがタイマーは動作します。'));}catch(e){console.warn(e);}}
+function nativeDungeonStop(id,cleared){try{window.AndroidBackground?.finishDungeon(id,cleared);}catch(e){console.warn(e);}}
+function dungeonTick(){if(!isDungeonRunning||dungeonSettling)return;dungeonRemainingSec=Math.max(0,Math.ceil((dungeonEndTimeMs-Date.now())/1000));updateDungeonTimerUI();if(dungeonRemainingSec===0&&!document.hidden)completeDungeon();}
+function activateDungeonSession(session,restore=false){
+    dungeonTotalSec=session.seconds;dungeonRewardXp=session.xp;dungeonRewardGold=session.gold;dungeonEndTimeMs=session.end;isDungeonRunning=true;
+    const linked=document.getElementById('dungeon-linked-quest');if(linked)linked.value=session.questId||'';
+    document.getElementById('dungeon-mode-selector').classList.add('hidden');document.getElementById('btn-start-dungeon').classList.add('hidden');document.getElementById('btn-abort-dungeon').classList.remove('hidden');
+    const label=document.getElementById('dungeon-status-label');label.textContent=v6Text('FOKUS BERLANGSUNG','FOCUS IN PROGRESS','集中セッション中');label.style.color='#22d3ee';
+    if(!restore){ScreenWakeManager.enable();if(SoundFX.ambientMode!=='none'&&!SoundFX.muted&&!lofiIsPlaying)SoundFX.startAmbient(SoundFX.ambientMode);}
+    clearInterval(dungeonInterval);dungeonInterval=setInterval(dungeonTick,500);
+    if(session.end>Date.now())nativeDungeonStart(session);dungeonTick();
 }
-
-function completeDungeon() {
-    clearInterval(dungeonInterval);
-    isDungeonRunning = false;
-
-    ScreenWakeManager.disable();
-    SoundFX.stopAmbient();
-    SoundFX.playLevelUp();
-
-    const intXpGain = Math.max(15, Math.round(dungeonTotalSec / 50));
-    const rewardResult = addRewards(dungeonRewardXp, dungeonRewardGold, 'INT', intXpGain);
-    gameState.player.dungeonClears = (gameState.player.dungeonClears || 0) + 1;
-    const mins = Math.round(dungeonTotalSec / 60);
-    gameState.player.dungeonMinutesTotal = (gameState.player.dungeonMinutesTotal || 0) + mins;
-
-    const linkedSel = document.getElementById('dungeon-linked-quest');
-    const linkedQuestId = linkedSel ? linkedSel.value : '';
-    let linkedNote = '';
-    if (linkedQuestId) {
-        const targetQ = gameState.quests.find(q => q.id === linkedQuestId && !q.completed);
-        if (targetQ) {
-            toggleQuest(targetQ.id);
-            linkedNote = targetQ.completed ? `\n\n🎯 Quest Tertaut "${targetQ.title}" otomatis selesai!` : `\n\n🎯 ${v6Text("Pilih hasil quest fleksibel secara manual.","Select the flexible quest tier manually.","柔軟なクエストの結果を手動で選択してください。")}`;
-        }
-    }
-
-    recordActivityHistory(`Deep Focus Dungeon (${mins} Menit)`, 'Dungeon Clear', 'INT', rewardResult.finalXp, rewardResult.finalGold);
-    saveState();
-    renderHistory();
-    resetDungeonUI();
-
-    showSystemModal(
-        'DUNGEON CLEARED!',
-        `Luar biasa! Kamu bertahan fokus selama ${mins} menit dan mendapatkan +${rewardResult.finalXp} XP, +${rewardResult.finalGold} Gold, dan +${intXpGain} INT XP!${linkedNote}`
-    );
+function beginDungeonSession(){
+    if(isDungeonRunning||gameState.v88Dungeon)return;
+    const session={id:'focus-'+Date.now()+'-'+Math.random().toString(36).slice(2),seconds:dungeonTotalSec,xp:dungeonRewardXp,gold:dungeonRewardGold,end:Date.now()+dungeonRemainingSec*1000,day:getCurrentGameDateKey(),questId:document.getElementById('dungeon-linked-quest')?.value||''};
+    gameState.v88Dungeon=session;if(saveState()!==true){delete gameState.v88Dungeon;dungeonNotice(v6Text('Sesi tidak tersimpan.','Session could not be saved.','セッションを保存できません。'));return;}activateDungeonSession(session);
 }
+function restoreDungeonSession(){const q=gameState.v88Dungeon;if(!q||isDungeonRunning)return;if(typeof q.id!=='string'||!Number.isInteger(q.seconds)||q.seconds<60||q.seconds>10800||!Number.isFinite(q.end)||!Number.isFinite(q.xp)||!Number.isFinite(q.gold)||q.xp<0||q.gold<0)return;activateDungeonSession(q,true);}
+function completeDungeon(){
+    const session=gameState.v88Dungeon;if(!isDungeonRunning||dungeonSettling||!session||Date.now()<session.end)return;
+    dungeonSettling=true;clearInterval(dungeonInterval);const snapshot=JSON.stringify(gameState),mins=Math.round(session.seconds/60),intXpGain=Math.max(15,Math.round(session.seconds/50));let committed=false;
+    // Session removal, base rewards, counters and activity history commit in the same save.
+    try{const result=addRewards(session.xp,session.gold,'INT',intXpGain,true,r=>{delete gameState.v88Dungeon;gameState.player.dungeonClears=(gameState.player.dungeonClears||0)+1;gameState.player.dungeonMinutesTotal=(gameState.player.dungeonMinutesTotal||0)+mins;recordActivityHistory(`Deep Focus Dungeon (${mins} Menit)`,'Dungeon Clear','INT',r.finalXp,r.finalGold);},ok=>{committed=ok;if(!ok)gameState=JSON.parse(snapshot);});
+    if(!committed){gameState=JSON.parse(snapshot);dungeonSettling=false;dungeonInterval=setInterval(dungeonTick,5000);return;}
+    isDungeonRunning=false;dungeonSettling=false;ScreenWakeManager.disable();SoundFX.stopAmbient();nativeDungeonStop(session.id,true);SoundFX.playLevelUp();document.getElementById('sysrpg-dungeon-confirm-modal')?.remove();isDungeonConfirmOpen=false;
+    let linkedNote='';const targetQ=gameState.quests.find(q=>String(q.id)===String(session.questId)&&!q.completed);if(session.questId&&targetQ&&(!session.day||session.day===getCurrentGameDateKey())){toggleQuest(targetQ.id);linkedNote=targetQ.completed?'\n🎯 '+targetQ.title:'';}
+    renderHistory();resetDungeonUI();showSystemModal('DUNGEON CLEARED!',v6Text(`Fokus ${mins} menit selesai! +${result.finalXp} XP, +${result.finalGold} Gold, +${intXpGain} INT XP.`,`Completed ${mins} minutes! +${result.finalXp} XP, +${result.finalGold} Gold, +${intXpGain} INT XP.`,`${mins}分の集中完了！ +${result.finalXp} XP、+${result.finalGold} Gold、+${intXpGain} INT XP。`)+linkedNote);
+    }catch(e){console.error(e);if(!committed){gameState=JSON.parse(snapshot);dungeonSettling=false;dungeonInterval=setInterval(dungeonTick,5000);}else{isDungeonRunning=false;dungeonSettling=false;resetDungeonUI();}}
+}
+window.addEventListener('pageshow',()=>{restoreDungeonSession();dungeonTick();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){restoreDungeonSession();dungeonTick();}});
+window.addEventListener('DOMContentLoaded',()=>setTimeout(restoreDungeonSession,350));
 
 let isDungeonConfirmOpen = false;
 
@@ -4808,8 +4779,7 @@ function abortDungeon() {
 
     // Jeda sementara hitungan mundur saat modal konfirmasi terbuka
     isDungeonConfirmOpen = true;
-    clearInterval(dungeonInterval);
-    const pausedRemainingSec = dungeonRemainingSec;
+    const pausedRemainingSec = Math.max(0,Math.ceil((dungeonEndTimeMs-Date.now())/1000));
 
     // Hapus modal lama jika masih ada
     const oldModal = document.getElementById('sysrpg-dungeon-confirm-modal');
@@ -4864,15 +4834,7 @@ function abortDungeon() {
         isDungeonConfirmOpen = false;
         if (!isDungeonRunning) return;
 
-        dungeonEndTimeMs = Date.now() + (pausedRemainingSec * 1000);
-        dungeonInterval = setInterval(() => {
-            dungeonRemainingSec = Math.max(0, Math.ceil((dungeonEndTimeMs - Date.now()) / 1000));
-            updateDungeonTimerUI();
-
-            if (dungeonRemainingSec <= 0) {
-                completeDungeon();
-            }
-        }, 500);
+        dungeonTick();
     };
 
     // Opsi 2: Ya, berhenti -> eksekusi keluar & penalti HP
@@ -4884,19 +4846,13 @@ function abortDungeon() {
 }
 
 function executeDungeonAbort() {
-    if (!isDungeonRunning) return;
-    clearInterval(dungeonInterval);
-    isDungeonRunning = false;
-
-    ScreenWakeManager.disable();
-    SoundFX.stopAmbient();
-
-    // Tahan modal kematian agar tidak ditimpa oleh pesan DUNGEON FAILED.
-    // Sebelumnya takeDamage() dapat membuka YOU DIED, lalu showSystemModal()
-    // di bawah langsung menggantinya sehingga Hunter tampak respawn tanpa laporan.
-    const damageResult = takeDamage(10, true);
-    resetDungeonUI();
-
+    if (!isDungeonRunning||dungeonSettling) return;
+    if(Date.now()>=dungeonEndTimeMs){completeDungeon();return;}
+    const session=gameState.v88Dungeon;if(!session)return;const snapshot=JSON.stringify(gameState);
+    delete gameState.v88Dungeon;
+    const damageResult=takeDamage(10,true,true);
+    if(saveState()!==true){gameState=JSON.parse(snapshot);dungeonNotice(v6Text('Gagal menyimpan pembatalan.','Could not save cancellation.','中止を保存できません。'));return;}
+    clearInterval(dungeonInterval);isDungeonRunning=false;nativeDungeonStop(session.id,false);ScreenWakeManager.disable();SoundFX.stopAmbient();SoundFX.playDamage();renderAll();resetDungeonUI();
     const txt = getDungeonWarningDict('00', '00');
     if (damageResult && damageResult.deathReport) {
         showSystemModal(
@@ -5189,6 +5145,7 @@ function openResetModal() {
 }
 
 function confirmResetData() {
+    if(isDungeonRunning||gameState.v88Dungeon){dungeonNotice(v6Text('Selesaikan atau batalkan Dungeon terlebih dahulu.','Finish or cancel Dungeon first.','先にダンジョンを完了または中止してください。'));return;}
     const confirmInput = document.getElementById('reset-confirm-input');
     if (!confirmInput || confirmInput.value.trim().toUpperCase() !== 'RESET') {
         spawnFloatingReward('⚠️ Ketik RESET untuk mengonfirmasi penghapusan seluruh progres.');
@@ -6743,6 +6700,7 @@ function formatLofiTime(sec) {
 }
 
 function updateLofiVolume(val) {
+    window.V8?.nativeVolume?.(Number(val));
     const num = Number(val);
     const label = document.getElementById('lofi-volume-label');
     if (label) label.textContent = `${num}%`;
@@ -6993,6 +6951,7 @@ function startLofiCountdown() {
 }
 
 function stopAnimeLofi1Hour() {
+    window.V8?.nativeStop?.();
     ++lofiPlaybackEpoch;
     lofiPendingPlay = false;
     lofiIsPlaying = false;
@@ -7012,6 +6971,7 @@ function stopAnimeLofi1Hour() {
 }
 
 function toggleAnimeLofi1Hour() {
+    if(window.V8?.nativeToggle?.())return;
     if (!lofiIsPlaying && window.V8?.canPlay && !window.V8.canPlay()) {
         spawnFloatingReward(v6Text('Playlist kosong. Tambahkan atau pilih lagu.','Playlist is empty. Add or select tracks.','プレイリストが空です。曲を追加または選択してください。'));
         return;
@@ -9866,7 +9826,7 @@ window.addEventListener('DOMContentLoaded', () => {
    if(typeof saveState==='function'&&saveState()!==true)throw Error('Save failed; export cancelled.');
    const raw=V84History.read(MAIN);
    if(!raw||!valid(JSON.parse(raw))) throw Error('Progres tidak valid; backup tidak dibuat.');
-   const storage={[MAIN]:raw};EXTRA.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)storage[k]=v;});
+   const backupState=JSON.parse(raw);delete backupState.v88Dungeon;const storage={[MAIN]:JSON.stringify(backupState)};EXTRA.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)storage[k]=v;});
    return {format:FORMAT,version:1,createdAt:new Date().toISOString(),storage};
  }
  function parseBackup(obj){
@@ -9894,9 +9854,11 @@ window.addEventListener('DOMContentLoaded', () => {
  function desc(s){if(!s)return 'KOSONG';if(s.invalid)return 'DATA RUSAK — jangan digunakan';return `${new Date(s.obj.createdAt).toLocaleString('id-ID')} · ${String(s.state.player.name||'Hunter').slice(0,30)} · ${s.state.quests.length} Quest`;}
  function confirmScreen(title,info,onYes){modal(title,(b,close)=>{line(b,info);action(b,v6Text('YA, LANJUTKAN','YES, CONTINUE','はい、続ける'),()=>{close();onYes();});action(b,v6Text('BATAL','CANCEL','キャンセル'),close);});}
  function restore(obj){
+   if(isDungeonRunning||gameState.v88Dungeon){notice('DUNGEON',v6Text('Selesaikan atau batalkan Dungeon sebelum Load.','Finish or cancel Dungeon before loading.','ロード前にダンジョンを完了または中止してください。'));return;}
    let checked;try{checked=parseBackup(obj);}catch(e){notice('LOAD GAGAL',e.message);return;}
    const name=String(checked.state.player.name||'Hunter').slice(0,50);
    confirmScreen('KONFIRMASI LOAD GAME',`Hunter: ${name} · ${checked.state.quests.length} Quest. Progres aktif akan diganti dengan backup ${new Date(obj.createdAt).toLocaleString('id-ID')}.`,()=>{
+     if(isDungeonRunning||gameState.v88Dungeon){notice('DUNGEON',v6Text('Selesaikan Dungeon dahulu.','Finish Dungeon first.','先にダンジョンを完了してください。'));return;}
      const keys=EXTRA;const old={};keys.forEach(k=>old[k]=localStorage.getItem(k));
      try{
        EXTRA.forEach(k=>{if(Object.hasOwn(obj.storage,k))localStorage.setItem(k,obj.storage[k]);});
