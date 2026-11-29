@@ -1618,3 +1618,18 @@ body.sysrpg-tutorial-active main::after {
   .lofi-now-playing{order:-1;flex-basis:100%}
   .v6-entry-spotlight{padding:12px!important}
 }
+
+/* V8.7.4: compact collection folds and one cinematic Sanctuary. */
+.v874-fold{min-width:0;border:1px solid #34435a;border-radius:10px;background:#0d1727;padding:8px;margin:7px 0}
+.v874-fold>summary{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;list-style:none;font-weight:700;color:#cbd5e1;padding:6px 4px;margin:0;border:0;overflow-wrap:anywhere}
+.v874-fold>summary::-webkit-details-marker{display:none}.v874-fold>summary::after{content:'▾';margin-left:auto;flex-shrink:0;color:#94a3b8}.v874-fold[open]>summary::after{transform:rotate(180deg)}
+.v874-fold[open]>.v7-shop-list,.v874-fold[open]>.v8-grid{margin-top:8px}.v7-rank-frame-roadmap.v874-fold:not([open]){padding-bottom:8px}.v7-rank-frame-roadmap>summary small{margin-left:auto;white-space:normal}.v7-rank-frame-roadmap>summary::after{margin-left:0}
+.v874-legacy-picker[hidden]{display:none!important}.v874-lofi-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.v874-lofi-quick label{display:grid;gap:4px;color:#cbd5e1;font-size:11px;min-width:0}.v874-lofi-quick label:last-child{grid-column:1/-1}.v874-lofi-quick select{width:100%;min-width:0;min-height:38px;background:#0c1729;color:#e2e8f0;border:1px solid #475569;border-radius:8px;padding:6px;font-size:12px}
+.v874-sanctuary-card{display:flex;align-items:center;justify-content:space-between;gap:10px}.v874-sanctuary-card>div{display:grid;min-width:0;gap:4px}.v874-sanctuary-card strong{color:#d4bf91;font-family:var(--app-display-font);font-size:13px}.v874-sanctuary-card small{color:#94a3b8;font-size:11px}#v82-sanctuary-entry .v874-sanctuary-card button{width:auto;min-width:76px;flex-shrink:0;padding:8px 12px}
+.v81-sanctuary-dialog .v8-room.v874-cinematic-room,.v8-room.v874-cinematic-room{width:100%;height:auto;aspect-ratio:16/9;display:block;background:#0a1323;overflow:hidden}.v874-sanctuary-options{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}.v81-sanctuary-dialog .v874-effect-toggle{display:flex;align-items:center;gap:6px;font-size:12px}.v874-effect-toggle input{width:18px;height:18px;accent-color:#67e8f9}.v874-room-note{font-size:12px;color:#a8bbd0;line-height:1.5}.v874-room-fold{margin:0}.v874-room-fold>.v8-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.v874-room-spark{animation:v874-twinkle 5s ease-in-out infinite;animation-delay:var(--spark-delay,0s)}.v874-room-light{animation:v874-light 6s ease-in-out infinite}.v874-flame{animation:v874-light 1.8s ease-in-out infinite}
+@keyframes v874-twinkle{0%,100%{opacity:.15}50%{opacity:.85}}@keyframes v874-light{0%,100%{opacity:.55}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.v874-room-spark,.v874-room-light,.v874-flame{animation:none!important}}
+@media(max-width:360px){.v874-sanctuary-options{grid-template-columns:1fr}.v874-lofi-quick{grid-template-columns:1fr}.v874-lofi-quick label:last-child{grid-column:auto}}
+
+.lofi-transport-btn{font-size:11px;min-height:38px;padding:8px 9px}.v874-lofi-quick select:disabled{opacity:.6}

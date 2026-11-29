@@ -6656,6 +6656,9 @@ function setAppFontFamily(famKey) {
 let lofiCtx = null;
 let lofiMasterGain = null;
 let lofiIsPlaying = false;
+let lofiPlaybackEpoch = 0;
+let lofiPendingPlay = false;
+let lofiLocalName = "";
 let lofiBeatInterval = null;
 let lofiCountdownInterval = null;
 let lofiRemainingSec = 3600;
@@ -6671,6 +6674,8 @@ const RPG_LOFI_LIBRARY = Object.freeze({
     'spring-original':'spring-original.ogg', 'spring-lantern-walk':'spring-lantern-walk.ogg'
 });
 function getCurrentLofiTrackLabel() {
+    if (window.V8?.currentTrackLabel) return window.V8.currentTrackLabel();
+    if (rpgLofiTrack==='custom' && lofiLocalName) return lofiLocalName;
     const picker = document.getElementById('rpg-lofi-track');
     const selected = picker?.selectedOptions?.[0]?.textContent?.trim();
     if (selected) return selected;
@@ -6682,7 +6687,7 @@ function syncCompactLofiUi() {
     const label = document.getElementById('lofi-current-track-display');
     if (label) {
         const empty = window.V8?.canPlay && !window.V8.canPlay();
-        label.textContent = empty ? 'Tambahkan/Pilih Lagu Dulu' : `♪ ${getCurrentLofiTrackLabel()}`;
+        label.textContent = empty ? v6Text('Tambahkan atau pilih lagu','Add or choose a track','曲を追加または選択') : `♪ ${getCurrentLofiTrackLabel()}`;
         label.title = label.textContent;
     }
 }
@@ -6696,7 +6701,7 @@ function selectRpgLofiTrack(value) {
     const audio = document.getElementById('lofi-local-audio-player');
     if (audio && audio.src.startsWith('blob:') && rpgLofiTrack !== 'custom') URL.revokeObjectURL(audio.src);
     if (Object.hasOwn(RPG_LOFI_LIBRARY,rpgLofiTrack)) {
-        if (audio) audio.src = RPG_LOFI_LIBRARY[rpgLofiTrack];
+        if (audio) {audio.src = RPG_LOFI_LIBRARY[rpgLofiTrack];audio.load();}
         lofiUseLocalFile = true;
     } else if (rpgLofiTrack === 'synth') {
         lofiUseLocalFile = false;
@@ -6973,7 +6978,7 @@ function playLofiChordAndBeat() {
 function startLofiCountdown() {
     clearInterval(lofiCountdownInterval);
     lofiCountdownInterval = setInterval(() => {
-        if (!lofiIsPlaying) return;
+        if (!lofiIsPlaying || lofiPendingPlay || (lofiUseLocalFile && document.getElementById('lofi-local-audio-player')?.paused)) return;
         lofiRemainingSec--;
         const timerEl = document.getElementById('lofi-timer-display');
         if (timerEl) timerEl.textContent = formatLofiTime(Math.max(0, lofiRemainingSec));
@@ -6988,18 +6993,21 @@ function startLofiCountdown() {
 }
 
 function stopAnimeLofi1Hour() {
+    ++lofiPlaybackEpoch;
+    lofiPendingPlay = false;
     lofiIsPlaying = false;
     clearInterval(lofiBeatInterval);
     clearInterval(lofiCountdownInterval);
     stopLofiVinylTexture();
+    if(lofiMasterGain && lofiCtx) {try{lofiMasterGain.gain.cancelScheduledValues(lofiCtx.currentTime);lofiMasterGain.gain.setValueAtTime(0,lofiCtx.currentTime);}catch(_e){}}
 
     const localAudio = document.getElementById('lofi-local-audio-player');
     if (localAudio) localAudio.pause();
 
     const btn = document.getElementById('lofi-toggle-btn');
     const status = document.getElementById('lofi-status-text');
-    if (btn) btn.textContent = '▶ Putar Anime Lofi (1 Jam)';
-    if (status) status.textContent = 'Dijeda • Siap dilanjutkan kapan saja';
+    if (btn) btn.textContent = v6Text('▶ Putar Anime Lofi (1 Jam)','▶ Play Anime LoFi (1 hour)','▶ アニメLoFi再生（1時間）');
+    if (status) status.textContent = v6Text('Dijeda • Siap dilanjutkan kapan saja','Paused • Ready to resume','一時停止・再開できます');
     syncCompactLofiUi();
 }
 
@@ -7014,29 +7022,29 @@ function toggleAnimeLofi1Hour() {
     }
 
     if (lofiRemainingSec <= 0) lofiRemainingSec = 3600;
+    const timerDisplay=document.getElementById('lofi-timer-display');if(timerDisplay)timerDisplay.textContent=formatLofiTime(lofiRemainingSec);
     if (typeof SoundFX !== 'undefined' && SoundFX.stopAmbient) {
         SoundFX.stopAmbient();
     }
     lofiIsPlaying = true;
+    const epoch=++lofiPlaybackEpoch;
 
     const btn = document.getElementById('lofi-toggle-btn');
     const status = document.getElementById('lofi-status-text');
-    if (btn) btn.textContent = '⏸ Jeda Anime Lofi';
+    if (btn) btn.textContent = v6Text('⏸ Jeda Anime Lofi','⏸ Pause Anime LoFi','⏸ アニメLoFi一時停止');
 
     if (lofiUseLocalFile) {
         const localAudio = document.getElementById('lofi-local-audio-player');
         if (localAudio) {
             const slider = document.getElementById('lofi-volume-slider');
             if(slider) localAudio.volume = Math.max(0,Math.min(1,Number(slider.value)/100));
-            localAudio.play().catch(() => {
-                if(!lofiIsPlaying || !localAudio.paused) return;
-                stopAnimeLofi1Hour();
-                if(status) status.textContent = v6Text('Audio gagal diputar. Coba pilih lagu lain.','Audio could not play. Try another track.','音声を再生できません。別の曲を選んでください。');
-            });
-            if (status) {
-                const label = document.getElementById('rpg-lofi-track')?.selectedOptions?.[0]?.textContent || rpgLofiTrack;
-                status.textContent = rpgLofiTrack==='custom' ? `Memutar Lagu dari HP • Timer 1 Jam Aktif` : `♪ ${label} • Offline Lofi`;
-            }
+            lofiPendingPlay=true;
+            if(status)status.textContent=v6Text('Memuat lagu…','Loading track…','曲を読み込み中…');
+            const fail=()=>{if(epoch!==lofiPlaybackEpoch||!lofiIsPlaying)return;stopAnimeLofi1Hour();if(status)status.textContent=v6Text('Audio gagal diputar. Tekan Putar atau pilih lagu lain.','Playback failed. Press Play or choose another track.','再生できません。再生ボタンまたは別の曲を選択してください。');};
+            try {
+                if(localAudio.ended||(Number.isFinite(localAudio.duration)&&localAudio.duration>0&&localAudio.currentTime>=localAudio.duration-.04))localAudio.currentTime=0;
+                Promise.resolve(localAudio.play()).then(()=>{if(epoch!==lofiPlaybackEpoch||!lofiIsPlaying)return;lofiPendingPlay=false;if(status)status.textContent=`♪ ${getCurrentLofiTrackLabel()} • ${v6Text('Memutar','Playing','再生中')}`;}).catch(fail);
+            } catch(_e){fail();}
             syncCompactLofiUi();
         }
     } else {
@@ -7057,6 +7065,7 @@ function toggleAnimeLofi1Hour() {
             compressor.connect(lofiCtx.destination);
         }
         if (lofiCtx.state === 'suspended') lofiCtx.resume();
+        updateLofiVolume(document.getElementById('lofi-volume-slider')?.value||45);
 
         startLofiVinylTexture();
         lofiStep = 0;
@@ -7082,6 +7091,7 @@ function loadLocalLofiMp3(e) {
     }
     lofiUseLocalFile = true;
     rpgLofiTrack = 'custom';
+    lofiLocalName=file.name;
     const selector = document.getElementById('rpg-lofi-track');
     if (selector) selector.value = 'custom';
     lofiRemainingSec = 3600;
@@ -9821,12 +9831,13 @@ window.addEventListener('system-language-changed',()=>{if(typeof renderShop==='f
 
 window.addEventListener('system-language-changed',()=>{if(typeof V6!=='undefined'&&V6.refreshLanguage)V6.refreshLanguage();});
 
-function v6RefreshEntryLabels(){const l=v6UiLang();const entries=[['v6-journal-entry','HUNTER JOURNAL','Mood · Reflection · Tomorrow’s Goal','Buka Journal →','Open Journal →','日記を開く →'],['v6-library-entry','KNOWLEDGE LIBRARY','The Hunter’s Knowledge Archive · Artikel & Catatan','Buka Library →','Open Library →','ライブラリーを開く →']];for(const [id,title,sub,idBtn,enBtn,jaBtn] of entries){const e=document.getElementById(id);if(!e)continue;const btn=e.querySelector('button');if(btn)btn.textContent=l==='en'?enBtn:l==='ja'?jaBtn:idBtn;const sub=e.querySelector('p');if(sub){sub.textContent=id==='v6-library-entry'?(l==='en'?'Hunter Knowledge Archive · Articles & Notes':l==='ja'?'ハンターの知識アーカイブ · 記事とメモ':'Arsip Pengetahuan Hunter · Artikel & Catatan'):(l==='en'?'Mood · Reflection · Tomorrow’s Goal':l==='ja'?'気分・振り返り・明日の目標':'Suasana Hati · Refleksi · Target Besok');}}}
+function v6RefreshEntryLabels(){const l=v6UiLang();const entries=[['v6-journal-entry','HUNTER JOURNAL','Mood · Reflection · Tomorrow’s Goal','Buka Journal →','Open Journal →','日記を開く →'],['v6-library-entry','KNOWLEDGE LIBRARY','The Hunter’s Knowledge Archive · Artikel & Catatan','Buka Library →','Open Library →','ライブラリーを開く →']];for(const [id,title,sub,idBtn,enBtn,jaBtn] of entries){const e=document.getElementById(id);if(!e)continue;const btn=e.querySelector('button');if(btn)btn.textContent=l==='en'?enBtn:l==='ja'?jaBtn:idBtn;if(id==='v6-journal-entry'){const badge=e.querySelector('.v6-entry-badge');if(badge)badge.textContent=l==='en'?'📓 Daily Reflection':l==='ja'?'📓 日々の振り返り':'📓 Refleksi harian';}const sub=e.querySelector('p');if(sub){sub.textContent=id==='v6-library-entry'?(l==='en'?'Hunter Knowledge Archive · Articles & Notes':l==='ja'?'ハンターの知識アーカイブ · 記事とメモ':'Arsip Pengetahuan Hunter · Artikel & Catatan'):(l==='en'?'Mood · Reflection · Memories':l==='ja'?'気分・振り返り・思い出':'Suasana Hati · Refleksi · Kenangan');}}}
 window.addEventListener('system-language-changed',v6RefreshEntryLabels);
 setTimeout(v6RefreshEntryLabels,0);
 
 // Bundled track is selected by default; no music auto-plays in the Dungeon.
 window.addEventListener('DOMContentLoaded', () => {
+    if(window.V8) return; // V8 restores the selected playlist and track.
     const picker = document.getElementById('rpg-lofi-track');
     if (picker) {
         let lastTrack = 'moonlit';

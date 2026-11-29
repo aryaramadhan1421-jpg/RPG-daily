@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=8.7">
+    <link rel="stylesheet" href="style.css?v=8.7.4">
     <style>
         .death-stat-grid {
             display: grid;
@@ -493,6 +493,7 @@
                 </div>
             </div>
 
+            <section class="system-card v8-section" id="v82-sanctuary-entry"></section>
             <details class="system-card v82-status-group" id="v82-archive">
                 <summary class="font-display" id="v82-archive-label">ARSIP HUNTER</summary>
             <!-- V7: read-only weekly analytics and archived Hunter Chronicle -->
@@ -569,7 +570,6 @@
                 </div>
             </div>
 
-            <section class="system-card v8-section" id="v82-sanctuary-entry"></section>
             <details class="system-card v82-status-group" id="v82-settings">
                 <summary class="font-display" id="v82-settings-label">PENGATURAN SYSTEM</summary>
             <!-- System Simulation & Reset Controls -->
@@ -1038,7 +1038,8 @@
                                 style="flex: 1; accent-color: #a855f7; height: 6px; background: #334155; border-radius: 9999px; cursor: pointer;">
                             <span id="lofi-volume-label" class="font-display shrink-0" style="font-size: 11px; color: #d8b4fe; font-weight: 700; width: 2.25rem; text-align: right;">45%</span>
                         </div>
-                        <div class="rpg-music-picker"><label for="rpg-lofi-track">🎼 Offline Soundtrack</label><div class="lofi-playlist-controls"><button type="button" onclick="cycleRpgLofiTrack(-1)" aria-label="Previous soundtrack" title="Previous">⏮</button><select id="rpg-lofi-track" onchange="selectRpgLofiTrack(this.value)" aria-label="Choose soundtrack"><option value="moonlit">Moonlit Study</option><option value="night">Night Quest</option><option value="rainy-window">Rainy Window</option><option value="sakura-evening">Sakura Evening</option><option value="neon-station">Neon Station</option><option value="quiet-library">Quiet Library</option><option value="midnight-rain">Midnight Rain</option><option value="lantern-street">Lantern Street</option><option value="snowfall-dream">Snowfall Dream</option><option value="dawn-over-campus">Dawn Over Campus</option><option value="spring-original">Spring Original</option><option value="spring-lantern-walk">Spring Lantern Walk</option><option value="synth">Classic Synth</option><option value="custom">MP3 dari HP</option></select><button type="button" onclick="cycleRpgLofiTrack(1)" aria-label="Next soundtrack" title="Next">⏭</button></div></div>
+                        <div class="rpg-music-picker v874-legacy-picker" hidden><label for="rpg-lofi-track">🎼 Offline Soundtrack</label><div class="lofi-playlist-controls"><button type="button" onclick="cycleRpgLofiTrack(-1)" aria-label="Previous soundtrack" title="Previous">⏮</button><select id="rpg-lofi-track" onchange="selectRpgLofiTrack(this.value)" aria-label="Choose soundtrack"><option value="moonlit">Moonlit Study</option><option value="night">Night Quest</option><option value="rainy-window">Rainy Window</option><option value="sakura-evening">Sakura Evening</option><option value="neon-station">Neon Station</option><option value="quiet-library">Quiet Library</option><option value="midnight-rain">Midnight Rain</option><option value="lantern-street">Lantern Street</option><option value="snowfall-dream">Snowfall Dream</option><option value="dawn-over-campus">Dawn Over Campus</option><option value="spring-original">Spring Original</option><option value="spring-lantern-walk">Spring Lantern Walk</option><option value="synth">Classic Synth</option><option value="custom">MP3 dari HP</option></select><button type="button" onclick="cycleRpgLofiTrack(1)" aria-label="Next soundtrack" title="Next">⏭</button></div></div>
+                        <div id="v874-lofi-quick" class="v874-lofi-quick"></div>
                         <section class="v8-section" id="v8-music"></section>
                         <audio id="lofi-local-audio-player" loop class="hidden"></audio>
                     </div>
@@ -1294,7 +1295,6 @@
 
             <div id="v72-gold-collection" aria-label="Hunter Gold Collection"></div>
             <!-- Raid Cosmetics use the same Shop catalog visual language as Gold items. -->
-            <section class="system-card v8-section" id="v8-sanctuary-shop"></section>
             <div id="v7-shop-exchange" aria-label="Raid Cosmetics items"></div>
 
             <!-- V7 Cosmetics manager: Shop-owned view; equipment remains in v7Raid save. -->
@@ -2112,14 +2112,14 @@
     <script src="v7_quality.js"></script>
     <script src="v84_history.js?v=8.4"></script>
     <script src="v87_treasury.js?v=8.7"></script>
-    <script src="app.js?v=8.7.1p2"></script>
+    <script src="app.js?v=8.7.4"></script>
     <script src="v7_lore.js?v=8.2"></script>
-    <script src="v7_raid.js?v=8.3"></script>
+    <script src="v7_raid.js?v=8.7.4"></script>
     <script src="v7_chronicle.js?v=8.4"></script>
     <script src="v7_motivation.js"></script>
     <script src="v7_growth.js?v=8.4"></script>
-    <script src="v8_room.js?v=8.2"></script>
-    <script src="v8_ui.js?v=8.7.1p2"></script>
+    <script src="v8_room.js?v=8.7.4"></script>
+    <script src="v8_ui.js?v=8.7.4"></script>
 
     <script src="v85_journal.js?v=8.5"></script>
     <script src="v86_treasury.js?v=8.7"></script>
