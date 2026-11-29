@@ -198,10 +198,10 @@
                    `<div class="v7cj-bar-track"><div class="v7cj-bar ${d.kind==='estimated'?'v7cj-estimated':''}" style="height:${d.kind==='missing'||d.kind==='rest'?0:max}%"></div></div>`+
                    `<small>${d.kind==='missing'?'—':d.kind==='rest'?'·':Math.round(d.pct)+'%'}</small></div>`;
             }).join('');
-            const activeIds=new Set((gameState.quests||[]).map(q=>String(q.id)));
+            const activeIds=new Set((gameState.quests||[]).filter(q=>!gameState.v7PendingQuestOps?.changes?.[String(q.id)]?.remove).map(q=>String(q.id)));
             const snapList=summary.habitCounts.filter(x=>activeIds.has(String(x.id))).sort((a,b)=>b.completed/b.scheduled-a.completed/a.scheduled||b.completed-a.completed).slice(0,3);
             const questMap=new Map(((gameState&&gameState.quests)||[]).map(q=>[String(q.id),String(q.title||'')]));
-            const top=snapList.length?snapList.map(item=>`<li>${safeText(questMap.get(item.id)||('Quest '+item.id.slice(0,10)))} <strong>${item.completed}/${item.scheduled}</strong></li>`).join(''):
+            const top=snapList.length?snapList.map(item=>`<li>${safeText(questMap.get(String(item.id))||('Quest '+item.id.slice(0,10)))} <strong>${item.completed}/${item.scheduled}</strong></li>`).join(''):
                 `<p class="v7cj-note">${safeText(txt('topNone'))}</p>`;
             body.innerHTML=`<div class="v7cj-stats">${cards.map(([k,v])=>`<div class="v7cj-stat"><small>${safeText(k)}</small><strong>${safeText(v)}</strong></div>`).join('')}</div>`+
                 `<div class="v7cj-bars" aria-label="${safeText(txt('insights'))}">${days}</div>`+

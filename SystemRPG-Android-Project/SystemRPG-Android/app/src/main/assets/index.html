@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=8.8">
+    <link rel="stylesheet" href="style.css?v=8.9">
     <style>
         .death-stat-grid {
             display: grid;
@@ -163,6 +163,7 @@
             </div>
 
 
+            <div id="v7-crystal-pill" class="pill-gold v89-crystal" title="Raid Crystals"><span aria-hidden="true">💠</span><span id="header-raid-crystals" class="font-display">0</span></div>
             <!-- Streak & Shield Pill -->
             <div class="pill-streak" title="Daily Streak & Streak Freeze (Maks 2)">
                 <svg class="icon animate-fire" width="14" height="14" viewBox="0 0 24 24" fill="#f97316" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
@@ -1091,6 +1092,8 @@
 
             <!-- KONTEN FLASHCARD STUDY MODE -->
             <div id="dungeon-mode-flashcard" class="hidden space-y-3">
+                <section class="system-card v89-academy-nav" id="v89-academy-nav"></section>
+                <div id="v89-study" class="space-y-3">
                 <!-- Header & Deck Switcher -->
                 <div class="system-card space-y-3" style="border-color: rgba(34,211,238,0.45);">
                     <div class="flex items-center justify-between gap-2">
@@ -1227,6 +1230,8 @@
                     </button>
                     <button type="button" onclick="restartFlashcardSessionQueue(true)" class="fc-free-empty-btn" data-fc-i18n="fc_free_practice">Latihan Bebas (Acak)</button>
                 </div>
+                </div>
+                <section id="v89-academy-panel" class="system-card v89-academy" hidden></section>
             </div>
         <div class="system-card v6-entry" id="v6-library-entry"><div><strong>📚 KNOWLEDGE LIBRARY</strong><p>The Hunter's Knowledge Archive · Artikel & Catatan</p></div><button type="button" onclick="V6.openLibrary()">Buka Library →</button></div>
         </section>
@@ -2108,20 +2113,22 @@
         <div class="hunter-guide-card"><div class="hunter-guide-top"><strong id="hunter-health-guide-heading">HUNTER SURVIVAL GUIDE</strong><button type="button" onclick="closeHunterHealthGuide()" aria-label="Close guide">✕</button></div><div id="hunter-health-guide-content"></div><button type="button" onclick="closeHunterHealthGuide()" id="hunter-health-close">Tutup</button></div>
     </div>
     <!-- Safe bulk-quest scheduling must load BEFORE app.js runs day rollover. -->
-    <script src="v8_core.js?v=8.3"></script>
+    <script src="v8_core.js?v=8.9"></script>
     <script src="v7_quality.js"></script>
     <script src="v84_history.js?v=8.4"></script>
     <script src="v87_treasury.js?v=8.7"></script>
-    <script src="app.js?v=8.8"></script>
+    <script src="app.js?v=8.9"></script>
     <script src="v7_lore.js?v=8.2"></script>
     <script src="v7_raid.js?v=8.7.4"></script>
-    <script src="v7_chronicle.js?v=8.4"></script>
+    <script src="v7_chronicle.js?v=8.9"></script>
     <script src="v7_motivation.js"></script>
     <script src="v7_growth.js?v=8.4"></script>
     <script src="v8_room.js?v=8.8"></script>
-    <script src="v8_ui.js?v=8.8"></script>
+    <script src="v8_ui.js?v=8.9"></script>
 
     <script src="v85_journal.js?v=8.5"></script>
     <script src="v86_treasury.js?v=8.7"></script>
+    <script src="v89_kanji.js?v=8.9"></script>
+    <script src="v89_academy.js?v=8.9"></script>
 </body>
 </html>

@@ -5166,6 +5166,7 @@ function confirmResetData() {
 // 9. NAVIGATION & VISUAL HELPERS
 // ==========================================
 function switchTab(tabName, silentTutorial = false) {
+    if(tabName!=='dungeon')window.V89Academy?.stopSpeech();
     if(window.V7Raid && window.V7Raid.cancelBattle)window.V7Raid.cancelBattle();
     if (!silentTutorial) SoundFX.playClick();
     document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
@@ -7181,7 +7182,17 @@ function setFingerprintFeedback(statusText, subText, color = '#67e8f9', scanning
     }
 }
 
+let fpScanSound = null;
+function stopFingerprintScanSound(){
+    const s=fpScanSound;fpScanSound=null;if(!s)return;
+    try {const now=s.ctx.currentTime;s.gain.gain.cancelScheduledValues(now);s.gain.gain.setTargetAtTime(0,now,.012);for(const o of s.nodes){try{o.stop(now+.05);}catch(_){}}}catch(_){}
+}
+function startFingerprintScanSound(){
+    stopFingerprintScanSound();if(SoundFX.muted||SoundFX.uiVolume<=0||V8Core.sfxVolume()<=0)return;
+    try{SoundFX.init();const ctx=SoundFX.ctx,now=ctx.currentTime,gain=ctx.createGain();gain.gain.setValueAtTime(.001,now);gain.gain.linearRampToValueAtTime(.055*SoundFX.uiVolume,now+.06);gain.gain.setValueAtTime(.045*SoundFX.uiVolume,now+.76);gain.gain.linearRampToValueAtTime(0,now+.86);gain.connect(SoundFX.sfxOutput);const hum=ctx.createOscillator(),pulse=ctx.createOscillator(),mod=ctx.createGain();hum.type='triangle';hum.frequency.setValueAtTime(420,now);hum.frequency.exponentialRampToValueAtTime(1100,now+.84);pulse.type='sine';pulse.frequency.setValueAtTime(22,now);mod.gain.value=28;pulse.connect(mod);mod.connect(hum.frequency);hum.connect(gain);const beep=ctx.createOscillator(),bg=ctx.createGain();beep.frequency.setValueAtTime(1650,now);bg.gain.setValueAtTime(.055,now);bg.gain.exponentialRampToValueAtTime(.001,now+.09);beep.connect(bg);bg.connect(gain);fpScanSound={ctx,gain,nodes:[hum,pulse,beep]};hum.start(now);pulse.start(now);beep.start(now);beep.stop(now+.1);hum.stop(now+.88);pulse.stop(now+.88);hum.onended=()=>{if(fpScanSound?.gain===gain)fpScanSound=null;try{gain.disconnect();}catch(_){}};}catch(_){}
+}
 function clearFingerprintHoldTimers() {
+    stopFingerprintScanSound();
     if (fpHoldTimer) {
         clearTimeout(fpHoldTimer);
         fpHoldTimer = null;
@@ -7295,6 +7306,7 @@ function startFingerprintHold(event) {
     );
 
     awakeningHaptic('touch');
+    startFingerprintScanSound();
     try {
         if (window.AndroidBridge && typeof window.AndroidBridge.startFingerprintScanning === 'function' &&
             localStorage.getItem('system_rpg_haptic_enabled')!=='false') {
@@ -7320,6 +7332,7 @@ function cancelFingerprintHold() {
     if (!fpHoldTimer && !fpVibrateInterval) return;
 
     clearFingerprintHoldTimers();
+    if(!SoundFX.muted&&SoundFX.uiVolume>0){try{SoundFX.init();const c=SoundFX.ctx,n=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(580,n);o.frequency.exponentialRampToValueAtTime(250,n+.10);g.gain.setValueAtTime(.025*SoundFX.uiVolume,n);g.gain.exponentialRampToValueAtTime(.001,n+.12);o.connect(g);g.connect(SoundFX.sfxOutput);o.start(n);o.stop(n+.13);}catch(_){}}
     setFingerprintFeedback(
         '[ TAP & TAHAN FINGERPRINT UNTUK AWAKENING ]',
         'Pemindaian dibatalkan — tahan lagi untuk masuk',
@@ -9103,6 +9116,7 @@ function applyFlashcardLanguage() {
 }
 
 function switchDungeonSubMode(mode, silentTutorial = false) {
+    if(mode!=='flashcard')window.V89Academy?.stopSpeech();
     if(window.V7Raid && window.V7Raid.cancelBattle)window.V7Raid.cancelBattle();
     if (!silentTutorial && typeof SoundFX !== 'undefined' && SoundFX.playClick) SoundFX.playClick();
     const focusPane = document.getElementById('dungeon-mode-focus');
@@ -9129,6 +9143,7 @@ function switchDungeonSubMode(mode, silentTutorial = false) {
         if (btnFc) btnFc.style.cssText = 'padding: 0.55rem 0.5rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: rgba(6,182,212,0.24); color: #67e8f9; border: 1px solid rgba(34,211,238,0.55);';
         if (btnFocus) btnFocus.style.cssText = 'padding: 0.55rem 0.5rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);';
         renderFlashcardUI();
+        window.V89Academy?.refresh();
     } else {
         fcPane.classList.add('hidden');
         focusPane.classList.remove('hidden');
