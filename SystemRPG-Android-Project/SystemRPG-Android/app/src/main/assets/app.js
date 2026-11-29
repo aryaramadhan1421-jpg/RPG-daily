@@ -6670,6 +6670,22 @@ const RPG_LOFI_LIBRARY = Object.freeze({
     'snowfall-dream':'snowfall-dream.ogg', 'dawn-over-campus':'dawn-over-campus.ogg',
     'spring-original':'spring-original.ogg', 'spring-lantern-walk':'spring-lantern-walk.ogg'
 });
+function getCurrentLofiTrackLabel() {
+    const picker = document.getElementById('rpg-lofi-track');
+    const selected = picker?.selectedOptions?.[0]?.textContent?.trim();
+    if (selected) return selected;
+    if (rpgLofiTrack === 'custom') return 'MP3 dari HP';
+    if (rpgLofiTrack === 'synth') return 'Classic Synth';
+    return 'Moonlit Study';
+}
+function syncCompactLofiUi() {
+    const label = document.getElementById('lofi-current-track-display');
+    if (label) {
+        const empty = window.V8?.canPlay && !window.V8.canPlay();
+        label.textContent = empty ? 'Tambahkan/Pilih Lagu Dulu' : `♪ ${getCurrentLofiTrackLabel()}`;
+        label.title = label.textContent;
+    }
+}
 function selectRpgLofiTrack(value) {
     const wasPlaying = lofiIsPlaying;
     if (wasPlaying) stopAnimeLofi1Hour();
@@ -6688,6 +6704,7 @@ function selectRpgLofiTrack(value) {
         lofiUseLocalFile = !!(audio && audio.src && audio.src.startsWith('blob:'));
         if (!lofiUseLocalFile) { document.getElementById('lofi-local-mp3')?.click(); return; }
     }
+    syncCompactLofiUi();
     if (wasPlaying) toggleAnimeLofi1Hour();
 }
 
@@ -6983,6 +7000,7 @@ function stopAnimeLofi1Hour() {
     const status = document.getElementById('lofi-status-text');
     if (btn) btn.textContent = '▶ Putar Anime Lofi (1 Jam)';
     if (status) status.textContent = 'Dijeda • Siap dilanjutkan kapan saja';
+    syncCompactLofiUi();
 }
 
 function toggleAnimeLofi1Hour() {
@@ -7019,6 +7037,7 @@ function toggleAnimeLofi1Hour() {
                 const label = document.getElementById('rpg-lofi-track')?.selectedOptions?.[0]?.textContent || rpgLofiTrack;
                 status.textContent = rpgLofiTrack==='custom' ? `Memutar Lagu dari HP • Timer 1 Jam Aktif` : `♪ ${label} • Offline Lofi`;
             }
+            syncCompactLofiUi();
         }
     } else {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -7047,6 +7066,7 @@ function toggleAnimeLofi1Hour() {
         if (status) status.textContent = v6Text('Sedang memutar: Midnight Tokyo Lofi (Offline)','Playing: Midnight Tokyo Lofi (Offline)','再生中：Midnight Tokyo Lofi（オフライン）');
     }
 
+    syncCompactLofiUi();
     startLofiCountdown();
 }
 
@@ -7069,6 +7089,7 @@ function loadLocalLofiMp3(e) {
     toggleAnimeLofi1Hour();
     const status = document.getElementById('lofi-status-text');
     if (status) status.textContent = v6Text(`Memutar: ${file.name.slice(0,24)} (Loop 1 jam)`,`Playing: ${file.name.slice(0,24)} (1-hour loop)`,`再生中：${file.name.slice(0,24)}（1時間ループ）`);
+    syncCompactLofiUi();
 }
 
 // ==========================================
@@ -9814,6 +9835,7 @@ window.addEventListener('DOMContentLoaded', () => {
         picker.value = lastTrack;
         selectRpgLofiTrack(lastTrack);
     }
+    syncCompactLofiUi();
 });
 
 

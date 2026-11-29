@@ -482,6 +482,17 @@
                 </div>
             </section>
 
+            <div class="system-card v6-entry v6-entry-spotlight" id="v6-journal-entry">
+                <div class="v6-entry-copy">
+                    <span class="v6-entry-badge">📓 Daily Reflection</span>
+                    <strong>HUNTER JOURNAL</strong>
+                    <p>Mood · Reflection · Tomorrow's Goal · Memory Archive</p>
+                </div>
+                <div class="v6-entry-actions">
+                    <button type="button" onclick="V6.openJournal()">Buka Journal →</button>
+                </div>
+            </div>
+
             <details class="system-card v82-status-group" id="v82-archive">
                 <summary class="font-display" id="v82-archive-label">ARSIP HUNTER</summary>
             <!-- V7: read-only weekly analytics and archived Hunter Chronicle -->
@@ -545,8 +556,6 @@
                     <div id="habit-heatmap" class="grid grid-cols-7 gap-1-5"></div>
                 </div>
 
-                <!-- Hunter Journal: placed directly below Habit Tracker calendar -->
-        <div class="system-card v6-entry" id="v6-journal-entry"><div><strong>📓 HUNTER JOURNAL</strong><p>Mood · Reflection · Tomorrow's Goal</p></div><button type="button" onclick="V6.openJournal()">Buka Journal →</button></div>
 
                 <!-- Per-Day Activity Log -->
                 <div style="padding-top: 0.5rem; border-top: 1px solid rgba(30,41,59,0.85);">
@@ -1014,6 +1023,12 @@
                                 🎵 MP3 HP
                             </button>
                             <input type="file" id="lofi-local-mp3" accept="audio/*" onchange="loadLocalLofiMp3(event)" class="hidden">
+                        </div>
+
+                        <div class="lofi-transport-bar">
+                            <button type="button" class="lofi-transport-btn" data-lofi-nav="-1" onclick="cycleRpgLofiTrack(-1)" aria-label="Previous track">⏮ Prev</button>
+                            <div class="lofi-now-playing" id="lofi-current-track-display">Moonlit Study</div>
+                            <button type="button" class="lofi-transport-btn" data-lofi-nav="1" onclick="cycleRpgLofiTrack(1)" aria-label="Next track">Next ⏭</button>
                         </div>
 
                         <div class="flex items-center gap-2">
