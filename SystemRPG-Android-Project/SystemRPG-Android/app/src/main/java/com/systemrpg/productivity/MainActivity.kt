@@ -144,6 +144,14 @@ class MainActivity : ComponentActivity() {
         filePathCallback = null
     }
 
+    private val legacyBackup by lazy { LegacyBackup(applicationContext) }
+    private val legacyFolderLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if(uri != null) try {
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            legacyBackup.select(uri)
+            webView.evaluateJavascript("window.v91BackupSelected?.()", null)
+        } catch (_:Exception) { android.widget.Toast.makeText(this,"Backup folder unavailable",android.widget.Toast.LENGTH_LONG).show() }
+    }
     private var pendingV8Report: ByteArray? = null
     private val reportLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
         val data = pendingV8Report
@@ -206,6 +214,12 @@ class MainActivity : ComponentActivity() {
     }
 
     inner class AndroidBridge {
+        @JavascriptInterface fun chooseExternalBackup(){runOnUiThread{try{legacyFolderLauncher.launch(null)}catch(_:Exception){android.widget.Toast.makeText(this@MainActivity,"Backup folder unavailable",android.widget.Toast.LENGTH_LONG).show()}}}
+        @JavascriptInterface fun disableExternalBackup(){legacyBackup.disable()}
+        @JavascriptInterface fun autoBackupEnabled():Boolean=legacyBackup.enabled()
+        @JavascriptInterface fun externalBackupStatus():String=legacyBackup.status()
+        @JavascriptInterface fun queueExternalBackup(raw:String,force:Boolean):Boolean=legacyBackup.enqueue(raw,force)
+
         @JavascriptInterface
         fun academyVoiceAvailable(language: String): Boolean = academyVoices.containsKey(language)
 
@@ -269,8 +283,18 @@ class MainActivity : ComponentActivity() {
             runOnUiThread {
                 if (pendingV8Report != null) return@runOnUiThread
                 try {
-                    pendingV8Report = android.util.Base64.decode(base64, android.util.Base64.DEFAULT)
-                    reportLauncher.launch(filename.replace(Regex("[^a-zA-Z0-9_.-]"), "_").take(80))
+                    val bytes=android.util.Base64.decode(base64, android.util.Base64.DEFAULT)
+                    val name=filename.replace(Regex("[^a-zA-Z0-9_.-]"), "_").take(80)
+                    if(Build.VERSION.SDK_INT>=29){
+                        val values=android.content.ContentValues().apply{
+                            put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME,name)
+                            put(android.provider.MediaStore.MediaColumns.MIME_TYPE,"image/png")
+                            put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,"Pictures/SYSTEM RPG")
+                            put(android.provider.MediaStore.MediaColumns.IS_PENDING,1)
+                        }
+                        val uri=contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values)?:error("Gallery unavailable")
+                        try{(contentResolver.openOutputStream(uri)?:error("output")).use{it.write(bytes)};contentResolver.update(uri,android.content.ContentValues().apply{put(android.provider.MediaStore.MediaColumns.IS_PENDING,0)},null,null);android.widget.Toast.makeText(this@MainActivity,"PNG · Pictures/SYSTEM RPG",android.widget.Toast.LENGTH_SHORT).show()}catch(e:Exception){contentResolver.delete(uri,null,null);throw e}
+                    }else{pendingV8Report=bytes;reportLauncher.launch(name)}
                 } catch (_: Exception) {
                     pendingV8Report = null
                     android.widget.Toast.makeText(this@MainActivity, "PNG save failed", android.widget.Toast.LENGTH_LONG).show()

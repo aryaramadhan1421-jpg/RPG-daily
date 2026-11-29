@@ -15,9 +15,9 @@ class BackgroundBridge(private val context: Context) {
     @JavascriptInterface fun startDungeon(raw: String): Boolean = try { FocusNotification.start(app, JSONObject(raw)) } catch (_: Exception) { false }
     @JavascriptInterface fun finishDungeon(id: String, cleared: Boolean): Boolean = try { FocusNotification.finish(app, id, cleared); true } catch (_: Exception) { false }
     private fun track(id: String): File { require(id.matches(Regex("p-[A-Za-z0-9-]{1,100}"))); return File(File(app.filesDir, "v88-music").apply { mkdirs() }, id) }
-    @JavascriptInterface fun hasTrack(id: String, size: Long): Boolean = try { val f=track(id); f.isFile && size in 1..41943040 && f.length()==size } catch (_: Exception) { false }
+    @JavascriptInterface fun hasTrack(id: String, size: Long): Boolean = try { val f=track(id); f.isFile && size in 1..262144000 && f.length()==size } catch (_: Exception) { false }
     @JavascriptInterface @Synchronized fun writeTrack(id: String, chunk: String, offset: Long, total: Long): Boolean = try {
-        require(total in 1..41943040 && offset in 0 until total && chunk.length <= 300000)
+        require(total in 1..262144000 && offset in 0 until total && chunk.length <= 300000)
         val bytes=Base64.decode(chunk, Base64.DEFAULT); require(bytes.isNotEmpty() && offset+bytes.size<=total)
         val dest=track(id); val part=File(dest.parentFile, dest.name+".part")
         RandomAccessFile(part,"rw").use { f -> if(offset==0L)f.setLength(0); require(f.length()==offset); f.seek(offset); f.write(bytes); if(offset+bytes.size==total)f.fd.sync() }

@@ -49,8 +49,14 @@ class SystemStreakWidget : AppWidgetProvider() {
             val streak = prefs.getInt("streak", 0)
             val rank = prefs.getString("rank", "E-RANK") ?: "E-RANK"
             val level = prefs.getInt("level", 1)
-            val dailyPct = prefs.getInt("dailyPct", 0)
-            val weekHistory = prefs.getString("weekHistory", "0000000") ?: "0000000"
+            val now=java.util.Calendar.getInstance()
+            val fmt=java.text.SimpleDateFormat("yyyy-MM-dd",java.util.Locale.US)
+            val today=fmt.format(now.time)
+            val last=prefs.getString("lastUpdatedDate", "")?:""
+            val monday=now.clone() as java.util.Calendar
+            monday.add(java.util.Calendar.DAY_OF_YEAR,-((now.get(java.util.Calendar.DAY_OF_WEEK)+5)%7))
+            val dailyPct = if(last==today)prefs.getInt("dailyPct",0) else 0
+            val weekHistory = if(last>=fmt.format(monday.time)&&last<=today) prefs.getString("weekHistory", "0000000") ?: "0000000" else "0000000"
             
             // Mengambil target dinamis dari SharedPreferences (default 70 jika belum ada)
            // Mengambil target dinamis dari SharedPreferences (default 70 jika belum ada)
@@ -117,8 +123,14 @@ class SystemStreakWidget : AppWidgetProvider() {
 
             for (i in 0 until 7) {
                 views.setTextViewText(dayLabelIds[i], dayLabels[i])
-                val isDone = i < weekHistory.length && weekHistory[i] == '1'
-                if (isDone) {
+                val mark = weekHistory.getOrNull(i) ?: '0'
+                if (mark == '2' || mark == '3' || mark == '4') {
+                    views.setInt(dayIconIds[i], "setBackgroundResource", R.drawable.day_circle_pending)
+                    views.setTextViewText(dayIconIds[i], when(mark){ '2' -> "❄"; '3' -> "×"; else -> "–" })
+                    val tint = Color.parseColor(when(mark){ '2' -> "#7DD3FC"; '3' -> "#FB7185"; else -> "#94A3B8" })
+                    views.setTextColor(dayIconIds[i], tint)
+                    views.setTextColor(dayLabelIds[i], tint)
+                } else if (mark == '1') {
                     views.setInt(dayIconIds[i], "setBackgroundResource", R.drawable.day_circle_done)
                     views.setTextViewText(dayIconIds[i], "✓")
                     views.setTextColor(dayIconIds[i], Color.parseColor("#0F172A"))
