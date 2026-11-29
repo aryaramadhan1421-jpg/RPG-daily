@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=8.7.1-jst">
+    <link rel="stylesheet" href="style.css?v=8.7.1">
     <style>
         .death-stat-grid {
             display: grid;
@@ -324,9 +324,6 @@
             </div>
 
 
-            <!-- Daily journal: prominent shortcut near the Hunter profile -->
-            <div class="system-card v6-entry" id="v6-journal-entry"><div><strong>📓 HUNTER JOURNAL</strong><p>Catatan · Suasana hati · Kenangan</p></div><button type="button" onclick="V6.openJournal()">Buka Journal →</button></div>
-
             <!-- 4 Core RPG Stats -->
             <div class="system-card space-y-3">
                 <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
@@ -485,6 +482,7 @@
                 </div>
             </section>
 
+            <div class="system-card v6-entry" id="v6-journal-entry"><div><strong>📓 HUNTER JOURNAL</strong><p>Mood · Reflection · Tomorrow's Goal</p></div><button type="button" onclick="V6.openJournal()">Buka Journal →</button></div>
             <details class="system-card v82-status-group" id="v82-archive">
                 <summary class="font-display" id="v82-archive-label">ARSIP HUNTER</summary>
             <!-- V7: read-only weekly analytics and archived Hunter Chronicle -->
@@ -548,6 +546,8 @@
                     <div id="habit-heatmap" class="grid grid-cols-7 gap-1-5"></div>
                 </div>
 
+                <!-- Hunter Journal: placed directly below Habit Tracker calendar -->
+        
 
                 <!-- Per-Day Activity Log -->
                 <div style="padding-top: 0.5rem; border-top: 1px solid rgba(30,41,59,0.85);">
@@ -1446,11 +1446,11 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
+                <div class="v871-transaction-fields">
                     <div>
                         <label id="tx-amount-label" for="tx-amount" style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Nominal</label>
                         <div class="treasury-amount-pair">
-                            <input type="text" id="tx-amount" inputmode="decimal" autocomplete="off" required placeholder="1.250.000" oninput="handleTreasuryAmountInput(this)" class="input-cyber font-display" style="color: #fcd34d; font-weight: 700; min-width: 0;">
+                            <input type="text" id="tx-amount" inputmode="decimal" autocomplete="off" required placeholder="1.250.000" oninput="handleTreasuryAmountInput(this,event)" class="input-cyber font-display" style="color: #fcd34d; font-weight: 700; min-width: 0;">
                             <select id="tx-currency" aria-label="Mata uang" onchange="setTreasuryCurrency(this.value)" class="input-cyber" style="font-size:0.72rem; min-width:0;">
                                 <option value="IDR">IDR</option><option value="USD">USD</option><option value="JPY">JPY</option><option value="AUD">AUD</option><option value="SGD">SGD</option>
                             </select>
@@ -1459,7 +1459,7 @@
                     </div>
                     <div>
                         <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Kategori</label>
-                        <select id="tx-category" class="input-cyber" style="font-size: 0.75rem;"></select>
+                        <select id="tx-category" class="input-cyber" style="font-size: 0.85rem;"></select>
                     </div>
                 </div>
 
@@ -2095,19 +2095,19 @@
     </div>
     <!-- Safe bulk-quest scheduling must load BEFORE app.js runs day rollover. -->
     <script src="v8_core.js?v=8.3"></script>
-    <script src="v7_quality.js"></script>
+    <script src="v7_quality.js?v=8.7.1"></script>
     <script src="v84_history.js?v=8.4"></script>
-    <script src="v87_treasury.js?v=8.7"></script>
-    <script src="app.js?v=8.7.1-jst"></script>
+    <script src="v87_treasury.js?v=8.7.1"></script>
+    <script src="app.js?v=8.7.1"></script>
     <script src="v7_lore.js?v=8.2"></script>
-    <script src="v7_raid.js?v=8.3"></script>
+    <script src="v7_raid.js?v=8.7.1"></script>
     <script src="v7_chronicle.js?v=8.4"></script>
-    <script src="v7_motivation.js"></script>
+    <script src="v7_motivation.js?v=8.7.1"></script>
     <script src="v7_growth.js?v=8.4"></script>
-    <script src="v8_room.js?v=8.7.1-jst"></script>
-    <script src="v8_ui.js?v=8.7.1-jst"></script>
+    <script src="v8_room.js?v=8.7.1"></script>
+    <script src="v8_ui.js?v=8.7.1"></script>
 
     <script src="v85_journal.js?v=8.5"></script>
-    <script src="v86_treasury.js?v=8.7"></script>
+    <script src="v86_treasury.js?v=8.7.1"></script>
 </body>
 </html>

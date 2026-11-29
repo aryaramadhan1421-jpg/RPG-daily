@@ -4007,6 +4007,8 @@ function clearShopSearch() {
 // V7: Survival economy must be stable. User-created real-life rewards stay editable.
 const V7_FIXED_SURVIVAL_ITEMS=Object.freeze({
     s1:{title:'Minor Health Potion (+25% Max HP)',cost:250,type:'potion',healPct:0.25,desc:'Memulihkan 25% Max HP secara instan.'},
+    s_greater:{title:'Greater Health Potion (+50% Max HP)',cost:400,type:'potion',healPct:0.5,desc:'Memulihkan 50% Max HP secara instan.'},
+    s_superior:{title:'Superior Health Potion (+75% Max HP)',cost:550,type:'potion',healPct:0.75,desc:'Memulihkan 75% Max HP secara instan.'},
     s_elixir:{title:'Elixir of Vitality (+100% Max HP)',cost:650,type:'elixir',healPct:1.0,desc:'Memulihkan HP hingga penuh (100% Max HP) dalam kondisi darurat.'},
     s3:{title:'Streak Freeze (Pelindung Streak • Maks 2)',cost:850,type:'shield',healPct:0,desc:'Otomatis menahan Streak saat terlewat (Maksimal stok 2 di inventori).'}
 });
@@ -4053,6 +4055,8 @@ function saveEditedShopItem(e) {
 
 const V6_SHOP_TRANSLATIONS={
  s1:{en:'Restores 25% of maximum HP instantly.',ja:'最大HPの25%を即座に回復します。'},
+ s_greater:{en:'Instantly restores 50% of Max HP.',ja:'最大HPの50%を即時回復します。'},
+ s_superior:{en:'Instantly restores 75% of Max HP.',ja:'最大HPの75%を即時回復します。'},
  s_elixir:{en:'Fully restores HP (100% of maximum HP) in an emergency.',ja:'緊急時にHPを最大値まで全回復します。'},
  s3:{en:'Automatically protects your streak on a missed day (maximum 2 in inventory).',ja:'未達成の日にストリークを自動保護します（所持上限2個）。'},
  s_snack:{en:'A small reward for celebrating daily consistency.',ja:'毎日の継続をねぎらう小さなご褒美。'},
@@ -4063,7 +4067,7 @@ function v6ShopDescription(item){
  const l=v6UiLang(),t=V6_SHOP_TRANSLATIONS[item.id];
  if(!t||l==='id')return item.desc||'Reward Kustom';
  // Only translate original default items, not user-edited descriptions.
- const defaults={s1:'Memulihkan 25% Max HP secara instan.',s_elixir:'Memulihkan HP hingga penuh (100% Max HP) dalam kondisi darurat.',s3:'Otomatis menahan Streak saat terlewat (Maksimal stok 2 di inventori).',s_snack:'Reward ringan untuk mengapresiasi konsistensi harian.',s2:'Reward dunia nyata untuk menyegarkan pikiran.',s4:'Reward untuk menikmati waktu bermain game tanpa rasa bersalah.'};
+ const defaults={s_greater:'Memulihkan 50% Max HP secara instan.',s_superior:'Memulihkan 75% Max HP secara instan.',s1:'Memulihkan 25% Max HP secara instan.',s_elixir:'Memulihkan HP hingga penuh (100% Max HP) dalam kondisi darurat.',s3:'Otomatis menahan Streak saat terlewat (Maksimal stok 2 di inventori).',s_snack:'Reward ringan untuk mengapresiasi konsistensi harian.',s2:'Reward dunia nyata untuk menyegarkan pikiran.',s4:'Reward untuk menikmati waktu bermain game tanpa rasa bersalah.'};
  if(item.desc!==defaults[item.id])return item.desc||'';
  return t[l]||item.desc;
 }
@@ -4166,7 +4170,7 @@ function renderShop() {
                 ${isFixedSurvivalItem(item.id)?`<span class="v7-fixed-lock" title="${v6Text('Harga dasar dan efek item tetap','Fixed base price and effect','基本価格と効果は固定です')}">🔒</span>`:`<button onclick="openEditShopModal('${item.id}')" style="color: #94a3b8; padding: 4px;" title="${v6Text('Edit Item','Edit Item','アイテムを編集')}">
                     <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 </button>`}
-                ${!['s1', 's_elixir', 's2', 's3', 's4'].includes(item.id) ? `
+                ${!isFixedSurvivalItem(item.id)&&!['s2', 's4'].includes(item.id) ? `
                 <button onclick="deleteShopItem('${item.id}')" style="color: #64748b; padding: 4px;" title="${v6Text('Hapus Item','Delete Item','アイテムを削除')}">
                     <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
@@ -5359,7 +5363,7 @@ const HUNTER_HEALTH_GUIDE = {
             ]],
             ['🛡️ Shield & Pemulihan', [
                 'Streak Shield/Freeze otomatis digunakan hanya saat target harian gagal dan streak masih aktif. Stok maksimal 2. Shield tidak meniadakan penalti HP.',
-                'Potion/Elixir di Shop dan penyelesaian Penalty Quest bisa memulihkan HP; pemulihan tidak melebihi Max HP.',
+                'Potion di Shop memulihkan 25%, 50%, atau 75% Max HP; Elixir memulihkan 100%. Penalty Quest juga dapat memulihkan HP. Pemulihan tidak melebihi Max HP.',
                 'Level Hunter baru memulihkan hingga 30% Max HP; kenaikan Rank baru memulihkan HP penuh. Bonus tiap level/rank hanya sekali, tidak berulang setelah pembatalan quest.'
             ]],
             ['☠️ Jika HP Mencapai Nol', [
@@ -5387,7 +5391,7 @@ const HUNTER_HEALTH_GUIDE = {
             ]],
             ['🛡️ Shields & Healing', [
                 'Streak Shield/Freeze is used automatically when the daily target is missed and you still have a streak. Maximum stock: 2. It does not prevent HP damage.',
-                'Shop potions/elixirs and Penalty Quest completion heal HP, without exceeding Max HP.',
+                'Shop potions restore 25%, 50%, or 75% of Max HP; Elixir restores 100%. Penalty Quests also heal HP. Healing cannot exceed Max HP.',
                 'A new Hunter level restores up to 30% Max HP; a new Rank restores full HP. Each milestone grants recovery only once, even after undoing quests.'
             ]],
             ['☠️ When HP Reaches Zero', [
@@ -5415,7 +5419,7 @@ const HUNTER_HEALTH_GUIDE = {
             ]],
             ['🛡️ シールドと回復', [
                 'デイリー目標未達でストリークがある場合、シールドが自動使用されます（最大2個）。HPダメージは無効化しません。',
-                'ショップのポーション／エリクサーやペナルティクエストでHPを回復できます。最大HPは超えません。',
+                'ショップのポーションは最大HPの25%、50%、75%、エリクサーは100%を回復します。ペナルティクエストも回復に役立ちます。最大HPは超えません。',
                 '新しいハンターレベルに到達すると最大HPの30%まで回復し、新ランクに到達するとHPが全回復します。クエストを取り消しても各到達ボーナスは一度限りです。'
             ]],
             ['☠️ HPが0になると', [
@@ -6010,11 +6014,17 @@ function parseTreasuryAmountInput(text, currency = getTreasuryCurrency()) {
     return Number.isFinite(value)&&value>0&&value<=999999999999?value:NaN;
 }
 
-function handleTreasuryAmountInput(input) {
+function handleTreasuryAmountInput(input,event) {
     if (!input) return;
-    const wasBlank = !String(input.value || '').trim();
-    if(wasBlank)input.value='';
-    else if(document.activeElement!==input)input.value=formatTreasuryAmountTyping(input.value);
+    const raw=input.value, pos=input.selectionStart??raw.length;
+    // Dots already present are grouping marks, not decimal marks. Never discard other invalid characters.
+    if(!/^\d[\d.]*(?:,\d*)?$/.test(raw))return;
+    if(event?.inputType==='insertFromPaste'&&raw.includes('.')&&!/^\d{1,3}(?:\.\d{3})+(?:,\d*)?$/.test(raw))return;
+    const currency=getTreasuryCurrency(), normalized=raw.replace(/\./g,'');
+    if(normalized.includes(',')&&(TREASURY_CURRENCY_WHOLE.includes(currency)||normalized.split(',')[1].length>2))return;
+    const count=raw.slice(0,pos).replace(/\./g,'').length, formatted=formatTreasuryAmountTyping(normalized,currency);
+    if(formatted===raw)return;
+    input.value=formatted;let i=0,n=0;while(i<formatted.length&&n<count){if(formatted[i]!=='.')n++;i++;}try{input.setSelectionRange(i,i);}catch(_){}
 }
 
 function formatRupiah(num, currency = getTreasuryCurrency()) {
@@ -6962,6 +6972,7 @@ function stopAnimeLofi1Hour() {
 }
 
 function toggleAnimeLofi1Hour() {
+    if(!lofiIsPlaying&&window.V8?.canPlay&&!V8.canPlay()){spawnFloatingReward(v6Text('Playlist kosong. Pilih atau impor lagu terlebih dahulu.','Empty playlist. Select or import tracks first.','プレイリストが空です。曲を選択または追加してください。'));return;}
     if (lofiIsPlaying) {
         stopAnimeLofi1Hour();
         return;
@@ -8442,12 +8453,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         // One click per tutorial action; respect the existing audio mute switch.
         try {
             if (typeof SoundFX !== 'undefined' && typeof SoundFX.playClick === 'function') {
-                if(type==='finish' && !SoundFX.muted && SoundFX.uiVolume>0){
-                    SoundFX.init();
-                    const start=SoundFX.ctx.currentTime;
-                    [523.25,659.25,783.99,1046.5].forEach((f,i)=>{const o=SoundFX.ctx.createOscillator(),g=SoundFX.ctx.createGain(),at=start+i*.085;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.10*SoundFX.uiVolume,at);g.gain.exponentialRampToValueAtTime(.001,at+.28);o.connect(g);g.connect(SoundFX.sfxOutput);o.start(at);o.stop(at+.29);});
-                    SoundFX.triggerHaptic('complete');
-                } else if(type!=='finish') SoundFX.playClick();
+                if(type==='finish'&&typeof SoundFX.playQuestComplete==='function')SoundFX.playQuestComplete();else SoundFX.playClick();
             }
         } catch (_) {}
     }
@@ -8537,13 +8543,13 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
             {"tab": "status", "targets": ["#hp-bar", "#player-name-display"], "icon": "⚔️", "title": "Profil Hunter", "desc": "Pantau HP, EXP, Level, Rank, dan atribut STR/INT/WIS/CHR. HP dapat berubah karena hasil evaluasi dan aktivitas tertentu.", "tip": "Periksa status sebelum dan sesudah aktivitas."} ,
             {"tab": "status", "targets": ["#hp-bar", "#player-name-display"], "icon": "❤️", "title": "HP dan Streak Berbeda", "desc": "HP tidak mengikuti target Streak. Habits 100% = tanpa penalti. Jika kurang: 90–99% = −5, 80–89% = −10, 70–79% = −15, 50–69% = −20, 0–49% = −25 HP dasar (dapat dipengaruhi WIS).", "tip": "Target Streak yang bisa diatur hanya menentukan apakah Streak bertahan."} ,
             {"tab": "quests", "targets": ["#quest-list"], "icon": "📋", "title": "Quest Board & Target Streak", "desc": "Centang Quest yang selesai. Quest selesai otomatis pindah ke bawah. Target Streak tidak harus 80%: atur sendiri persentasenya di STATUS.", "tip": "Target saat ini: {threshold}%."} ,
-            {"tab": "quests", "targets": ["#quest-list"], "icon": "✋", "title": "Atur Urutan & Jadwal Quest", "desc": "Tekan dan tahan kartu Quest untuk mengubah urutan. Kamu juga bisa membuat, mengedit, dan memilih hari aktif Quest.", "tip": "Jangan menghapus data aplikasi untuk memperbaiki tampilan."} ,
+            {"tab": "quests", "targets": ["#quest-list"], "icon": "✋", "title": "Atur Urutan & Jadwal Quest", "desc": "Tekan dan tahan kartu Quest untuk mengubah urutan. Tambah, edit, atau pilih hari aktif. Clear All mengosongkan papan baru atau menjadwalkan penghapusan setelah evaluasi.", "tip": "Jangan menghapus data aplikasi untuk memperbaiki tampilan."} ,
             {"tab": "status", "targets": ["#input-streak-threshold", "#hp-bar"], "icon": "🎯", "title": "Target Streak Fleksibel", "desc": "Atur persentase penyelesaian untuk mempertahankan Streak. Target ini tidak mengubah penalti HP harian.", "tip": "Target Streak saat ini: {threshold}%."} ,
             {"tab": "status", "targets": ["#oracle-quote-text", "#btn-claim-oracle"], "icon": "🔮", "title": "Oracle & Petuah Harian", "desc": "Oracle menampilkan petuah sesuai bahasa aplikasi. Ganti kutipan untuk inspirasi baru dan klaim bonus harian satu kali.", "tip": "Kutipan buatan sendiri tetap tampil sesuai bahasa saat kamu menulisnya."} ,
             {"tab": "dungeon", "targets": ["#dungeon-timer-text", "#tab-content-dungeon"], "icon": "⏳", "title": "Dungeon Focus & Audio", "desc": "Gunakan timer fokus untuk belajar atau bekerja. Di Dungeon juga tersedia PDF Reader dan Anime Lo-Fi untuk menemani sesi.", "tip": "Mengakhiri sesi lebih awal dapat memicu penalti HP.", "submode": "focus"} ,
-            {"tab": "dungeon", "submode": "focus", "targets": ["#rpg-lofi-track", "#dungeon-mode-focus"], "icon": "🎧", "title": "Anime Lo-Fi & Focus", "desc": "Pilih soundtrack offline atau Classic Synth di Dungeon untuk menemani sesi fokus. Semua musik dapat dimainkan tanpa internet.", "tip": "Pilih lagu yang paling nyaman untuk belajar."} ,
+            {"tab": "dungeon", "submode": "focus", "targets": ["#rpg-lofi-track", "#dungeon-mode-focus"], "icon": "🎧", "title": "Anime Lo-Fi & Focus", "desc": "Pilih musik bawaan atau impor lagu pribadi. Buat playlist sendiri di Koleksi Musik Pribadi, lalu atur acak dan ulang tanpa internet.", "tip": "Pilih lagu yang paling nyaman untuk belajar."} ,
             {"tab": "dungeon", "targets": ["#dungeon-subtab-flashcard"], "icon": "🃏", "title": "Flashcard & Review", "desc": "Belajar dengan Flashcard, pilihan jawaban, dan jadwal pengulangan. Buka mode Flashcard di Dungeon untuk membuat deck dan meninjau kartu jatuh tempo.", "tip": "Latihan bebas tersedia untuk mengulang kartu di luar jadwal.", "submode": "flashcard"} ,
-            {"tab": "status", "targets": ["#v6-journal-entry", "#history-log-list"], "icon": "📓", "title": "Hunter Journal & Memories", "desc": "Tulis bebas atau gunakan refleksi terpandu; draft otomatis tersimpan. Arsip, mood, favorit dan foto tersedia di Journal.", "tip": "Simpan jurnal hari ini untuk reward satu kali; ekspor Memory Backup untuk foto."},
+            {"tab": "status", "targets": ["#v6-journal-entry", "#history-log-list"], "icon": "📓", "title": "Hunter Journal & History", "desc": "Buka Hunter Journal langsung di STATUS untuk menulis bebas atau refleksi, menyimpan foto, draft, dan melihat arsip kenangan. History mencatat aktivitas dan evaluasi.", "tip": "Journal opsional, tetapi berguna untuk melihat perkembangan."} ,
             {"tab": "status", "targets": ["#v7cj-tab-insights", "#v7cj"], "icon": "📊", "title": "Weekly Insights & Hunter Chronicle", "desc": "Buka tombol Insight Mingguan untuk statistik Habits, atau Hunter Chronicle untuk kisah mingguan. Keduanya membaca History, tidak mengubah HP, Streak, atau Raid.", "tip": "Jika riwayat belum lengkap, aplikasi menandai data tidak tersedia."} ,
             {"tab": "dungeon", "targets": ["#v6-library-entry"], "icon": "📚", "title": "Knowledge Library", "desc": "Buka Library untuk membaca materi pengembangan diri dan menyimpan catatan belajar.", "tip": "Bahasa materi mengikuti ketersediaan terjemahan.", "submode": "flashcard"} ,
             {"tab": "dungeon", "submode": "weekly", "targets": ["#dungeon-subtab-weekly", "#v7-raid-content"], "icon": "🐉", "title": "Weekly Boss & Adaptive Raid", "desc": "Setiap Daily Quest memberi damage otomatis hanya sekali per tanggal. Potensi maksimum 100 damage per hari aktif; Normal Clear 40% dan Challenge Clear 60%.", "tip": "Buka Dungeon → Weekly Boss untuk melihat progres. Boss tidak menyerang HP Hunter."} ,
@@ -8551,21 +8557,22 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
             {"tab": "dungeon", "submode": "weekly", "targets": [".v7-codex-row", "#v7-raid-content"], "icon": "📖", "title": "Abyss Codex & Boss Lore", "desc": "Baca fragmen cerita Boss yang terbuka lewat pertemuan, kemenangan pertama, kemenangan ketiga, dan kelima. Kisah tetap bisa dibaca setelah melewati intro.", "tip": "Cerita dan Raid Archive tersedia di menu Weekly Boss."} ,
             {"tab": "shop", "targets": ["#shop-list"], "icon": "🛒", "title": "System Shop", "desc": "Belanjakan Gold untuk Potion, Elixir, Streak Freeze, dan hadiah pribadi. Harga dasar item Survival terkunci.", "tip": "Periksa saldo Gold sebelum membeli."} ,
             {"tab": "shop", "targets": ["#v7-shop-exchange", "#v7-appearance-details"], "icon": "💠", "title": "Raid Cosmetics & Hunter Appearance", "desc": "Gunakan Raid Crystals untuk membeli Aura atau Portrait Frame alternatif. Frame Rank terbuka gratis saat naik Rank. Preview barang sebelum membeli, lalu atur Frame dan Aura di Shop.", "tip": "Aura dan Frame hanya tampilan, bukan peningkat damage atau atribut."} ,
-            {"tab": "treasury", "targets": ["#tx-amount", "#tr-net-balance"], "icon": "💰", "title": "Smart Treasury", "desc": "Catat pemasukan atau pengeluaran dengan mata uang terpisah. Kalkulator memiliki hasil sementara; tekan = sebelum memakai nominal.", "tip": "Smart Note memakai catatan lama; catatan bersifat opsional. Favorit hanya mengisi formulir."},
-            {"tab": "status", "targets": ["#btn-font-settings"], "icon": "💾", "title": "Save, Load & Backup", "desc": "Save dan Load adalah menu terpisah. Ekspor backup JSON untuk progres, Treasury, jurnal teks dan pengaturan.", "tip": "Foto jurnal memerlukan Memory Backup terpisah; musik pribadi tidak termasuk backup utama."},
+            {"tab": "treasury", "targets": ["#tr-net-balance"], "icon": "💰", "title": "Treasury & Keuangan", "desc": "Catat pemasukan dan pengeluaran dengan Smart Note, favorit, kategori khusus, dan kalkulator. Tekan transaksi untuk edit; keranjang dapat dipulihkan atau dikosongkan.", "tip": "Transaksi bisa memberi bonus progres sesuai aturan sistem."} ,
+            {"tab": "status", "targets": ["#btn-font-settings"], "icon": "💾", "title": "Settings: Save & Load Game", "desc": "Buka Settings untuk menyimpan, menimpa, atau menghapus slot di Save Game. Load Game tetap terpisah. Ekspor JSON untuk backup eksternal; foto jurnal dan musik memiliki penyimpanan terpisah.", "tip": "Slot di aplikasi bisa hilang jika data aplikasi dihapus; simpan juga backup eksternal."} ,
+            {"tab": "shop", "targets": ["#v8-sanctuary-shop"], "icon": "🏠", "title": "Hunter Sanctuary", "desc": "Beli dekorasi permanen dan atur suasana kamar. Dekorasi tidak menambah HP, XP atau damage.", "tip": "Pilih dekorasi sesuai Gold yang tersedia."},
             {"tab": "status", "targets": ["#rem-time-pagi", "#v6-auto-day-description"], "icon": "🔔", "title": "Pengingat & Notifikasi", "desc": "Atur jadwal pengingat di STATUS. Notifikasi saat layar terkunci bergantung pada izin alarm/notifikasi dan pembatasan baterai Android.", "tip": "Jika notifikasi terlambat, periksa izin dan pengaturan baterai HP."} ,
         ],
         en: [
             {"tab": "status", "targets": ["#hp-bar", "#player-name-display"], "icon": "⚔️", "title": "Hunter Profile", "desc": "Track HP, XP, Level, Rank, and STR/INT/WIS/CHR. HP can change after evaluations and certain activities.", "tip": "Check your status before and after activities."} ,
             {"tab": "status", "targets": ["#hp-bar", "#player-name-display"], "icon": "❤️", "title": "HP and Streak Are Different", "desc": "HP loss does not depend on your Streak target. 100% Habits = no penalty. Below 100%: 90–99% = −5, 80–89% = −10, 70–79% = −15, 50–69% = −20, 0–49% = −25 base HP (WIS may reduce damage).", "tip": "Your adjustable Streak threshold only determines whether the Streak continues."} ,
             {"tab": "quests", "targets": ["#quest-list"], "icon": "📋", "title": "Quest Board & Streak Goal", "desc": "Check off completed quests; they move to the bottom. The Streak target is adjustable in STATUS, not fixed at 80%.", "tip": "Current target: {threshold}%."} ,
-            {"tab": "quests", "targets": ["#quest-list"], "icon": "✋", "title": "Reorder & Schedule Quests", "desc": "Long-press a quest card to reorder it. You can also add, edit, and set active weekdays for quests.", "tip": "Never clear app data just to fix the display."} ,
+            {"tab": "quests", "targets": ["#quest-list"], "icon": "✋", "title": "Reorder & Schedule Quests", "desc": "Long-press a quest card to reorder. Add, edit, or set weekdays. Clear All empties an unused board or schedules removal after evaluation.", "tip": "Never clear app data just to fix the display."} ,
             {"tab": "status", "targets": ["#input-streak-threshold", "#hp-bar"], "icon": "🎯", "title": "Flexible Streak Target", "desc": "Choose the completion percentage required to maintain your Streak. This target does not change daily HP penalties.", "tip": "Current Streak target: {threshold}%."} ,
             {"tab": "status", "targets": ["#oracle-quote-text", "#btn-claim-oracle"], "icon": "🔮", "title": "Oracle & Daily Wisdom", "desc": "Oracle shows wisdom in your app language. Shuffle quotes for inspiration and claim the daily bonus once.", "tip": "Custom quotes keep the language in which you wrote them."} ,
             {"tab": "dungeon", "targets": ["#dungeon-timer-text", "#tab-content-dungeon"], "icon": "⏳", "title": "Dungeon Focus & Audio", "desc": "Use the focus timer for study or work. Dungeon also includes a PDF reader and Anime Lo-Fi audio.", "tip": "Ending a session early may cause an HP penalty.", "submode": "focus"} ,
-            {"tab": "dungeon", "submode": "focus", "targets": ["#rpg-lofi-track", "#dungeon-mode-focus"], "icon": "🎧", "title": "Anime Lo-Fi & Focus", "desc": "Choose offline soundtracks or Classic Synth in Dungeon while focusing. No internet connection is required.", "tip": "Find a comfortable soundtrack for your sessions."} ,
+            {"tab": "dungeon", "submode": "focus", "targets": ["#rpg-lofi-track", "#dungeon-mode-focus"], "icon": "🎧", "title": "Anime Lo-Fi & Focus", "desc": "Choose default music or import personal tracks. Create a playlist in Personal Music Library, then use shuffle and repeat offline.", "tip": "Find a comfortable soundtrack for your sessions."} ,
             {"tab": "dungeon", "targets": ["#dungeon-subtab-flashcard"], "icon": "🃏", "title": "Flashcards & Review", "desc": "Study with flashcards, answer choices, and spaced review. Open Flashcards in Dungeon to create decks and review due cards.", "tip": "Free practice lets you review outside the schedule.", "submode": "flashcard"} ,
-            {"tab": "status", "targets": ["#v6-journal-entry", "#history-log-list"], "icon": "📓", "title": "Hunter Journal & Memories", "desc": "Write freely or use guided reflection; drafts autosave. Find archives, moods, favorites and photos in Journal.", "tip": "Save today’s entry for a once-daily reward; export Memory Backup for photos."},
+            {"tab": "status", "targets": ["#v6-journal-entry", "#history-log-list"], "icon": "📓", "title": "Hunter Journal & History", "desc": "Open Hunter Journal directly in STATUS for free writing, reflection, drafts, photos and memories. History tracks activity and evaluations.", "tip": "Journal is optional but useful for tracking growth."} ,
             {"tab": "status", "targets": ["#v7cj-tab-insights", "#v7cj"], "icon": "📊", "title": "Weekly Insights & Hunter Chronicle", "desc": "Use Weekly Insights for Habit trends and Hunter Chronicle for weekly stories. Both read History without changing HP, Streak, or Raid.", "tip": "Incomplete records are marked as unavailable rather than guessed."} ,
             {"tab": "dungeon", "targets": ["#v6-library-entry"], "icon": "📚", "title": "Knowledge Library", "desc": "Open the Library to read learning material and keep study notes.", "tip": "Material language depends on available translations.", "submode": "flashcard"} ,
             {"tab": "dungeon", "submode": "weekly", "targets": ["#dungeon-subtab-weekly", "#v7-raid-content"], "icon": "🐉", "title": "Weekly Boss & Adaptive Raid", "desc": "Each Daily Quest automatically deals damage only once per date. Every active day offers up to 100 damage; Normal Clear needs 40% and Challenge Clear 60%.", "tip": "Open Dungeon → Weekly Boss to view progress. The Boss never attacks Hunter HP."} ,
@@ -8573,21 +8580,22 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
             {"tab": "dungeon", "submode": "weekly", "targets": [".v7-codex-row", "#v7-raid-content"], "icon": "📖", "title": "Abyss Codex & Boss Lore", "desc": "Read story chapters unlocked by encounters and your first, third, and fifth victories. Lore stays available even if the intro is skipped.", "tip": "The story and Raid Archive are available from Weekly Boss."} ,
             {"tab": "shop", "targets": ["#shop-list"], "icon": "🛒", "title": "System Shop", "desc": "Spend Gold on Potions, Elixir, Streak Freeze, and personal rewards. Survival item base prices cannot be edited.", "tip": "Check your Gold before buying."} ,
             {"tab": "shop", "targets": ["#v7-shop-exchange", "#v7-appearance-details"], "icon": "💠", "title": "Raid Cosmetics & Hunter Appearance", "desc": "Spend Raid Crystals on Auras and optional Portrait Frames. Earn Rank Frames by ranking up. Preview before buying, then equip Frame and Aura in Shop.", "tip": "Frames and Auras have no stat or damage bonuses."} ,
-            {"tab": "treasury", "targets": ["#tx-amount", "#tr-net-balance"], "icon": "💰", "title": "Smart Treasury", "desc": "Record income or expenses by currency. The calculator previews results; press = before using the amount.", "tip": "Smart Note uses earlier notes; notes are optional. Favorites only fill the form."},
-            {"tab": "status", "targets": ["#btn-font-settings"], "icon": "💾", "title": "Save, Load & Backup", "desc": "Save and Load are separate menus. Export a JSON backup for progress, Treasury, journal text and settings.", "tip": "Journal photos need a separate Memory Backup; personal music is not in the main backup."},
+            {"tab": "treasury", "targets": ["#tr-net-balance"], "icon": "💰", "title": "Treasury & Finances", "desc": "Record income and expenses with Smart Note, favorites, custom categories and calculator. Tap a transaction to edit; restore or empty trash.", "tip": "Transactions may grant progress bonuses under system rules."} ,
+            {"tab": "status", "targets": ["#btn-font-settings"], "icon": "💾", "title": "Settings: Save & Load Game", "desc": "Open Settings to save, overwrite or delete slots in Save Game. Load Game is separate. Export JSON for external backup; journal photos and music use separate storage.", "tip": "In-app slots can be lost if app data is cleared; keep an external backup too."} ,
+            {"tab": "shop", "targets": ["#v8-sanctuary-shop"], "icon": "🏠", "title": "Hunter Sanctuary", "desc": "Buy permanent furniture and choose a room atmosphere. Decorations do not add HP, XP or damage.", "tip": "Choose furniture within your Gold balance."},
             {"tab": "status", "targets": ["#rem-time-pagi", "#v6-auto-day-description"], "icon": "🔔", "title": "Reminders & Notifications", "desc": "Set reminder times in STATUS. Locked-screen delivery depends on Android alarm/notification permissions and battery restrictions.", "tip": "If notifications are delayed, check permissions and battery settings."} ,
         ],
         ja: [
             {"tab": "status", "targets": ["#hp-bar", "#player-name-display"], "icon": "⚔️", "title": "ハンターのプロフィール", "desc": "HP、経験値、レベル、ランク、能力値を確認。HPは評価などで変化します。", "tip": "活動の前後にステータスを確認しましょう。"} ,
             {"tab": "status", "targets": ["#hp-bar", "#player-name-display"], "icon": "❤️", "title": "HPとストリークの違い", "desc": "HPの減少はストリーク目標と別です。習慣100%なら減少なし。90～99%：−5、80～89%：−10、70～79%：−15、50～69%：−20、0～49%：−25基本HP（WISで軽減可能）。", "tip": "変更できるストリーク目標は連続記録の維持だけに関係します。"} ,
             {"tab": "quests", "targets": ["#quest-list"], "icon": "📋", "title": "クエストとストリーク目標", "desc": "完了したクエストは下に移動します。ストリークの目標は80%固定ではなく、STATUSで変更できます。", "tip": "現在の目標：{threshold}%。"} ,
-            {"tab": "quests", "targets": ["#quest-list"], "icon": "✋", "title": "クエストの並び替えと曜日設定", "desc": "クエストを長押しして並び替え。追加・編集・実行曜日の設定もできます。", "tip": "表示の問題でアプリデータを消さないでください。"} ,
+            {"tab": "quests", "targets": ["#quest-list"], "icon": "✋", "title": "クエストの並び替えと曜日設定", "desc": "長押しで並び替え。追加・編集・曜日設定が可能。すべて削除は未使用のボードを空にするか、評価後の削除を予約します。", "tip": "表示の問題でアプリデータを消さないでください。"} ,
             {"tab": "status", "targets": ["#input-streak-threshold", "#hp-bar"], "icon": "🎯", "title": "ストリーク目標", "desc": "ストリークを維持するための達成率を変更できます。この目標はHP減少量には影響しません。", "tip": "現在のストリーク目標：{threshold}%。"} ,
             {"tab": "status", "targets": ["#oracle-quote-text", "#btn-claim-oracle"], "icon": "🔮", "title": "オラクルと今日の言葉", "desc": "オラクルはアプリの言語で表示されます。言葉を切り替え、毎日の報酬を受け取りましょう。", "tip": "自作の言葉は入力した言語のまま表示されます。"} ,
             {"tab": "dungeon", "targets": ["#dungeon-timer-text", "#tab-content-dungeon"], "icon": "⏳", "title": "ダンジョン集中モード", "desc": "集中タイマーで勉強や作業。PDFリーダーとアニメLo-Fiも利用できます。", "tip": "途中終了するとHPが減る場合があります。", "submode": "focus"} ,
-            {"tab": "dungeon", "submode": "focus", "targets": ["#rpg-lofi-track", "#dungeon-mode-focus"], "icon": "🎧", "title": "アニメLo-Fiと集中モード", "desc": "ダンジョンでオフライン楽曲やClassic Synthを選び、集中時間を楽しめます。通信は不要です。", "tip": "集中しやすい曲を選びましょう。"} ,
+            {"tab": "dungeon", "submode": "focus", "targets": ["#rpg-lofi-track", "#dungeon-mode-focus"], "icon": "🎧", "title": "アニメLo-Fiと集中モード", "desc": "標準曲や個人曲を選び、個人音楽ライブラリでプレイリストを作成できます。オフラインでシャッフル・リピートが可能です。", "tip": "集中しやすい曲を選びましょう。"} ,
             {"tab": "dungeon", "targets": ["#dungeon-subtab-flashcard"], "icon": "🃏", "title": "フラッシュカードと復習", "desc": "選択式フラッシュカードと間隔反復。ダンジョンでデッキを作成し、復習できます。", "tip": "自由練習では予定外のカードも復習できます。", "submode": "flashcard"} ,
-            {"tab": "status", "targets": ["#v6-journal-entry", "#history-log-list"], "icon": "📓", "title": "日記と思い出", "desc": "自由記述や振り返りを選べます。下書きは自動保存され、履歴・気分・お気に入り・写真を確認できます。", "tip": "今日の日記の報酬は1日1回。写真は思い出のバックアップに含めましょう。"},
+            {"tab": "status", "targets": ["#v6-journal-entry", "#history-log-list"], "icon": "📓", "title": "日記と履歴", "desc": "STATUSから日記を直接開き、自由記述・振り返り・下書き・写真・思い出を保存。履歴で活動と日次評価を確認できます。", "tip": "日記は任意ですが、成長の振り返りに役立ちます。"} ,
             {"tab": "status", "targets": ["#v7cj-tab-insights", "#v7cj"], "icon": "📊", "title": "週間分析とハンター記録", "desc": "週間分析で習慣の傾向を、Hunter Chronicleで物語を確認。履歴を読むだけでHPやレイドの結果は変わりません。", "tip": "記録が不足する週は未集計として表示されます。"} ,
             {"tab": "dungeon", "targets": ["#v6-library-entry"], "icon": "📚", "title": "ナレッジライブラリ", "desc": "ライブラリで学習資料を読み、メモを残しましょう。", "tip": "資料の言語は翻訳の有無によります。", "submode": "flashcard"} ,
             {"tab": "dungeon", "submode": "weekly", "targets": ["#dungeon-subtab-weekly", "#v7-raid-content"], "icon": "🐉", "title": "ウィークリーボス", "desc": "デイリークエストの攻撃は1日1回だけ自動記録。活動日ごとに最大100ダメージ、通常クリアは40%、チャレンジは60%。", "tip": "ダンジョンの週間ボスで進捗を確認。ボスはハンターのHPを減らしません。"} ,
@@ -8595,22 +8603,18 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
             {"tab": "dungeon", "submode": "weekly", "targets": [".v7-codex-row", "#v7-raid-content"], "icon": "📖", "title": "深淵の図鑑と物語", "desc": "遭遇、初勝利、3勝目、5勝目で物語が解放されます。イントロをスキップしても後で読み返せます。", "tip": "週刊ボスの画面から物語とレイド履歴を開けます。"} ,
             {"tab": "shop", "targets": ["#shop-list"], "icon": "🛒", "title": "システムショップ", "desc": "ゴールドでポーション、エリクサー、ストリーク保護やご褒美を購入。回復アイテムの基本価格は固定です。", "tip": "購入前にゴールド残高を確認しましょう。"} ,
             {"tab": "shop", "targets": ["#v7-shop-exchange", "#v7-appearance-details"], "icon": "💠", "title": "レイド装飾とハンターの外見", "desc": "レイドクリスタルでオーラや別のフレームを購入。ランクフレームはランクアップで入手。購入前にプレビューでき、ショップで装備できます。", "tip": "装飾品に能力値やダメージの効果はありません。"} ,
-            {"tab": "treasury", "targets": ["#tx-amount", "#tr-net-balance"], "icon": "💰", "title": "スマート家計簿", "desc": "収支を通貨別に記録します。電卓は途中結果を表示し、金額を使う前に＝を押します。", "tip": "過去のメモから候補を表示します。メモは任意で、お気に入りはフォーム入力のみです。"},
-            {"tab": "status", "targets": ["#btn-font-settings"], "icon": "💾", "title": "保存・読込・バックアップ", "desc": "セーブとロードは別メニューです。進捗・家計簿・日記本文・設定はJSONに書き出せます。", "tip": "写真は別の思い出バックアップが必要です。個人音楽はメインバックアップに含まれません。"},
+            {"tab": "treasury", "targets": ["#tr-net-balance"], "icon": "💰", "title": "家計簿", "desc": "メモ候補・お気に入り・独自カテゴリ・電卓で収支を記録。取引を押して編集し、ごみ箱から復元または完全削除できます。", "tip": "取引に応じてボーナスが付く場合があります。"} ,
+            {"tab": "status", "targets": ["#btn-font-settings"], "icon": "💾", "title": "設定：セーブとロード", "desc": "設定のセーブで保存・上書き・削除、ロードは別メニューです。JSONを外部に書き出せます。日記の写真と音楽は別の保存領域です。", "tip": "アプリデータ削除でスロットが消えるため、外部バックアップも保存しましょう。"} ,
+            {"tab": "shop", "targets": ["#v8-sanctuary-shop"], "icon": "🏠", "title": "ハンターの部屋", "desc": "家具を購入し、部屋の雰囲気を変更できます。装飾はHP・経験値・ダメージに影響しません。", "tip": "ゴールド残高に合わせて選びましょう。"},
             {"tab": "status", "targets": ["#rem-time-pagi", "#v6-auto-day-description"], "icon": "🔔", "title": "リマインダーと通知", "desc": "STATUSで通知時刻を設定。画面ロック中の通知はAndroidの権限や省電力設定に左右されます。", "tip": "通知が遅れる場合は権限と省電力設定を確認してください。"} ,
         ],
     };
-
 
     // Beta 19: walkthrough moves through each page as a coherent section.
     // Indexes refer to the 20 pre-existing translated steps; no steps were deleted.
     const TUT_PAGE_ORDER = [18,5,0,1,4,9,10,19, 2,3, 6,7,8,11,12,13,14, 15,16, 17];
     for (const lang of ['id','en','ja']) {
         TUT_DATA[lang] = TUT_PAGE_ORDER.map(index => TUT_DATA[lang][index]);
-        const extraSteps = [["status", ["#v82-sanctuary-entry"], "🏠", [["Hunter Sanctuary", "Beli dan pasang dekorasi permanen, pilih suasana kamar, dan lihat preview sebelum membeli.", "Dekorasi tidak memberikan bonus Stat, XP, atau damage."], ["Hunter Sanctuary", "Buy and place permanent furniture, choose an atmosphere and preview before buying.", "Furniture has no Stat, XP or damage bonuses."], ["ハンターの部屋", "家具を購入・配置し、雰囲気を選び、購入前にプレビューできます。", "家具に能力値・経験値・ダメージの効果はありません。"]]], ["treasury", ["#tr-transaction-list", "#v87-quick"], "🧾", [["Riwayat Treasury", "Tekan transaksi untuk detail, edit, favorit, duplikasi, atau pindahkan ke keranjang. Gunakan pencarian, rentang tanggal, dan CSV.", "Edit atau pulihkan transaksi tidak memberi reward tambahan."], ["Treasury history", "Open a transaction for details, edits, favorites, duplication or trash. Use search, date ranges and CSV.", "Editing or restoring does not award extra rewards."], ["取引履歴", "取引を開くと詳細・編集・お気に入り・複製・ゴミ箱移動ができます。検索・期間指定・CSVも利用できます。", "編集や復元で追加報酬は得られません。"]]], ["status", ["#habit-heatmap", "#history-log-list"], "📜", [["Arsip Hunter", "Riwayat aktivitas disimpan untuk jangka panjang dan dapat dicari berdasarkan jenis serta bulan.", "Gunakan laporan dan backup eksternal secara rutin."], ["Hunter Archive", "Long-term activity history can be searched by type and month.", "Keep external backups and use reports regularly."], ["ハンター記録", "活動履歴を長期間保存し、種類や月で検索できます。", "レポートと外部バックアップを定期的に利用しましょう。"]]]];
-        const li=['id','en','ja'].indexOf(lang);
-        for (const [tab,targets,icon,translations] of extraSteps) {const [title,desc,tip]=translations[li]; const step={tab,targets,icon,title,desc,tip}; const after=tab==='treasury'?TUT_DATA[lang].findIndex(x=>x.targets.includes('#tx-amount')):TUT_DATA[lang].findIndex(x=>x.targets.includes('#v6-journal-entry'));TUT_DATA[lang].splice(after+1,0,step);}
-
     }
 
     function detectActiveLang() {
@@ -9782,7 +9786,7 @@ window.addEventListener('system-language-changed',()=>{if(typeof renderShop==='f
 
 window.addEventListener('system-language-changed',()=>{if(typeof V6!=='undefined'&&V6.refreshLanguage)V6.refreshLanguage();});
 
-function v6RefreshEntryLabels(){const l=v6UiLang();const entries=[['v6-journal-entry','HUNTER JOURNAL','Writing · Mood · Memories','Buka Journal →','Open Journal →','日記を開く →'],['v6-library-entry','KNOWLEDGE LIBRARY','The Hunter’s Knowledge Archive · Artikel & Catatan','Buka Library →','Open Library →','ライブラリーを開く →']];for(const [id,title,sub,idBtn,enBtn,jaBtn] of entries){const e=document.getElementById(id);if(!e)continue;const btn=e.querySelector('button');if(btn)btn.textContent=l==='en'?enBtn:l==='ja'?jaBtn:idBtn;const sub=e.querySelector('p');if(sub){sub.textContent=id==='v6-library-entry'?(l==='en'?'Hunter Knowledge Archive · Articles & Notes':l==='ja'?'ハンターの知識アーカイブ · 記事とメモ':'Arsip Pengetahuan Hunter · Artikel & Catatan'):(l==='en'?'Writing · Mood · Memories':l==='ja'?'日記・気分・思い出':'Catatan · Suasana hati · Kenangan');}}}
+function v6RefreshEntryLabels(){const l=v6UiLang();const entries=[['v6-journal-entry','HUNTER JOURNAL','Mood · Reflection · Tomorrow’s Goal','Buka Journal →','Open Journal →','日記を開く →'],['v6-library-entry','KNOWLEDGE LIBRARY','The Hunter’s Knowledge Archive · Artikel & Catatan','Buka Library →','Open Library →','ライブラリーを開く →']];for(const [id,title,sub,idBtn,enBtn,jaBtn] of entries){const e=document.getElementById(id);if(!e)continue;const btn=e.querySelector('button');if(btn)btn.textContent=l==='en'?enBtn:l==='ja'?jaBtn:idBtn;const sub=e.querySelector('p');if(sub){sub.textContent=id==='v6-library-entry'?(l==='en'?'Hunter Knowledge Archive · Articles & Notes':l==='ja'?'ハンターの知識アーカイブ · 記事とメモ':'Arsip Pengetahuan Hunter · Artikel & Catatan'):(l==='en'?'Writing · Photos · Memories':l==='ja'?'日記・写真・思い出':'Tulisan · Foto · Kenangan');}}}
 window.addEventListener('system-language-changed',v6RefreshEntryLabels);
 setTimeout(v6RefreshEntryLabels,0);
 
@@ -9840,7 +9844,8 @@ window.addEventListener('DOMContentLoaded', () => {
  function notice(title,text){modal(title,(b)=>line(b,text));}
  function slot(i){try{let s=localStorage.getItem(SLOT_PREFIX+i);if(!s)return null;if(s===V84History.marker){s=window.AndroidBridge?.loadV84Slot?.(i);if(!s)throw Error('Slot unavailable');}const obj=JSON.parse(s);const {state}=parseBackup(obj);return {obj,state};}catch(_){return {invalid:true};}}
  function writeSlot(i,raw){const key=SLOT_PREFIX+i,old=localStorage.getItem(key);if(old!==V84History.marker){try{localStorage.setItem(key,raw);return;}catch(e){if(!window.AndroidBridge?.saveV84Slot)throw e;}}if(window.AndroidBridge?.saveV84Slot?.(i,raw)!==true)throw Error('Slot save failed');if(old!==V84History.marker)localStorage.setItem(key,V84History.marker);}
- function desc(s){if(!s)return 'KOSONG';if(s.invalid)return 'DATA RUSAK — jangan digunakan';return `${new Date(s.obj.createdAt).toLocaleString('id-ID')} · ${String(s.state.player.name||'Hunter').slice(0,30)} · ${s.state.quests.length} Quest`;}
+ function deleteSlot(i){if(!Number.isInteger(i)||i<1||i>3)throw Error('Invalid slot');const key=SLOT_PREFIX+i,old=localStorage.getItem(key);if(old===V84History.marker&&window.AndroidBridge?.deleteV871Slot?.(i)!==true)throw Error(v6Text('Penghapusan slot native gagal. Perbarui APK.','Native slot deletion failed. Update the APK.','スロットを削除できません。APKを更新してください。'));localStorage.removeItem(key);if(localStorage.getItem(key)!==null)throw Error('Slot deletion failed');}
+ function desc(s){if(!s)return v6Text('KOSONG','EMPTY','空き');if(s.invalid)return 'DATA RUSAK — jangan digunakan';return `${new Date(s.obj.createdAt).toLocaleString('id-ID')} · ${String(s.state.player.name||'Hunter').slice(0,30)} · ${s.state.quests.length} Quest`;}
  function confirmScreen(title,info,onYes){modal(title,(b,close)=>{line(b,info);action(b,'YA, LANJUTKAN',()=>{close();onYes();});action(b,'BATAL',close);});}
  function restore(obj){
    let checked;try{checked=parseBackup(obj);}catch(e){notice('LOAD GAGAL',e.message);return;}
@@ -9861,7 +9866,7 @@ window.addEventListener('DOMContentLoaded', () => {
    for(let i=1;i<=3;i++){const n=i,s=slot(n);action(b,`SLOT ${n} · ${desc(s)}`,()=>{
      const doSave=()=>{try{const obj=readBackup();writeSlot(n,JSON.stringify(obj));notice('SAVE BERHASIL',`Progres tersimpan di Slot ${n}. Slot ini berada di data aplikasi, bukan file HP.`);}catch(e){notice('SAVE GAGAL',e.message);}};
      if(s)confirmScreen('TIMPA SLOT '+n,'Cadangan lama di slot ini akan diganti. Lanjutkan?',doSave);else doSave();
-   });}
+   });if(s){const del=action(b,v6Text('🗑 Hapus Slot '+n,'🗑 Delete Slot '+n,'🗑 スロット '+n+' を削除'),()=>confirmScreen(v6Text('HAPUS SLOT '+n,'DELETE SLOT '+n,'スロット '+n+' を削除'),v6Text('Hanya salinan di slot ini yang dihapus. Progres aktif tetap aman.','Only this slot copy is deleted. Active progress is unchanged.','このスロットのコピーのみ削除します。現在の進行状況は変わりません。'),()=>{try{deleteSlot(n);window.sysrpgOpenSaveCenter();}catch(e){notice(v6Text('HAPUS GAGAL','DELETE FAILED','削除失敗'),e.message);}}));del.style.color='#fda4af';del.style.borderColor='#9f1239';}}
    line(b,'Penting: Slot lokal ikut terhapus jika data aplikasi dibersihkan atau aplikasi di-uninstall. Gunakan Export ke HP untuk cadangan tambahan.');
  });};
  window.sysrpgOpenLoadCenter=function(){modal('📂 HUNTER LOAD GAME',(b)=>{
@@ -9890,7 +9895,7 @@ window.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('click',e=>{
         const el=e.target.closest?.('button,summary');
         if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')return;
-        if(!el.closest('#tab-status,#tab-dungeon,#tab-shop,#tab-treasury,.v8-overlay,#v7-cosmetic-preview-overlay,#v7-story-overlay,#v7-claim-overlay,.v86-btn,.v86-tx'))return;
+        if(!el.closest('#tab-status,#tab-dungeon,#tab-shop,#tab-treasury,#sysrpg-save-overlay,.v8-overlay,#v7-cosmetic-preview-overlay,#v7-story-overlay,#v7-claim-overlay,.v86-btn,.v86-tx'))return;
         const before=clicks;
         setTimeout(()=>{if(clicks===before)SoundFX.playClick();},0);
     },true);
