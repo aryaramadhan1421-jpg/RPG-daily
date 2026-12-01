@@ -1528,6 +1528,7 @@ function saveState() {
             if (typeof syncHomeScreenWidget === 'function') syncHomeScreenWidget();
             else if (typeof syncAndroidHomeWidget === 'function') syncAndroidHomeWidget();
         } catch (widgetError) { console.error('Widget sync gagal:', widgetError); }
+        try { window.V96?.syncWidget(); } catch (_) {}
         return true;
     } catch (e) {
         V84History.notice(e);
@@ -2434,6 +2435,7 @@ function renderAll() {
     if (typeof renderGrimoireBookmarks === 'function') renderGrimoireBookmarks();
     if (window.V7Raid) window.V7Raid.render();
     if(window.V8) window.V8.refresh();
+    window.V96?.refresh();
 }
 
 function renderStatus() {

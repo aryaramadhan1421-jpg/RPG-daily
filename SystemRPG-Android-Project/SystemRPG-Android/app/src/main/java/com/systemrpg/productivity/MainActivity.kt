@@ -520,6 +520,9 @@ class MainActivity : ComponentActivity() {
         }
 
         @JavascriptInterface
+        fun updateQuestWidgetV96(snapshot: String): Boolean = SystemQuestWidget.put(this@MainActivity, snapshot)
+
+        @JavascriptInterface
         fun updateWidgetData(streak: Int, rank: String, level: Int, hp: Int, maxHp: Int, dailyPct: Int) {
             val weekHistory = computeWeekHistory(streak, dailyPct)
             saveAndRefreshWidget(streak, rank, level, hp, maxHp, dailyPct, weekHistory)
@@ -733,7 +736,12 @@ class MainActivity : ComponentActivity() {
             addJavascriptInterface(AndroidBridge(), "AndroidBridge")
             addJavascriptInterface(BackgroundBridge(this@MainActivity), "AndroidBackground")
             addJavascriptInterface(WidgetBridge(this@MainActivity), "SystemWidget")
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    if (intent?.action == SystemQuestWidget.ACTION_OPEN && url == "file:///android_asset/index.html") openQuestWidgetPage()
+                }
+            }
 
             webChromeClient = object : WebChromeClient() {
                 override fun onShowFileChooser(
@@ -788,6 +796,19 @@ class MainActivity : ComponentActivity() {
         webView.loadUrl("file:///android_asset/index.html")
     }
 
+    private fun openQuestWidgetPage() {
+        if (!::webView.isInitialized) return
+        val slot = intent?.getStringExtra(SystemQuestWidget.EXTRA_SLOT) ?: "ALL"
+        val safe = if (slot in setOf("ALL", "Pagi", "Siang", "Sore", "Petang", "Malam", "Fleksibel")) slot else "ALL"
+        webView.evaluateJavascript("window.__v96OpenQuest=true; window.__v96QuestSlot=${JSONObject.quote(safe)}; window.V96?.openWidget(window.__v96QuestSlot);", null)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.action == SystemQuestWidget.ACTION_OPEN) openQuestWidgetPage()
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (this::webView.isInitialized && webView.canGoBack()) {
@@ -804,6 +825,7 @@ class MainActivity : ComponentActivity() {
         fun refreshAllAppWidgets(context: Context) {
             SystemStreakWidget.updateAllWidgets(context)
             SystemMiniStatsWidget.updateAllWidgets(context)
+            SystemQuestWidget.updateAllWidgets(context)
         }
 
         fun scheduleMidnightWidgetReset(context: Context) {
