@@ -61,6 +61,7 @@ class SystemMiniStatsWidget : AppWidgetProvider() {
 
             // Rank & Level
             views.setTextViewText(R.id.mini_rank, rank)
+            views.setTextColor(R.id.mini_rank, WidgetHistory.accent(prefs))
             views.setTextViewText(R.id.mini_level, "Lv.$level • 🔥$streak")
 
             // HP Bar & Text

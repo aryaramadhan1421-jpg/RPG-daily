@@ -379,12 +379,13 @@ class MainActivity : ComponentActivity() {
                 editor.apply()
 
                 // Simpan streak, dailyPct, dan target dinamis (dailyTargetPct) ke WidgetPrefs
-                val weekHistory = computeWeekHistory(streak, pct)
+                val weekHistory = WidgetHistory.current(widgetPrefs, todayStr)
                 widgetPrefs.edit()
                     .putInt("streak", streak)
                     .putInt("dailyPct", pct)
                     .putInt("dailyTargetPct", thresholdPct)
                     .putString("weekHistory", weekHistory)
+                    .putString("weekHistoryDate", todayStr)
                     .putString("lastUpdatedDate", todayStr)
                     .apply()
 
@@ -534,7 +535,7 @@ class MainActivity : ComponentActivity() {
             dailyPct: Int,
             weekHistory: String
         ) {
-            val cleanHistory = if (weekHistory.length == 7) weekHistory else computeWeekHistory(streak, dailyPct)
+            val cleanHistory = if (weekHistory.matches(Regex("[0-4]{7}"))) weekHistory else computeWeekHistory(streak, dailyPct)
             saveAndRefreshWidget(streak, rank, level, hp, maxHp, dailyPct, cleanHistory)
         }
 
@@ -560,6 +561,7 @@ class MainActivity : ComponentActivity() {
                 .putInt("dailyPct", dailyPct)
                 .putInt("dailyTargetPct", remTarget)
                 .putString("weekHistory", weekHistory)
+                .putString("weekHistoryDate", todayStr)
                 .putString("lastUpdatedDate", todayStr)
                 .apply()
 
@@ -573,26 +575,14 @@ class MainActivity : ComponentActivity() {
         }
 
         private fun computeWeekHistory(streak: Int, dailyPct: Int): String {
-            val cal = Calendar.getInstance()
-            val dow = cal.get(Calendar.DAY_OF_WEEK) // 1=Sun, 2=Mon, ..., 7=Sat
-            val todayIdx = if (dow == Calendar.SUNDAY) 6 else dow - 2
-            val chars = CharArray(7) { '0' }
-
-            // Ambil threshold target dinamis dari prefs (default 70 jika belum ada)
-            val prefs = getSharedPreferences("SystemRpgWidgetPrefs", Context.MODE_PRIVATE)
-            val threshold = prefs.getInt("dailyTargetPct", 70)
-
-            if (dailyPct >= threshold) {
-                chars[todayIdx] = '1'
-            }
-            val pastDays = if (dailyPct >= threshold) (streak - 1).coerceAtLeast(0) else streak.coerceAtLeast(0)
-            var i = 1
-            while (i <= pastDays && todayIdx - i >= 0) {
-                chars[todayIdx - i] = '1'
-                i++
-            }
-            return String(chars)
+            val prefs=getSharedPreferences("SystemRpgWidgetPrefs", Context.MODE_PRIVATE)
+            return WidgetHistory.current(prefs, SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()))
         }
+        @JavascriptInterface fun setWidgetTheme(theme: String, mode: String) {
+            val prefs=getSharedPreferences("SystemRpgWidgetPrefs", Context.MODE_PRIVATE)
+            prefs.edit().putString("theme",theme.take(20)).putString("mode",if(mode=="light")"light" else "dark").apply()
+        }
+
     }
 
     private fun triggerVibration(durationMs: Long, pattern: LongArray?) {
@@ -860,24 +850,13 @@ class MainActivity : ComponentActivity() {
                     // The widget cannot determine whether a Streak Shield covered yesterday.
                     // Keep the last confirmed streak until JS settles missed days on the next app open.
                     val streak = prefs.getInt("streak", 0)
-                    val oldHistory = prefs.getString("weekHistory", "0000000") ?: "0000000"
-
-                    val cal = Calendar.getInstance()
-                    val isMonday = cal.get(Calendar.DAY_OF_WEEK) == Calendar.MONDAY
-                    val newHistory = if (isMonday) {
-                        "0000000"
-                    } else {
-                        val dow = cal.get(Calendar.DAY_OF_WEEK)
-                        val todayIdx = if (dow == Calendar.SUNDAY) 6 else dow - 2
-                        val chars = oldHistory.padEnd(7, '0').take(7).toCharArray()
-                        if (todayIdx in 0..6) chars[todayIdx] = '0'
-                        String(chars)
-                    }
+                    val newHistory=WidgetHistory.current(prefs,todayStr)
 
                     prefs.edit()
                         .putInt("streak", streak)
                         .putInt("dailyPct", 0)
                         .putString("weekHistory", newHistory)
+                        .putString("weekHistoryDate", todayStr)
                         .putString("lastUpdatedDate", todayStr)
                         .apply()
 

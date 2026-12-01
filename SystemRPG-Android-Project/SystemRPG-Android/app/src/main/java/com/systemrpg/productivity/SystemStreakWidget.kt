@@ -56,7 +56,7 @@ class SystemStreakWidget : AppWidgetProvider() {
             val monday=now.clone() as java.util.Calendar
             monday.add(java.util.Calendar.DAY_OF_YEAR,-((now.get(java.util.Calendar.DAY_OF_WEEK)+5)%7))
             val dailyPct = if(last==today)prefs.getInt("dailyPct",0) else 0
-            val weekHistory = if(last>=fmt.format(monday.time)&&last<=today) prefs.getString("weekHistory", "0000000") ?: "0000000" else "0000000"
+            val weekHistory = WidgetHistory.current(prefs,today)
             
             // Mengambil target dinamis dari SharedPreferences (default 70 jika belum ada)
            // Mengambil target dinamis dari SharedPreferences (default 70 jika belum ada)
@@ -78,6 +78,7 @@ class SystemStreakWidget : AppWidgetProvider() {
             )
 
             views.setTextViewText(R.id.widget_rank_lv, "$rank • Lv.$level")
+            views.setTextColor(R.id.widget_rank_lv,WidgetHistory.accent(prefs))
 
             val statusText = when {
                 lang.startsWith("en") -> if (dailyPct >= targetPct) {
