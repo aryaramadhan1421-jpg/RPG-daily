@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <link rel="stylesheet" href="style.css?v=9.2">
+    <link rel="stylesheet" href="style.css?v=9.4.1">
     <style>
         .death-stat-grid {
             display: grid;
@@ -99,6 +99,7 @@
         @keyframes deathTitleSlam { 60% { opacity: 1; transform: scale(.94); } 100% { opacity: 1; transform: scale(1); } }
         @media (prefers-reduced-motion: reduce) { .death-cinematic-overlay *, .death-cinematic-overlay { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
+    <link rel="stylesheet" href="v941_theme.css?v=9.4.1">
 </head>
 <body>
     <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
@@ -396,7 +397,7 @@
                     <div class="stat-box">
                         <div class="flex justify-between items-center" style="margin-bottom: 6px;">
                             <div class="flex items-center gap-2">
-                                <span class="stat-badge" style="background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.35); color: var(--rose-400);">STR</span>
+                                <span class="stat-badge" data-v941-stat="STR" style="background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.35); color: var(--rose-400);">STR</span>
                                 <div>
                                     <p style="font-size: 0.75rem; font-weight: 600; color: #e2e8f0;">Strength</p>
                                     <p id="perk-STR-text" style="font-size: 10px; color: #fda4af;">Pasif: +0 Max HP (Fisik & Vitality)</p>
@@ -416,7 +417,7 @@
                     <div class="stat-box">
                         <div class="flex justify-between items-center" style="margin-bottom: 6px;">
                             <div class="flex items-center gap-2">
-                                <span class="stat-badge" style="background: rgba(6,182,212,0.15); border: 1px solid rgba(6,182,212,0.35); color: var(--cyan-400);">INT</span>
+                                <span class="stat-badge" data-v941-stat="INT" style="background: rgba(6,182,212,0.15); border: 1px solid rgba(6,182,212,0.35); color: var(--cyan-400);">INT</span>
                                 <div>
                                     <p style="font-size: 0.75rem; font-weight: 600; color: #e2e8f0;">Intelligence</p>
                                     <p id="perk-INT-text" style="font-size: 10px; color: #67e8f9;">Pasif: +0% XP (Belajar & Fokus)</p>
@@ -436,7 +437,7 @@
                     <div class="stat-box">
                         <div class="flex justify-between items-center" style="margin-bottom: 6px;">
                             <div class="flex items-center gap-2">
-                                <span class="stat-badge" style="background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.35); color: var(--purple-400);">WIS</span>
+                                <span class="stat-badge" data-v941-stat="WIS" style="background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.35); color: var(--purple-400);">WIS</span>
                                 <div>
                                     <p style="font-size: 0.75rem; font-weight: 600; color: #e2e8f0;">Wisdom</p>
                                     <p id="perk-WIS-text" style="font-size: 10px; color: #d8b4fe;">Pasif: -0% Damage Penalti (Mindfulness)</p>
@@ -456,7 +457,7 @@
                     <div class="stat-box">
                         <div class="flex justify-between items-center" style="margin-bottom: 6px;">
                             <div class="flex items-center gap-2">
-                                <span class="stat-badge" style="background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.35); color: var(--amber-400);">CHR</span>
+                                <span class="stat-badge" data-v941-stat="CHR" style="background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.35); color: var(--amber-400);">CHR</span>
                                 <div>
                                     <p style="font-size: 0.75rem; font-weight: 600; color: #e2e8f0;">Charisma</p>
                                     <p id="perk-CHR-text" style="font-size: 10px; color: #fcd34d;">Pasif: Diskon Shop 0% (Relasi & Sosial)</p>
@@ -832,7 +833,7 @@
             </div>
 
             <!-- Quest List Container -->
-            <div id="quest-list" class="space-y-2-5"></div>
+            <label class="v94-inline v94-sort"><span id="v94-sort-label">Urutan quest</span><select id="v94-quest-sort" onchange="v94QuestOrder(this.value)"><option value="manual" id="v94-sort-manual">Manual</option><option value="time" id="v94-sort-time">Waktu</option></select></label><div id="quest-list" class="space-y-2-5"></div>
         </section>
 
         <!-- ==================== TAB 3: DUNGEON (FOCUS TIMER) ==================== -->
@@ -1002,7 +1003,7 @@
                             <div class="flex items-center gap-2 min-w-0">
                                 <span style="font-size: 1.125rem; line-height: 1; flex-shrink: 0;">🎧</span>
                                 <div class="min-w-0">
-                                    <div class="font-display" style="font-size: 0.75rem; font-weight: 700; color: #d8b4fe; line-height: 1.25;">ANIME LOFI RADIO (1 JAM)</div>
+                                    <div class="font-display" style="font-size: 0.75rem; font-weight: 700; color: #d8b4fe; line-height: 1.25;">ANIME LOFI RADIO</div>
                                     <div id="lofi-status-text" style="font-size: 11px; color: #94a3b8; margin-top: 2px; line-height: 1.3;">Siap menemani fokus Dungeon • Offline Synth</div>
                                 </div>
                             </div>
@@ -1041,7 +1042,7 @@
                             <span id="lofi-volume-label" class="font-display shrink-0" style="font-size: 11px; color: #d8b4fe; font-weight: 700; width: 2.25rem; text-align: right;">45%</span>
                         </div>
                         <div class="rpg-music-picker v874-legacy-picker" hidden><label for="rpg-lofi-track">🎼 Offline Soundtrack</label><div class="lofi-playlist-controls"><button type="button" onclick="cycleRpgLofiTrack(-1)" aria-label="Previous soundtrack" title="Previous">⏮</button><select id="rpg-lofi-track" onchange="selectRpgLofiTrack(this.value)" aria-label="Choose soundtrack"><option value="moonlit">Moonlit Study</option><option value="night">Night Quest</option><option value="rainy-window">Rainy Window</option><option value="sakura-evening">Sakura Evening</option><option value="neon-station">Neon Station</option><option value="quiet-library">Quiet Library</option><option value="midnight-rain">Midnight Rain</option><option value="lantern-street">Lantern Street</option><option value="snowfall-dream">Snowfall Dream</option><option value="dawn-over-campus">Dawn Over Campus</option><option value="spring-original">Spring Original</option><option value="spring-lantern-walk">Spring Lantern Walk</option><option value="synth">Classic Synth</option><option value="custom">MP3 dari HP</option></select><button type="button" onclick="cycleRpgLofiTrack(1)" aria-label="Next soundtrack" title="Next">⏭</button></div></div>
-                        <label class="v91-music-timer"><span id="v91-timer-label">Timer musik</span><select id="v91-timer" onchange="v91SetMusicTimer(this.value)"><option value="1800">30 min</option><option value="3600" selected>1 h</option><option value="7200">2 h</option><option value="10800">3 h</option><option value="0">∞</option></select></label>
+                        <div class="v94-timer-controls"><label class="v91-music-timer"><span id="v91-timer-label">Sleep Timer</span><select id="v91-timer" onchange="v91SetMusicTimer(this.value)"><option value="900">15 min</option><option value="1800">30 min</option><option value="2700">45 min</option><option value="3600" selected>1 h</option><option value="7200">2 h</option><option value="10800">3 h</option><option value="0">∞</option><option value="custom" id="v94-custom-opt">Durasi custom</option></select></label><div class="v94-inline"><input id="v94-custom-min" type="number" min="1" max="1440" step="1" placeholder="1–1440 min" aria-label="Minutes" hidden><button id="v94-custom-apply" hidden onclick="v94ApplyCustom()">Terapkan</button></div><label class="v94-inline"><input id="v94-fade" type="checkbox" onchange="v94SetFade(this.checked)"><span id="v94-fade-text">Fade-out 15 detik</span></label></div>
                         <div id="v874-lofi-quick" class="v874-lofi-quick"></div>
                         <section class="v8-section" id="v8-music"></section>
                         <audio id="lofi-local-audio-player" loop class="hidden"></audio>
@@ -1951,28 +1952,23 @@
 
     <!-- MODAL PENGATURAN FONT -->
     <div id="font-settings-modal" class="hidden modal-backdrop" style="z-index: 70;">
-        <div class="system-card max-w-xs w-full modal-enter space-y-3" style="border-color: rgba(6, 182, 212, 0.6); padding: 1.25rem; background: #0f172a;">
+        <div class="system-card w-full modal-enter space-y-3 v941-settings" style="border-color: rgba(6, 182, 212, 0.6); padding: 1.25rem; background: #0f172a;">
             <div class="flex items-center justify-between gap-2" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.625rem;">
                 <h3 class="font-display flex items-center gap-1-5" style="font-size: 0.875rem; font-weight: 700; color: var(--cyan-400);">
-                    <span>🔤</span>
-                    <span>PENGATURAN FONT</span>
+                    <span>⚙️</span>
+                    <span id="v941-settings-title">PENGATURAN SYSTEM</span>
                 </h3>
                 <button type="button" onclick="closeFontSettingsModal()"
                     class="font-display"
                     style="background: var(--bg-slate-800); color: #cbd5e1; border: 1px solid #334155; border-radius: 0.5rem; padding: 0.3rem 0.65rem; font-size: 0.75rem; font-weight: 700;">
-                    ✕ Tutup
+                    <span id="v941-close-label">✕ Tutup</span>
                 </button>
             </div>
 
-            <div style="margin-top: 0.5rem; border-top: 1px solid #1e293b; padding-top: 0.75rem;">
-                <div style="font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 0.45rem;">🎨 VARIAN CYBER DARK</div>
-                <div class="grid grid-cols-3 gap-1-5">
-                    <button type="button" data-theme-choice="cyber" onclick="setAppTheme('cyber')" class="theme-chip" style="padding: 0.45rem 0.4rem; border-radius: 0.6rem; background: #0f172a; border: 1px solid #334155; font-size: 10.5px; font-weight: 700; color: #67e8f9;">⚡ Cyan</button>
-                    <button type="button" data-theme-choice="crimson" onclick="setAppTheme('crimson')" class="theme-chip" style="padding: 0.45rem 0.4rem; border-radius: 0.6rem; background: #180d12; border: 1px solid #4c1d2e; font-size: 10.5px; font-weight: 700; color: #fda4af;">🩸 Crimson</button>
-                    <button type="button" data-theme-choice="cobalt" onclick="setAppTheme('cobalt')" class="theme-chip" style="padding: 0.45rem 0.4rem; border-radius: 0.6rem; background: #0c1224; border: 1px solid #1e3a5f; font-size: 10.5px; font-weight: 700; color: #7dd3fc;">🔷 Cobalt</button>
-                </div>
-            </div>
-
+<details class="v941-setting-group"><summary><span>🎨</span><span id="v94-theme-title">Tampilan & Tema</span><small id="v941-current"></small></summary><div class="v941-setting-content">
+<label class="v941-mode-row"><span id="v94-mode-label">Mode tampilan</span><select id="v94-mode" onchange="v941ChooseMode(this.value)"><option value="dark" id="v94-dark">Gelap</option><option value="light" id="v94-light">Terang</option></select></label>
+<div class="v941-theme-list"><button type="button" data-theme-choice="cyber" onclick="v941Choose('cyber')" class="v941-theme-choice"><span class="v941-swatches" data-v941-palette="cyber" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Cyber Awakening</span><span class="v941-tick" aria-hidden="true">✓</span></button><button type="button" data-theme-choice="solar" onclick="v941Choose('solar')" class="v941-theme-choice"><span class="v941-swatches" data-v941-palette="solar" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Solar Ascension</span><span class="v941-tick" aria-hidden="true">✓</span></button><button type="button" data-theme-choice="crimson" onclick="v941Choose('crimson')" class="v941-theme-choice"><span class="v941-swatches" data-v941-palette="crimson" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Crimson Slayer</span><span class="v941-tick" aria-hidden="true">✓</span></button><button type="button" data-theme-choice="cursed" onclick="v941Choose('cursed')" class="v941-theme-choice"><span class="v941-swatches" data-v941-palette="cursed" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Cursed Realm</span><span class="v941-tick" aria-hidden="true">✓</span></button><button type="button" data-theme-choice="emerald" onclick="v941Choose('emerald')" class="v941-theme-choice"><span class="v941-swatches" data-v941-palette="emerald" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Emerald Guardian</span><span class="v941-tick" aria-hidden="true">✓</span></button><button type="button" data-theme-choice="monarch" onclick="v941Choose('monarch')" class="v941-theme-choice"><span class="v941-swatches" data-v941-palette="monarch" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Golden Monarch</span><span class="v941-tick" aria-hidden="true">✓</span></button><button type="button" data-theme-choice="cobalt" onclick="v941Choose('cobalt')" class="v941-theme-choice"><span class="v941-swatches" data-v941-palette="cobalt" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Cobalt</span><span class="v941-tick" aria-hidden="true">✓</span></button></div><div class="v941-preview" id="v941-preview" data-theme="cyber" data-mode="dark" data-v941-preview><div class="v941-preview-header"><strong>SYSTEM RPG</strong><small id="v941-preview-label">PRATINJAU</small></div><div class="v941-preview-status"><b>D-RANK · LV. 24</b><div class="v941-preview-bar"><i></i></div></div><div class="v941-preview-quests"><div data-hunter-stat="STR">⚔ STR</div><div data-hunter-stat="INT">✦ INT</div><div data-hunter-stat="WIS">📖 WIS</div><div data-hunter-stat="CHR">◆ CHR</div></div></div>
+<div class="v941-apply-row"><button type="button" id="v941-cancel" onclick="v941ResetPreview(true)">Batal</button><button type="button" id="v941-apply" onclick="v941Commit()">Terapkan tema</button></div><p id="v941-theme-note" role="status" aria-live="polite"></p></div></details>
             <div>
                 <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.45rem; font-weight: 600;">Ukuran Teks Aplikasi</label>
                 <div class="grid grid-cols-3 gap-1-5">
@@ -2015,6 +2011,7 @@
                 </div>
             </div>
 
+
             <div style="border-top: 1px solid var(--bg-slate-800); padding-top: 0.75rem;">
                 <label id="lbl-lang-setting" style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.45rem; font-weight: 600;">
                     🌐 Bahasa Antarmuka (Language)
@@ -2038,12 +2035,14 @@
                 </div>
             </div>
 
+
             <div style="margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid #1e293b;">
                 <button type="button" onclick="if (typeof closeFontSettingsModal === 'function') { closeFontSettingsModal(); } else { const fm = document.getElementById('font-settings-modal'); if (fm) fm.classList.add('hidden'); } if (typeof openTutorialModal === 'function') { openTutorialModal(0); }"
                     style="width: 100%; padding: 0.65rem; border-radius: 0.6rem; border: 1px solid rgba(34, 211, 238, 0.5); background: rgba(8, 51, 68, 0.65); color: #67e8f9; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; position: relative; z-index: 20;">
                     📖 BANTUAN & PANDUAN HUNTER (TUTORIAL)
                 </button>
             </div>
+
             <div id="sysrpg-backup-settings" style="margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid #1e293b;">
                 <div style="font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 0.55rem;">🛡️ DATA PROTECTION · BACKUP & RESTORE</div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -2055,6 +2054,7 @@
                 <input type="file" id="sysrpg-backup-import" accept=".json,application/json" style="display:none" onchange="sysrpgImportBackup(event)">
                 <div style="font-size:10px; color:#94a3b8; line-height:1.5; margin-top:0.5rem;">Save/Load memakai 3 slot lokal. Export JSON ke HP untuk cadangan saat pindah perangkat atau uninstall.</div>
             </div>
+
         </div>
     </div>
 
@@ -2121,14 +2121,14 @@
     <script src="v7_quality.js"></script>
     <script src="v84_history.js?v=8.4"></script>
     <script src="v87_treasury.js?v=8.7"></script>
-    <script src="app.js?v=9.1"></script>
+    <script src="app.js?v=9.4.1"></script>
     <script src="v7_lore.js?v=8.2"></script>
-    <script src="v7_raid.js?v=9.0"></script>
+    <script src="v7_raid.js?v=9.4"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
     <script src="v7_motivation.js"></script>
-    <script src="v7_growth.js?v=8.4"></script>
+    <script src="v7_growth.js?v=9.4"></script>
     <script src="v8_room.js?v=8.8"></script>
-    <script src="v8_ui.js?v=9.2"></script>
+    <script src="v8_ui.js?v=9.4"></script>
 
     <script src="v85_journal.js?v=8.5"></script>
     <script src="v86_treasury.js?v=8.7"></script>

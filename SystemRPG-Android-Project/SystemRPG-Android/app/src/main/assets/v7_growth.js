@@ -97,6 +97,27 @@ function achievementCards(p){
  ];
  return `<div class="v7-growth-row"><strong>🏅 ${esc(t('gallery'))}</strong><small>${esc(t('perfect'))}</small><div class="v7-growth-grid">${arr.map(x=>`<div class="v7-growth-badge" data-locked="${!x.ok}"><strong>${esc(x.ok?'🏆':'🔒')} ${esc(x.name)}</strong>${esc(x.ok?t('earned'):t('locked'))}</div>`).join('')}</div></div>`;
 }
+// V9.4 milestone reward ledger is saved with the player, never re-awarded after streak reset.
+const STREAK_REWARDS=Object.freeze([
+ {d:7,n:'First Flame',shield:1}, {d:14,n:'Rising Hunter',gold:250},
+ {d:30,n:'Unbroken Will',items:[['frames','v94_streak_frame30']]},
+ {d:60,n:'Beyond Limits',crystals:15},
+ {d:100,n:'Relentless Hunter',items:[['auras','v94_streak_aura100']]},
+ {d:180,n:'Eternal Flame',items:[['weapons','v94_streak_weapon180']]},
+ {d:365,n:'Legendary Hunter',items:[['frames','v94_streak_frame365'],['auras','v94_streak_aura365'],['fingerprints','v94_streak_fp365']]}
+]);
+let streakRewardOpen=false,streakClaimBusy=false;
+function recordStreak(p){return Math.max(0,Number(p?.streak)||0,Number(p?.longestStreak)||0);}
+function claimedStreak(p,d){return !!(p?.v94StreakClaims&&Object.prototype.hasOwnProperty.call(p.v94StreakClaims,String(d)));}
+function rewardLabel(r){return r.shield?'❄ 1 Streak Freeze':r.gold?`🪙 ${r.gold} Gold`:r.crystals?`💠 ${r.crystals} Raid Crystal`:r.d===365?v6Text('3 kosmetik eksklusif','3 exclusive cosmetics','限定コスメ3種'):v6Text('Kosmetik eksklusif','Exclusive cosmetic','限定コスメ');}
+function renderStreakRewards(p){const best=recordStreak(p);return `<details class="v94-milestones" ${streakRewardOpen?'open':''} ontoggle="V7Growth.streakOpen(this.open)"><summary>🎁 ${esc(v6Text('Hadiah milestone streak','Streak milestone rewards','連続記録の報酬'))} · ${STREAK_REWARDS.filter(r=>claimedStreak(p,r.d)).length}/7</summary><small>${esc(v6Text('Satu kali per milestone. Freeze tetap dihitung.','Once per milestone. Freeze counts.','各節目につき1回。フリーズも有効。'))}</small>${STREAK_REWARDS.map(r=>{const claimed=claimedStreak(p,r.d),eligible=best>=r.d,full=r.shield&&Number(p.shields||0)>=2;return `<div class="v94-milestone-row"><div><b>${r.d} ${esc(t('days'))} · ${esc(r.n)}</b><small>${esc(rewardLabel(r))}</small></div>${claimed?`<small>✓ ${esc(v6Text('Diklaim','Claimed','受取済'))}</small>`:eligible?`<button type="button" onclick="V7Growth.claimStreak(${r.d})" ${full?'disabled':''}>${esc(full?v6Text('Stok penuh','Inventory full','所持上限'):v6Text('Klaim','Claim','受取'))}</button>`:`<small>🔒 ${esc(t('locked'))}</small>`}</div>`;}).join('')}</details>`;}
+function claimStreak(d){const p=player(),r=STREAK_REWARDS.find(x=>x.d===d);if(streakClaimBusy||!p||!r||recordStreak(p)<d||claimedStreak(p,d)||r.shield&&Number(p.shields||0)>=2)return false;
+ const raid=window.V7Raid?.state();if((r.items||r.crystals)&&!raid)return false;
+ const previous={gold:p.gold,shields:p.shields,claims:p.v94StreakClaims,crystals:raid?.raidCrystals,owned:raid?JSON.parse(JSON.stringify(raid.cosmetics.owned)):null};streakClaimBusy=true;let ok=false;
+ try{p.v94StreakClaims={...(p.v94StreakClaims||{}),[d]:at()};if(r.gold)p.gold=(Number(p.gold)||0)+r.gold;if(r.shield)p.shields=(Number(p.shields)||0)+r.shield;if(r.crystals)raid.raidCrystals+=r.crystals;for(const [kind,id] of r.items||[]){if(!raid.cosmetics.owned[kind].includes(id))raid.cosmetics.owned[kind].push(id);}ok=saveState()===true;}catch(e){console.warn('Streak reward save',e);}finally{if(!ok){p.gold=previous.gold;p.shields=previous.shields;p.v94StreakClaims=previous.claims;if(raid){raid.raidCrystals=previous.crystals;raid.cosmetics.owned=previous.owned;}}streakClaimBusy=false;}
+ if(!ok){spawnFloatingReward(v6Text('Gagal menyimpan hadiah','Reward save failed','報酬の保存に失敗'));return false;}
+ try{renderAll();SoundFX.playLevelUp();spawnFloatingReward('🎁 '+rewardLabel(r));}catch(e){console.warn(e);}return true;
+}
 function render(){
  const p=player();if(!p)return;
  // Attribute Evolution is visual only: no extra passive, bonus, or Level computation.
@@ -120,7 +141,7 @@ function render(){
  `<div class="v7-growth-row">🔥 ${esc(t('streak'))}: <strong>${p.streak||0}/${next} ${esc(t('days'))}</strong><div class="v7-growth-bar"><span style="width:${Math.min(100,Math.round((Number(p.streak)||0)/next*100))}%"></span></div></div>`];
  const k=STATS.filter(x=>Number(p.stats[x])<10).sort((x,y)=>Number(p.stats[y])-Number(p.stats[x]))[0];
  if(k)milestones.push(`<div class="v7-growth-row">✨ ${esc(t('attribute'))}: <strong>${k} Lv.${p.stats[k]}/10</strong></div>`);
- m.innerHTML=milestones.join('');a.innerHTML=achievementCards(p);
+ m.innerHTML=milestones.join('')+renderStreakRewards(p);a.innerHTML=achievementCards(p);
 }
 function appendChronicle(container,week){
  if(!container||!week)return;
@@ -132,5 +153,5 @@ function appendChronicle(container,week){
  area.innerHTML=`<summary class="font-display">✨ ${esc(t('growth'))} <small>(${entries.length})</small></summary>${entries.length?'<ul>'+entries.map(e=>`<li>${esc(e.date)} · ${esc(e.type==='stat'?e.stat+' Lv.'+e.from+' → '+e.to:e.type==='rank'?'Rank '+e.from+' → '+e.to:'Hunter Lv.'+e.from+' → '+e.to)}</li>`).join('')+'</ul>':`<p>${esc(t('none'))}</p>`}`;
  container.appendChild(area);
 }
-window.V7Growth={snapshot,capture,onReward,render,toggle,decorateLevelModal,appendChronicle};
+window.V7Growth={claimStreak,streakOpen:v=>{streakRewardOpen=!!v;},snapshot,capture,onReward,render,toggle,decorateLevelModal,appendChronicle};
 })();

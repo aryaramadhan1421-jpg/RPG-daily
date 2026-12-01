@@ -446,7 +446,7 @@ function updateAudioIcon() {
     const btn = document.getElementById('btn-audio-toggle');
     if (!wrap || !btn) return;
     if (SoundFX.muted) {
-        btn.style.color = '#64748b';
+        btn.style.color = 'var(--text-muted)';
         wrap.innerHTML = `<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
     } else {
         btn.style.color = '#22d3ee';
@@ -2416,6 +2416,7 @@ function takeDamage(amount, suppressDeathModal = false, deferPersistence = false
 // ==========================================
 function renderAll() {
     if(V8Core.batch)return;
+    try { v94ApplyTheme(); } catch (_) {}
     V8Core.retireFlexible(gameState);
     renderOracle();
     renderStatus();
@@ -3289,6 +3290,7 @@ function questSortFinish(event) {
     // The visual completed-at-bottom partition is temporary; drag reordering
     // must never burn that partition into the permanently saved manual order.
     const snapshot = gameState.quests.slice();
+    const previousMode=gameState.questOrderMode;
     const reordered = reorderQuestsWithoutMixingCompletion(snapshot, original, ordered);
     if (!reordered) {
         console.warn('Quest reorder cancelled: mixed completion groups or invalid quest IDs');
@@ -3297,9 +3299,10 @@ function questSortFinish(event) {
     }
     try { localStorage.setItem('system_rpg_pre_reorder_backup_v1', JSON.stringify(gameState)); } catch (_) {}
     gameState.quests = reordered;
+    if(currentTimeSlotFilter==='ALL')gameState.questOrderMode='manual';
     if (saveState() !== true) {
         // Do not pretend a rearrangement was saved if localStorage is unavailable.
-        gameState.quests = snapshot;
+        gameState.quests = snapshot;gameState.questOrderMode=previousMode;
         console.warn('Quest reorder rolled back: save failed');
     }
     renderQuests();
@@ -3340,21 +3343,28 @@ document.addEventListener('click',event=>{
     }
 },true);
 
-function orderQuestsForDisplay(quests, timeFilter) {
+function orderQuestsForDisplay(quests, timeFilter, mode=gameState.questOrderMode||'manual') {
     const slotOrder = {Pagi:0, Siang:1, Sore:2, Malam:3, Fleksibel:4};
     return quests.map((quest,originalIndex)=>({quest,originalIndex})).sort((a,b)=>{
         // All Times must stay chronological even if a morning habit is done.
-        if (timeFilter === 'ALL') {
+        if (a.quest.completed !== b.quest.completed) return a.quest.completed ? 1 : -1;
+        if (timeFilter === 'ALL' && mode==='time') {
             const as = slotOrder[inferQuestTimeSlot(a.quest)] ?? 5;
             const bs = slotOrder[inferQuestTimeSlot(b.quest)] ?? 5;
             if (as !== bs) return as-bs;
         }
-        if (a.quest.completed !== b.quest.completed) return a.quest.completed ? 1 : -1;
         return a.originalIndex-b.originalIndex;
     }).map(entry=>entry.quest);
 }
 
+function v94QuestOrder(mode){
+    if(!['manual','time'].includes(mode))return;
+    const old=gameState.questOrderMode;gameState.questOrderMode=mode;
+    if(saveState()!==true)gameState.questOrderMode=old;
+    SoundFX.playClick();renderQuests();
+}
 function renderQuests() {
+    const sort=document.getElementById('v94-quest-sort');if(sort)sort.value=gameState.questOrderMode==='time'?'time':'manual';
     const container = document.getElementById('quest-list');
     container.innerHTML = '';
 
@@ -3455,6 +3465,7 @@ function renderQuests() {
         const card = document.createElement('div');
         card.className = 'system-card flex items-center justify-between gap-2';
         card.dataset.questOrderId = String(q.id);
+        card.dataset.hunterStat = ['STR','INT','WIS','CHR'].includes(q.stat)?q.stat:'INT';
         card.addEventListener('pointerdown', questSortStart, {passive:true});
         card.addEventListener('contextmenu', event => { if (questSort.active) event.preventDefault(); });
         card.style.cssText = `padding: 0.875rem; border-radius: 0.75rem; ${isDone ? 'opacity: 0.74; border-color: rgba(16,185,129,0.38);' : ''}`;
@@ -3492,7 +3503,7 @@ function renderQuests() {
                         <div class="flex flex-wrap items-center gap-1" style="margin-bottom: 4px;">
                             <span class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; ${catStyles[q.category] || ''}">${q.category}</span>
                             <span class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(30,41,59,0.85); color: #cbd5e1; border: 1px solid #334155;">${slotIcons[slot] || slot}</span>
-                            <span class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; ${statStyles[q.stat] || ''}">+${getQuestStatXpGain(q)} ${q.stat} XP</span>
+                            <span class="font-display v941-stat-chip" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; ${statStyles[q.stat] || ''}">+${getQuestStatXpGain(q)} ${q.stat} XP</span>
                             ${isCount ? `<span class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.4);">🔢 Hitungan</span>` : ''}
                         </div>
                         <p class="${isDone ? 'line-through' : ''}" style="font-size: 0.875rem; font-weight: 500; color: ${isDone ? '#94a3b8' : '#f1f5f9'}; line-height: 1.35;">${escapeHtml(q.title)}</p>
@@ -3555,7 +3566,7 @@ function renderArmory() {
             <div style="background: rgba(2,6,23,0.6); border: 1px dashed #334155; border-radius: 0.65rem; padding: 0.5rem 0.35rem; text-align: center;">
                 <span style="display: block; font-size: 9px; color: #64748b; font-weight: 700; text-transform: uppercase;">${slotName}</span>
                 <span style="display: block; font-size: 1.15rem; margin: 2px 0; opacity: 0.35;">💠</span>
-                <span class="font-display" style="display: block; font-size: 9px; font-weight: 600; color: #475569;">Slot Kosong</span>
+                <span class="font-display" style="display: block; font-size: 9px; font-weight: 600; color: var(--text-muted);">Slot Kosong</span>
             </div>
         `;
     }).join('');
@@ -5181,7 +5192,7 @@ function switchTab(tabName, silentTutorial = false) {
     const activeBtn = document.getElementById(`nav-${tabName}`);
     if (activeBtn) {
         activeBtn.classList.add('active');
-        activeBtn.style.color = '#22d3ee';
+        activeBtn.style.color = 'var(--v941-a, var(--cyan-400))';
     }
 
     // Reset posisi scroll ke paling atas setiap kali berpindah tab
@@ -5738,6 +5749,7 @@ function syncHomeScreenWidget() {
        if (typeof window.AndroidBridge.setAppLanguage === 'function') {
             window.AndroidBridge.setAppLanguage(getReminderLang());
         }
+        window.AndroidBridge.setWidgetTheme?.(gameState.uiTheme||'cyber',gameState.uiMode||'dark');
         if (typeof window.AndroidBridge.updateWidgetDataWithHistory === 'function') {
             const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);
             window.AndroidBridge.updateWidgetDataWithHistory(p.streak||0,rankObj.title||'E-Rank',p.level||1,p.hp??100,p.maxHp??100,dailyPct,v91StreakDays(d));
@@ -6512,7 +6524,7 @@ const FONT_FAMILIES = {
 };
 
 const SYSRPG_THEME_KEY = 'sysrpg_theme';
-const ALLOWED_THEMES = ['cyber', 'crimson', 'cobalt'];
+const ALLOWED_THEMES = ['cyber', 'crimson', 'cobalt', 'solar', 'cursed', 'emerald', 'monarch'];
 
 function syncThemeChips(themeName) {
     const activeTheme = ALLOWED_THEMES.includes(themeName) ? themeName : 'cyber';
@@ -6521,20 +6533,20 @@ function syncThemeChips(themeName) {
     });
 }
 
-function setAppTheme(themeName) {
-    const chosen = ALLOWED_THEMES.includes(themeName) ? themeName : 'cyber';
-    document.documentElement.setAttribute('data-theme', chosen);
-    try {
-        localStorage.setItem(SYSRPG_THEME_KEY, chosen);
-    } catch (_) {}
-    if (typeof gameState !== 'undefined') {
-        gameState.uiTheme = chosen;
-        if (typeof saveState === 'function') saveState();
-    }
-    syncThemeChips(chosen);
-    if (typeof SoundFX !== 'undefined' && SoundFX.playClick) SoundFX.playClick();
+function v94ApplyTheme(){
+    const root=document.documentElement,chosen=ALLOWED_THEMES.includes(gameState.uiTheme)?gameState.uiTheme:'cyber';
+    root.dataset.theme=chosen;root.dataset.mode=gameState.uiMode==='light'?'light':'dark';
+    if(typeof v941SyncPreview==='function')v941SyncPreview();
 }
-
+function v94SetAppearance(theme,mode){
+    const oldTheme=gameState.uiTheme,oldMode=gameState.uiMode;
+    gameState.uiTheme=ALLOWED_THEMES.includes(theme)?theme:'cyber';gameState.uiMode=mode==='light'?'light':'dark';
+    if(saveState()!==true){gameState.uiTheme=oldTheme;gameState.uiMode=oldMode;v94ApplyTheme();return false;}
+    try{localStorage.setItem(SYSRPG_THEME_KEY,gameState.uiTheme);}catch(_){}
+    v94ApplyTheme();SoundFX.playClick();return true;
+}
+function setAppTheme(themeName){return v94SetAppearance(themeName,gameState.uiMode);}
+function v94SetMode(mode){return v94SetAppearance(document.documentElement.dataset.theme,mode);}
 window.setAppTheme = setAppTheme;
 
 function openFontSettingsModal() {
@@ -6544,6 +6556,8 @@ function openFontSettingsModal() {
             try { return localStorage.getItem(SYSRPG_THEME_KEY) || 'cyber'; } catch (_) { return 'cyber'; }
         })();
     syncThemeChips(savedTheme);
+    v941ResetPreview(false);
+    v941Localize();
     const modal = document.getElementById('font-settings-modal');
     if (modal) {
         modal.classList.remove('hidden');
@@ -6555,6 +6569,7 @@ function closeFontSettingsModal() {
     if (typeof SoundFX !== 'undefined' && SoundFX.playClick) SoundFX.playClick();
     const modal = document.getElementById('font-settings-modal');
     if (modal) modal.classList.add('hidden');
+    v941ResetPreview(false);
 }
 
 function applySavedFontSettings() {
@@ -6564,8 +6579,8 @@ function applySavedFontSettings() {
     document.documentElement.style.setProperty('--app-font-scale', FONT_SCALES[scaleKey] || '15px');
     document.documentElement.style.setProperty('--app-display-font', FONT_FAMILIES[famKey] || "'Orbitron', sans-serif");
 
-    const btnInactive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #334155; background: #020617; font-size: 11px; font-weight: 700; color: #cbd5e1;';
-    const btnActive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #06b6d4; background: #083344; font-size: 11px; font-weight: 700; color: #67e8f9;';
+    const btnInactive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-line); background: var(--v941-panel); font-size: 11px; font-weight: 700; color: var(--text-main);';
+    const btnActive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-a); background: var(--v941-accent-surface); font-size: 11px; font-weight: 700; color: var(--v941-a);';
 
     document.querySelectorAll('.font-scale-btn').forEach(btn => {
         btn.style.cssText = btnInactive;
@@ -6614,7 +6629,8 @@ function setAppFontFamily(famKey) {
         } catch (_) {}
     }
     document.documentElement.setAttribute('data-theme', ALLOWED_THEMES.includes(saved) ? saved : 'cyber');
-    syncThemeChips(saved);
+    if(!ALLOWED_THEMES.includes(gameState.uiTheme))gameState.uiTheme=ALLOWED_THEMES.includes(saved)?saved:'cyber';
+    v94ApplyTheme();
 })();
 
 // ==========================================
@@ -6628,9 +6644,23 @@ let lofiPendingPlay = false;
 let lofiLocalName = "";
 let lofiBeatInterval = null;
 let lofiCountdownInterval = null;
-function v91LofiLimit(){try{const n=Number(localStorage.getItem('system_rpg_v91_lofi_limit')??3600);return [0,1800,3600,7200,10800].includes(n)?n:3600;}catch(_){return 3600;}}
+function v91LofiLimit(){try{const n=Number(localStorage.getItem('system_rpg_v91_lofi_limit')??3600);return Number.isInteger(n)&&n>=0&&n<=86400&&(n%60===0)?n:3600;}catch(_){return 3600;}}
 function v91LofiReset(){return v91LofiLimit()||Infinity;}
 let lofiRemainingSec = v91LofiReset();
+let v94LastTick=0;
+function v94FadeEnabled(){try{return localStorage.getItem('system_rpg_v94_fade')==='true';}catch(_){return false;}}
+function v94SetFade(on){try{localStorage.setItem('system_rpg_v94_fade',String(!!on));}catch(_){}window.V8?.nativeTimerFade?.(!!on);if(!on)updateLofiVolume(document.getElementById('lofi-volume-slider')?.value||45);SoundFX.playClick();}
+function v91SetMusicTimer(value){
+    if(value==='custom'){const n=document.getElementById('v94-custom-min');if(n){n.hidden=false;document.getElementById('v94-custom-apply')?.removeAttribute('hidden');n.focus();}return;}
+    if(value===null||value===undefined||String(value).trim()==='')return false;const n=Number(value);if(!Number.isInteger(n)||n<0||n>86400||n%60!==0)return false;
+    try{localStorage.setItem('system_rpg_v91_lofi_limit',String(n));}catch(_){return false;}
+    lofiRemainingSec=n||Infinity;v94LastTick=Date.now();window.V8?.nativeTimer?.(n===0?-1:n*1000);
+    updateLofiVolume(document.getElementById('lofi-volume-slider')?.value||45);
+    const timer=document.getElementById('lofi-timer-display');if(timer)timer.textContent=formatLofiTime(lofiRemainingSec);
+    const sel=document.getElementById('v91-timer');if(sel)sel.value='';const custom=document.getElementById('v94-custom-min');if(custom)custom.hidden=true;document.getElementById('v94-custom-apply')?.setAttribute('hidden','');
+    window.v91RefreshControls?.();SoundFX.playClick();return true;
+}
+function v94ApplyCustom(){const n=document.getElementById('v94-custom-min'),v=Number(n?.value);if(!Number.isInteger(v)||v<1||v>1440){if(n)n.reportValidity();return;}v91SetMusicTimer(v*60);}
 let lofiStep = 0;
 let lofiUseLocalFile = false;
 let rpgLofiTrack = 'moonlit';
@@ -6707,6 +6737,7 @@ const ANIME_LOFI_PROGRESSION = [
 
 function formatLofiTime(sec) {
     if(sec===Infinity)return "∞";
+    sec=Math.max(0,Math.ceil(Number(sec)||0));
     const m = Math.floor(sec / 60).toString().padStart(2, '0');
     const s = (sec % 60).toString().padStart(2, '0');
     return `${m}:${s}`;
@@ -6947,10 +6978,12 @@ function playLofiChordAndBeat() {
 }
 
 function startLofiCountdown() {
-    clearInterval(lofiCountdownInterval);
+    clearInterval(lofiCountdownInterval);v94LastTick=Date.now();
     lofiCountdownInterval = setInterval(() => {
+        const now=Date.now(),elapsed=Math.max(0,now-v94LastTick)/1000;v94LastTick=now;
         if (!lofiIsPlaying || lofiPendingPlay || (lofiUseLocalFile && document.getElementById('lofi-local-audio-player')?.paused)) return;
-        if(Number.isFinite(lofiRemainingSec))lofiRemainingSec--;
+        if(Number.isFinite(lofiRemainingSec))lofiRemainingSec=Math.max(0,lofiRemainingSec-elapsed);
+        if(v94FadeEnabled()&&lofiRemainingSec<=15){const v=Number(document.getElementById('lofi-volume-slider')?.value||45)/100*Math.max(0,lofiRemainingSec)/15;const a=document.getElementById('lofi-local-audio-player');if(a)a.volume=v;if(lofiMasterGain&&lofiCtx)lofiMasterGain.gain.setTargetAtTime(v*1.25,lofiCtx.currentTime,.1);}
         const timerEl = document.getElementById('lofi-timer-display');
         if (timerEl) timerEl.textContent = formatLofiTime(Math.max(0, lofiRemainingSec));
 
@@ -7564,9 +7597,9 @@ function finishFingerprintUnlock() {
             '🌧️ Suara Hujan': '🌧️ Rain Sound',
             'Baca PDF materi belajar/buku sambil Dungeon Raid berjalan': 'Read study material/book PDFs while Dungeon Raid is active',
             '📂 Buka PDF': '📂 Open PDF',
-            'ANIME LOFI RADIO (1 JAM)': 'ANIME LOFI RADIO (1 HOUR)',
+            'ANIME LOFI RADIO': 'ANIME LOFI RADIO',
             'Siap menemani fokus Dungeon • Offline Synth': 'Ready to accompany Dungeon focus • Offline Synth',
-            '▶ Putar Anime Lofi': '▶ Play Anime Lofi (1 Hour)',
+            '▶ Putar Anime Lofi': '▶ Play Anime Lofi',
             '⏸ Jeda Anime Lofi': '⏸ Pause Anime Lofi',
             '🎵 MP3 HP': '🎵 Phone MP3',
             'ANCIENT GRIMOIRE // PDF READER': 'ANCIENT GRIMOIRE // PDF READER',
@@ -7787,9 +7820,9 @@ function finishFingerprintUnlock() {
             '🌧️ Suara Hujan': '🌧️ 雨音',
             'Baca PDF materi belajar/buku sambil Dungeon Raid berjalan': 'ダンジョン攻略中に学習教材や書籍のPDFを閲覧',
             '📂 Buka PDF': '📂 PDFを開く',
-            'ANIME LOFI RADIO (1 JAM)': 'アニメ Lo-Fi ラジオ (1時間)',
+            'ANIME LOFI RADIO': 'アニメ Lo-Fi ラジオ',
             'Siap menemani fokus Dungeon • Offline Synth': 'ダンジョン集中をサポート • オフライン音源',
-            '▶ Putar Anime Lofi': '▶ アニメLo-Fi再生 (1時間)',
+            '▶ Putar Anime Lofi': '▶ アニメLo-Fi再生',
             '⏸ Jeda Anime Lofi': '⏸ アニメLo-Fi一時停止',
             '🎵 MP3 HP': '🎵 端末MP3',
             'ANCIENT GRIMOIRE // PDF READER': '古代の魔導書 // PDFリーダー',
@@ -8328,8 +8361,8 @@ function finishFingerprintUnlock() {
     }
 
     function updateLangButtonsHighlight(lang) {
-        const btnInactive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #334155; background: #020617; font-size: 11px; font-weight: 700; color: #cbd5e1;';
-        const btnActive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #06b6d4; background: #083344; font-size: 11px; font-weight: 700; color: #67e8f9;';
+        const btnInactive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-line); background: var(--v941-panel); font-size: 11px; font-weight: 700; color: var(--text-main);';
+        const btnActive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-a); background: var(--v941-accent-surface); font-size: 11px; font-weight: 700; color: var(--v941-a);';
         document.querySelectorAll('.app-lang-btn').forEach(b => b.style.cssText = btnInactive);
         const activeLangBtn = document.getElementById(`lang-btn-${lang}`);
         if (activeLangBtn) activeLangBtn.style.cssText = btnActive;
@@ -9936,7 +9969,8 @@ window.addEventListener('DOMContentLoaded', () => {
  window.v91ChooseBackup=function(){if(!confirm(v6Text('Folder cadangan menyimpan Journal dan Treasury tanpa enkripsi. Pilih folder privat milikmu. Lanjut?','Backups include unencrypted Journal and Treasury. Choose a private folder. Continue?','バックアップには暗号化されていない日記・家計が含まれます。個人用フォルダを選びますか？')))return;window.AndroidBridge?.chooseExternalBackup?.();};
  window.v91DisableBackup=function(){window.AndroidBridge?.disableExternalBackup?.();window.v91RefreshControls();};
  window.v91RefreshControls=function(){const b=document.getElementById('v91-backup-box'),bridge=window.AndroidBridge;if(b){b.hidden=!bridge?.chooseExternalBackup;if(!b.hidden){document.getElementById('v91-backup-enable').textContent=v6Text('Pilih folder backup otomatis','Choose automatic backup folder','自動バックアップ先を選択');document.getElementById('v91-backup-disable').textContent=v6Text('Nonaktifkan','Disable','無効にする');document.getElementById('v91-backup-status').textContent=bridge.externalBackupStatus?.()||v6Text('Belum aktif','Not enabled','未設定');}}
- const label=document.getElementById('v91-timer-label');if(label)label.textContent=v6Text('Timer musik','Music timer','音楽タイマー');const sel=document.getElementById('v91-timer');if(sel)sel.value=String(v91LofiLimit());};
+ const label=document.getElementById('v91-timer-label');if(label)label.textContent=v6Text('Sleep Timer','Sleep Timer','スリープタイマー');const sel=document.getElementById('v91-timer');if(sel){const n=v91LofiLimit();if(![...sel.options].some(o=>o.value===String(n))){const o=new Option(`${n/60} min`,String(n));o.dataset.custom='1';sel.querySelector('[data-custom]')?.remove();sel.add(o);}if(sel.value!=='custom')sel.value=String(n);}
+ const fade=document.getElementById('v94-fade');if(fade)fade.checked=v94FadeEnabled();};
  window.v91BackupSelected=function(){window.v91LastBackup=null;try{window.v91AutoBackup(V84History.read(MAIN),true);}catch(_){}window.v91RefreshControls();};
  function v91BackupTick(){try{window.v91RefreshControls();if(window.AndroidBridge?.autoBackupEnabled?.()){const status=window.AndroidBridge.externalBackupStatus?.()||'';if(status.includes('ERROR'))window.v91LastBackup=null;window.v91AutoBackup(V84History.read(MAIN));}}catch(_){}}
  setTimeout(v91BackupTick,1000);setInterval(v91BackupTick,30000);window.addEventListener('system-language-changed',window.v91RefreshControls);document.addEventListener('visibilitychange',()=>{if(!document.hidden)v91BackupTick();});
@@ -9968,3 +10002,31 @@ window.addEventListener('DOMContentLoaded', () => {
         setTimeout(()=>{if(clicks===before)SoundFX.playClick();},0);
     },true);
 })();
+
+function v94Localize(){const words={"v94-theme-title":['Tema Hunter','Hunter Theme','ハンターテーマ'],"v94-mode-label":['Mode tampilan','Appearance mode','表示モード'],"v94-dark":['Gelap','Dark','ダーク'],"v94-light":['Terang','Light','ライト'],"v94-sort-label":['Urutan quest','Quest order','クエスト順'],"v94-sort-manual":['Manual','Manual','手動'],"v94-sort-time":['Waktu','Time','時間順'],"v94-custom-opt":['Durasi custom','Custom duration','時間を指定'],"v94-custom-apply":['Terapkan','Apply','適用'],"v94-fade-text":['Fade-out 15 detik','15-second fade-out','15秒フェードアウト']};for(const [id,a] of Object.entries(words)){const e=document.getElementById(id);if(e)e.textContent=v6Text(...a);}const lab=document.getElementById('v91-timer-label');if(lab)lab.textContent=v6Text('Sleep Timer','Sleep Timer','スリープタイマー');}
+window.addEventListener('system-language-changed',v94Localize);document.addEventListener('DOMContentLoaded',v94Localize,{once:true});v94Localize();
+const v94TimerDisplay=document.getElementById('lofi-timer-display');if(v94TimerDisplay)v94TimerDisplay.textContent=formatLofiTime(lofiRemainingSec);
+
+/* V9.4.1: transactional, local theme preview; never write game data until Apply. */
+var v941Draft;
+function v941Saved(){return {theme:ALLOWED_THEMES.includes(gameState.uiTheme)?gameState.uiTheme:'cyber',mode:gameState.uiMode==='light'?'light':'dark'};}
+function v941SyncPreview(){
+ const actual=v941Saved(), d=v941Draft||actual, preview=document.getElementById('v941-preview');
+ if(!preview)return;
+ preview.dataset.theme=d.theme;preview.dataset.mode=d.mode;
+ const mode=document.getElementById('v94-mode');if(mode)mode.value=d.mode;
+ document.querySelectorAll('[data-theme-choice]').forEach(b=>{const yes=b.dataset.themeChoice===d.theme;b.classList.toggle('is-active',yes);b.setAttribute('aria-pressed',String(yes));});
+ const changed=d.theme!==actual.theme||d.mode!==actual.mode;
+ const current=document.getElementById('v941-current');if(current){const label=(document.querySelector('[data-theme-choice="'+actual.theme+'"] span:nth-child(2)')?.textContent||actual.theme)+' · '+(actual.mode==='light'?v6Text('Terang','Light','ライト'):v6Text('Gelap','Dark','ダーク'));if(current.textContent!==label)current.textContent=label;}
+ const apply=document.getElementById('v941-apply'),cancel=document.getElementById('v941-cancel');if(apply)apply.disabled=!changed;if(cancel)cancel.disabled=!changed;
+}
+function v941Message(s){const n=document.getElementById('v941-theme-note');if(n&&n.textContent!==s)n.textContent=s;}
+function v941ResetPreview(sound){v941Draft=null;v941SyncPreview();v941Message(v6Text('Pilih tema dan mode untuk melihat pratinjau.','Select a theme and mode to preview.','テーマとモードを選んでプレビューします。'));if(sound)SoundFX.playClick();}
+function v941Choose(theme){if(!ALLOWED_THEMES.includes(theme))return;v941Draft={...(v941Draft||v941Saved()),theme};v941SyncPreview();v941Message(v6Text('Pratinjau saja — belum disimpan.','Preview only — not saved.','プレビューのみ（未保存）。'));SoundFX.playClick();}
+function v941ChooseMode(mode){if(!['dark','light'].includes(mode))return;v941Draft={...(v941Draft||v941Saved()),mode};v941SyncPreview();v941Message(v6Text('Pratinjau saja — belum disimpan.','Preview only — not saved.','プレビューのみ（未保存）。'));SoundFX.playClick();}
+function v941Commit(){if(!v941Draft)return;const d={...v941Draft};if(v94SetAppearance(d.theme,d.mode)){v941Draft=null;v941SyncPreview();v941Message(v6Text('Tema berhasil diterapkan.','Theme applied.','テーマを適用しました。'));}else{v941SyncPreview();v941Message(v6Text('Gagal menyimpan. Tema lama dipertahankan.','Save failed. Previous theme retained.','保存できませんでした。以前のテーマを保持します。'));}}
+function v941Localize(){const words={"v941-settings-title":['PENGATURAN SYSTEM','SYSTEM SETTINGS','システム設定'],"v94-theme-title":['Tampilan & Tema','Appearance & Theme','表示とテーマ'],"v941-font-title":['Font & ukuran teks','Font & text size','フォントと文字サイズ'],"v941-lang-title":['Bahasa','Language','言語'],"v941-help-title":['Panduan aplikasi','Help & guide','ヘルプとガイド'],"v941-data-title":['Backup & data','Backup & data','バックアップとデータ'],"v941-preview-label":['PRATINJAU','PREVIEW','プレビュー'],"v941-close-label":['✕ Tutup','✕ Close','✕ 閉じる'],"v941-cancel":['Batal','Cancel','キャンセル'],"v941-apply":['Terapkan tema','Apply theme','テーマを適用']};for(const [id,a] of Object.entries(words)){const el=document.getElementById(id);const s=v6Text(...a);if(el&&el.textContent!==s)el.textContent=s;}v941SyncPreview();}
+window.addEventListener('system-language-changed',()=>{v941Localize();v941Message(v941Draft?v6Text('Pratinjau saja — belum disimpan.','Preview only — not saved.','プレビューのみ（未保存）。'):v6Text('Pilih tema dan mode untuk melihat pratinjau.','Select a theme and mode to preview.','テーマとモードを選んでプレビューします。'));});
+document.addEventListener('DOMContentLoaded',()=>{v941Localize();v941ResetPreview(false);},{once:true});v941Localize();
+
+document.getElementById('font-settings-modal')?.addEventListener('click',e=>{if(e.target.closest('.v941-setting-group>summary'))SoundFX.playClick();});

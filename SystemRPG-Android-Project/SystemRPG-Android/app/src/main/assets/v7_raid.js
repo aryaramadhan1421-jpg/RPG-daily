@@ -168,7 +168,15 @@
         {"id":"v871_gold_fingerprints_4","kind":"fingerprints","name":"Ember Scanner","cost":7000,"css":"#fb923c","sigil":"☀"},
         {"id":"v871_gold_fingerprints_5","kind":"fingerprints","name":"Phantom Scanner","cost":14000,"css":"#fb7185","sigil":"✧"}
     ]);
-    const COSMETIC_ITEMS=Object.freeze([...RANK_FRAMES,...EXCHANGE,...GOLD_COLLECTION]);
+    const STREAK_COLLECTION=Object.freeze([
+        {id:'v94_streak_frame30',kind:'frames',name:'Unbroken Will',css:'#fbbf24',sigil:'✦'},
+        {id:'v94_streak_aura100',kind:'auras',name:'Relentless Flame',css:'#fb923c',sigil:'☀'},
+        {id:'v94_streak_weapon180',kind:'weapons',name:'Eternal Flame',css:'#fca5a5',shape:'M49 53 57 34 65 39 83 5 92 0 95 12 81 42 66 52 61 60Z'},
+        {id:'v94_streak_frame365',kind:'frames',name:'Legendary Monarch',css:'#fde68a',sigil:'♛'},
+        {id:'v94_streak_aura365',kind:'auras',name:'Ascendant Halo',css:'#c4b5fd',sigil:'✦'},
+        {id:'v94_streak_fp365',kind:'fingerprints',name:'Legendary Seal',css:'#fbbf24',sigil:'♛'}
+    ]);
+    const COSMETIC_ITEMS=Object.freeze([...RANK_FRAMES,...EXCHANGE,...GOLD_COLLECTION,...STREAK_COLLECTION]);
     const SLOT_BY_KIND={frames:'frame',auras:'aura',weapons:'weapon',fingerprints:'fingerprint'};
     const goldCost=item=>typeof getDiscountedShopCost==='function'?getDiscountedShopCost(item.cost):item.cost;
     const goldBalance=()=>Number(gameState.player?.gold);
