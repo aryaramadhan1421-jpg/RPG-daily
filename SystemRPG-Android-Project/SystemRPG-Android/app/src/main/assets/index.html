@@ -100,7 +100,7 @@
     </style>
     <link rel="stylesheet" href="v941_theme.css?v=9.4.1">
     <link rel="stylesheet" href="v96_productivity.css?v=9.7">
-    <link rel="stylesheet" href="v97_refinement.css?v=9.8.1">
+    <link rel="stylesheet" href="v97_refinement.css?v=9.8.2">
     <link rel="stylesheet" href="v973_cosmetics.css?v=9.7.8">
 </head>
 <body>
@@ -1098,9 +1098,16 @@
                             </div>
                         </div>
 
+                        <p id="grimoire-gesture-hint" class="grimoire-reader-hint">Cubit atau rentangkan dua jari untuk zoom.</p>
                         <div id="grimoire-viewport" class="pdf-viewport-box">
-                            <canvas id="grimoire-pdf-canvas" style="border-radius: 0.4rem; max-width: none;"></canvas>
+                            <div id="grimoire-page-stage">
+                                <div id="grimoire-page-surface">
+                                    <canvas id="grimoire-pdf-canvas"></canvas>
+                                    <div id="grimoire-text-layer" class="grimoire-text-layer" translate="no"></div>
+                                </div>
+                            </div>
                         </div>
+                        <p id="grimoire-text-hint" class="grimoire-reader-hint" role="status"></p>
                     </div>
 
                     <div id="grimoire-empty-hint" style="background: rgba(2,6,23,0.65); border: 1px dashed #334155; border-radius: 0.75rem; padding: 0.85rem; text-align: center; font-size: 11px; color: var(--text-muted);">Pilih file .PDF dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir disimpan otomatis untuk PDF dalam riwayat bacaan.</div>
@@ -2135,7 +2142,7 @@
     <script src="v7_quality.js"></script>
     <script src="v84_history.js?v=8.4"></script>
     <script src="v87_treasury.js?v=8.7"></script>
-    <script src="app.js?v=9.8.1"></script>
+    <script src="app.js?v=9.8.2"></script>
     <script src="v7_lore.js?v=8.2"></script>
     <script src="v7_raid.js?v=9.8.0"></script>
     <script src="v7_chronicle.js?v=9.0"></script>

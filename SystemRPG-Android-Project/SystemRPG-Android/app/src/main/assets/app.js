@@ -6303,6 +6303,92 @@ let grimoireTotalPages = 1;
 let grimoireScale = 1.0;
 let grimoireCurrentFileName = '';
 let grimoireRenderTask = null;
+let grimoireTextTask = null, grimoireReady = false, grimoirePinch = null;
+let grimoireFitScale = 1, grimoireCopyAllowed = true, grimoireTextState = 'loading';
+function grimoireTextHint(state=grimoireTextState){
+    grimoireTextState=state;
+    const hint=document.getElementById('grimoire-text-hint'),gesture=document.getElementById('grimoire-gesture-hint');
+    if(gesture)gesture.textContent=grimoireT('Cubit atau rentangkan dua jari untuk zoom. Geser untuk membaca.','Pinch with two fingers to zoom. Drag to scroll.','2本の指で拡大・縮小。スワイプでスクロール。');
+    if(!hint)return;
+    const labels={loading:grimoireT('Memuat teks…','Loading text…','テキストを読み込み中…'),ready:grimoireT('Tekan lama kata untuk memilih dan menyalin. Di desktop, seret teks lalu Ctrl+C.','Long-press a word to select and copy. On desktop, drag to select and press Ctrl+C.','単語を長押しして選択・コピー。PCではドラッグしてCtrl+C。'),empty:grimoireT('Tidak ada teks yang dapat dipilih di halaman ini (misalnya hasil scan).','No selectable text on this page (for example, a scan).','このページに選択可能なテキストがありません（スキャンなど）。'),restricted:grimoireT('Dokumen ini membatasi penyalinan teks.','This document restricts text copying.','この文書はテキストのコピーを制限しています。'),error:grimoireT('Teks tidak dapat dipilih pada halaman ini. PDF tetap dapat dibaca.','Text selection is unavailable on this page. You can still read the PDF.','このページではテキストを選択できませんが、閲覧は可能です。')};
+    hint.textContent=labels[state]||labels.loading;
+}
+function grimoireCancelText(){
+    if(grimoireTextTask){try{grimoireTextTask.cancel();}catch(_){}grimoireTextTask=null;}
+    const layer=document.getElementById('grimoire-text-layer');if(layer){layer.replaceChildren();layer.removeAttribute('data-main-rotation');layer.style.removeProperty('width');layer.style.removeProperty('height');}
+}
+function grimoireClearSelection(){
+    const layer=document.getElementById('grimoire-text-layer'),selection=window.getSelection?.();
+    if(layer&&selection&&(layer.contains(selection.anchorNode)||layer.contains(selection.focusNode)))selection.removeAllRanges();
+}
+function grimoireBoundScale(scale){
+    const min=Math.min(.5,grimoireFitScale),max=Math.max(3,grimoireFitScale);
+    return Math.max(min,Math.min(max,scale));
+}
+function grimoirePageGeometry(width,height,ratio=1){
+    const stage=document.getElementById('grimoire-page-stage'),surface=document.getElementById('grimoire-page-surface');
+    stage.style.width=width*ratio+'px';stage.style.height=height*ratio+'px';
+    surface.style.width=width+'px';surface.style.height=height+'px';
+    surface.style.transform=ratio===1?'':`scale(${ratio})`;
+}
+function grimoireAnchor(x,y){
+    const rect=document.getElementById('grimoire-page-stage').getBoundingClientRect();
+    return {x,y,u:Math.max(0,Math.min(1,(x-rect.left)/Math.max(1,rect.width))),v:Math.max(0,Math.min(1,(y-rect.top)/Math.max(1,rect.height)))};
+}
+function grimoireRestoreAnchor(anchor){
+    if(!anchor)return;
+    const box=document.getElementById('grimoire-viewport'),rect=document.getElementById('grimoire-page-stage').getBoundingClientRect();
+    box.scrollLeft+=rect.left+rect.width*anchor.u-anchor.x;
+    box.scrollTop+=rect.top+rect.height*anchor.v-anchor.y;
+}
+function grimoireEndPreview(){
+    const pinch=grimoirePinch;grimoirePinch=null;
+    document.getElementById('grimoire-page-stage')?.classList.remove('grimoire-pinching');
+    if(pinch)grimoirePageGeometry(pinch.width,pinch.height);
+    return pinch;
+}
+async function grimoireRenderText(page,viewport,version){
+    if(!grimoireCopyAllowed){grimoireTextHint('restricted');return;}
+    const layer=document.getElementById('grimoire-text-layer');
+    try{
+        const content=await page.getTextContent();if(version!==grimoireRenderVersion)return;
+        if(!content.items.some(item=>typeof item.str==='string'&&item.str.trim())){grimoireTextHint('empty');return;}
+        layer.style.setProperty('--scale-factor',String(viewport.scale));
+        const task=window.pdfjsLib.renderTextLayer({textContentSource:content,container:layer,viewport});grimoireTextTask=task;
+        await task.promise;
+        if(version===grimoireRenderVersion){grimoireTextTask=null;grimoireTextHint('ready');}
+    }catch(err){if(version!==grimoireRenderVersion)return;layer.replaceChildren();grimoireTextTask=null;grimoireTextHint('error');console.warn('PDF text:',err);}
+}
+function initGrimoireGestures(){
+    const box=document.getElementById('grimoire-viewport'),stage=document.getElementById('grimoire-page-stage');if(!box||!stage)return;
+    const points=touches=>{const a=touches[0],b=touches[1];return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};};
+    const pair=(touches,p)=>p.ids.map(id=>Array.from(touches).find(t=>t.identifier===id));
+    const prevent=e=>{if(e.cancelable)e.preventDefault();};
+    box.addEventListener('touchstart',e=>{
+        if(grimoirePinch){prevent(e);return;}
+        if(e.touches.length!==2||!grimoireReady||grimoireOpenBusy)return;
+        const pt=points(e.touches);if(pt.d<5)return;
+        prevent(e);grimoireClearSelection();const rect=stage.getBoundingClientRect();
+        grimoirePinch={ids:Array.from(e.touches,t=>t.identifier),distance:pt.d,scale:grimoireScale,target:grimoireScale,width:rect.width,height:rect.height,anchor:grimoireAnchor(pt.x,pt.y)};
+        stage.classList.add('grimoire-pinching');
+    },{passive:false});
+    box.addEventListener('touchmove',e=>{
+        const p=grimoirePinch;if(!p)return;prevent(e);
+        const fingers=pair(e.touches,p);if(fingers.some(t=>!t))return;
+        const pt=points(fingers);p.target=grimoireBoundScale(p.scale*pt.d/p.distance);p.anchor.x=pt.x;p.anchor.y=pt.y;
+        grimoirePageGeometry(p.width,p.height,p.target/p.scale);grimoireRestoreAnchor(p.anchor);
+        document.getElementById('grimoire-zoom-label').textContent=Math.round(p.target*100)+'%';
+    },{passive:false});
+    const finish=e=>{
+        if(!grimoirePinch||(e.type!=='touchcancel'&&pair(e.touches,grimoirePinch).every(Boolean)))return;prevent(e);
+        const p=grimoireEndPreview();grimoireScale=p.target;
+        if(Math.abs(p.target-p.scale)<.001){grimoireRestoreAnchor(p.anchor);return;}
+        void renderGrimoirePage(grimoireCurrentPage,p.anchor);
+    };
+    box.addEventListener('touchend',finish,{passive:false});box.addEventListener('touchcancel',finish,{passive:false});
+    grimoireTextHint();
+}
+
 
 let grimoireEnginePromise=null;
 function ensureGrimoireEngine(){
@@ -6472,9 +6558,13 @@ async function loadGrimoireFile(file,name,key,meta){
     try { doc=await loadingTask.promise; } catch(err){try{await loadingTask.destroy();}catch(_){}throw err;}
     // Switch only after parsing succeeds; cancel any obsolete rendering before replacing the document.
     ++grimoireRenderVersion;
+    grimoireReady=false;grimoireEndPreview();grimoireClearSelection();grimoireCancelText();
     if(grimoireRenderTask){try{grimoireRenderTask.cancel();await grimoireRenderTask.promise;}catch(_){} grimoireRenderTask=null;}
     const old=grimoirePdfDoc;grimoirePdfDoc=doc;if(old&&old!==doc){try{await old.destroy();}catch(_) {}}
     grimoireCurrentFileName=name;grimoireTotalPages=doc.numPages;grimoireRecentKey=null;
+    grimoireCopyAllowed=true;
+    try{const permissions=await doc.getPermissions();if(Array.isArray(permissions))grimoireCopyAllowed=permissions.includes(engine.PermissionFlag?.COPY??16);}catch(_){grimoireCopyAllowed=false;}
+    const box=document.getElementById('grimoire-viewport');box.scrollTop=0;box.scrollLeft=0;
     const saved=meta||ensureGrimoireBookmarks()[name];
     grimoireCurrentPage=(saved&&Number.isInteger(saved.page)&&saved.page>=1&&saved.page<=doc.numPages)?saved.page:1;
     document.getElementById('grimoire-empty-hint').classList.add('hidden');
@@ -6491,11 +6581,12 @@ function grimoireCanvasScale(width,height,dpr){
     if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw Error('Invalid PDF page size');
     return Math.min(Math.max(1,Number(dpr)||1),2.5,4096/width,4096/height,Math.sqrt(4000000/width/height));
 }
-async function renderGrimoirePage(pageNum) {
+async function renderGrimoirePage(pageNum,anchor=null) {
     if (!grimoirePdfDoc) return;
     const doc=grimoirePdfDoc,version=++grimoireRenderVersion;
     const target=Math.max(1,Math.min(grimoireTotalPages,pageNum));
-    grimoireCurrentPage=target;
+    const previous=grimoireCurrentPage;grimoireCurrentPage=target;
+    grimoireReady=false;grimoireEndPreview();grimoireClearSelection();grimoireCancelText();grimoireTextHint('loading');
     try{
         const page=await doc.getPage(target);if(version!==grimoireRenderVersion)return;
         if(grimoireRenderTask){try{grimoireRenderTask.cancel();await grimoireRenderTask.promise;}catch(_){} }
@@ -6504,15 +6595,21 @@ async function renderGrimoirePage(pageNum) {
         const dpr=grimoireCanvasScale(viewport.width,viewport.height,window.devicePixelRatio||1);
         const canvas=document.getElementById('grimoire-pdf-canvas'),ctx=canvas.getContext('2d');
         canvas.width=Math.max(1,Math.floor(viewport.width*dpr));canvas.height=Math.max(1,Math.floor(viewport.height*dpr));
-        canvas.style.width=Math.floor(viewport.width)+'px';canvas.style.height=Math.floor(viewport.height)+'px';
+        canvas.style.width=viewport.width+'px';canvas.style.height=viewport.height+'px';
+        grimoirePageGeometry(viewport.width,viewport.height);
+        if(anchor)grimoireRestoreAnchor(anchor);else if(previous!==target){const box=document.getElementById('grimoire-viewport');box.scrollTop=0;box.scrollLeft=0;}
         const task=page.render({canvasContext:ctx,viewport,transform:dpr===1?null:[dpr,0,0,dpr,0,0]});grimoireRenderTask=task;
         await task.promise;if(version!==grimoireRenderVersion)return;
+        grimoireRenderTask=null;grimoireReady=true;
+        void grimoireRenderText(page,viewport,version);
         document.getElementById('grimoire-page-indicator').textContent=grimoireT('Hal','Page','ページ')+' '+target+' / '+grimoireTotalPages;
         document.getElementById('grimoire-zoom-label').textContent=Math.round(grimoireScale*100)+'%';
         if(grimoireRecentKey){try{await grimoireSavePosition(grimoireRecentKey,target,doc.numPages);await renderGrimoireRecent();}catch(err){grimoireStatus(grimoireT('Halaman terakhir gagal disimpan.','Last page could not be saved.','最終ページを保存できませんでした。'));}}
     }catch(err){if(version!==grimoireRenderVersion||err?.name==='RenderingCancelledException')return;console.warn('PDF render:',err);grimoireStatus(grimoireT('Halaman PDF gagal ditampilkan.','Could not render PDF page.','PDFページを表示できませんでした。'));if(grimoireOpenBusy)throw err;}
 }
 window.addEventListener('system-language-changed',renderGrimoireRecent);
+window.addEventListener('system-language-changed',()=>grimoireTextHint());
+document.addEventListener('DOMContentLoaded',initGrimoireGestures,{once:true});
 document.addEventListener('DOMContentLoaded',renderGrimoireRecent,{once:true});
 
 async function changeGrimoirePage(delta) {
@@ -6526,18 +6623,24 @@ async function changeGrimoirePage(delta) {
 async function zoomGrimoire(delta) {
     if (!grimoirePdfDoc || grimoireOpenBusy) return;
     SoundFX.playClick();
-    grimoireScale = Math.max(0.5, Math.min(3.0, +(grimoireScale + delta).toFixed(2)));
-    await renderGrimoirePage(grimoireCurrentPage);
+    const next=grimoireBoundScale(+(grimoireScale+delta).toFixed(2));if(Math.abs(next-grimoireScale)<.001)return;
+    const box=document.getElementById('grimoire-viewport'),rect=box.getBoundingClientRect();
+    const anchor=grimoireAnchor(rect.left+rect.width/2,rect.top+rect.height/2);
+    grimoireScale=next;await renderGrimoirePage(grimoireCurrentPage,anchor);
 }
 
 async function fitGrimoireWidth(silent=false) {
     if (!grimoirePdfDoc || (grimoireOpenBusy && !silent)) return;
     if(!silent) SoundFX.playClick();
     const viewportBox = document.getElementById('grimoire-viewport');
-    const page = await grimoirePdfDoc.getPage(grimoireCurrentPage);
+    const doc=grimoirePdfDoc,target=grimoireCurrentPage,version=grimoireRenderVersion;
+    const page = await doc.getPage(target);
+    if(doc!==grimoirePdfDoc||target!==grimoireCurrentPage||version!==grimoireRenderVersion)return;
     const unscaled = page.getViewport({ scale: 1.0 });
-    const availWidth = Math.max(240, (viewportBox ? viewportBox.clientWidth : 340) - 18);
-    grimoireScale = +(availWidth / unscaled.width).toFixed(2);
+    const css=viewportBox?getComputedStyle(viewportBox):null;
+    const availWidth=Math.max(1,(viewportBox?.clientWidth||340)-(css?(parseFloat(css.paddingLeft)||0)+(parseFloat(css.paddingRight)||0):16));
+    grimoireFitScale = availWidth / unscaled.width;
+    grimoireScale = grimoireFitScale;
     await renderGrimoirePage(grimoireCurrentPage);
 }
 
@@ -8365,6 +8468,9 @@ function finishFingerprintUnlock() {
 
     function translateNode(node, targetLang) {
         if (!node) return;
+        // PDF text is source content, not UI: never translate or mutate selectable words.
+        const owner=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement;
+        if(owner?.closest('#grimoire-text-layer,#grimoire-gesture-hint,#grimoire-text-hint'))return;
 
         if (node.nodeType === Node.TEXT_NODE) {
             if (!ORIGINAL_TEXT_MAP.has(node)) {
@@ -8434,6 +8540,7 @@ function finishFingerprintUnlock() {
             observer.disconnect();
             for (let i = 0; i < mutations.length; i++) {
                 const mutation = mutations[i];
+                if(mutation.target.nodeType===Node.ELEMENT_NODE && mutation.target.closest('#grimoire-text-layer,#grimoire-gesture-hint,#grimoire-text-hint'))continue;
                 if (mutation.type === 'childList') {
                     for (let j = 0; j < mutation.addedNodes.length; j++) {
                         const added = mutation.addedNodes[j];
