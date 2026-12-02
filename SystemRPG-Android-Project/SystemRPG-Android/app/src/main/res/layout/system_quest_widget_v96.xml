@@ -6,10 +6,7 @@
         <TextView android:id="@+id/q96_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textColor="#E2E8F0" android:textStyle="bold"/>
     </LinearLayout>
     <ProgressBar android:id="@+id/q96_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:max="100" android:progress="0"/>
-    <TextView android:id="@+id/q96_row1" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="5dp" android:singleLine="true" android:ellipsize="end" android:textColor="#E2E8F0" android:textSize="12sp"/>
-    <TextView android:id="@+id/q96_row2" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="5dp" android:singleLine="true" android:ellipsize="end" android:textColor="#E2E8F0" android:textSize="12sp"/>
-    <TextView android:id="@+id/q96_row3" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="5dp" android:singleLine="true" android:ellipsize="end" android:textColor="#E2E8F0" android:textSize="12sp"/>
-    <TextView android:id="@+id/q96_row4" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="5dp" android:singleLine="true" android:ellipsize="end" android:textColor="#E2E8F0" android:textSize="12sp"/>
-    <TextView android:id="@+id/q96_row5" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="5dp" android:singleLine="true" android:ellipsize="end" android:textColor="#E2E8F0" android:textSize="12sp"/>
+    <ListView android:id="@+id/q97_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:dividerHeight="1dp" android:scrollbars="vertical" />
+    <TextView android:id="@+id/q97_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:padding="4dp" />
     <TextView android:id="@+id/q96_open" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:padding="4dp" android:text="Buka Quest Board" android:textColor="#67E8F9" android:textSize="12sp"/>
 </LinearLayout>

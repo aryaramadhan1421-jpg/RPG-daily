@@ -746,7 +746,7 @@ const DEFAULT_STATE = {
         {
             id: 's3',
             title: 'Streak Freeze (Pelindung Streak • Maks 2)',
-            cost: 850,
+            cost: 1500,
             type: 'shield',
             desc: 'Otomatis menahan Streak saat terlewat (Maksimal stok 2 di inventori).'
         },
@@ -1440,8 +1440,8 @@ function checkRealDayRollover() {
                 gameState.player.longestStreak = Math.max(gameState.player.longestStreak || 0, gameState.player.streak);
             }
             if (pct === 100) gameState.player.hp = Math.min(gameState.player.maxHp, gameState.player.hp + tier.regenAmt);
-        } else if ((gameState.player.shields || 0) > 0 && gameState.player.streak > 0) {
-            gameState.player.shields -= 1;
+        } else if (v97CanUseFreeze(key)) {
+            gameState.player.shields -= 1; v97FreezeLog('uses',key);
             status = 'protected'; protectedDays++;
         } else {
             gameState.player.streak = 0;
@@ -2676,7 +2676,7 @@ function renderAnalyticsMetrics() {
         ? p.dungeonMinutesTotal
         : ((p.dungeonClears || 0) * 25);
     const hoursEl = document.getElementById('metric-dungeon-hours');
-    if (hoursEl) hoursEl.textContent = `${(totalMins / 60).toFixed(1)} Jam`;
+    if (hoursEl) hoursEl.textContent = v97Duration(totalMins);
 
     const rateEl = document.getElementById('metric-weekly-rate');
     if (rateEl) {
@@ -3474,7 +3474,7 @@ function renderQuests() {
 
         const checkBtnStyle = isDone 
             ? 'background: rgba(16,185,129,0.22); border: 1px solid #10b981; color: #34d399;' 
-            : 'border: 1px solid rgba(34,211,238,0.65); color: transparent;';
+            : 'border: 1px solid var(--quest-color); color: transparent;';
 
         const counterControlsHtml = isCount ? `
             <div style="margin-top: 8px; background: rgba(2,6,23,0.72); border: 1px solid rgba(34,211,238,0.3); border-radius: 0.65rem; padding: 0.45rem 0.6rem;">
@@ -4019,12 +4019,20 @@ function clearShopSearch() {
 }
 
 // V7: Survival economy must be stable. User-created real-life rewards stay editable.
+// V9.7: date-keyed quotas, independent of the clearable purchase journal.
+function v97Duration(n){n=Math.max(0,Math.round(Number(n)||0));const h=Math.floor(n/60),m=n%60;return (h?`${h}${v6Text('j','h','時間')}`:'')+(h&&m&&v6UiLang()!=='ja'?' ':'')+(m||!h?`${m}${v6Text('m','m','分')}`:'');}
+function v97ShiftDate(key,n){const d=new Date(key+'T12:00:00');d.setDate(d.getDate()+n);return formatDateKey(d);}
+function v97FreezeWeek(key){return v97ShiftDate(key,-((new Date(key+'T12:00:00').getDay()+6)%7));}
+function v97FreezeBought(key=formatDateKey(new Date())){return !!gameState.v97Freeze?.purchases?.[v97FreezeWeek(key)];}
+function v97FreezeUses(key=formatDateKey(new Date())){const start=v97ShiftDate(key,-6), dates=new Set(Object.keys(gameState.v97Freeze?.uses||{}));for(const [d,e] of Object.entries(gameState.history?.evaluations||{}))if(e?.streakStatus==='protected')dates.add(d);return [...dates].filter(d=>d>=start&&d<=key).length;}
+function v97FreezeLog(kind,key){const q=gameState.v97Freeze||(gameState.v97Freeze={});const list=q[kind]||(q[kind]={});list[key]=true;}
+function v97CanUseFreeze(key){return (gameState.player.shields||0)>0&&gameState.player.streak>0&&v97FreezeUses(key)<2&&!gameState.v97Freeze?.uses?.[key];}
 const V7_FIXED_SURVIVAL_ITEMS=Object.freeze({
     s1:{title:'Minor Health Potion (+25% Max HP)',cost:250,type:'potion',healPct:0.25,desc:'Memulihkan 25% Max HP secara instan.'},
     s_v871_greater:{title:'Greater Health Potion (+50% Max HP)',cost:400,type:'potion',healPct:0.5,desc:'Memulihkan 50% Max HP secara instan.'},
     s_v871_superior:{title:'Superior Health Potion (+75% Max HP)',cost:550,type:'potion',healPct:0.75,desc:'Memulihkan 75% Max HP secara instan.'},
     s_elixir:{title:'Elixir of Vitality (+100% Max HP)',cost:650,type:'elixir',healPct:1.0,desc:'Memulihkan HP hingga penuh (100% Max HP) dalam kondisi darurat.'},
-    s3:{title:'Streak Freeze (Pelindung Streak • Maks 2)',cost:850,type:'shield',healPct:0,desc:'Otomatis menahan Streak saat terlewat (Maksimal stok 2 di inventori).'}
+    s3:{title:'Streak Freeze (Pelindung Streak • Maks 2)',cost:1500,type:'shield',healPct:0,desc:'Otomatis menahan Streak saat terlewat (Maksimal stok 2 di inventori).'}
 });
 function isFixedSurvivalItem(id){return Object.prototype.hasOwnProperty.call(V7_FIXED_SURVIVAL_ITEMS,id);}
 function enforceFixedSurvivalItems(){
@@ -4136,7 +4144,8 @@ function renderShop() {
         const isShield = item.type === 'shield';
         const currentShields = gameState.player.shields || 0;
         const isShieldMaxed = isShield && currentShields >= MAX_STREAK_SHIELDS;
-        const canAfford = !isShieldMaxed && (gameState.player.gold >= finalCost);
+        const isShieldWeekly = isShield && v97FreezeBought();
+        const canAfford = !isShieldMaxed && !isShieldWeekly && (gameState.player.gold >= finalCost);
 
         const iconBoxStyle = isElixir
             ? 'background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.45); color: #34d399;'
@@ -4168,14 +4177,14 @@ function renderShop() {
                 </div>
                 <div class="min-w-0">
                     <h4 class="truncate" style="font-size: 0.875rem; font-weight: 700; color: #f1f5f9;">${escapeHtml(item.title)}</h4>
-                    <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">${escapeHtml(v6ShopDescription(item))}</p>
+                    <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">${escapeHtml(v6ShopDescription(item))}</p>${isShield?`<p class="v97-freeze-quota">${v6Text('Beli minggu ini','Purchases this week','今週の購入')}: ${isShieldWeekly?1:0}/1 · ${v6Text('Pakai 7 hari','Used in 7 days','7日間の使用')}: ${v97FreezeUses()}/2<br>${v6Text('Kuota beli reset Senin','Purchase quota resets Monday','購入枠は月曜更新')}</p>`:''}
                     ${isShield ? `<span class="font-display" style="display: inline-block; margin-top: 3px; font-size: 10px; font-weight: 700; color: ${isShieldMaxed ? '#fbbf24' : '#38bdf8'};">${v6Text('Stok Dimiliki','Owned','所持数')}: ${currentShields} / ${MAX_STREAK_SHIELDS}${isShieldMaxed ? ' (' + v6Text('MAKS','MAX','上限') + ')' : ''}</span>` : ''}
                 </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-                <button onclick="buyShopItem('${item.id}')" ${isShieldMaxed ? 'disabled' : ''} class="font-display"
+                <button onclick="buyShopItem('${item.id}')" ${isShieldMaxed||isShieldWeekly ? 'disabled' : ''} class="font-display"
                     style="padding: 0.5rem 0.65rem; border-radius: 0.75rem; font-weight: 700; font-size: 0.75rem; display: flex; flex-direction: column; align-items: center; ${buyBtnStyle}">
-                    ${isShieldMaxed
+                    ${isShieldWeekly?`<span>${v6Text('KUOTA HABIS','QUOTA USED','上限')}</span>`:isShieldMaxed
                         ? `<span>${v6Text('MAKS','MAX','上限')}</span><span style="font-size: 9px; opacity: 0.8;">2 / 2</span>`
                         : `<span>${finalCost} G${hasDiscount ? ` <span style="text-decoration: line-through; opacity: 0.65; font-size: 9px;">${item.cost}</span>` : ''}</span>
                            <span style="font-size: 9px; text-transform: uppercase; opacity: 0.85;">${v6Text('Beli','Buy','購入')}</span>`
@@ -4327,10 +4336,12 @@ function scrollToRedeemHistory() {
 }
 
 function buyShopItem(id) {
+    enforceFixedSurvivalItems();
     const item = gameState.shop.find(s => s.id === id);
     if (!item) return;
 
     const MAX_STREAK_SHIELDS = 2;
+    if(item.type==='shield'&&v97FreezeBought()){SoundFX.playDamage();spawnFloatingReward(v6Text('Kuota Freeze minggu ini habis.','Weekly Freeze quota reached.','今週の購入上限です。'));return;}
     const finalCost = getDiscountedShopCost(item.cost);
     if (gameState.player.gold < finalCost) {
         SoundFX.playDamage();
@@ -4368,6 +4379,7 @@ function buyShopItem(id) {
         feedback=v6Text(`🧪 +${actualHealed} HP Dipulihkan!`,`🧪 +${actualHealed} HP restored!`,`🧪 HP +${actualHealed} 回復！`)+` (${gameState.player.hp}/${gameState.player.maxHp})`;
     } else if (item.type === 'shield') {
         gameState.player.shields = Math.min(MAX_STREAK_SHIELDS, (gameState.player.shields || 0) + 1);
+        v97FreezeLog('purchases',v97FreezeWeek(formatDateKey(new Date())));
         effectNote = `Streak Shield (${gameState.player.shields}/${MAX_STREAK_SHIELDS})`;
         feedback=`🛡️ +1 Streak Freeze! (${gameState.player.shields}/${MAX_STREAK_SHIELDS})`;
     } else {
@@ -5050,8 +5062,8 @@ function confirmJournalAndAdvance(saveJournal) {
         let streakStatusText = '';
         let streakIcon = '🔥';
         if (tier.resetStreak) {
-            if ((gameState.player.shields || 0) > 0 && gameState.player.streak > 0) {
-                gameState.player.shields -= 1;
+            if (v97CanUseFreeze(currentKey)) {
+                gameState.player.shields -= 1; v97FreezeLog('uses',currentKey); gameState.history.evaluations[currentKey].streakStatus='protected';
                 streakStatusText = `Ditahan Shield (${gameState.player.streak} hr • Sisa: ${gameState.player.shields})`;
                 streakIcon = '🛡️';
             } else {

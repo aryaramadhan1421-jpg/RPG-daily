@@ -716,6 +716,45 @@ function collapseAppearance() {
     if(details) details.open=false;
 }
 
+    // V9.7.2: a shared, purely visual weapon renderer. The grip is at (0,0).
+    // Item IDs, prices, ownership, combat timing and damage remain unchanged.
+    const v972SwordDesigns=Object.freeze({
+        shadow:['M-5 -11L-6 -50 0 -68 6 -50 5 -11Z','M-12 -9L-7 -15 0 -10 7 -15 12 -9 7 -5 0 -7 -7 -5Z','M0 -58V-16',1],
+        weapon_iron:['M-5 -11L-5 -57 0 -67 5 -57 5 -11Z','M-11 -10H11V-5H-11Z','M0 -55V-15',0],
+        weapon_frost:['M-7 -11L-10 -28 -5 -34 -10 -44 -3 -49 1 -69 8 -50 5 -43 11 -30 6 -11Z','M-15 -12L-7 -20 -4 -9 0 -13 5 -9 9 -20 15 -12 7 -4 -7 -4Z','M0 -59L-3 -43 3 -30 0 -15',2],
+        weapon_crimson:['M-7 -11L-9 -25 -4 -32 -10 -42 -5 -49 0 -67 7 -53 5 -44 11 -32 7 -25 7 -11Z','M-15 -7L-11 -18 -4 -10 0 -13 4 -10 11 -18 15 -7 7 -4 -7 -4Z','M0 -57L3 -43 -2 -31 0 -14',2],
+        weapon_monarch:['M-8 -11L-12 -27 -6 -29 -10 -43 -4 -46 0 -71 6 -51 10 -43 6 -29 12 -27 8 -11Z','M-18 -13L-14 -22 -8 -11 -3 -17 0 -12 3 -17 8 -11 14 -22 18 -13 10 -4 -10 -4Z','M0 -61V-17',3],
+        v871_gold_weapons_0:['M-5 -11Q-13 -26 -7 -42Q-4 -55 3 -68Q12 -43 6 -25L5 -11Z','M-13 -8Q-8 -20 -2 -10L0 -7 2 -10Q8 -20 13 -8L7 -4H-7Z','M1 -58Q-5 -36 0 -15',1],
+        v871_gold_weapons_1:['M-4 -11Q-9 -36 2 -67L8 -70Q1 -37 4 -11Z','M-13 -9Q-13 -14 -5 -14H5Q13 -14 13 -9Q13 -4 5 -4H-5Q-13 -4 -13 -9Z','M2 -60Q-4 -34 0 -15',1],
+        v871_gold_weapons_2:['M-6 -11L-12 -29 -8 -44 0 -69 8 -54 12 -29 6 -11Z','M-15 -8L-10 -19 -4 -13 0 -8 4 -13 10 -19 15 -8 6 -3H-6Z','M0 -60L-5 -32 0 -16',2],
+        v871_gold_weapons_3:['M-8 -11L-13 -26 -7 -31 -11 -47 -1 -51 3 -70 11 -52 6 -40 13 -31 8 -11Z','M-17 -7L-9 -22 -6 -10 0 -15 6 -10 9 -22 17 -7 9 -3 -9 -3Z','M2 -61L-4 -44 4 -31 0 -16',3],
+        v871_gold_weapons_4:['M-9 -11L-11 -42 -5 -60 6 -68 13 -50 10 -21 7 -11Z','M-15 -10L-10 -16 -3 -12 3 -12 10 -16 15 -10 8 -5H-8Z','M2 -57L-3 -39 3 -27 0 -14',2],
+        v871_gold_weapons_5:['M-7 -11L-7 -49 -4 -57 0 -68 4 -57 7 -49 7 -11Z','M-15 -11L-10 -15 -4 -10 4 -10 10 -15 15 -11 10 -4 -10 -4Z','M0 -56V-16',0],
+        v871_gold_weapons_6:['M-11 -11L-13 -48 -7 -57 0 -71 7 -57 13 -48 11 -11Z','M-19 -10L-14 -22 -7 -13 0 -17 7 -13 14 -22 19 -10 10 -3 -10 -3Z','M0 -61V-16',3],
+        v871_gold_weapons_7:['M-8 -11L-12 -23 -5 -29 -12 -39 -4 -44 -7 -56 2 -71 10 -57 7 -47 14 -35 6 -29 12 -20 8 -11Z','M-18 -7L-15 -24 -7 -13 0 -17 7 -13 15 -24 18 -7 9 -3 -9 -3Z','M1 -61L-3 -49 4 -36 -3 -25 0 -15',3],
+        v94_streak_weapon180:['M-8 -11Q-14 -26 -4 -36L-9 -46Q-4 -56 3 -71Q15 -51 7 -42L12 -30Q7 -24 7 -11Z','M-18 -8L-13 -20 -5 -11 0 -15 5 -11 13 -20 18 -8 10 -3 -10 -3Z','M2 -60Q-6 -48 1 -38T0 -16',3]
+    });
+    let v972SwordSerial=0;
+    function v972SwordArt(item, fallbackColor='#67e8f9'){
+        const id=item?.id||'shadow', [blade,guard,fuller,tier]=v972SwordDesigns[id]||v972SwordDesigns.shadow;
+        const raw=item?.css||fallbackColor,c=/^#[0-9a-f]{6}$/i.test(raw)?raw:'#67e8f9';
+        const p='v972s'+(++v972SwordSerial), metal=tier===0?'#aab8cb':tier===3?'#e8ce91':'#aabbd0';
+        const base=tier===0?'#526176':'#19243a';
+        const ornaments=tier>=2?`<path d="M0 -39L3 -34 0 -29 -3 -34Z M0 -24L2 -21 0 -18 -2 -21Z" fill="${c}" stroke="#fff" stroke-width=".35"/>`:'';
+        return `<g class="v972-sword-art" data-weapon-design="${esc(id)}" stroke="none"><defs>
+          <linearGradient id="${p}b" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#eaf3ff"/><stop offset=".16" stop-color="${metal}"/><stop offset=".42" stop-color="${base}"/><stop offset=".52" stop-color="${c}"/><stop offset=".72" stop-color="#334155"/><stop offset=".9" stop-color="${c}"/><stop offset="1" stop-color="#f1f5f9"/></linearGradient>
+          <linearGradient id="${p}g" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#f0f4fa"/><stop offset=".35" stop-color="${metal}"/><stop offset="1" stop-color="#293348"/></linearGradient>
+          <clipPath id="${p}c"><path d="${blade}"/></clipPath></defs>
+          <path d="${blade}" fill="url(#${p}b)" stroke="#090f1d" stroke-width="1.6" stroke-linejoin="round"/>
+          <path class="v7-sword-blade" d="${blade}" fill="none" stroke="${c}" stroke-width=".95" stroke-linejoin="round"/>
+          <g clip-path="url(#${p}c)"><path d="${fuller}" fill="none" stroke="#0b1220" stroke-width="2.8" stroke-linecap="round"/><path d="${fuller}" fill="none" stroke="${c}" stroke-width="1.15" stroke-linecap="round"/>${ornaments}</g>
+          <rect x="-3.4" y="-7" width="6.8" height="18" rx="1.8" fill="#101827" stroke="#9ba9bc" stroke-width=".7"/>
+          <path d="M-3 -3L3 0M-3 1L3 4M-3 5L3 8" stroke="#69768b" stroke-width=".9"/>
+          <path d="${guard}" fill="url(#${p}g)" stroke="#111827" stroke-width="1" stroke-linejoin="round"/>
+          <path d="M-4 -8L0 -12 4 -8 0 -4Z" fill="${tier===0?metal:c}" stroke="#edf6ff" stroke-width=".7"/>
+          <path d="M-4 10L4 10 5 14 0 17 -5 14Z" fill="url(#${p}g)" stroke="#101827" stroke-width=".8"/>
+          ${tier===3?`<path d="M-13 -12L-10 -9 -13 -6 -16 -9Z M13 -12L16 -9 13 -6 10 -9Z" fill="${c}" stroke="#f8fafc" stroke-width=".4"/>`:''}</g>`;
+    }
 function applyCosmetics() {
     const v=state(),frame=getCosmetic(v.cosmetics.equipped.frame);
     const portrait=document.getElementById('player-portrait-btn');
@@ -727,15 +766,17 @@ function applyCosmetics() {
         if(typeof el.style.setProperty==='function') el.style.setProperty('--v7-frame-color',frame?frame.css:'#22d3ee');
         if(el.dataset) {
             el.dataset.v7Frame=frame?frame.id:'';
-            el.dataset.v7FrameOrigin=frame?frame.source||'shop':'';
+            el.dataset.v7FrameOrigin=frame?frame.source||'shop':'';el.dataset.v97Tier=String(v97Tier(frame));
         }
     }
     const icon=document.getElementById('v7-hunter-silhouette');
     const aura=getCosmetic(v.cosmetics.equipped.aura),weapon=getCosmetic(v.cosmetics.equipped.weapon),fingerprint=getCosmetic(v.cosmetics.equipped.fingerprint);
-    if(awakening){awakening.classList.toggle('v72-scanner-equipped',!!fingerprint);awakening.dataset.v72Scanner=fingerprint?.id||'';awakening.style.setProperty('--v72-scanner-color',fingerprint?.css||'#22d3ee');}
+    if(awakening){awakening.classList.toggle('v72-scanner-equipped',!!fingerprint);awakening.dataset.v72Scanner=fingerprint?.id||'';awakening.dataset.v97Scanner=String(v97Tier(fingerprint));awakening.style.setProperty('--v72-scanner-color',fingerprint?.css||'#22d3ee');}
     if(icon) {
-        const blade=icon.querySelector&&icon.querySelector('.v7-sword-blade');
-        if(blade){blade.setAttribute('d',weapon?.shape||'M61 57 89 6 84 1 50 52Z');blade.style.fill=weapon?.css||aura?.css||'#67e8f9';blade.style.stroke=weapon?'#f8fafc':'';blade.style.strokeWidth=weapon?'.65':'';blade.style.filter=weapon||aura?'drop-shadow(0 0 7px '+(weapon?.css||aura.css)+')':'';}
+        icon.dataset.v97Hunter=gameState.v97Hunter==='illustrated'?'illustrated':'classic';
+        const weaponLayer=icon.querySelector('.v971-weapon');if(weaponLayer){if(icon.dataset.v97Hunter==='illustrated')weaponLayer.setAttribute('transform','translate(44 38) scale(.73) translate(-57 -57)');else weaponLayer.removeAttribute('transform');}
+        icon.dataset.v97Aura=v97AuraStyle(aura);
+        if(weaponLayer){const key=(weapon?.id||'shadow')+'|'+(weapon?.css||aura?.css||'#67e8f9');if(weaponLayer.dataset.v972Key!==key){weaponLayer.innerHTML='<g transform="translate(57 57) rotate(30)">'+v972SwordArt(weapon,aura?.css)+'</g>';weaponLayer.dataset.v972Key=key;}}
         if(typeof icon.style.setProperty==='function')icon.style.setProperty('--v7-aura-color',aura?aura.css:'#67e8f9');
         if(icon.dataset)icon.dataset.v7Aura=aura?.id||'';
         if(icon.classList && typeof icon.classList.toggle==='function')icon.classList.toggle('v7-aura-equipped',!!aura);
@@ -805,7 +846,7 @@ function renderAppearance() {
           t('Frame Rank terbuka otomatis saat persyaratan Level dan Stat tercapai. Frame lama tetap dimiliki.','Frames unlock automatically at the required level and stats; older frames remain yours.','レベルと能力値で自動解放します。'):
           t('Semua Frame Rank sudah terbuka! Kamu bebas mengganti Frame kapan saja.','All Rank Frames unlocked! Switch anytime.','ランクフレームをすべて解放しました。'))}</p>
     </details>`;
-    root.innerHTML=preview+`<div class="v72-equipped-grid">${extraPreview}</div>`+rankRoadmap+slots+`<div class="v7-appearance-footer"><span>${esc(t('Kosmetik tidak menambah statistik atau damage.','Cosmetics never boost stats or damage.','見た目だけの変更です。'))}</span>
+    root.innerHTML=`<label class="v97-character-choice"><span>${esc(t('Tampilan karakter','Character style','キャラクター表示'))}</span><select aria-label="${esc(t('Tampilan karakter','Character style','キャラクター表示'))}" onchange="V7Raid.setHunterStyle(this.value)"><option value="classic" ${gameState.v97Hunter==='illustrated'?'':'selected'}>Classic Hunter</option><option value="illustrated" ${gameState.v97Hunter==='illustrated'?'selected':''}>Illustrated Hunter</option></select></label>`+preview+`<div class="v72-equipped-grid">${extraPreview}</div>`+rankRoadmap+slots+`<div class="v7-appearance-footer"><span>${esc(t('Kosmetik tidak menambah statistik atau damage.','Cosmetics never boost stats or damage.','見た目だけの変更です。'))}</span>
       <button type="button" class="v7-raid-btn" onclick="V7Raid.collapseAppearance()">${esc(t('Tutup Koleksi','Close Collection','コレクションを閉じる'))}</button></div>`;
     const photo=root.querySelector('.v7-appearance-avatar'),source=document.getElementById('player-portrait-render');if(photo&&source)photo.replaceChildren(...[...source.childNodes].map(n=>n.cloneNode(true)));
 }
@@ -886,7 +927,7 @@ function renderAppearance() {
               <div class="v7-arena-title"><strong>🐉 ${esc(b.name)}</strong><small>${esc(b.epithets?t(b.epithets.id,b.epithets.en,b.epithets.ja):b.epithet)}</small><button type="button" class="v7-boss-story-link" onclick="V7Raid.openBossStory('${b.id}')">📖 ${esc(t('Baca Lore','Read Lore','物語を読む'))}</button></div>
               <div class="v7-replay-stage" aria-label="${esc(t('Arena pertarungan Weekly Boss','Weekly Boss battle arena','週間ボスの戦闘アリーナ'))}">
                 <div class="v7-replay-hunter" id="v7-hunter-silhouette" aria-label="${esc(t('Hunter dengan satu Shadow Sword','Hunter with one Shadow Sword','シャドウソードを一本持つハンター'))}">
-                  <svg viewBox="0 0 92 120" aria-hidden="true"><defs><linearGradient id="v7-hunter-armor" x1="0" x2="1"><stop stop-color="#111f35"/><stop offset=".48" stop-color="#2b3c56"/><stop offset="1" stop-color="#050a15"/></linearGradient><linearGradient id="v7-hunter-cloak" x1="0" x2="1"><stop stop-color="#16223a"/><stop offset="1" stop-color="#030712"/></linearGradient></defs><path d="M25 39Q16 52 12 88L3 117 34 105 50 108 82 120 73 70 63 40Z" fill="url(#v7-hunter-cloak)" stroke="#43536d" stroke-width="1.2"/><path d="M23 21Q23 2 43 4Q59 4 63 23L59 40 29 39Z" fill="#080d1b" stroke="#536680" stroke-width="1.5"/><path d="M34 26l22 0-6 7-11 0z" fill="#2b3b56"/><path d="M35 27l5 1-5 2zm15 1 5-1-1 3z" fill="#67e8f9" opacity=".8"/><path d="M26 41 58 39 66 72 54 83 25 80 20 65Z" fill="url(#v7-hunter-armor)" stroke="#5a7393" stroke-width="1.2"/><path d="M20 44l-8 12 17 4 9-17zm43 0 13 13-18 5-7-20z" fill="#1b2a45" stroke="#728da5" stroke-width="1"/><path d="M30 81 17 114 32 115 43 91 57 115 72 115 60 80Z" fill="#091226" stroke="#536a89" stroke-width="1"/><path d="M30 51l29 15M26 70l31 0" stroke="#67e8f9" stroke-opacity=".45" stroke-width="1.2"/><path class="v7-sword-blade" d="M61 57 89 6 84 1 50 52Z" fill="#67e8f9"/><path d="M49 50 65 65" stroke="#2a3550" stroke-width="6"/><path d="M46 47 67 68" stroke="#b5c9db" stroke-width="1.5"/></svg>
+                  <svg viewBox="0 0 92 120" aria-hidden="true"><defs><linearGradient id="v7-hunter-armor" x1="0" x2="1"><stop stop-color="#111f35"/><stop offset=".48" stop-color="#2b3c56"/><stop offset="1" stop-color="#050a15"/></linearGradient><linearGradient id="v7-hunter-cloak" x1="0" x2="1"><stop stop-color="#16223a"/><stop offset="1" stop-color="#030712"/></linearGradient></defs><g class="v97-classic-body"><path d="M25 39Q16 52 12 88L3 117 34 105 50 108 82 120 73 70 63 40Z" fill="url(#v7-hunter-cloak)" stroke="#43536d" stroke-width="1.2"/><path d="M23 21Q23 2 43 4Q59 4 63 23L59 40 29 39Z" fill="#080d1b" stroke="#536680" stroke-width="1.5"/><path d="M34 26l22 0-6 7-11 0z" fill="#2b3b56"/><path d="M35 27l5 1-5 2zm15 1 5-1-1 3z" fill="#67e8f9" opacity=".8"/><path d="M26 41 58 39 66 72 54 83 25 80 20 65Z" fill="url(#v7-hunter-armor)" stroke="#5a7393" stroke-width="1.2"/><path d="M20 44l-8 12 17 4 9-17zm43 0 13 13-18 5-7-20z" fill="#1b2a45" stroke="#728da5" stroke-width="1"/><path d="M30 81 17 114 32 115 43 91 57 115 72 115 60 80Z" fill="#091226" stroke="#536a89" stroke-width="1"/><path d="M30 51l29 15M26 70l31 0" stroke="#67e8f9" stroke-opacity=".45" stroke-width="1.2"/></g><g class="v97-illustrated-body"><image href="v97_art/hunter-illustrated.webp" x="2" y="5" width="86" height="115" preserveAspectRatio="xMidYMax meet" onerror="this.closest('.v7-replay-hunter').dataset.v97ArtFailed='true'" onload="delete this.closest('.v7-replay-hunter').dataset.v97ArtFailed"/></g><g class="v971-weapon"></g></svg>
                 </div>
                 <div class="v7-boss-energy-field" aria-hidden="true"></div><div class="v7-replay-boss"><img src="bosses/${esc(b.id)}.webp" alt="${esc(b.name)}" loading="lazy"></div>
                 <div class="v7-replay-slash slash-one"></div><div class="v7-replay-slash slash-two"></div><div class="v7-replay-slash slash-three"></div>
@@ -962,11 +1003,15 @@ function renderArchive() {
     return `<div class="v7-raid-panel"><h3>🏆 ${esc(t('ARSIP RAID','RAID ARCHIVE','レイド履歴'))}</h3><p class="v7-muted">${esc(t('Hadiah setiap Raid dibayarkan sekali; klaim yang sudah dilakukan tetap tercatat.','Each raid reward is paid once; previous claims stay recorded.','各レイドの報酬は一度だけ受け取れます。受取済みの記録は保持されます。'))}</p>${live}${summary||`<p class="v7-muted">${esc(t('Belum ada minggu yang berakhir.','No completed weeks yet.','記録はありません。'))}</p>`}</div>`;
 }
     // Preview is read-only: does not equip, spend Raid Crystals or modify save data.
+    function setHunterStyle(value){if(!['classic','illustrated'].includes(value))return false;const old=gameState.v97Hunter;gameState.v97Hunter=value;if(saveState()!==true){if(old===undefined)delete gameState.v97Hunter;else gameState.v97Hunter=old;renderAppearance();return false;}try{SoundFX.playClick()}catch(_){}applyCosmetics();return true;}
+    function v97Tier(item){if(!item)return 0;return item.source==='rank'||item.id?.startsWith('v94_')||item.challengeOnly||(item.cost||0)>=18000||EXCHANGE.includes(item)?3:(item.cost||0)>=6500?2:1;}
+    function v97AuraStyle(item){if(!item)return '';const n=item.name.toLowerCase();return /halo|crown|eclipse|ascendant|glacial/.test(n)?'halo':/flame|ember|solar|storm/.test(n)?'flame':/void|shadow|bloodmoon/.test(n)?'void':'veil';}
+    function v97Ornament(item){const c=item.css||'#67e8f9',tier=v97Tier(item),hash=[...(item.id||item.name||'default')].reduce((a,b)=>(a*31+b.charCodeAt(0))>>>0,0),n=5+hash%7,angle=hash%45;const shape=item.kind==='frames'?`<rect x="17" y="17" width="62" height="62" rx="${4+hash%13}" fill="#101b2e" stroke="${c}" stroke-width="${tier+1}"/><rect x="22" y="22" width="52" height="52" rx="${3+hash%10}" fill="none" stroke="${c}" opacity=".65"/>`:item.kind==='auras'?`<ellipse cx="48" cy="48" rx="29" ry="39" fill="${c}" fill-opacity=".09" stroke="${c}" stroke-width="2" transform="rotate(${angle} 48 48)"/>`:`<circle cx="48" cy="48" r="34" fill="#101b2e" stroke="${c}" stroke-width="2" stroke-dasharray="${3+hash%8} ${2+hash%4}"/>`;const ornaments=Array.from({length:n},(_,i)=>{const r=tier===3?41:37,k=(i*360/n+angle)*Math.PI/180,x=48+r*Math.cos(k),y=48+r*Math.sin(k);return `<path d="M${x.toFixed(2)} ${(y-3-tier).toFixed(2)}l${tier+1} ${3+tier} -${tier+1} ${3+tier} -${tier+1} -${3+tier}Z" fill="${c}" opacity="${.55+tier*.13}"/>`;}).join('');const special=item.id==='v871_gold_frames_6'?`<path d="M27 18L23 5 37 11 48 1 59 11 73 5 69 18Z" fill="#8b651a" stroke="#fff2ae" stroke-width="2"/><path d="M17 18L3 9 8 29 17 37M79 18L93 9 88 29 79 37M17 79L5 88 30 85M79 79L91 88 66 85" fill="none" stroke="${c}" stroke-width="3"/>`:item.id==='frame_gold_luxury'?`<path d="M37 17L34 9 42 12 48 5 54 12 62 9 59 17Z" fill="${c}"/>`:'';return `<svg viewBox="0 0 96 96" aria-hidden="true">${shape}${tier>=2?`<circle cx="48" cy="48" r="${tier===3?44:40}" stroke="${c}" stroke-width=".8" stroke-dasharray="${n} 3" fill="none" opacity=".65"/>`:''}${ornaments}${special}<text x="48" y="57" font-size="26" text-anchor="middle" fill="${c}">${esc(item.sigil||(item.kind==='auras'?'✦':'◈'))}</text></svg>`;}
     function cosmeticArt(item){
         const color=item.css||'#67e8f9';
-        if(item.kind==='weapons')return `<div class="v72-art v72-weapon-art" style="--v72-color:${color}"><svg viewBox="0 0 98 82" aria-hidden="true"><g transform="translate(0 5)"><path d="${item.shape}" fill="${color}" stroke="#f8fafc" stroke-width=".7"/><path d="M45 49 66 65M53 58 38 76" stroke="#aab9cb" stroke-width="5" stroke-linecap="round"/><path d="M45 49 66 65" stroke="${color}" stroke-width="2"/></g></svg></div>`;
-        if(item.kind==='fingerprints')return `<div class="v72-art v72-fingerprint-art ${item.id==='fp_gold_royal'?'v72-royal':''}" style="--v72-color:${color}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="${color}" stroke-dasharray="4 4"/><g transform="translate(14 14) scale(1.5)" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round"><path d="M2 12a10 10 0 0 1 18-6M5 19c1-3 1-5 1-7a6 6 0 0 1 12 0c0 3-.5 6-1 9M9 22c1-3 1-7 1-10a2 2 0 0 1 4 0c0 4 0 8-1 10M21 17c1-3 1-6 0-8"/></g></svg></div>`;
-        return `<div class="v72-art ${item.kind==='frames'?'v72-frame-art':'v72-aura-art'}" style="--v72-color:${color}"><span>${esc(item.sigil||(item.kind==='frames'?'◈':'✦'))}</span></div>`;
+        if(item.kind==='weapons')return `<div class="v72-art v72-weapon-art" style="--v72-color:${color}"><svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(32 78) rotate(35)">${v972SwordArt(item)}</g></svg></div>`;
+        if(item.kind==='fingerprints')return `<div class="v72-art v72-fingerprint-art ${item.id==='fp_gold_royal'?'v72-royal':''}" style="--v72-color:${color}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="${color}" stroke-dasharray="${3+String(item.id||'').split('').reduce((n,c)=>n+c.charCodeAt(0),0)%8} ${2+v97Tier(item)}"/><g transform="translate(14 14) scale(1.5)" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round"><path d="M2 12a10 10 0 0 1 18-6M5 19c1-3 1-5 1-7a6 6 0 0 1 12 0c0 3-.5 6-1 9M9 22c1-3 1-7 1-10a2 2 0 0 1 4 0c0 4 0 8-1 10M21 17c1-3 1-6 0-8"/></g></svg></div>`;
+        return `<div class="v72-art v97-cosmetic-art" style="--v72-color:${color}">${v97Ornament(item)}</div>`;
     }
     function closeCosmeticPreview() {
         const overlay=document.getElementById('v7-cosmetic-preview-overlay');
@@ -989,7 +1034,7 @@ function renderArchive() {
         overlay.innerHTML=`<div class="v7-cosmetic-modal" role="dialog" aria-modal="true" aria-labelledby="v7-cosmetic-modal-heading">
           <div class="v7-cosmetic-modal-top"><h3 id="v7-cosmetic-modal-heading">${esc(item.name)}</h3>
           <button type="button" class="v7-raid-btn" onclick="V7Raid.closeCosmeticPreview()" aria-label="${esc(t('Tutup','Close','閉じる'))}">✕</button></div>
-          ${illustration}<p class="v7-muted">${esc(item.kind==='weapons'?t('Skin mengubah bentuk dan warna pedang di pertarungan, tanpa mengubah damage.','Changes sword shape and color in battle, never damage.','戦闘中の剣の形と色を変更します。ダメージは変わりません。'):item.kind==='fingerprints'?t('Skin mengubah tampilan pemindai Awakening, tanpa mengubah durasi.','Changes the Awakening scanner appearance, not the duration.','覚醒スキャナーの見た目のみ変更します。'):isAura?t('Aura mengelilingi Hunter dan mewarnai Shadow Sword ketika bertarung.','The aura surrounds your Hunter and colors the Shadow Sword in battle.','オーラは戦闘中のハンターを包み、シャドウソードの色を変えます。'):t('Frame menghiasi avatar Hunter di Status dan layar Awakening.','This frame decorates the Hunter avatar in Status and Awakening.','フレームはステータスと覚醒画面のハンター像を飾ります。'))}</p>
+          ${illustration}${item.kind!=='weapons'?`<div class="v97-cosmetic-art v97-cosmetic-large">${v97Ornament(item)}</div>`:''}<p class="v7-muted">${esc(item.kind==='weapons'?t('Skin mengubah bentuk dan warna pedang di pertarungan, tanpa mengubah damage.','Changes sword shape and color in battle, never damage.','戦闘中の剣の形と色を変更します。ダメージは変わりません。'):item.kind==='fingerprints'?t('Skin mengubah tampilan pemindai Awakening, tanpa mengubah durasi.','Changes the Awakening scanner appearance, not the duration.','覚醒スキャナーの見た目のみ変更します。'):isAura?t('Aura mengelilingi Hunter dan mewarnai Shadow Sword ketika bertarung.','The aura surrounds your Hunter and colors the Shadow Sword in battle.','オーラは戦闘中のハンターを包み、シャドウソードの色を変えます。'):t('Frame menghiasi avatar Hunter di Status dan layar Awakening.','This frame decorates the Hunter avatar in Status and Awakening.','フレームはステータスと覚醒画面のハンター像を飾ります。'))}</p>
           <p class="v7-muted">${esc(t('Pratinjau saja — tidak membeli atau memasang item.','Preview only — no purchase or equipment changes.','プレビューのみ。購入や装備の変更はありません。'))}</p>
           <button type="button" class="v7-raid-btn" onclick="V7Raid.closeCosmeticPreview()">${esc(t('Kembali ke Shop','Back to Shop','ショップへ戻る'))}</button>
         </div>`;
@@ -1076,7 +1121,7 @@ function renderExchange() {
         if(saveState()===false){v.seenBosses.pop();return false;}
         render();return true;
     }
-    window.V7Raid={requestGoldPurchase,buyGold,equipPurchased,goldCollection:GOLD_COLLECTION,openBossStory,closeBossStory,previewCosmetic,closeCosmeticPreview,state,advance,recordQuest,prepareSave,claim,requestClaim,confirmClaim,closeClaimDialog,unlock,equip,unequip,openAppearance,collapseAppearance,renderAppearance,syncStaticLabels,applyCosmetics,syncRankFrames,replay,replayVisual,skipBattle,cancelBattle,dismissEncounter,render,renderShopExchange,weekKey,
+    window.V7Raid={setHunterStyle,requestGoldPurchase,buyGold,equipPurchased,goldCollection:GOLD_COLLECTION,openBossStory,closeBossStory,previewCosmetic,closeCosmeticPreview,state,advance,recordQuest,prepareSave,claim,requestClaim,confirmClaim,closeClaimDialog,unlock,equip,unequip,openAppearance,collapseAppearance,renderAppearance,syncStaticLabels,applyCosmetics,syncRankFrames,replay,replayVisual,skipBattle,cancelBattle,dismissEncounter,render,renderShopExchange,weekKey,
         roster:ROSTER,exchange:EXCHANGE,rankFrames:RANK_FRAMES};
     // Run after the V6 boot sequence, not before its gameState initialization.
     const didChange=advance(keyOf(new Date()));

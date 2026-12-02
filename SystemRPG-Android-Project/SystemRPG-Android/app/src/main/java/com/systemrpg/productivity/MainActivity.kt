@@ -799,7 +799,7 @@ class MainActivity : ComponentActivity() {
     private fun openQuestWidgetPage() {
         if (!::webView.isInitialized) return
         val slot = intent?.getStringExtra(SystemQuestWidget.EXTRA_SLOT) ?: "ALL"
-        val safe = if (slot in setOf("ALL", "Pagi", "Siang", "Sore", "Petang", "Malam", "Fleksibel")) slot else "ALL"
+        val safe = if (slot in setOf("ALL", "Pagi", "Siang", "Sore", "Malam")) slot else "ALL"
         webView.evaluateJavascript("window.__v96OpenQuest=true; window.__v96QuestSlot=${JSONObject.quote(safe)}; window.V96?.openWidget(window.__v96QuestSlot);", null)
     }
 
