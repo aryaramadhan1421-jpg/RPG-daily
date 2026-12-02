@@ -150,3 +150,15 @@
 .v7-replay-stage[data-weapon-fx=sunfire] .v7-replay-impact::after{width:48px;height:48px;left:15%;top:15%;background:transparent;border:2px solid #fde68a;box-shadow:0 0 18px #fbbf24,inset 0 0 12px #fbbf24}
 @keyframes rpg98ParticleBurst{0%{opacity:0;scale:.3}25%{opacity:.95;scale:1}100%{opacity:0;scale:2.1}}
 @media(prefers-reduced-motion:reduce){.v7-replay-active[data-weapon-fx] .v7-replay-impact::after{animation:none!important}}
+
+/* V9.8.1: scoped ergonomics, preserve established theme and layout. */
+#grimoire-recent-list .grimoire-recent-open,#grimoire-recent-list .grimoire-recent-remove,#grimoire-reader-workspace button{min-height:44px;}
+#grimoire-reader-workspace .flex{flex-wrap:wrap;}
+#grimoire-viewport{max-width:100%;overflow:auto;overscroll-behavior:contain;}
+#quest-list .rpg981-offday-label{display:block;font-size:.72rem;color:var(--text-muted,#94a3b8);margin-top:4px;line-height:1.4;}
+#quest-list .rpg981-offday button:disabled{opacity:.48;cursor:not-allowed;}
+.rpg98-equipment-row>div,.rpg98-growth-metric,.rpg98-insight{min-width:0;overflow-wrap:anywhere;}
+.rpg98-growth-metric small,.rpg98-equipment-row small,.rpg98-equipment-row p{line-height:1.45;}
+.rpg98-growth-card,.rpg98-equipment-row,.rpg98-equipment-slot{background:var(--v941-card,rgba(15,23,42,.48));}
+@media(max-width:480px){#quest-list button[onclick^="adjustQuestCount"],#quest-list button[onclick^="promptSetQuestCount"]{min-height:36px;min-width:36px;}#quest-list button[onclick^="toggleQuest"]{min-width:36px;min-height:36px;}#grimoire-recent-list .grimoire-recent-remove{min-width:44px;}}
+@media(prefers-reduced-motion:reduce){.v7-replay-stage[data-weapon-fx] .v7-replay-impact::after{animation:none!important;}.rpg98-equipment-row,.rpg98-growth-card{transition:none!important;}}

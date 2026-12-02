@@ -1517,7 +1517,7 @@ function saveState() {
         gameState.ambientMode = SoundFX.ambientMode;
         if (!Array.isArray(gameState.quests) || gameState.quests.some(q => !q || typeof q !== 'object' || q.id == null)) {
             console.error('Save blocked: malformed quest data. Existing saved progress was not overwritten.');
-            return;
+            return false;
         }
         V84History.archive(gameState, formatDateKey(new Date()));
         const serialized = JSON.stringify(gameState);
@@ -2146,7 +2146,7 @@ function addRewards(baseXp, baseGold, statType = null, statXpGain = 15, silentFl
         const rank = getPlayerRank(newLevel);
         const promoted = rank.title !== prevRankTitle;
         setTimeout(() => {
-            if (onCommit && rewardsSaved !== true) return;
+            if (gameState.player !== player || (onCommit && rewardsSaved !== true)) return;
             SoundFX.playLevelUp();
             document.getElementById('levelup-new-lvl').textContent = `Level ${newLevel}`;
             const recoveryLine = document.getElementById('levelup-hp-recovery');
@@ -2170,8 +2170,8 @@ function addRewards(baseXp, baseGold, statType = null, statXpGain = 15, silentFl
     const rewardsSaved = saveState();
     if (onCommit) { onCommit(rewardsSaved === true); if (rewardsSaved !== true) return result; if(rankBonus && !leveledUp) spawnFloatingReward(progressionHealText(hpRecovered,true,true)); }
     renderAll();
-    if (rewardsSaved && !V8Core.batch && growthEvent && window.V7Growth) {
-        try { window.V7Growth.onReward(growthEvent, {silent: silentFloat}); }
+    if (rewardsSaved && growthEvent && window.V7Growth) {
+        try { if(!V8Core.batch)window.V7Growth.onReward(growthEvent,{silent:silentFloat});else if(questMutationFeedback)questMutationFeedback.push(()=>window.V7Growth.onReward(growthEvent,{silent:silentFloat})); }
         catch (growthError) { console.warn('Optional growth presentation failed:', growthError); }
     }
 
@@ -2257,11 +2257,16 @@ function assignPenaltyQuestOnDeath() {
     };
 }
 
-function advancePenaltyQuestProgress() {
+function advancePenaltyQuestProgress(questId,dateKey=getCurrentGameDateKey()) {
     ensureRpgExtendedState();
     const pq = gameState.penaltyQuest;
     if (!pq.active) return null;
 
+    // Retain old progress; only distinct dated clears can advance a new penalty.
+    if(!Array.isArray(pq.creditedQuestKeys))pq.creditedQuestKeys=[];
+    const key=JSON.stringify([dateKey,String(questId)]);
+    if(pq.creditedQuestKeys.includes(key))return null;
+    pq.creditedQuestKeys.push(key);
     pq.progress += 1;
     if (pq.progress >= pq.targetCount) {
         const rewardHp = pq.rewardHp;
@@ -2271,6 +2276,7 @@ function advancePenaltyQuestProgress() {
         V8Core.recordGold(gameState,rewardGold);
         pq.active = false;
         pq.progress = 0;
+        delete pq.creditedQuestKeys;
         return { completed: true, rewardHp, rewardGold };
     }
     return { completed: false, progress: pq.progress, targetCount: pq.targetCount };
@@ -3463,6 +3469,7 @@ function renderQuests() {
 
     filtered.forEach(q => {
         const isDone = q.completed;
+        const offDay=q.category==='Daily Quest'&&!isQuestActiveOnDate(q,getCurrentGameDateKey())&&!isDone;
         const isCount = q.trackingType === 'count' && (q.targetCount || 0) > 1;
         const curCount = isCount ? (q.currentCount || 0) : 0;
         const tgtCount = isCount ? (q.targetCount || 1) : 1;
@@ -3474,6 +3481,7 @@ function renderQuests() {
         const card = document.createElement('div');
         card.className = 'system-card flex items-center justify-between gap-2';
         card.dataset.questOrderId = String(q.id);
+        card.classList.toggle('rpg981-offday',offDay);
         card.dataset.hunterStat = ['STR','INT','WIS','CHR'].includes(q.stat)?q.stat:'INT';
         card.addEventListener('pointerdown', questSortStart, {passive:true});
         card.addEventListener('contextmenu', event => { if (questSort.active) event.preventDefault(); });
@@ -3490,9 +3498,9 @@ function renderQuests() {
                         📊 Progres: ${curCount} / ${tgtCount} ${escapeHtml(unitLabel)} (${countPct}%)
                     </span>
                     <div class="flex items-center gap-1">
-                        <button ${q.v8Tier?'disabled':''} type="button" onclick="adjustQuestCount('${q.id}', -${stepCount})" style="padding: 2px 8px; border-radius: 0.4rem; background: #1e293b; border: 1px solid #475569; color: #cbd5e1; font-weight: 800; font-size: 11px;" title="Kurangi hitungan">-${stepCount}</button>
-                        <button ${q.v8Tier?'disabled':''} type="button" onclick="adjustQuestCount('${q.id}', ${stepCount})" style="padding: 2px 9px; border-radius: 0.4rem; background: rgba(6,182,212,0.22); border: 1px solid rgba(34,211,238,0.55); color: #67e8f9; font-weight: 800; font-size: 11px;" title="Tambah hitungan">+${stepCount}</button>
-                        <button ${q.v8Tier?'disabled':''} type="button" onclick="promptSetQuestCount('${q.id}')" style="padding: 2px 7px; border-radius: 0.4rem; background: rgba(168,85,247,0.2); border: 1px solid rgba(192,132,252,0.45); color: #e9d5ff; font-weight: 700; font-size: 10px;" title="Input angka manual">Set</button>
+                        <button ${q.v8Tier||offDay?'disabled':''} type="button" onclick="adjustQuestCount('${q.id}', -${stepCount})" style="padding: 2px 8px; border-radius: 0.4rem; background: #1e293b; border: 1px solid #475569; color: #cbd5e1; font-weight: 800; font-size: 11px;" title="Kurangi hitungan">-${stepCount}</button>
+                        <button ${q.v8Tier||offDay?'disabled':''} type="button" onclick="adjustQuestCount('${q.id}', ${stepCount})" style="padding: 2px 9px; border-radius: 0.4rem; background: rgba(6,182,212,0.22); border: 1px solid rgba(34,211,238,0.55); color: #67e8f9; font-weight: 800; font-size: 11px;" title="Tambah hitungan">+${stepCount}</button>
+                        <button ${q.v8Tier||offDay?'disabled':''} type="button" onclick="promptSetQuestCount('${q.id}')" style="padding: 2px 7px; border-radius: 0.4rem; background: rgba(168,85,247,0.2); border: 1px solid rgba(192,132,252,0.45); color: #e9d5ff; font-weight: 700; font-size: 10px;" title="Input angka manual">Set</button>
                     </div>
                 </div>
                 <div class="progress-track-sm">
@@ -3503,7 +3511,7 @@ function renderQuests() {
 
         card.innerHTML = `
             <div class="flex items-start gap-2-5 flex-1 min-w-0">
-                <button ${q.v8Tier?'disabled aria-disabled="true"':''} onclick="toggleQuest('${q.id}')" title="${isDone ? 'Klik untuk batalkan (Undo)' : 'Centang selesai penuh'}"
+                <button ${q.v8Tier||offDay?'disabled aria-disabled="true"':''} onclick="toggleQuest('${q.id}')" title="${isDone ? 'Klik untuk batalkan (Undo)' : 'Centang selesai penuh'}"
                     style="margin-top: 2px; width: 1.5rem; height: 1.5rem; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; ${checkBtnStyle}">
                     <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
                 </button>
@@ -3517,6 +3525,7 @@ function renderQuests() {
                         </div>
                         <p class="${isDone ? 'line-through' : ''}" style="font-size: 0.875rem; font-weight: 500; color: ${isDone ? '#94a3b8' : '#f1f5f9'}; line-height: 1.35;">${escapeHtml(q.title)}</p>
                     </div>
+                    ${offDay?`<small class="rpg981-offday-label">${v6Text('Tidak dijadwalkan hari ini','Not scheduled today','本日の予定外')}</small>`:''}
                     ${counterControlsHtml}
                     ${V8Core.questControls(q)}
                     <div class="flex flex-wrap items-center gap-3 font-display" style="margin-top: 6px; font-size: 11px; font-weight: 700;">
@@ -3662,27 +3671,17 @@ function toggleQuestCountInputs(mode) {
 }
 
 function adjustQuestCount(id, delta) {
-    const q = gameState.quests.find(item => item.id === id);
-    if (!q || q.trackingType !== 'count' || q.v8Tier) return;
-    const target = Math.max(1, q.targetCount || 1);
-    const prev = q.currentCount || 0;
-    const next = Math.max(0, Math.min(target, prev + delta));
-    if (next === prev) { if(delta>0 && next>=target && !q.completed)toggleQuest(id); return; }
-
-    q.currentCount = next;
-    
-    if (next >= target && !q.completed) {
-        toggleQuest(id);
-        return;
-    } else if (next < target && q.completed) {
-        toggleQuest(id, true);
-        return;
-    } else {
-        SoundFX.playClick();
-        spawnFloatingReward(`📊 ${q.title}: ${next} / ${target} ${q.unit || 'kali'}`);
-    }
-    saveState();
-    renderQuests();
+    const q=gameState.quests.find(item=>item.id===id);
+    if(!q||q.trackingType!=='count'||q.v8Tier||!Number.isFinite(delta)||!questCanChange(q))return;
+    const target=Math.max(1,q.targetCount||1),prev=q.currentCount||0,next=Math.max(0,Math.min(target,prev+delta));
+    if(next===prev&&!(delta>0&&next>=target&&!q.completed))return;
+    if(next<target&&q.completed&&!questCanUndo(q))return;
+    return questMutation(()=>{
+        q.currentCount=next;
+        if(next>=target&&!q.completed)applyQuestToggle(id,true);
+        else if(next<target&&q.completed)applyQuestToggle(id,true);
+        else {SoundFX.playClick();spawnFloatingReward(`📊 ${q.title}: ${next} / ${target} ${q.unit||'kali'}`);}
+    });
 }
 
 function promptSetQuestCount(id) {
@@ -3754,11 +3753,44 @@ function handleAddQuest(e) {
     spawnFloatingReward('⚔️ Quest Baru Ditambahkan!');
 }
 
+// V9.8.1: one persistent transaction for a quest, its reward, history and streak.
+let questMutationFeedback=null;
+function questMutation(action) {
+    if (V8Core.batch) return action();
+    const before=JSON.stringify(gameState); let committed=false;
+    const feedback=[];questMutationFeedback=feedback;
+    V8Core.batch=true;
+    try { action(); V8Core.batch=false; committed=saveState()===true; }
+    catch(e){ console.warn('Quest transaction:',e); }
+    finally { V8Core.batch=false;questMutationFeedback=null; }
+    if(!committed){gameState=JSON.parse(before);spawnFloatingReward(v6Text('Quest gagal disimpan. Progres sebelumnya dipertahankan.','Quest save failed. Previous progress retained.','クエストの保存に失敗しました。以前の進捗を保持します。'));}
+    try{renderAll();syncSystemReminders();if(committed)feedback.forEach(fn=>fn());}catch(e){console.warn('Quest display:',e);}
+    return committed;
+}
+function questCanChange(q){
+    if(!q)return false;
+    if(!q.completed && q.category==='Daily Quest' && !isQuestActiveOnDate(q,getCurrentGameDateKey())){
+        SoundFX.playClick();spawnFloatingReward(v6Text('Quest tidak dijadwalkan hari ini.','Quest is not scheduled today.','本日の予定にないクエストです。'));return false;
+    }
+    return true;
+}
+function questCanUndo(q){
+    if(!q.completed)return true;
+    const slot=inferQuestTimeSlot(q),combo=gameState.history?.slotCombosClaimed?.[`${getCurrentGameDateKey()}_${slot}`];
+    const cost=Math.max(0,Number(q.lastReward?.gold??q.gold)||0)+(q.category==='Daily Quest'&&isQuestActiveOnDate(q,getCurrentGameDateKey())?Math.max(0,Number(combo?.gold)||0):0);
+    if(gameState.player.gold<cost){SoundFX.playClick();spawnFloatingReward(v6Text('Gold hadiah sudah digunakan. Gold tidak cukup untuk Undo.','Reward Gold was spent. Not enough Gold to undo.','報酬ゴールドを使用済みです。取り消しに必要なゴールドが不足しています。'));return false;}
+    return true;
+}
 function toggleQuest(id, preserveCount = false, tier = null) {
+    const q=gameState.quests.find(x=>x.id===id);
+    if(!q||tier||(q.v8Tier&&q.completed)||!questCanChange(q)||!questCanUndo(q))return false;
+    return questMutation(()=>applyQuestToggle(id,preserveCount,tier));
+}
+function applyQuestToggle(id, preserveCount = false, tier = null) {
     const q = gameState.quests.find(item => item.id === id);
     if (!q) return;
 
-    const todayKey = getCurrentGameDateKey();
+    const todayKey = getCurrentGameDateKey(), mutationState=gameState;
     if(q.v8Tier && q.completed)return;
     if(tier)return;
     
@@ -3778,7 +3810,8 @@ function toggleQuest(id, preserveCount = false, tier = null) {
             effectiveBaseXp = Math.max(8, Math.round(q.xp * 0.5));
         }
 
-        const isCrit = Math.random() < 0.12;
+        if(q.rewardCritDate!==todayKey || typeof q.rewardCrit!=='boolean') {q.rewardCritDate=todayKey;q.rewardCrit=Math.random()<0.12;}
+        const isCrit=q.rewardCrit;
         const effectiveBaseGold = isCrit ? Math.round(q.gold * 1.5) : q.gold;
         if (isCrit) {
             SoundFX.playCritical();
@@ -3808,6 +3841,7 @@ function toggleQuest(id, preserveCount = false, tier = null) {
             gameState.player.hp = finalHp;
             q.lastReward.hpHealed = actualHealed;
             setTimeout(() => {
+                if(gameState!==mutationState)return;
                 spawnFloatingReward(`🌿 Recovery! +${actualHealed} HP${wasFatigued ? ' & Status Fatigue (-20% EXP) Dihapus!' : ''}`);
             }, 300);
         }
@@ -3817,7 +3851,7 @@ function toggleQuest(id, preserveCount = false, tier = null) {
         // Penalty Quest hanya dihitung dari Daily Quest yang benar-benar diselesaikan.
         // Hook ini sebelumnya belum dipanggil, sehingga progress penalty tidak pernah bertambah.
         if (q.category === 'Daily Quest' && V8Core.credit(q)===1) {
-            const penaltyProgress = advancePenaltyQuestProgress();
+            const penaltyProgress = advancePenaltyQuestProgress(q.id, todayKey);
             if (penaltyProgress?.completed) {
                 SoundFX.playQuestComplete();
                 spawnFloatingReward(`🛡️ PENALTY CLEARED! +${penaltyProgress.rewardHp} HP & +${penaltyProgress.rewardGold} Gold`);
@@ -3831,7 +3865,7 @@ function toggleQuest(id, preserveCount = false, tier = null) {
             if (['Pagi', 'Siang', 'Sore', 'Malam'].includes(slot)) {
                 if (!gameState.history.slotCombosClaimed) gameState.history.slotCombosClaimed = {};
                 const comboKey = `${todayKey}_${slot}`;
-                const slotQuests = gameState.quests.filter(item => item.category === 'Daily Quest' && inferQuestTimeSlot(item) === slot);
+                const slotQuests = gameState.quests.filter(item => item.category === 'Daily Quest' && inferQuestTimeSlot(item) === slot && isQuestActiveOnDate(item,todayKey));
                 if (slotQuests.length > 0 && slotQuests.every(item => V8Core.credit(item)===1) && !gameState.history.slotCombosClaimed[comboKey]) {
                     const comboReward = addRewards(15, 25, 'WIS', 15, true, result => {
                         gameState.history.slotCombosClaimed[comboKey] = {
@@ -3839,6 +3873,7 @@ function toggleQuest(id, preserveCount = false, tier = null) {
                         };
                     });
                     setTimeout(() => {
+                        if(gameState!==mutationState)return;
                         spawnFloatingReward(`🔥 ${slot.toUpperCase()} SWEEP COMBO! +${comboReward.finalGold} Gold & +15 WIS XP`);
                     }, 350);
                 }
@@ -3855,6 +3890,7 @@ function toggleQuest(id, preserveCount = false, tier = null) {
                 }
                 gameState.lastStreakDate = todayKey;
                 setTimeout(() => {
+                    if(gameState!==mutationState)return;
                     spawnFloatingReward(`🔥 TARGET ≥${getStreakThresholdPct()}% TERCAPAI! Streak Hari Ini +1 (${gameState.player.streak} Hari)`);
                 }, 650);
             }
@@ -3887,7 +3923,7 @@ function toggleQuest(id, preserveCount = false, tier = null) {
         if (q.category === 'Daily Quest') {
             const slot = inferQuestTimeSlot(q);
             const comboKey = `${todayKey}_${slot}`;
-            if (gameState.history.slotCombosClaimed && gameState.history.slotCombosClaimed[comboKey]) {
+            if (isQuestActiveOnDate(q,todayKey) && gameState.history.slotCombosClaimed && gameState.history.slotCombosClaimed[comboKey]) {
                 const cRev = gameState.history.slotCombosClaimed[comboKey];
                 revokeRewards(cRev.xp, cRev.gold, 'WIS', cRev.statXpGain ?? 15, cRev.statCurveVersion ?? 1);
                 delete gameState.history.slotCombosClaimed[comboKey];
@@ -4325,40 +4361,19 @@ function deleteShopItem(id) {
 // ==========================================
 // MYSTERY CHEST GACHA SYSTEM (150 GOLD)
 // ==========================================
+let mysteryChestBusy=false;
 function openMysteryGacha() {
-    const GACHA_COST = 150;
-    if (gameState.player.gold < GACHA_COST) {
-        SoundFX.playDamage();
-        spawnFloatingReward('⚠️ Gold tidak cukup! Butuh 150 Gold.');
-        return;
-    }
-
-    // Potong 150 Gold langsung
-    gameState.player.gold -= GACHA_COST;
-    SoundFX.playClick();
-    saveState();
-    renderStatus();
-
-    const card = document.getElementById('gacha-modal-card');
-    const badge = document.getElementById('gacha-rarity-badge');
-    const icon = document.getElementById('gacha-chest-icon');
-    const titleEl = document.getElementById('gacha-reward-title');
-    const descEl = document.getElementById('gacha-reward-desc');
-    const closeBtn = document.getElementById('btn-close-gacha');
-
-    card.style.borderColor = '#c084fc';
-    card.style.boxShadow = '0 0 20px rgba(168,85,247,0.35)';
-    badge.textContent = 'SYSTEM GACHA • 150G';
-    badge.style.cssText = 'display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; padding: 3px 10px; border-radius: 9999px; background: rgba(168,85,247,0.2); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.5);';
-    icon.innerHTML = '<span class="animate-chest-shake">🎁</span>';
-    titleEl.textContent = 'Membuka Peti Misteri...';
-    titleEl.style.color = '#ffffff';
-    descEl.textContent = 'Sistem sedang mengacak hadiah keberuntunganmu...';
-    closeBtn.classList.add('hidden');
-
-    openModal('modal-gacha');
-
-    setTimeout(() => {
+    const GACHA_COST=150;
+    if(mysteryChestBusy||V8Core.batch)return false;
+    if(!Number.isFinite(gameState.player.gold)||gameState.player.gold<GACHA_COST){SoundFX.playDamage();spawnFloatingReward(v6Text('Gold tidak cukup! Butuh 150 Gold.','Not enough Gold! Requires 150 Gold.','ゴールド不足です。150ゴールド必要です。'));return false;}
+    const card=document.getElementById('gacha-modal-card'),badge=document.getElementById('gacha-rarity-badge'),icon=document.getElementById('gacha-chest-icon'),titleEl=document.getElementById('gacha-reward-title'),descEl=document.getElementById('gacha-reward-desc'),closeBtn=document.getElementById('btn-close-gacha'),modal=document.getElementById('modal-gacha');
+    if(![card,badge,icon,titleEl,descEl,closeBtn,modal].every(Boolean))return false;
+    if(!modal.classList.contains('hidden'))return false;
+    mysteryChestBusy=true;
+    const before=JSON.stringify(gameState);let committed=false,result,rewardSound;
+    V8Core.batch=true;
+    try{
+        gameState.player.gold-=GACHA_COST;
         const roll = Math.random() * 100;
         syncPlayerMaxHp();
         const statsPool = ['STR', 'INT', 'WIS', 'CHR'];
@@ -4400,7 +4415,7 @@ function openMysteryGacha() {
                     : `Berkah Monarch! Stok Shield penuh, dikonversi jadi +350 Gold, +300 XP & +80 ${randStat} XP.`;
                 logEffect = `Legendary: ${gotShield ? '+1 Shield' : '+350G'}, +300XP, +80 ${randStat}`;
             }
-            SoundFX.playLevelUp();
+            rewardSound=()=>SoundFX.playLevelUp();
         } else if (roll < 20) {
             // 15% EPIC (3 Variasi Drop)
             rarity = '✦ EPIC REWARD (15%) ✦';
@@ -4437,7 +4452,7 @@ function openMysteryGacha() {
                 rewardDesc = 'Harta karun tersembunyi! Profit bersih +150 Gold & +35 CHR XP.';
                 logEffect = 'Epic: +300 Gold, +90 XP, +35 CHR';
             }
-            SoundFX.playCritical();
+            rewardSound=()=>SoundFX.playCritical();
         } else if (roll < 50) {
             // 30% RARE (3 Variasi Drop)
             rarity = '◆ RARE REWARD (30%) ◆';
@@ -4468,7 +4483,7 @@ function openMysteryGacha() {
                 rewardDesc = `Vitality Surge (+50% Max HP) ke ${gameState.player.hp}/${gameState.player.maxHp} HP +35 STR XP.`;
                 logEffect = `Rare: +${healed} HP, +120 XP, +35 STR`;
             }
-            SoundFX.playQuestComplete();
+            rewardSound=()=>SoundFX.playQuestComplete();
         } else {
             // 50% COMMON (3 Variasi Drop)
             rarity = '• COMMON SUPPLY (50%) •';
@@ -4496,23 +4511,23 @@ function openMysteryGacha() {
                 rewardDesc = `Vitality dipulihkan ke ${gameState.player.hp}/${gameState.player.maxHp} HP +80 XP & +25 STR XP.`;
                 logEffect = `Common: +${healed} HP & +80 XP`;
             }
-            SoundFX.playCoin();
+            rewardSound=()=>SoundFX.playCoin();
         }
 
-        card.style.borderColor = borderCol;
-        card.style.boxShadow = glowShadow;
-        badge.textContent = rarity;
-        badge.style.cssText = `display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 10px; border-radius: 9999px; ${rarityStyle}`;
-        icon.textContent = emoji;
-        titleEl.textContent = rewardTitle;
-        titleEl.style.color = borderCol;
-        descEl.textContent = rewardDesc;
-        closeBtn.classList.remove('hidden');
 
-        recordRedeemHistory('Mystery System Chest', GACHA_COST, 'gacha', logEffect);
-        saveState();
-        renderAll();
-    }, 750);
+        recordRedeemHistory('Mystery System Chest',GACHA_COST,'gacha',logEffect);
+        result={rarity,rarityStyle,borderCol,glowShadow,emoji,rewardTitle,rewardDesc};
+        V8Core.batch=false;
+        committed=saveState()===true;
+    }catch(e){console.warn('Chest transaction:',e);}
+    finally{V8Core.batch=false;}
+    if(!committed){gameState=JSON.parse(before);mysteryChestBusy=false;spawnFloatingReward(v6Text('Peti gagal disimpan. Gold tidak dipotong.','Chest save failed. No Gold was charged.','宝箱の保存に失敗しました。ゴールドは消費されません。'));return false;}
+    // The reward is already committed; animation can safely be interrupted by closing the app.
+    try{SoundFX.playClick();card.style.borderColor='#c084fc';card.style.boxShadow='0 0 20px rgba(168,85,247,0.35)';badge.textContent='SYSTEM GACHA • 150G';badge.style.cssText='font-size:10px;font-weight:800;color:#d8b4fe';icon.innerHTML='<span class="animate-chest-shake">🎁</span>';titleEl.textContent=v6Text('Membuka Peti Misteri...','Opening Mystery Chest...','宝箱を開封中…');titleEl.style.color='#fff';descEl.textContent=v6Text('Hadiah telah tersimpan.','Reward saved.','報酬は保存済みです。');closeBtn.classList.add('hidden');openModal('modal-gacha');renderAll();}catch(e){console.warn('Chest presentation:',e);}
+    setTimeout(()=>{
+        try{const {rarity,rarityStyle,borderCol,glowShadow,emoji,rewardTitle,rewardDesc}=result;card.style.borderColor=borderCol;card.style.boxShadow=glowShadow;badge.textContent=rarity;badge.style.cssText=`display:inline-block;font-size:10px;font-weight:800;letter-spacing:.1em;padding:3px 10px;border-radius:9999px;${rarityStyle}`;icon.textContent=emoji;titleEl.textContent=rewardTitle;titleEl.style.color=borderCol;descEl.textContent=rewardDesc;rewardSound?.();}finally{closeBtn.classList.remove('hidden');mysteryChestBusy=false;}
+    },750);
+    return true;
 }
 // ==========================================
 // 7. DUNGEON FOCUS TIMER + AMBIENT + WAKE LOCK
@@ -4672,7 +4687,7 @@ function completeDungeon(){
     try{const result=addRewards(session.xp,session.gold,'INT',intXpGain,true,r=>{delete gameState.v88Dungeon;gameState.player.dungeonClears=(gameState.player.dungeonClears||0)+1;gameState.player.dungeonMinutesTotal=(gameState.player.dungeonMinutesTotal||0)+mins;recordActivityHistory(`Deep Focus Dungeon (${mins} Menit)`,'Dungeon Clear','INT',r.finalXp,r.finalGold);gameState.history.logs[0].focusMinutes=mins;},ok=>{committed=ok;if(!ok)gameState=JSON.parse(snapshot);});
     if(!committed){gameState=JSON.parse(snapshot);dungeonSettling=false;dungeonInterval=setInterval(dungeonTick,5000);return;}
     isDungeonRunning=false;dungeonSettling=false;ScreenWakeManager.disable();SoundFX.stopAmbient();nativeDungeonStop(session.id,true);SoundFX.playLevelUp();document.getElementById('sysrpg-dungeon-confirm-modal')?.remove();isDungeonConfirmOpen=false;
-    let linkedNote='';const targetQ=gameState.quests.find(q=>String(q.id)===String(session.questId)&&!q.completed);if(session.questId&&targetQ&&(!session.day||session.day===getCurrentGameDateKey())){toggleQuest(targetQ.id);linkedNote=targetQ.completed?'\n🎯 '+targetQ.title:'';}
+    let linkedNote='';const targetQ=gameState.quests.find(q=>String(q.id)===String(session.questId)&&!q.completed);if(session.questId&&targetQ&&(!session.day||session.day===getCurrentGameDateKey())){const linkedSaved=toggleQuest(targetQ.id);linkedNote=linkedSaved&&targetQ.completed?'\n🎯 '+targetQ.title:'';}
     renderHistory();resetDungeonUI();showSystemModal('DUNGEON CLEARED!',v6Text(`Fokus ${mins} menit selesai! +${result.finalXp} XP, +${result.finalGold} Gold, +${intXpGain} INT XP.`,`Completed ${mins} minutes! +${result.finalXp} XP, +${result.finalGold} Gold, +${intXpGain} INT XP.`,`${mins}分の集中完了！ +${result.finalXp} XP、+${result.finalGold} Gold、+${intXpGain} INT XP。`)+linkedNote);
     }catch(e){console.error(e);if(!committed){gameState=JSON.parse(snapshot);dungeonSettling=false;dungeonInterval=setInterval(dungeonTick,5000);}else{isDungeonRunning=false;dungeonSettling=false;resetDungeonUI();}}
 }
@@ -5139,6 +5154,7 @@ function switchTab(tabName, silentTutorial = false) {
 }
 
 function spawnFloatingReward(text) {
+    if(questMutationFeedback){questMutationFeedback.push(()=>spawnFloatingReward(text));return;}
     const container = document.getElementById('floating-container');
     const badge = document.createElement('div');
     badge.className = 'animate-float-reward font-display shadow-neon-blue';
@@ -6288,8 +6304,19 @@ let grimoireScale = 1.0;
 let grimoireCurrentFileName = '';
 let grimoireRenderTask = null;
 
-if (window.pdfjsLib) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+let grimoireEnginePromise=null;
+function ensureGrimoireEngine(){
+    const configure=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return window.pdfjsLib;};
+    if(window.pdfjsLib)return Promise.resolve(configure());
+    if(grimoireEnginePromise)return grimoireEnginePromise;
+    grimoireEnginePromise=new Promise((resolve,reject)=>{
+        const script=document.createElement('script');let timer;
+        const fail=()=>{clearTimeout(timer);script.remove();grimoireEnginePromise=null;reject(Error('PDF engine unavailable'));};
+        script.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';script.async=true;
+        script.onload=()=>{clearTimeout(timer);if(window.pdfjsLib)resolve(configure());else fail();};script.onerror=fail;
+        timer=setTimeout(fail,12000);document.head.appendChild(script);
+    });
+    return grimoireEnginePromise;
 }
 
 function ensureGrimoireBookmarks() {
@@ -6437,10 +6464,10 @@ async function handleGrimoirePdfUpload(e) {
     finally{grimoireOpenBusy=false;await renderGrimoireRecent();}
 }
 async function loadGrimoireFile(file,name,key,meta){
-    if(!window.pdfjsLib)throw new Error('PDF.js unavailable');
+    const engine=await ensureGrimoireEngine();
     const bytes=await file.arrayBuffer();
     if(!key){key=await grimoireFileKey(bytes);try{meta=await grimoireRead('books',key);}catch(_) {}}
-    const loadingTask=pdfjsLib.getDocument({data:bytes});
+    const loadingTask=engine.getDocument({data:bytes,isEvalSupported:false});
     let doc;
     try { doc=await loadingTask.promise; } catch(err){try{await loadingTask.destroy();}catch(_){}throw err;}
     // Switch only after parsing succeeds; cancel any obsolete rendering before replacing the document.
@@ -6460,6 +6487,10 @@ async function loadGrimoireFile(file,name,key,meta){
         grimoireRecentKey=key;
     }catch(err){console.warn('PDF cache:',err);grimoireStatus(grimoireT('PDF terbuka, tetapi salinan tidak tersimpan. Penyimpanan mungkin penuh atau tidak tersedia.','PDF opened, but the copy could not be saved. Storage may be full or unavailable.','PDFは開きましたが保存できません。空き容量や保存機能を確認してください。'));}
 }
+function grimoireCanvasScale(width,height,dpr){
+    if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw Error('Invalid PDF page size');
+    return Math.min(Math.max(1,Number(dpr)||1),2.5,4096/width,4096/height,Math.sqrt(4000000/width/height));
+}
 async function renderGrimoirePage(pageNum) {
     if (!grimoirePdfDoc) return;
     const doc=grimoirePdfDoc,version=++grimoireRenderVersion;
@@ -6469,7 +6500,8 @@ async function renderGrimoirePage(pageNum) {
         const page=await doc.getPage(target);if(version!==grimoireRenderVersion)return;
         if(grimoireRenderTask){try{grimoireRenderTask.cancel();await grimoireRenderTask.promise;}catch(_){} }
         if(version!==grimoireRenderVersion)return;
-        const dpr=Math.min(window.devicePixelRatio||1,2.5),viewport=page.getViewport({scale:grimoireScale});
+        const viewport=page.getViewport({scale:grimoireScale});
+        const dpr=grimoireCanvasScale(viewport.width,viewport.height,window.devicePixelRatio||1);
         const canvas=document.getElementById('grimoire-pdf-canvas'),ctx=canvas.getContext('2d');
         canvas.width=Math.max(1,Math.floor(viewport.width*dpr));canvas.height=Math.max(1,Math.floor(viewport.height*dpr));
         canvas.style.width=Math.floor(viewport.width)+'px';canvas.style.height=Math.floor(viewport.height)+'px';
