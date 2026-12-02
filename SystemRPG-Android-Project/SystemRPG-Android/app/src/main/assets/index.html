@@ -101,7 +101,7 @@
     </style>
     <link rel="stylesheet" href="v941_theme.css?v=9.4.1">
     <link rel="stylesheet" href="v96_productivity.css?v=9.7">
-    <link rel="stylesheet" href="v97_refinement.css?v=9.7.2">
+    <link rel="stylesheet" href="v97_refinement.css?v=9.8.0">
     <link rel="stylesheet" href="v973_cosmetics.css?v=9.7.8">
 </head>
 <body>
@@ -482,6 +482,7 @@
             <section class="system-card v7-growth" id="v7-growth-section" aria-label="Hunter Growth">
                 <button type="button" id="v7-growth-toggle" class="v7-growth-toggle" onclick="V7Growth.toggle()" aria-expanded="false" aria-controls="v7-growth-details">Hunter Growth <span>▾</span></button>
                 <div id="v7-growth-details" hidden>
+                    <div id="rpg98-growth-dashboard"></div>
                     <div id="v7-growth-milestones"></div>
                     <div id="v7-growth-achievements"></div>
                 </div>
@@ -1336,8 +1337,8 @@
             <div class="system-card space-y-3" style="border-color: rgba(34,211,238,0.45); background: linear-gradient(135deg, rgba(15,19,31,0.96), rgba(14,35,58,0.92));">
                 <div class="flex items-center justify-between gap-2" style="border-bottom: 1px solid rgba(34,211,238,0.25); padding-bottom: 0.5rem;">
                     <div>
-                        <h3 class="font-display" style="font-size: 0.875rem; font-weight: 800; color: #67e8f9; text-transform: uppercase;">⚔️ ARMORY / TEMPORARY RELICS</h3>
-                        <p style="font-size: 10px; color: #94a3b8;">Relic bersifat sementara (aktif 24 jam sejak dibeli) • Maks 3 slot aktif</p>
+                        <h3 class="font-display" style="font-size: 0.875rem; font-weight: 800; color: #67e8f9; text-transform: uppercase;" id="rpg98-equip-heading">⚔️ HUNTER EQUIPMENT</h3>
+                        <p id="rpg98-equip-hint" style="font-size: 10px; color: #94a3b8;">Beli sekali, miliki selamanya. Maks. 3 slot aktif.</p>
                     </div>
                     <span id="armory-equipped-count" class="font-display shrink-0" style="font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 9999px; background: rgba(6,182,212,0.18); color: #22d3ee; border: 1px solid rgba(34,211,238,0.45);">0 / 3 Slot</span>
                 </div>
@@ -1353,7 +1354,7 @@
                 </div>
 
                 <!-- Relic Catalog List -->
-                <details class="v81-shop-fold"><summary class="v7-shop-heading font-display" id="v81-relic-catalog-title">Katalog Relic</summary><div id="armory-relic-list" class="space-y-2"></div></details>
+                <details class="v81-shop-fold"><summary class="v7-shop-heading font-display" id="v81-relic-catalog-title">Katalog Equipment</summary><div id="armory-relic-list" class="space-y-2"></div></details>
             </div>
 
             <!-- Mystery Chest Gacha Banner -->
@@ -2135,14 +2136,14 @@
     <script src="v7_quality.js"></script>
     <script src="v84_history.js?v=8.4"></script>
     <script src="v87_treasury.js?v=8.7"></script>
-    <script src="app.js?v=9.7.2"></script>
+    <script src="app.js?v=9.8.0"></script>
     <script src="v7_lore.js?v=8.2"></script>
-    <script src="v7_raid.js?v=9.7.8"></script>
+    <script src="v7_raid.js?v=9.8.0"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
     <script src="v7_motivation.js?v=9.7.1"></script>
-    <script src="v7_growth.js?v=9.7.1"></script>
+    <script src="v7_growth.js?v=9.8.0"></script>
     <script src="v8_room.js?v=8.8"></script>
-    <script src="v8_ui.js?v=9.7.1"></script>
+    <script src="v8_ui.js?v=9.8.0"></script>
 
     <script src="v85_journal.js?v=9.7"></script>
     <script src="v86_treasury.js?v=8.7"></script>
