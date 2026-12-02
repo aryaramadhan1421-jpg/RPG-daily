@@ -3982,7 +3982,7 @@ function v97FreezeWeek(key){return v97ShiftDate(key,-((new Date(key+'T12:00:00')
 function v97FreezeBought(key=formatDateKey(new Date())){return !!gameState.v97Freeze?.purchases?.[v97FreezeWeek(key)];}
 function v97FreezeUses(key=formatDateKey(new Date())){const start=v97ShiftDate(key,-6), dates=new Set(Object.keys(gameState.v97Freeze?.uses||{}));for(const [d,e] of Object.entries(gameState.history?.evaluations||{}))if(e?.streakStatus==='protected')dates.add(d);return [...dates].filter(d=>d>=start&&d<=key).length;}
 function v97FreezeLog(kind,key){const q=gameState.v97Freeze||(gameState.v97Freeze={});const list=q[kind]||(q[kind]={});list[key]=true;}
-function v97CanUseFreeze(key){return (gameState.player.shields||0)>0&&gameState.player.streak>0&&v97FreezeUses(key)<2&&!gameState.v97Freeze?.uses?.[key];}
+function v97CanUseFreeze(key){return (gameState.player.shields||0)>0&&gameState.player.streak>0&&!gameState.v97Freeze?.uses?.[key];}
 const V7_FIXED_SURVIVAL_ITEMS=Object.freeze({
     s1:{title:'Minor Health Potion (+25% Max HP)',cost:250,type:'potion',healPct:0.25,desc:'Memulihkan 25% Max HP secara instan.'},
     s_v871_greater:{title:'Greater Health Potion (+50% Max HP)',cost:400,type:'potion',healPct:0.5,desc:'Memulihkan 50% Max HP secara instan.'},
@@ -6696,7 +6696,7 @@ function saveCurrentGrimoireBookmark() {
 const FONT_SCALES = {
     small: '12px',
     normal: '15px',
-    large: '17px'
+    large: '17.25px'
 };
 
 const FONT_FAMILIES = {
@@ -6758,7 +6758,7 @@ function applySavedFontSettings() {
     const scaleKey = (typeof gameState !== 'undefined' && gameState.fontScale) || localStorage.getItem('sysrpg_zoom_key') || 'large';
     const famKey = (typeof gameState !== 'undefined' && gameState.fontFamily) || localStorage.getItem('sysrpg_ffam_key') || 'clean';
 
-    document.documentElement.style.setProperty('--app-font-scale', FONT_SCALES[scaleKey] || '17px');
+    document.documentElement.style.setProperty('--app-font-scale', FONT_SCALES[scaleKey] || '17.25px');
     document.documentElement.style.setProperty('--app-display-font', FONT_FAMILIES[famKey] || "'Inter', system-ui, sans-serif");
 
     const btnInactive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-line); background: var(--v941-panel); font-size: 11px; font-weight: 700; color: var(--text-main);';
@@ -8769,7 +8769,14 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
             for (const sel of targetSelectors) {
                 let el;
                 try { el = document.querySelector(sel); } catch (_) { continue; }
-                if (!el || el.offsetParent === null) continue;
+                if (!el) continue;
+                // Tutorial targets often live inside collapsed dropdowns. Open
+                // only the details needed to reveal this step before spotlighting it.
+                if (el.matches('details')) el.open = true;
+                for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+                    if (parent.tagName === 'DETAILS') parent.open = true;
+                }
+                if (el.offsetParent === null) continue;
                 el.dataset.prevOutline = el.style.outline || '';
                 el.dataset.prevOutlineOffset = el.style.outlineOffset || '';
                 el.dataset.prevShadow = el.style.boxShadow || '';
@@ -8787,6 +8794,23 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
                     if (request === tutorialSpotlightRequest && highlightedEl === el && tutorialIsOpen) tutorialScrollTo(el);
                 }, 440);
                 break;
+            }
+            // Keep the guide useful when a feature is conditionally absent or
+            // a selector changed: spotlight the active page instead of blank space.
+            if (!highlightedEl && tabName) {
+                const page = document.getElementById(`tab-${tabName}`);
+                if (page && page.offsetParent !== null) {
+                    page.dataset.prevOutline = page.style.outline || '';
+                    page.dataset.prevOutlineOffset = page.style.outlineOffset || '';
+                    page.dataset.prevShadow = page.style.boxShadow || '';
+                    page.dataset.prevPos = page.style.position || '';
+                    page.dataset.prevZ = page.style.zIndex || '';
+                    page.style.outline = '2px solid #22d3ee';
+                    page.style.outlineOffset = '3px';
+                    page.style.boxShadow = '0 0 24px rgba(34,211,238,.35)';
+                    highlightedEl = page;
+                    tutorialScrollTo(page);
+                }
             }
         }, 135);
     }
@@ -8954,6 +8978,9 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         prevBtn.textContent = uiText.prev;
         prevBtn.style.visibility = tutStep === 0 ? 'hidden' : 'visible';
         nextBtn.textContent = tutStep === steps.length - 1 ? uiText.done : uiText.next;
+        nextBtn.disabled = false;
+        nextBtn.style.opacity = '1';
+        nextBtn.style.pointerEvents = 'auto';
 
         const dots = box.querySelector('#sft-dots');
         dots.innerHTML = steps.map((_, idx) =>
@@ -10053,7 +10080,7 @@ const V6 = (() => {
   const a=articles.find(x=>x[0]===id);if(!a)return;articleId=id;const p=read(LKEY,{})[id]||{},chapters=(V6_CONTENT_LOCALES.chapters[id]?.[v6UiLang()]||CHAPTERS[id]),idx=Math.min(chapters.length-1,Math.max(0,Number(chapterOverride == null ? p.currentChapter : chapterOverride)||0)),c=chapters[idx];
   const chapterMarks=Array.isArray(p.chapterMarks)?p.chapterMarks.filter(n=>Number.isInteger(n)&&n>=0&&n<chapters.length):[];
   const markSelector=chapterMarks.length?`<select id="v7-library-mark-jump" class="v7-library-mark-jump"><option value="">${esc(v7LibraryT('Lompat ke bookmark bab','Jump to chapter bookmark','しおりへ移動'))}</option>${chapterMarks.map(n=>`<option value="${n}">${esc(v7LibraryT('Bab','Chapter','章'))} ${n+1}</option>`).join('')}</select>`:'';
-  body().innerHTML=`<div class="v6-card v6-article"><button class="v6-action" id="v6-back">← ${esc(v7LibraryT('Kembali ke Library','Back to Library','ライブラリーに戻る'))}</button><p class="v6-muted">${esc(v6CategoryLabel(a[2]))} · ${esc(v7LibraryT('BAB','CHAPTER','第'))} ${idx+1} / ${chapters.length}</p><h3>${esc(a[1])}</h3><div class="v6-progress"><span style="width:${Math.round((Number(p.chapter)||0)/chapters.length*100)}%"></span></div><h4 class="v6-chapter-text" translate="no">${esc(c.title)}</h4><p class="v6-muted">${esc(v7LibraryT('Esai tematik orisinal · berdasarkan sumber yang tercantum; bukan bab asli buku. Kutipan singkat diberi atribusi.','Original thematic essay · based on listed sources, not the original book chapter. Short quotations are attributed.','参考資料に基づくオリジナルのテーマ別解説。書籍の原文ではありません。短い引用には出典を示します。'))}</p>${c.paragraphs.map(x=>`<p class="v6-chapter-text" translate="no" style="line-height:1.85;margin:0 0 1em;overflow-wrap:anywhere">${esc(x)}</p>`).join('')}${libraryReferences(id,idx)}<div class="v6-toolbar v6-reader-nav"><button id="v6-prev" ${idx===0?'disabled':''}>← ${esc(v7LibraryT('Bab sebelumnya','Previous Chapter','前の章'))}</button><button id="v6-next">${esc(idx===chapters.length-1?v7LibraryT('✓ Selesaikan bacaan','✓ Finish Reading','✓ 読了する'):v7LibraryT('Bab berikutnya →','Next Chapter →','次の章 →'))}</button></div><p class="v6-muted">${esc(v7LibraryT('Progres','Progress','進捗'))} ${Math.min(chapters.length,Number(p.chapter)||0)} / ${chapters.length} ${esc(practicalIds.has(id)?v7LibraryT('bab · Panduan tanpa reward tambahan','chapters · Guide without extra rewards','章 · 追加報酬なし'):v7LibraryT('bab · Hadiah hanya saat penyelesaian pertama','chapters · Rewards only on the first completion','章 · 報酬は初回読了時のみ'))}</p><label class="v6-field">${esc(v7LibraryT('Catatan Pribadi','Personal Notes','個人メモ'))}<textarea id="v6-notes" placeholder="${esc(v7LibraryT('Catat hal yang kamu pelajari...','Write down what you learned...','学んだことをメモしましょう...'))}">${esc(p.notes||'')}</textarea></label><button id="v6-bookmark" class="v6-action">${esc(p.bookmark?v7LibraryT('★ Ditandai','★ Bookmarked','★ しおり済み'):v7LibraryT('☆ Tandai Bacaan','☆ Bookmark','☆ しおり'))}</button><div class="v7-library-markbar"><button id="v7-bookmark-chapter" class="v6-action">${chapterMarks.includes(idx)?'★':'☆'} ${esc(v7LibraryT('Tandai bab ini','Bookmark this chapter','この章を保存'))}</button>${markSelector}</div><p class="v6-muted">${esc(v7LibraryT('Posisi membaca tersimpan per buku. Bookmark bab tidak memberi reward tambahan.','Reading position is saved per book. Chapter bookmarks grant no extra rewards.','読書位置は本ごとに保存。しおりによる追加報酬はありません。'))}</p></div>`;
+  body().innerHTML=`<div class="v6-card v6-article"><button class="v6-action" id="v6-back">← ${esc(v7LibraryT('Kembali ke Library','Back to Library','ライブラリーに戻る'))}</button><p class="v6-muted">${esc(v6CategoryLabel(a[2]))} · ${esc(v7LibraryT('BAB','CHAPTER','第'))} ${idx+1} / ${chapters.length}</p><h3>${esc(a[1])}</h3><div class="v6-progress"><span style="width:${Math.round((Number(p.chapter)||0)/chapters.length*100)}%"></span></div><h4 class="v6-chapter-text" translate="no">${esc(c.title)}</h4>${c.paragraphs.map(x=>`<p class="v6-chapter-text" translate="no" style="line-height:1.85;margin:0 0 1em;overflow-wrap:anywhere">${esc(x)}</p>`).join('')}${libraryReferences(id,idx)}<div class="v6-toolbar v6-reader-nav"><button id="v6-prev" ${idx===0?'disabled':''}>← ${esc(v7LibraryT('Bab sebelumnya','Previous Chapter','前の章'))}</button><button id="v6-next">${esc(idx===chapters.length-1?v7LibraryT('✓ Selesaikan bacaan','✓ Finish Reading','✓ 読了する'):v7LibraryT('Bab berikutnya →','Next Chapter →','次の章 →'))}</button></div><p class="v6-muted">${esc(v7LibraryT('Progres','Progress','進捗'))} ${Math.min(chapters.length,Number(p.chapter)||0)} / ${chapters.length} ${esc(practicalIds.has(id)?v7LibraryT('bab · Panduan tanpa reward tambahan','chapters · Guide without extra rewards','章 · 追加報酬なし'):v7LibraryT('bab · Hadiah hanya saat penyelesaian pertama','chapters · Rewards only on the first completion','章 · 報酬は初回読了時のみ'))}</p><label class="v6-field">${esc(v7LibraryT('Catatan Pribadi','Personal Notes','個人メモ'))}<textarea id="v6-notes" placeholder="${esc(v7LibraryT('Catat hal yang kamu pelajari...','Write down what you learned...','学んだことをメモしましょう...'))}">${esc(p.notes||'')}</textarea></label><button id="v6-bookmark" class="v6-action">${esc(p.bookmark?v7LibraryT('★ Ditandai','★ Bookmarked','★ しおり済み'):v7LibraryT('☆ Tandai Bacaan','☆ Bookmark','☆ しおり'))}</button><div class="v7-library-markbar"><button id="v7-bookmark-chapter" class="v6-action">${chapterMarks.includes(idx)?'★':'☆'} ${esc(v7LibraryT('Tandai bab ini','Bookmark this chapter','この章を保存'))}</button>${markSelector}</div><p class="v6-muted">${esc(v7LibraryT('Posisi membaca tersimpan per buku. Bookmark bab tidak memberi reward tambahan.','Reading position is saved per book. Chapter bookmarks grant no extra rewards.','読書位置は本ごとに保存。しおりによる追加報酬はありません。'))}</p></div>`;
   localizeOverlay();
   document.getElementById('v6-back').onclick=renderLibrary;
   document.getElementById('v6-prev').onclick=()=>{updateArticle({currentChapter:idx-1});openArticle(id);document.getElementById('v6-overlay').scrollTop=0;};
