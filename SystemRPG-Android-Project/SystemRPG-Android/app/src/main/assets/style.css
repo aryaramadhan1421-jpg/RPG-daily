@@ -26,10 +26,10 @@
     --emerald-400: #34d399;
     --orange-400: #fb923c;
     --orange-500: #f97316;
-    --font-sans: "Rajdhani", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
-    --font-display: "Orbitron", "Rajdhani", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --app-font-scale: 13.5px;
-    --app-display-font: "Orbitron", "Rajdhani", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-display: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --app-font-scale: 17px;
+    --app-display-font: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 *, *::before, *::after {
@@ -1255,12 +1255,12 @@ header.hunter-hud #btn-font-settings {
 body.sysrpg-tutorial-active main::after {
     content: "";
     display: block;
-    height: calc(min(47dvh, 310px) + 80px);
+    height: calc(min(68dvh, 540px) + 80px);
     pointer-events: none;
 }
 #sysrpg-force-tutorial { align-items: flex-end !important; }
 #sysrpg-force-tutorial > div {
-    max-height: min(47dvh, 310px);
+    max-height: min(68dvh, 540px);
     overflow-y: auto;
     overscroll-behavior: contain;
     margin-bottom: max(0.35rem, env(safe-area-inset-bottom));

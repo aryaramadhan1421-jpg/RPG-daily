@@ -6307,8 +6307,9 @@ let grimoireTextTask = null, grimoireReady = false, grimoirePinch = null;
 let grimoireFitScale = 1, grimoireCopyAllowed = true, grimoireTextState = 'loading';
 function grimoireTextHint(state=grimoireTextState){
     grimoireTextState=state;
-    const hint=document.getElementById('grimoire-text-hint'),gesture=document.getElementById('grimoire-gesture-hint');
-    if(gesture)gesture.textContent=grimoireT('Cubit atau rentangkan dua jari untuk zoom. Geser untuk membaca.','Pinch with two fingers to zoom. Drag to scroll.','2本の指で拡大・縮小。スワイプでスクロール。');
+    const hint=document.getElementById('grimoire-text-hint'),gesture=document.getElementById('grimoire-gesture-hint'),close=document.getElementById('grimoire-close-reader');
+    if(close){const label=grimoireT('Tutup PDF Reader','Close PDF Reader','PDFリーダーを閉じる');close.setAttribute('aria-label',label);close.title=label;}
+    if(gesture)gesture.textContent=grimoireT('Geser kiri/kanan untuk ganti halaman; cubit untuk zoom. Teks tetap bisa dipilih.','Swipe left/right to change pages; pinch to zoom. Text remains selectable.','左右にスワイプしてページ移動、ピンチで拡大。テキスト選択も可能です。');
     if(!hint)return;
     const labels={loading:grimoireT('Memuat teks…','Loading text…','テキストを読み込み中…'),ready:grimoireT('Tekan lama kata untuk memilih dan menyalin. Di desktop, seret teks lalu Ctrl+C.','Long-press a word to select and copy. On desktop, drag to select and press Ctrl+C.','単語を長押しして選択・コピー。PCではドラッグしてCtrl+C。'),empty:grimoireT('Tidak ada teks yang dapat dipilih di halaman ini (misalnya hasil scan).','No selectable text on this page (for example, a scan).','このページに選択可能なテキストがありません（スキャンなど）。'),restricted:grimoireT('Dokumen ini membatasi penyalinan teks.','This document restricts text copying.','この文書はテキストのコピーを制限しています。'),error:grimoireT('Teks tidak dapat dipilih pada halaman ini. PDF tetap dapat dibaca.','Text selection is unavailable on this page. You can still read the PDF.','このページではテキストを選択できませんが、閲覧は可能です。')};
     hint.textContent=labels[state]||labels.loading;
@@ -6364,8 +6365,15 @@ function initGrimoireGestures(){
     const points=touches=>{const a=touches[0],b=touches[1];return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};};
     const pair=(touches,p)=>p.ids.map(id=>Array.from(touches).find(t=>t.identifier===id));
     const prevent=e=>{if(e.cancelable)e.preventDefault();};
+    let swipeStart=null;
     box.addEventListener('touchstart',e=>{
         if(grimoirePinch){prevent(e);return;}
+        if(e.touches.length===1){
+            const target=e.target,selection=window.getSelection?.();
+            swipeStart=grimoireReady&&!grimoireOpenBusy&&target.closest?.('#grimoire-page-stage')&&(!selection||selection.isCollapsed)?{x:e.touches[0].clientX,y:e.touches[0].clientY,at:Date.now()}:null;
+            return;
+        }
+        swipeStart=null;
         if(e.touches.length!==2||!grimoireReady||grimoireOpenBusy)return;
         const pt=points(e.touches);if(pt.d<5)return;
         prevent(e);grimoireClearSelection();const rect=stage.getBoundingClientRect();
@@ -6385,7 +6393,17 @@ function initGrimoireGestures(){
         if(Math.abs(p.target-p.scale)<.001){grimoireRestoreAnchor(p.anchor);return;}
         void renderGrimoirePage(grimoireCurrentPage,p.anchor);
     };
-    box.addEventListener('touchend',finish,{passive:false});box.addEventListener('touchcancel',finish,{passive:false});
+    box.addEventListener('touchend',e=>{
+        const start=swipeStart;swipeStart=null;
+        if(grimoirePinch||!start||!grimoirePdfDoc||grimoireOpenBusy)return;
+        const touch=e.changedTouches?.[0];if(!touch||Date.now()-start.at>450||grimoireScale>grimoireFitScale*1.08)return;
+        const selection=window.getSelection?.();if(selection&&!selection.isCollapsed)return;
+        const dx=touch.clientX-start.x,dy=touch.clientY-start.y;
+        if(Math.abs(dx)<58||Math.abs(dx)<Math.abs(dy)*1.35)return;
+        const next=grimoireCurrentPage+(dx<0?1:-1);if(next<1||next>grimoireTotalPages)return;
+        prevent(e);void changeGrimoirePage(dx<0?1:-1);
+    },{passive:false});
+    box.addEventListener('touchcancel',e=>{swipeStart=null;finish(e);},{passive:false});
     grimoireTextHint();
 }
 
@@ -6568,7 +6586,7 @@ async function loadGrimoireFile(file,name,key,meta){
     const saved=meta||ensureGrimoireBookmarks()[name];
     grimoireCurrentPage=(saved&&Number.isInteger(saved.page)&&saved.page>=1&&saved.page<=doc.numPages)?saved.page:1;
     document.getElementById('grimoire-empty-hint').classList.add('hidden');
-    document.getElementById('grimoire-reader-workspace').classList.remove('hidden');
+    const workspace=document.getElementById('grimoire-reader-workspace');workspace.classList.remove('hidden');workspace.classList.add('grimoire-reading-mode');
     document.getElementById('grimoire-file-title').textContent=name;
     await fitGrimoireWidth(true);
     try{
@@ -6577,6 +6595,13 @@ async function loadGrimoireFile(file,name,key,meta){
         grimoireRecentKey=key;
     }catch(err){console.warn('PDF cache:',err);grimoireStatus(grimoireT('PDF terbuka, tetapi salinan tidak tersimpan. Penyimpanan mungkin penuh atau tidak tersedia.','PDF opened, but the copy could not be saved. Storage may be full or unavailable.','PDFは開きましたが保存できません。空き容量や保存機能を確認してください。'));}
 }
+function closeGrimoireReader(){
+    const workspace=document.getElementById('grimoire-reader-workspace');if(!workspace||workspace.classList.contains('hidden'))return false;
+    workspace.classList.remove('grimoire-reading-mode');workspace.classList.add('hidden');
+    return true;
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGrimoireReader();});
+
 function grimoireCanvasScale(width,height,dpr){
     if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw Error('Invalid PDF page size');
     return Math.min(Math.max(1,Number(dpr)||1),2.5,4096/width,4096/height,Math.sqrt(4000000/width/height));
@@ -6671,7 +6696,7 @@ function saveCurrentGrimoireBookmark() {
 const FONT_SCALES = {
     small: '12px',
     normal: '15px',
-    large: '15.5px'
+    large: '17px'
 };
 
 const FONT_FAMILIES = {
@@ -6730,11 +6755,11 @@ function closeFontSettingsModal() {
 }
 
 function applySavedFontSettings() {
-    const scaleKey = (typeof gameState !== 'undefined' && gameState.fontScale) || localStorage.getItem('sysrpg_zoom_key') || 'normal';
-    const famKey = (typeof gameState !== 'undefined' && gameState.fontFamily) || localStorage.getItem('sysrpg_ffam_key') || 'cyber';
+    const scaleKey = (typeof gameState !== 'undefined' && gameState.fontScale) || localStorage.getItem('sysrpg_zoom_key') || 'large';
+    const famKey = (typeof gameState !== 'undefined' && gameState.fontFamily) || localStorage.getItem('sysrpg_ffam_key') || 'clean';
 
-    document.documentElement.style.setProperty('--app-font-scale', FONT_SCALES[scaleKey] || '15px');
-    document.documentElement.style.setProperty('--app-display-font', FONT_FAMILIES[famKey] || "'Orbitron', sans-serif");
+    document.documentElement.style.setProperty('--app-font-scale', FONT_SCALES[scaleKey] || '17px');
+    document.documentElement.style.setProperty('--app-display-font', FONT_FAMILIES[famKey] || "'Inter', system-ui, sans-serif");
 
     const btnInactive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-line); background: var(--v941-panel); font-size: 11px; font-weight: 700; color: var(--text-main);';
     const btnActive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-a); background: var(--v941-accent-surface); font-size: 11px; font-weight: 700; color: var(--v941-a);';
@@ -8678,11 +8703,11 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     }
 
     function playTutorialSound(type) {
-        // One click per tutorial action; respect the existing audio mute switch.
+        // The finish cue uses the existing completion chime; other actions use a click.
         try {
-            if (typeof SoundFX !== 'undefined' && typeof SoundFX.playClick === 'function') {
-                SoundFX.playClick();
-            }
+            if (typeof SoundFX === 'undefined') return;
+            if (type === 'finish' && typeof SoundFX.playQuestComplete === 'function') SoundFX.playQuestComplete();
+            else if (typeof SoundFX.playClick === 'function') SoundFX.playClick();
         } catch (_) {}
     }
 
@@ -8836,10 +8861,33 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     };
 
     // Beta 19: walkthrough moves through each page as a coherent section.
-    // Indexes refer to the 20 pre-existing translated steps; no steps were deleted.
+    // Keep the established tour order, then append practical guides for recent features.
     const TUT_PAGE_ORDER = [18,5,0,1,4,9,10,19, 2,3, 6,7,8,11,12,13,14, 15,16, 17];
+    const TUT_EXTRA_DATA = {
+        id: [
+            {tab:'status',targets:['#v82-sanctuary-entry'],icon:'🏠',title:'Hunter Sanctuary',desc:'Buka Sanctuary dari STATUS untuk memilih suasana kamar dan memasang dekorasi yang sudah dimiliki. Dekorasi hanya mengubah tampilan, bukan progres atau atribut.',tip:'Tekan Lepas untuk mengosongkan dekorasi yang terpasang.'},
+            {tab:'dungeon',submode:'focus',targets:['label[for="grimoire-pdf-input"]','#grimoire-recent'],icon:'📖',title:'PDF Reader',desc:'Pilih PDF dari Dungeon. Saat dibuka, halaman bisa dibaca layar penuh, digeser kiri/kanan, diperbesar, dan teksnya tetap bisa dipilih. Tombol ✕ menutup pembaca tanpa menghapus PDF.',tip:'Gunakan bookmark untuk melanjutkan dari halaman yang disimpan.'},
+            {tab:'shop',targets:['#v7-appearance-details'],icon:'🧍',title:'Tampilan Hunter',desc:'Di Shop, pilih gaya Classic atau ilustrasi Hunter pria/wanita. Preview membantu memastikan posisi senjata, aura, dan frame sebelum dipakai.',tip:'Gaya ilustrasi hanya kosmetik dan tidak mengubah statistik.'},
+            {tab:'shop',targets:['#armory-active-slots','#armory-relic-list'],icon:'🛡️',title:'Equipment Armory',desc:'Armory berada di bawah koleksi penampilan pada tab Shop. Beli dan pasang Relic ke maksimal tiga slot untuk mengaktifkan efek pasif yang dijelaskan di kartu item.',tip:'Periksa ringkasan efek aktif sebelum mengganti Relic.'},
+            {tab:'status',targets:['#btn-font-settings'],icon:'🔤',title:'Bahasa, Font & Tampilan',desc:'Pengaturan menyediakan bahasa Indonesia, English, dan Jepang, pilihan tema, ukuran teks, serta gaya Clean UI. Save Game dan ekspor backup juga ada di Settings.',tip:'Mengubah bahasa atau font tidak mereset data Hunter.'}
+        ],
+        en: [
+            {tab:'status',targets:['#v82-sanctuary-entry'],icon:'🏠',title:'Hunter Sanctuary',desc:'Open Sanctuary from STATUS to choose a room atmosphere and place decorations you own. Decorations affect appearance only, not progress or stats.',tip:'Press Remove to clear a placed decoration.'},
+            {tab:'dungeon',submode:'focus',targets:['label[for="grimoire-pdf-input"]','#grimoire-recent'],icon:'📖',title:'PDF Reader',desc:'Choose a PDF in Dungeon. The reader opens in a focused full-screen view; swipe left or right, zoom, and select text. The ✕ button closes the reader without deleting your PDF.',tip:'Use bookmarks to continue from a saved page.'},
+            {tab:'shop',targets:['#v7-appearance-details'],icon:'🧍',title:'Hunter Appearance',desc:'In Shop, choose Classic or illustrated male/female Hunters. Preview the weapon, aura, and frame before equipping them.',tip:'Illustrated styles are cosmetic and do not change stats.'},
+            {tab:'shop',targets:['#armory-active-slots','#armory-relic-list'],icon:'🛡️',title:'Equipment Armory',desc:'The Armory is below Hunter Appearance in Shop. Buy and equip Relics in up to three slots to activate the passive effects shown on each item.',tip:'Check the active effects summary before replacing a Relic.'},
+            {tab:'status',targets:['#btn-font-settings'],icon:'🔤',title:'Language, Font & Display',desc:'Settings includes Bahasa Indonesia, English, and Japanese, themes, text size, and the Clean UI font. Save Game and backup export are also in Settings.',tip:'Changing language or font does not reset Hunter data.'}
+        ],
+        ja: [
+            {tab:'status',targets:['#v82-sanctuary-entry'],icon:'🏠',title:'ハンターのサンクチュアリ',desc:'STATUSから部屋の雰囲気を選び、所持している装飾を配置できます。装飾は見た目だけに影響し、進行や能力値は変わりません。',tip:'外すを押すと配置を解除できます。'},
+            {tab:'dungeon',submode:'focus',targets:['label[for="grimoire-pdf-input"]','#grimoire-recent'],icon:'📖',title:'PDFリーダー',desc:'ダンジョンからPDFを選びます。読書画面では左右にスワイプしてページを移動し、拡大やテキスト選択もできます。✕で閉じてもPDFは削除されません。',tip:'しおりを使うと保存したページから再開できます。'},
+            {tab:'shop',targets:['#v7-appearance-details'],icon:'🧍',title:'ハンターの外見',desc:'ショップでClassicまたは男女のイラストを選び、武器・オーラ・フレームをプレビューできます。',tip:'イラストは見た目だけで、能力値は変わりません。'},
+            {tab:'shop',targets:['#armory-active-slots','#armory-relic-list'],icon:'🛡️',title:'装備アーモリー',desc:'ショップの外見設定の下にあります。最大3つのスロットにレリックを装備すると、各アイテムに記載された効果が有効になります。',tip:'レリックを交換する前に有効効果を確認しましょう。'},
+            {tab:'status',targets:['#btn-font-settings'],icon:'🔤',title:'言語・フォント・表示',desc:'設定ではインドネシア語、英語、日本語、テーマ、文字サイズ、Clean UIフォントを選べます。セーブとバックアップも設定から利用できます。',tip:'言語やフォントを変更してもデータはリセットされません。'}
+        ]
+    };
     for (const lang of ['id','en','ja']) {
-        TUT_DATA[lang] = TUT_PAGE_ORDER.map(index => TUT_DATA[lang][index]);
+        TUT_DATA[lang] = TUT_PAGE_ORDER.map(index => TUT_DATA[lang][index]).concat(TUT_EXTRA_DATA[lang]);
     }
 
     function detectActiveLang() {
@@ -8933,7 +8981,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     window.openTutorialModal = function (startIndex = 0) {
         // Only automatic onboarding is once; Settings can replay the guided tour.
         if (tutorialIsOpen) return;
-        if (typeof startIndex !== 'number') startIndex = 0;
+        if (!Number.isFinite(Number(startIndex))) startIndex = 0;
         tutorialIsOpen = true;
         tutorialLaunchScheduled = true;
         document.body.classList.add('sysrpg-tutorial-active');
@@ -8942,73 +8990,64 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         const fontModal = document.getElementById('font-settings-modal');
         if (fontModal) fontModal.classList.add('hidden');
 
-        let box = document.getElementById('sysrpg-force-tutorial');
-        if (!box) {
-            box = document.createElement('div');
-            box.id = 'sysrpg-force-tutorial';
-            box.setAttribute('style', 'position:fixed;inset:0;width:100vw;height:100vh;background:rgba(2,6,23,0.42);z-index:999999;display:flex;align-items:flex-end;justify-content:center;padding:0.85rem;box-sizing:border-box;');
-            box.innerHTML = `
-                <div style="width:100%;max-width:420px;background:rgba(15,23,42,0.97);backdrop-filter:blur(10px);border:1.5px solid #22d3ee;border-radius:1rem;padding:1rem 1.15rem;box-shadow:0 -4px 32px rgba(6,182,212,0.4);color:#f8fafc;box-sizing:border-box;font-family:inherit;margin-bottom:0.35rem;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1e293b;padding-bottom:0.55rem;margin-bottom:0.65rem;">
-                        <div style="display:flex;align-items:center;gap:8px;">
-                            <span id="sft-icon" style="font-size:1.45rem;"></span>
-                            <div>
-                                <div style="font-size:9px;letter-spacing:0.15em;color:#22d3ee;font-weight:700;"><span id="sft-tour-heading">💠 SYSTEM INTERACTIVE TOUR</span></div>
-                                <h3 id="sft-title" style="font-size:14px;font-weight:800;color:#fff;margin:1px 0 0 0;"></h3>
-                            </div>
+        // Rebuild the dialog each time so button handlers cannot go stale after a replay.
+        document.getElementById('sysrpg-force-tutorial')?.remove();
+        const box = document.createElement('div');
+        box.id = 'sysrpg-force-tutorial';
+        box.setAttribute('role','dialog');
+        box.setAttribute('aria-modal','true');
+        box.setAttribute('aria-labelledby','sft-title');
+        box.setAttribute('aria-describedby','sft-desc');
+        box.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;background:rgba(2,6,23,.58);z-index:999999;display:flex;align-items:flex-end;justify-content:center;padding:max(.75rem,env(safe-area-inset-top)) max(.75rem,env(safe-area-inset-right)) max(.75rem,env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left));box-sizing:border-box;';
+        box.innerHTML = `
+            <div class="sft-tour-card" style="width:100%;max-width:520px;background:rgba(15,23,42,.98);backdrop-filter:blur(12px);border:1.5px solid #22d3ee;border-radius:1rem;padding:1rem 1.1rem;box-shadow:0 -4px 32px rgba(6,182,212,.4);color:#f8fafc;box-sizing:border-box;font-family:inherit;margin-bottom:.35rem;">
+                <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1e293b;padding-bottom:.65rem;margin-bottom:.7rem;gap:10px;">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                        <span id="sft-icon" style="font-size:1.8rem;flex:none;"></span>
+                        <div style="min-width:0;">
+                            <div style="font-size:.75rem;letter-spacing:.08em;color:#67e8f9;font-weight:700;"><span id="sft-tour-heading">💠 SYSTEM INTERACTIVE TOUR</span></div>
+                            <h3 id="sft-title" style="font-size:1.15rem;font-weight:800;color:#fff;line-height:1.3;margin:2px 0 0;"></h3>
                         </div>
-                        <span id="sft-counter" style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#083344;color:#67e8f9;border:1px solid #0e7490;"></span>
                     </div>
-                    <div style="text-align:left;padding:0.15rem 0;">
-                        <p id="sft-desc" style="font-size:12.5px;color:#e2e8f0;line-height:1.5;margin:0;"></p>
-                        <div id="sft-tip" style="margin-top:0.6rem;font-size:11px;color:#67e8f9;background:rgba(8,51,68,0.65);border:1px solid rgba(34,211,238,0.35);border-radius:0.55rem;padding:0.45rem 0.65rem;line-height:1.4;"></div>
-                    </div>
-                    <div id="sft-dots" style="display:flex;justify-content:center;gap:6px;margin:0.7rem 0;"></div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #1e293b;padding-top:0.6rem;">
-                        <button type="button" id="sft-skip" style="background:transparent;border:none;color:#94a3b8;font-size:12px;font-weight:700;cursor:pointer;padding:5px 6px;">Lewati</button>
-                        <div style="display:flex;gap:8px;">
-                            <button type="button" id="sft-prev" style="background:#1e293b;border:1px solid #334155;color:#e2e8f0;font-size:12px;font-weight:700;border-radius:0.6rem;padding:6px 11px;cursor:pointer;">← Kembali</button>
-                            <button type="button" id="sft-next" style="background:#06b6d4;border:none;color:#020617;font-size:12px;font-weight:800;border-radius:0.6rem;padding:6px 14px;cursor:pointer;">Lanjut →</button>
-                        </div>
+                    <span id="sft-counter" aria-live="polite" style="font-size:.8rem;font-weight:700;padding:5px 10px;border-radius:999px;background:#083344;color:#67e8f9;border:1px solid #0e7490;flex:none;"></span>
+                </div>
+                <div style="text-align:left;padding:.15rem 0;">
+                    <p id="sft-desc" style="font-size:1rem;color:#e2e8f0;line-height:1.6;margin:0;"></p>
+                    <div id="sft-tip" style="margin-top:.7rem;font-size:.9rem;color:#a5f3fc;background:rgba(8,51,68,.72);border:1px solid rgba(34,211,238,.35);border-radius:.65rem;padding:.6rem .7rem;line-height:1.5;"></div>
+                </div>
+                <div id="sft-dots" aria-hidden="true" style="display:flex;justify-content:center;gap:6px;margin:.7rem 0;"></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #1e293b;padding-top:.65rem;">
+                    <button type="button" id="sft-skip" style="background:transparent;border:1px solid transparent;color:#cbd5e1;font-size:.9rem;font-weight:700;cursor:pointer;padding:7px 9px;min-height:48px;border-radius:.65rem;">Lewati</button>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" id="sft-prev" style="background:#1e293b;border:1px solid #475569;color:#e2e8f0;font-size:.95rem;font-weight:700;border-radius:.65rem;padding:8px 12px;min-height:48px;cursor:pointer;">← Kembali</button>
+                        <button type="button" id="sft-next" style="background:linear-gradient(135deg,#22d3ee,#67e8f9);border:1px solid #a5f3fc;color:#020617;font-size:1rem;font-weight:800;border-radius:.65rem;padding:8px 16px;min-height:48px;cursor:pointer;box-shadow:0 0 14px rgba(34,211,238,.3);">Lanjut →</button>
                     </div>
                 </div>
-            `;
-            document.body.appendChild(box);
+            </div>`;
+        document.body.appendChild(box);
 
-            box.addEventListener('click', function (e) {
-                e.stopPropagation();
-            });
+        box.addEventListener('click',function(e){
+            e.stopPropagation();
+            const button=e.target.closest('#sft-skip,#sft-prev,#sft-next');
+            if(!button||button.disabled)return;
+            e.preventDefault();
+            if(button.id==='sft-skip'){closeTutorialTour(false);return;}
+            if(button.id==='sft-prev'){
+                if(tutStep>0){playTutorialSound('back');tutStep--;renderBox();box.querySelector('#sft-prev')?.focus({preventScroll:true});}
+                return;
+            }
+            if(tutStep<getSteps().length-1){playTutorialSound('next');tutStep++;renderBox();box.querySelector('#sft-next')?.focus({preventScroll:true});}
+            else closeTutorialTour(true);
+        });
+        box.addEventListener('keydown',function(e){
+            if(e.key==='Escape'){e.preventDefault();closeTutorialTour(false);}
+            else if(e.key==='ArrowRight'){e.preventDefault();box.querySelector('#sft-next')?.click();}
+            else if(e.key==='ArrowLeft'&&tutStep>0){e.preventDefault();box.querySelector('#sft-prev')?.click();}
+        });
 
-            box.querySelector('#sft-skip').onclick = function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                closeTutorialTour(false);
-            };
-            box.querySelector('#sft-prev').onclick = function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                if (tutStep > 0) {
-                    playTutorialSound('back');
-                    tutStep--;
-                    renderBox();
-                }
-            };
-            box.querySelector('#sft-next').onclick = function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                const total = getSteps().length;
-                if (tutStep < total - 1) {
-                    playTutorialSound('next');
-                    tutStep++;
-                    renderBox();
-                } else {
-                    closeTutorialTour(true);
-                }
-            };
-        }
-
-        tutStep = Math.max(0, Math.min(startIndex, getSteps().length - 1));
+        tutStep = Math.floor(Math.max(0, Math.min(Number(startIndex), getSteps().length - 1)));
         renderBox();
+        setTimeout(()=>box.querySelector('#sft-next')?.focus({preventScroll:true}),0);
     };
 
     function checkFirstTimeTutorial() {

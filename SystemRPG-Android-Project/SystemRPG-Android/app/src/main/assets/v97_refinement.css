@@ -9,7 +9,7 @@
 :is(.v96-section,.v961-shadow details,.v82-status-group,.v941-setting-group)[open]>summary::after,.v7-growth-toggle[aria-expanded=true]::after{transform:rotate(225deg)}.v7-growth-toggle>span{display:none!important}
 .v97-personal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}.v97-personal>*{min-width:0;overflow-wrap:anywhere;margin:0!important}.v97-personal .v6-entry{flex-direction:column;align-items:stretch}.v97-personal .v6-entry-actions button{width:100%;white-space:normal}.v97-personal .v6-entry-copy p{white-space:normal}.v97-personal strong{font-family:var(--app-display-font,var(--font-display));font-size:.875rem}.v97-personal .v6-entry-copy{min-width:0}@media(max-width:370px){.v97-personal{grid-template-columns:1fr}}
 .v961-hero{aspect-ratio:auto;min-height:0;background:#100b20;display:flex;flex-direction:column}.v961-hero img{position:static;display:block;aspect-ratio:16/9;object-fit:contain;width:100%;height:auto;z-index:auto}.v961-hero:after{display:none}.v961-hero>div{position:static;background:#1d142e;padding:12px}.v97-freeze-quota{font-size:10px;color:var(--text-muted);line-height:1.5}.v85-j-btn[hidden]{display:none!important}
-.v97-character-choice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;border:1px solid var(--v941-line);border-radius:8px;margin:8px 0}.v97-character-choice select{flex:1;min-width:125px;background:var(--v941-card);color:var(--text-main);border:1px solid var(--v941-line);padding:8px;border-radius:8px}.v97-illustrated-body{display:none}.v7-replay-hunter[data-v97-hunter=illustrated] .v97-classic-body{display:none}.v7-replay-hunter[data-v97-hunter=illustrated] .v97-illustrated-body{display:inline}.v97-illustrated-body path,.v97-illustrated-body circle,.v97-illustrated-body ellipse{stroke-width:.65}
+.v97-character-choice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;border:1px solid var(--v941-line);border-radius:8px;margin:8px 0}.v97-character-choice select{flex:1;min-width:125px;background:var(--v941-card);color:var(--text-main);border:1px solid var(--v941-line);padding:8px;border-radius:8px}.v97-illustrated-body,.v97-female-body{display:none}.v7-replay-hunter[data-v97-hunter=illustrated] .v97-classic-body,.v7-replay-hunter[data-v97-hunter=female-illustrated] .v97-classic-body{display:none}.v7-replay-hunter[data-v97-hunter=illustrated] .v97-illustrated-body,.v7-replay-hunter[data-v97-hunter=female-illustrated] .v97-female-body{display:inline}.v97-illustrated-body path,.v97-illustrated-body circle,.v97-illustrated-body ellipse{stroke-width:.65}
 .v97-cosmetic-art{display:grid;place-items:center;min-height:60px}.v97-cosmetic-art svg{width:100%;height:100%;max-height:84px;overflow:visible}.v97-cosmetic-large svg{max-height:180px}.v97-cosmetic-large{width:100%;min-height:140px}
 #player-portrait-btn[data-v97-tier=3].v7-equipped-frame,#btn-fingerprint-auth[data-v97-tier=3].v7-equipped-frame{border:4px double var(--v7-frame-color)!important;outline:2px solid var(--v7-frame-color)!important;outline-offset:3px!important;box-shadow:0 0 6px var(--v7-frame-color),0 0 24px var(--v7-frame-color)!important}
 #player-portrait-btn[data-v97-tier=2].v7-equipped-frame{border:3px double var(--v7-frame-color)!important;outline:1px solid var(--v7-frame-color)!important;outline-offset:2px!important}
@@ -102,13 +102,13 @@
 #v96-shadow .v96-badges{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(50px,1fr))!important;gap:6px!important}
 #v96-shadow .v96-badges>*{min-height:38px!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:5px!important;text-align:center;font-size:.75rem!important}
 #v96-shadow .v961-shadow details>summary{min-height:36px!important;font-size:.8rem!important;padding:4px 0!important;text-transform:none!important}
-.v7-replay-hunter[data-v97-hunter=illustrated] .v971-weapon{transform:translate(44px,38px) scale(.73) translate(-57px,-57px)!important;transform-origin:0 0!important;transform-box:view-box}
+.v7-replay-hunter[data-v97-hunter=illustrated] .v971-weapon{transform:translate(44px,54px) scale(.73) translate(-57px,-57px)!important;transform-origin:0 0!important;transform-box:view-box}.v7-replay-hunter[data-v97-hunter=female-illustrated] .v971-weapon-female{display:inline;transform:translate(73px,65px) scale(.73) translate(-57px,-57px)!important;transform-origin:0 0!important;transform-box:view-box}
 .v7-replay-hunter[data-v97-hunter=illustrated] .v97-illustrated-body image{filter:none!important}
 @media(max-width:340px){#v6-journal-entry,#v82-sanctuary-entry{padding:10px!important}#v6-journal-entry .v6-entry-actions button,#v82-sanctuary-entry .v874-sanctuary-card button{max-width:88px!important}}
 
-.v7-replay-hunter[data-v97-art-failed=true] .v97-classic-body{display:inline!important}.v7-replay-hunter[data-v97-art-failed=true] .v97-illustrated-body{display:none!important}.v7-replay-hunter[data-v97-art-failed=true] .v971-weapon{transform:none!important}
+.v7-replay-hunter[data-v97-art-failed=true] .v97-classic-body{display:inline!important}.v7-replay-hunter[data-v97-art-failed=true] .v97-illustrated-body,.v7-replay-hunter[data-v97-art-failed=true] .v97-female-body{display:none!important}.v7-replay-hunter[data-v97-art-failed=true] .v971-weapon{transform:none!important}
 
-.v7-battle-arena .v7-replay-hunter[data-v97-hunter=illustrated]:not([data-v97-art-failed=true]){width:88px;height:136px;left:3%}
+.v7-battle-arena .v7-replay-hunter:is([data-v97-hunter=illustrated],[data-v97-hunter=female-illustrated]):not([data-v97-art-failed=true]){width:88px;height:136px;left:3%}
 
 
 /* V9.7.5 — simpler theme selector without palette chips */
@@ -179,3 +179,34 @@
 #grimoire-text-layer[data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%);}
 #grimoire-text-layer[data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%);}
 #grimoire-text-layer[data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%);}
+
+/* V9.8.6 — full-screen PDF reader, safe swipe navigation and room depth. */
+#grimoire-reader-workspace.grimoire-reading-mode{position:fixed;inset:0;z-index:120100;box-sizing:border-box;width:100vw;height:100vh;height:100dvh;margin:0!important;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:7px;overflow:hidden;background:#020617;color:#e2e8f0;border:0;border-radius:0}
+#grimoire-reader-workspace.grimoire-reading-mode>div:first-child{flex:0 0 auto;max-height:38vh;overflow:auto}
+#grimoire-reader-workspace.grimoire-reading-mode #grimoire-viewport{flex:1 1 auto;min-height:0;max-height:none;overscroll-behavior:contain}
+#grimoire-reader-workspace.grimoire-reading-mode .grimoire-reader-hint{flex:0 0 auto;margin:0}
+.grimoire-reader-actions{display:flex;align-items:center;gap:6px;flex:none}
+#grimoire-reader-workspace .grimoire-close-button{min-width:44px;min-height:44px;padding:5px 11px;border:1px solid rgba(248,113,113,.55);border-radius:8px;background:rgba(127,29,29,.32);color:#fecaca;font-size:16px}
+@media(max-width:480px){#grimoire-reader-workspace.grimoire-reading-mode{padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}#grimoire-reader-workspace.grimoire-reading-mode>div:first-child{max-height:42vh}}
+
+/* Boss portraits are tall artwork. Preserve every portrait across arena, lore and archive. */
+.v7-battle-arena .v7-replay-boss img{object-fit:contain!important;object-position:center bottom!important;border-radius:0!important;mask-image:none!important;background:radial-gradient(ellipse at 50% 78%,rgba(139,92,246,.17),transparent 72%)}
+.v7-story-cover{height:clamp(190px,44vh,360px)!important;object-fit:contain!important;object-position:center!important;background:radial-gradient(ellipse at center,rgba(88,63,145,.25),#060b18 72%);box-shadow:inset 0 0 20px rgba(139,92,246,.12)!important}
+.v81-raid-current img{object-fit:contain!important;object-position:center!important;background:linear-gradient(160deg,#0c1528,#141126);padding:3px;box-sizing:border-box}
+.v874-cinematic-room [data-room-item]{paint-order:stroke fill}
+
+/* V9.8.7 — taller full-height boss artwork; preserve the portrait itself. */
+.v7-battle-arena .v7-replay-stage{height:clamp(320px,42vh,420px)!important;min-height:clamp(320px,42vh,420px)!important}
+.v7-battle-arena .v7-replay-boss{top:0!important;right:1%!important;bottom:54px!important;width:66%!important;height:auto!important}
+.v7-battle-arena .v7-replay-boss img{display:block;width:100%;height:100%;object-fit:contain!important;object-position:center bottom!important}
+.v7-replay-hunter[data-v97-hunter=illustrated] .v971-weapon{transform:translate(42px,47px) scale(.74) translate(-57px,-57px)!important}
+.v7-replay-hunter[data-v97-hunter=female-illustrated] .v971-weapon-female{transform:translate(73px,65px) scale(.73) translate(-57px,-57px)!important}
+
+/* V9.8.8 — readable first-run defaults, accessible tutorial controls, and a livelier boss idle. */
+#sysrpg-force-tutorial .sft-tour-card{max-height:min(68dvh,540px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#sysrpg-force-tutorial button:focus-visible{outline:3px solid #e0f2fe!important;outline-offset:3px!important;box-shadow:0 0 0 5px rgba(34,211,238,.35),0 0 22px rgba(34,211,238,.4)!important}
+#sysrpg-force-tutorial #sft-next:hover{filter:brightness(1.12);transform:translateY(-1px)}
+#sysrpg-force-tutorial #sft-next:active{transform:translateY(1px)}
+@media(max-width:400px){#sysrpg-force-tutorial .sft-tour-card{padding:.85rem!important}#sysrpg-force-tutorial #sft-desc{font-size:.95rem!important}}
+.v7-battle-arena .v7-replay-boss{top:10px!important}
+@keyframes v7BossHover{from{transform:translateY(5px) scale(.99)}to{transform:translateY(-9px) scale(1.015)}}
