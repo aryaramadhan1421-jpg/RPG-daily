@@ -10031,7 +10031,7 @@ function v941SyncPreview(){
  const mode=document.getElementById('v94-mode');if(mode)mode.value=d.mode;
  document.querySelectorAll('[data-theme-choice]').forEach(b=>{const yes=b.dataset.themeChoice===d.theme;b.classList.toggle('is-active',yes);b.setAttribute('aria-pressed',String(yes));});
  const changed=d.theme!==actual.theme||d.mode!==actual.mode;
- const current=document.getElementById('v941-current');if(current){const label=(document.querySelector('[data-theme-choice="'+actual.theme+'"] span:nth-child(2)')?.textContent||actual.theme)+' · '+(actual.mode==='light'?v6Text('Terang','Light','ライト'):v6Text('Gelap','Dark','ダーク'));if(current.textContent!==label)current.textContent=label;}
+ const current=document.getElementById('v941-current');if(current){const labelNode=document.querySelector('[data-theme-choice=+actual.theme+] .v941-theme-name')||document.querySelector('[data-theme-choice=+actual.theme+] span:nth-child(2)');const label=(labelNode?.textContent||actual.theme)+' · '+(actual.mode==='light'?v6Text('Terang','Light','ライト'):v6Text('Gelap','Dark','ダーク'));if(current.textContent!==label)current.textContent=label;}
  const apply=document.getElementById('v941-apply'),cancel=document.getElementById('v941-cancel');if(apply)apply.disabled=!changed;if(cancel)cancel.disabled=!changed;
 }
 function v941Message(s){const n=document.getElementById('v941-theme-note');if(n&&n.textContent!==s)n.textContent=s;}

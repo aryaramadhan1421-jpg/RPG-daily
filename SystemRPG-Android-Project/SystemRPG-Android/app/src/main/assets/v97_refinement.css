@@ -109,3 +109,14 @@
 .v7-replay-hunter[data-v97-art-failed=true] .v97-classic-body{display:inline!important}.v7-replay-hunter[data-v97-art-failed=true] .v97-illustrated-body{display:none!important}.v7-replay-hunter[data-v97-art-failed=true] .v971-weapon{transform:none!important}
 
 .v7-battle-arena .v7-replay-hunter[data-v97-hunter=illustrated]:not([data-v97-art-failed=true]){width:88px;height:136px;left:3%}
+
+
+/* V9.7.5 — simpler theme selector without palette chips */
+.v941-theme-list{display:grid!important;gap:8px!important}
+.v941-theme-list .v974-theme-choice{display:flex!important;align-items:center!important;gap:10px!important;justify-content:space-between!important;min-height:46px!important;padding:10px 12px!important;border:1px solid var(--v941-line)!important;border-radius:12px!important;background:var(--v941-card)!important;text-align:left!important;position:relative;overflow:hidden}
+.v941-theme-list .v974-theme-choice::before{content:'';display:block;flex:0 0 10px;width:10px;height:10px;border-radius:999px;background:var(--v974-theme-accent,#67e8f9);box-shadow:0 0 0 3px color-mix(in srgb,var(--v974-theme-accent,#67e8f9) 20%, transparent),0 0 12px color-mix(in srgb,var(--v974-theme-accent,#67e8f9) 35%, transparent)}
+.v941-theme-list .v974-theme-choice .v941-theme-name{flex:1 1 auto;min-width:0;font-weight:700;line-height:1.35;color:var(--text-main)!important;overflow-wrap:anywhere}
+.v941-theme-list .v974-theme-choice .v941-tick{margin-inline-start:8px;color:var(--v941-a)!important;opacity:.3;transition:opacity .15s ease,transform .15s ease}
+.v941-theme-list .v974-theme-choice.is-active{border-color:var(--v974-theme-accent,#67e8f9)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--v974-theme-accent,#67e8f9) 45%, transparent),0 0 18px color-mix(in srgb,var(--v974-theme-accent,#67e8f9) 18%, transparent)!important}
+.v941-theme-list .v974-theme-choice.is-active .v941-tick{opacity:1;transform:scale(1.05)}
+.v941-theme-list .v974-theme-choice[data-theme-choice=cyber]{--v974-theme-accent:#38bdf8}.v941-theme-list .v974-theme-choice[data-theme-choice=solar]{--v974-theme-accent:#f59e0b}.v941-theme-list .v974-theme-choice[data-theme-choice=crimson]{--v974-theme-accent:#fb7185}.v941-theme-list .v974-theme-choice[data-theme-choice=cursed]{--v974-theme-accent:#a78bfa}.v941-theme-list .v974-theme-choice[data-theme-choice=emerald]{--v974-theme-accent:#34d399}.v941-theme-list .v974-theme-choice[data-theme-choice=monarch]{--v974-theme-accent:#fbbf24}.v941-theme-list .v974-theme-choice[data-theme-choice=cobalt]{--v974-theme-accent:#60a5fa}
