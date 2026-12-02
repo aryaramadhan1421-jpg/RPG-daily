@@ -81,7 +81,7 @@ class SystemQuestWidget : AppWidgetProvider() {
             views.setProgressBar(R.id.q96_progress,total.coerceAtLeast(1),done.coerceIn(0,total.coerceAtLeast(1)),false)
             val adapter=Intent(context,QuestWidgetRowsService::class.java).apply {
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id)
-                data=Uri.parse("systemrpg://quest-widget/$id")
+                this.data=Uri.parse("systemrpg://quest-widget/$id")
             }
             views.setRemoteAdapter(R.id.q97_list,adapter)
             views.setEmptyView(R.id.q97_list,R.id.q97_empty)
