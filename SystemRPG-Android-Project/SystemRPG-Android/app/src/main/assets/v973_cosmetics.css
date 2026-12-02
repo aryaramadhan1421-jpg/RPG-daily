@@ -81,3 +81,34 @@
 .v973-shop-print-card .v973-shop-mock-fingerprint>.v973-layer-scanner{inset:-2px;z-index:2}
 .v973-shop-print-card .v973-shop-mock-fingerprint>.v973-print{position:relative;z-index:3;width:42%;height:42%;filter:drop-shadow(0 0 5px currentColor)}
 .v973-shop-print-card .v973-shop-mock-fingerprint>.v973-shop-core{inset:13%}
+
+/* V9.7.6 — one scanner geometry for the live gate and its trial. */
+#system-splash-screen .launcher-icon-box{animation:none!important;box-shadow:none!important;outline:none!important;border:0!important;background:transparent!important;overflow:visible!important}
+#system-splash-screen .launcher-icon-box::before,#system-splash-screen .launcher-icon-box::after{content:none!important}
+#system-splash-screen .launcher-icon-box .splash-brand-logo{box-shadow:none!important;filter:none!important;object-fit:contain!important}
+.v976-pad,#btn-fingerprint-auth.v976-pad{position:relative!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;flex:none;width:104px!important;height:104px!important;aspect-ratio:1;min-width:0;min-height:0;padding:0!important;border:0!important;outline:none!important;overflow:visible!important;background:transparent!important;box-shadow:none!important;isolation:isolate;color:var(--v976-ink,#22d3ee)!important;border-radius:0!important}
+#btn-fingerprint-auth.v976-pad{margin-top:1.45rem!important;touch-action:none;cursor:pointer}
+.v976-pad::before,#btn-fingerprint-auth.v976-pad::before{content:''!important;position:absolute!important;inset:13%!important;display:block!important;z-index:0!important;border-radius:50%!important;background:radial-gradient(ellipse at 50% 35%,#1c3049,#081221 82%)!important;border:1px solid #28465a!important;box-shadow:none!important;pointer-events:none!important}
+.v976-pad:is(.v973-has-frame,.v973-has-scanner)::before,#btn-fingerprint-auth.v976-pad:is(.v973-has-frame,.v973-has-scanner)::before{border-radius:17%!important;border:0!important;inset:17%!important}
+.v976-pad::after,#btn-fingerprint-auth.v976-pad::after{content:none!important;display:none!important}
+.v976-pad>.v973-layer-frame,#btn-fingerprint-auth.v976-pad>.v973-layer-frame{inset:7%!important;z-index:1!important;overflow:visible!important;pointer-events:none!important}
+.v976-pad>.v973-layer-scanner,#btn-fingerprint-auth.v976-pad>.v973-layer-scanner{inset:7%!important;z-index:2!important;overflow:visible!important;pointer-events:none!important}
+.v976-pad.v973-has-frame>.v973-layer-scanner,#btn-fingerprint-auth.v976-pad.v973-has-frame>.v973-layer-scanner{inset:19%!important}
+.v976-pad>.v973-layer>svg{display:block!important;overflow:visible!important;max-width:none!important;max-height:none!important}
+.v976-pad>.v973-print,#btn-fingerprint-auth.v976-pad>#fp-svg-icon{position:relative!important;display:block!important;inset:auto!important;width:43%!important;height:43%!important;max-width:none!important;max-height:none!important;z-index:4!important;stroke:var(--v976-ink,#22d3ee)!important;stroke-width:1.75!important;filter:drop-shadow(0 0 4px var(--v976-ink,#22d3ee))!important;pointer-events:none!important}
+#btn-fingerprint-auth.v976-pad.verified>#fp-svg-icon{stroke:#34d399!important}
+.v976-pad>.v973-scan,#btn-fingerprint-auth.v976-pad>.fingerprint-scan-line{left:24%!important;right:auto!important;width:52%!important;z-index:6!important;background:var(--v976-ink,#22d3ee)!important;box-shadow:0 0 8px var(--v976-ink,#22d3ee)!important;pointer-events:none!important}
+#btn-fingerprint-auth.v976-pad:not(.scanning)>.fingerprint-scan-line{opacity:0!important;animation:none!important}
+.v976-auth-preview{display:grid;justify-items:center;align-content:start;gap:8px;min-width:0;text-align:center;padding:0}
+.v976-auth-preview small,.v973-frame-pair small{color:var(--text-muted,#94a3b8);line-height:1.4;overflow-wrap:anywhere;white-space:normal}
+.v973-frame-pair{align-items:start!important;gap:12px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.v973-frame-pair .v973-portrait{width:104px!important;max-width:100%!important;margin:0 auto 8px!important;aspect-ratio:1}
+.v973-frame-pair .v973-portrait>.v973-art{inset:7%!important;width:86%!important;height:86%!important;overflow:visible!important}
+.v973-frame-pair .v973-portrait .v973-photo{width:60%;height:60%}
+.v973-fingerprint-equipped .v976-auth-preview{transform:none!important}
+.v973-shop-art .v976-thumb{width:100%!important;height:auto!important;aspect-ratio:1!important;max-width:100%!important}
+.v973-shop-art .v976-thumb>.v973-print{width:43%!important;height:43%!important}
+.v973-shop-art .v973-shop-core{display:grid;place-items:center}
+.v973-shop-art .v973-shop-mock-portrait>.v973-layer-frame{inset:1%!important}
+@media(max-width:340px){.v973-frame-pair{gap:6px!important}.v976-auth-preview{padding:0}.v973-frame-pair .v976-pad{max-width:100%!important}}
+.v976-pad,#btn-fingerprint-auth.v976-pad{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
