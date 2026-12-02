@@ -134,3 +134,8 @@
 .v977-pick-row.is-active{border-color:var(--v941-a,#67e8f9)}.v977-pick-name{min-width:0;display:grid;gap:4px;overflow-wrap:anywhere;color:var(--text-main,#e2e8f0)}.v977-pick-name strong{font-size:.8rem;line-height:1.35}.v977-pick-name small{color:var(--text-muted,#94a3b8);font-size:.68rem}.v977-pick-row .v7-raid-btn{min-width:0;max-width:90px;min-height:40px;font-size:.72rem;white-space:normal;overflow-wrap:anywhere;padding:5px 7px}
 .v977-pick-row .v72-art{width:56px!important;height:56px!important;min-width:0!important;min-height:0!important;padding:3px!important}.v977-pick-row .v973-shop-mock{min-height:0!important}.v977-default-icon{display:grid;place-items:center;width:56px;height:56px;font-size:1.35rem;color:var(--text-muted,#94a3b8);border:1px solid var(--v941-line,#344258);border-radius:8px}.v977-picker .v977-error:empty{display:none}.v977-picker .v977-error{color:var(--rose-400,#fb7185)}
 @media(max-width:340px){#v7-hunter-appearance .v977-slot-card{padding:5px;grid-template-rows:auto 96px minmax(40px,auto)}.v977-slot-art .v976-pad{width:90px!important;height:90px!important}.v977-aura-stage{height:96px}.v977-aura-stage .v977-aura-avatar{height:88px!important;width:68px!important}.v977-pick-row{grid-template-columns:46px minmax(0,1fr) auto;gap:5px;padding:6px}.v977-pick-row .v72-art,.v977-default-icon{width:46px!important;height:46px!important}}
+
+/* V9.7.8 — frame preview is portrait-only; scanner is independent. */
+.v978-portrait-trial{display:grid;justify-items:center;gap:8px;padding:10px 0;text-align:center;min-width:0}
+.v978-portrait-trial .v973-portrait{width:144px;max-width:100%;margin:0 auto;aspect-ratio:1}
+.v978-portrait-trial small{color:var(--text-muted,#94a3b8);font-size:.78rem;line-height:1.4;overflow-wrap:anywhere}
