@@ -101,7 +101,7 @@
     </style>
     <link rel="stylesheet" href="v941_theme.css?v=9.4.1">
     <link rel="stylesheet" href="v96_productivity.css?v=9.7">
-    <link rel="stylesheet" href="v97_refinement.css?v=9.7.1">
+    <link rel="stylesheet" href="v97_refinement.css?v=9.7.2">
     <link rel="stylesheet" href="v973_cosmetics.css?v=9.7.8">
 </head>
 <body>
@@ -841,7 +841,7 @@
 
             <!-- Quest List Container -->
 <details class="v96-section" id="v96-planner"><summary>⚑ Main Quest Planner & Prioritas</summary><div id="v96-planner-content" class="v96-content"></div><p class="v96-status" id="v96-planner-status" role="status"></p></details>
-            <label class="v94-inline v94-sort"><span id="v94-sort-label">Urutan quest</span><select id="v94-quest-sort" onchange="v94QuestOrder(this.value)"><option value="manual" id="v94-sort-manual">Manual</option><option value="time" id="v94-sort-time">Waktu</option></select></label><div id="quest-list" class="space-y-2-5"></div>
+            <div id="quest-list" class="space-y-2-5"></div>
         </section>
 
         <!-- ==================== TAB 3: DUNGEON (FOCUS TIMER) ==================== -->
@@ -1057,6 +1057,11 @@
                         <audio id="lofi-local-audio-player" loop class="hidden"></audio>
                     </div>
 
+                    <section id="grimoire-recent" class="v96-section" aria-labelledby="grimoire-recent-heading">
+                        <strong id="grimoire-recent-heading">Lanjutkan membaca</strong>
+                        <div id="grimoire-recent-list" class="space-y-2"></div>
+                        <p id="grimoire-recent-status" class="v96-status" role="status"></p>
+                    </section>
                     <!-- Saved Bookmarks Shelf -->
                     <div id="grimoire-bookmarks-bar" class="space-y-1-5">
                         <div class="flex items-center justify-between" style="font-size: 10px; color: var(--text-muted);">
@@ -1098,7 +1103,7 @@
                         </div>
                     </div>
 
-                    <div id="grimoire-empty-hint" style="background: rgba(2,6,23,0.65); border: 1px dashed #334155; border-radius: 0.75rem; padding: 0.85rem; text-align: center; font-size: 11px; color: var(--text-muted);">Pilih file .PDF dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir otomatis tersimpan saat kamu menekan 🔖 Tandai Hal Ini.</div>
+                    <div id="grimoire-empty-hint" style="background: rgba(2,6,23,0.65); border: 1px dashed #334155; border-radius: 0.75rem; padding: 0.85rem; text-align: center; font-size: 11px; color: var(--text-muted);">Pilih file .PDF dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir disimpan otomatis untuk PDF dalam riwayat bacaan.</div>
                 </div>
         <div class="system-card v6-entry" id="v6-library-entry"><div><strong>📚 KNOWLEDGE LIBRARY</strong><p>The Hunter's Knowledge Archive · Artikel & Catatan</p></div><button type="button" onclick="V6.openLibrary()">Buka Library →</button></div>
             </div>
@@ -2130,7 +2135,7 @@
     <script src="v7_quality.js"></script>
     <script src="v84_history.js?v=8.4"></script>
     <script src="v87_treasury.js?v=8.7"></script>
-    <script src="app.js?v=9.7"></script>
+    <script src="app.js?v=9.7.2"></script>
     <script src="v7_lore.js?v=8.2"></script>
     <script src="v7_raid.js?v=9.7.8"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
