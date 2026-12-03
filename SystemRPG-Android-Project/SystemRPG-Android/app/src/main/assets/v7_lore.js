@@ -222,332 +222,332 @@ window.V7Lore = Object.freeze({chapters: {
   ],
   "scorpion": [
     [
-      "Di tambang merah, kalajengking kristal menutup lorong menuju mata air. Sengatnya berkilau setiap kali seseorang mengangkat beliung; air di baliknya justru tetap jernih.",
-      "In the red mine, a crystal scorpion blocks the passage to a spring. Its sting glows whenever a pickaxe rises, yet the water behind it remains clear.",
-      "赤い鉱山で水晶のサソリが泉への道を塞ぐ。つるはしが上がるたび尾が光るが、その背後の水は澄んでいる。"
+      "Di tambang merah, kalajengking kristal menutup lorong menuju mata air. Sengatnya berkilau setiap kali seseorang mengangkat beliung; air di baliknya justru tetap jernih.\n\nDi dekat mulut lorong, kau melihat kendi-kendi kosong yang ditinggalkan para pekerja. Sang kalajengking tidak mengejar ketika kau mundur; ia hanya merapatkan capitnya di depan air yang masih bersih.",
+      "In the red mine, a crystal scorpion blocks the passage to a spring. Its sting glows whenever a pickaxe rises, yet the water behind it remains clear.\n\nNear the tunnel mouth, you find empty jars left by the miners. The scorpion does not pursue when you retreat; it merely closes its claws before the last clean water.",
+      "赤い鉱山で水晶のサソリが泉への道を塞ぐ。つるはしが上がるたび尾が光るが、その背後の水は澄んでいる。\n\n坑道の入り口には鉱夫が残した空の水がめがある。退いてもサソリは追わず、最後の澄んだ水の前でハサミを閉じるだけだった。"
     ],
     [
-      "Kemenangan pertama memecahkan lapisan kristal di punggungnya. Di dalamnya tersimpan racun yang merembes dari mesin tambang lama, bukan racun yang dibuat sang penjaga.",
-      "The first victory cracks its crystalline shell. Inside lies poison leaking from an abandoned mining engine, not poison made by the guardian.",
-      "最初の勝利で水晶の甲殻が割れる。中にあった毒は守護者のものではなく、廃坑の機械から漏れたものだった。"
+      "Kemenangan pertama memecahkan lapisan kristal di punggungnya. Di dalamnya tersimpan racun yang merembes dari mesin tambang lama, bukan racun yang dibuat sang penjaga.\n\nDari celah mesin, cairan merah jatuh setetes demi setetes. Kristal pada tubuhnya menyerap cairan itu hingga berubah warna; setiap lapisan yang pecah memperlihatkan bekas luka di bawahnya.",
+      "The first victory cracks its crystalline shell. Inside lies poison leaking from an abandoned mining engine, not poison made by the guardian.\n\nRed liquid drips from a crack in the machine. The creature's crystals absorb it and change color; beneath each shattered layer lies an old wound.",
+      "最初の勝利で水晶の甲殻が割れる。中にあった毒は守護者のものではなく、廃坑の機械から漏れたものだった。\n\n機械の割れ目から赤い液が滴る。体の結晶がそれを吸って色を変え、砕けた層の下には古い傷が現れる。"
     ],
     [
-      "Kau menemukan daftar pekerja yang menghilang di bawah rune Golem. Mereka diperintahkan menambang tanpa henti; Scorpion memutus saluran agar racun tidak mencapai desa.",
-      "Beneath a Golem rune you find a list of missing miners. Ordered to mine without rest, they vanished; the Scorpion severed the pipes to keep poison from the village.",
-      "ゴーレムのルーンの下に行方不明の鉱夫の名簿がある。休まず採掘するよう命じられ、サソリは村を毒から守るため管を断った。"
+      "Kau menemukan daftar pekerja yang menghilang di bawah rune Golem. Mereka diperintahkan menambang tanpa henti; Scorpion memutus saluran agar racun tidak mencapai desa.\n\nDi ruang pengawas terdapat dua peta: satu mencatat hasil tambang, satu lagi jalur air menuju rumah penduduk. Kau memahami mengapa makhluk itu memilih menghancurkan jalur yang paling berharga bagi kerajaan.",
+      "Beneath a Golem rune you find a list of missing miners. Ordered to mine without rest, they vanished; the Scorpion severed the pipes to keep poison from the village.\n\nTwo maps lie in the overseer's room: one records the mine's yield, the other the water route to the village. You understand why the creature destroyed the kingdom's most valuable passage.",
+      "ゴーレムのルーンの下に行方不明の鉱夫の名簿がある。休まず採掘するよう命じられ、サソリは村を毒から守るため管を断った。\n\n監督室には採掘量と村への水路を記した二枚の地図がある。なぜこの生き物が王国にとって最も価値ある通路を壊したのか、ようやく分かる。"
     ],
     [
-      "Pada kemenangan ketiga, mata air mengalir lagi. Kau membawa pecahan kristal ke Golem sebagai bukti bahwa sebuah perintah dapat salah, meskipun tertulis di batu.",
-      "At the third victory the spring flows again. You carry a crystal fragment to the Golem, proof that even a command carved in stone can be wrong.",
-      "三度目の勝利で泉が再び流れる。石に刻まれた命令でも誤り得る証として、水晶の欠片をゴーレムに届ける。"
+      "Pada kemenangan ketiga, mata air mengalir lagi. Kau membawa pecahan kristal ke Golem sebagai bukti bahwa sebuah perintah dapat salah, meskipun tertulis di batu.\n\nSebelum pergi, kau menempatkan batu penanda di dekat mata air. Para pekerja yang kembali kelak akan mengetahui di mana mereka dapat mengambil air tanpa mengulangi kesalahan lama.",
+      "At the third victory the spring flows again. You carry a crystal fragment to the Golem, proof that even a command carved in stone can be wrong.\n\nBefore leaving, you place a marker beside the spring. Returning miners will know where to draw water without repeating the old mistake.",
+      "三度目の勝利で泉が再び流れる。石に刻まれた命令でも誤り得る証として、水晶の欠片をゴーレムに届ける。\n\n去る前に泉のそばに目印を置く。戻ってくる鉱夫たちは、過去の過ちを繰り返さずに水をくめる場所を知るだろう。"
     ]
   ],
   "frostrevenant": [
     [
-      "Di jalur utara, sosok berselimut es menyalakan lentera tanpa api. Setiap jejak yang ia tinggalkan mengarah menjauhi jurang yang tersembunyi.",
-      "On the northern road, an ice-cloaked figure lights a flameless lantern. Each footprint leads away from a hidden ravine.",
-      "北の道で氷をまとった影が炎のない灯をともす。足跡はすべて隠れた谷から遠ざかる方向へ続く。"
+      "Di jalur utara, sosok berselimut es menyalakan lentera tanpa api. Setiap jejak yang ia tinggalkan mengarah menjauhi jurang yang tersembunyi.\n\nDi tengah badai, cahaya lentera itu tidak pernah bergeser mendekati jurang. Kau mengikuti jejak yang sengaja dibuat lebar, cukup mudah terlihat bahkan oleh seseorang yang hampir kehilangan tenaga.",
+      "On the northern road, an ice-cloaked figure lights a flameless lantern. Each footprint leads away from a hidden ravine.\n\nIn the storm, the lantern never drifts toward the ravine. You follow deliberately wide tracks, visible even to someone nearly out of strength.",
+      "北の道で氷をまとった影が炎のない灯をともす。足跡はすべて隠れた谷から遠ざかる方向へ続く。\n\n吹雪の中でも灯火は谷に近づかない。力尽きかけた者にも見えるよう広く刻まれた足跡をたどる。"
     ],
     [
-      "Di balik topengnya tersimpan nama pemandu yang dahulu membeku ketika menolong rombongan. Ia masih mengikuti jadwal terakhir yang tidak pernah dibatalkan.",
-      "Behind its mask is the name of a guide who froze saving a caravan. It still follows a final schedule that was never cancelled.",
-      "仮面の裏に隊商を救い凍死した案内人の名がある。取り消されなかった最後の予定を今も守っている。"
+      "Di balik topengnya tersimpan nama pemandu yang dahulu membeku ketika menolong rombongan. Ia masih mengikuti jadwal terakhir yang tidak pernah dibatalkan.\n\nKantong kulit di pinggangnya berisi daftar persediaan dan nama penumpang. Semua sudah diberi tanda sampai satu nama terakhir, yang tintanya membeku sebelum sempat dicoret.",
+      "Behind its mask is the name of a guide who froze saving a caravan. It still follows a final schedule that was never cancelled.\n\nA leather pouch at his waist holds supplies and passenger names. Every name is marked except the last, where the ink froze before the mark could be made.",
+      "仮面の裏に隊商を救い凍死した案内人の名がある。取り消されなかった最後の予定を今も守っている。\n\n腰の革袋には物資と乗客の名簿がある。最後の一人を除いて印があり、その欄だけは書き終える前にインクが凍っていた。"
     ],
     [
-      "Lentera itu memiliki lambang Fenrir. Serigala memberi peringatan dari lembah, sementara pemandu mengantar warga melewati badai; keduanya kehilangan kontak setelah gerbang ditutup.",
-      "The lantern bears Fenrir’s mark. The wolf warned the valley while the guide escorted villagers through the storm; they lost contact when the gate shut.",
-      "灯にはフェンリルの印がある。狼が谷に警告し、案内人が嵐の中で村人を導いた。門が閉じて二人は連絡を失った。"
+      "Lentera itu memiliki lambang Fenrir. Serigala memberi peringatan dari lembah, sementara pemandu mengantar warga melewati badai; keduanya kehilangan kontak setelah gerbang ditutup.\n\nKau menemukan isyarat lama pada batu di lereng, tiga goresan untuk jalan aman dan satu untuk bahaya. Lambang serigala di sampingnya menunjukkan bagaimana kedua penjaga pernah saling menolong tanpa bertemu.",
+      "The lantern bears Fenrir’s mark. The wolf warned the valley while the guide escorted villagers through the storm; they lost contact when the gate shut.\n\nOn a hillside stone you find an old signal: three marks for safety and one for danger. The wolf emblem beside it shows how the two guardians helped each other without meeting.",
+      "灯にはフェンリルの印がある。狼が谷に警告し、案内人が嵐の中で村人を導いた。門が閉じて二人は連絡を失った。\n\n斜面の石には安全を示す三本と危険を示す一本の刻みがある。隣の狼の印は、会わずとも互いを助けた二人の記憶だ。"
     ],
     [
-      "Kau menggantung peta baru di pos penjagaan dan memadamkan lentera lama. Revenant akhirnya boleh beristirahat; jalan utara tidak lagi meminta pengorbanan yang sama.",
-      "You hang a new map at the watchpost and extinguish the old lantern. The Revenant may finally rest; the northern road no longer demands the same sacrifice.",
-      "見張り所に新しい地図を掛け、古い灯を消す。亡霊はようやく休める。北の道は同じ犠牲を求めなくなった。"
+      "Kau menggantung peta baru di pos penjagaan dan memadamkan lentera lama. Revenant akhirnya boleh beristirahat; jalan utara tidak lagi meminta pengorbanan yang sama.\n\nSaat salju mulai reda, kau mendengar lonceng dari permukiman yang selama ini tak terlihat. Jalan yang ditandai tidak lagi bergantung pada satu penjaga yang harus berjalan sendirian.",
+      "You hang a new map at the watchpost and extinguish the old lantern. The Revenant may finally rest; the northern road no longer demands the same sacrifice.\n\nAs the snow clears, bells ring from a settlement long hidden from view. The marked road no longer depends on one guardian walking alone.",
+      "見張り所に新しい地図を掛け、古い灯を消す。亡霊はようやく休める。北の道は同じ犠牲を求めなくなった。\n\n雪が弱まると、長く見えなかった集落から鐘が聞こえる。道はもう一人の番人の孤独な歩みに頼らなくてよい。"
     ]
   ],
   "graveborn": [
     [
-      "Di pemakaman tanpa nisan, penjaga batu mengangkat perisai dari tanah. Ia menghentikan siapa pun yang mencoba membawa benda keluar, tetapi membiarkan bunga tetap di tempatnya.",
-      "In a graveyard without headstones, a stone guardian raises a shield from the earth. It stops anyone taking objects away but leaves every flower untouched.",
-      "墓標のない墓地で石の守護者が盾を持ち上げる。物を持ち去る者を止めるが、供えた花には触れない。"
+      "Di pemakaman tanpa nisan, penjaga batu mengangkat perisai dari tanah. Ia menghentikan siapa pun yang mencoba membawa benda keluar, tetapi membiarkan bunga tetap di tempatnya.\n\nKau melihat seorang pengunjung meninggalkan bunga di atas tanah tanpa nama. Penjaga itu menyingkirkan ujung tombaknya dengan hati-hati, seolah mengenali kebiasaan yang sudah berabad-abad dilupakan.",
+      "In a graveyard without headstones, a stone guardian raises a shield from the earth. It stops anyone taking objects away but leaves every flower untouched.\n\nA visitor leaves flowers on an unmarked grave. The guardian carefully moves its spear aside, as if recognizing a custom forgotten for centuries.",
+      "墓標のない墓地で石の守護者が盾を持ち上げる。物を持ち去る者を止めるが、供えた花には触れない。\n\n訪れた者が名のない墓に花を置く。番人は何世紀も忘れられた習わしを知るかのように、そっと槍先をよける。"
     ],
     [
-      "Perisainya ternyata terdiri atas lempeng nama yang dicabut dari arsip kerajaan. Ia melindungi ingatan warga yang dahulu dianggap tidak penting oleh SYSTEM.",
-      "Its shield consists of nameplates removed from the royal archive. It protects the memory of people once deemed unimportant by the SYSTEM.",
-      "盾は王国の記録から外された名札でできていた。SYSTEMが重要でないと判断した人々の記憶を守っていた。"
+      "Perisainya ternyata terdiri atas lempeng nama yang dicabut dari arsip kerajaan. Ia melindungi ingatan warga yang dahulu dianggap tidak penting oleh SYSTEM.\n\nBeberapa nama ditulis dengan huruf yang hampir terhapus. Pada sisi dalam perisai, ada goresan baru di samping setiap lempeng, bukti bahwa sang penjaga pernah berusaha mengingat semuanya.",
+      "Its shield consists of nameplates removed from the royal archive. It protects the memory of people once deemed unimportant by the SYSTEM.\n\nSome names are nearly worn away. Fresh scratches beside each plate inside the shield show the guardian's effort to remember them all.",
+      "盾は王国の記録から外された名札でできていた。SYSTEMが重要でないと判断した人々の記憶を守っていた。\n\nほとんど消えた名もある。盾の内側には各銘板の横に新しい刻みがあり、番人がすべてを覚えようとした跡が残る。"
     ],
     [
-      "Di bawah batu terakhir terdapat catatan Hollow Knight: daftar orang yang hendak ia selamatkan sebelum sumpahnya dipatahkan. Kau menyalin setiap nama tanpa mengubah ejaannya.",
-      "Under the last stone lies Hollow Knight’s list of people he meant to save before his oath broke. You copy every name without changing a letter.",
-      "最後の石の下にホロウナイトの救おうとした人々の名簿がある。誓いが破られる前の記録だ。一字も変えず写す。"
+      "Di bawah batu terakhir terdapat catatan Hollow Knight: daftar orang yang hendak ia selamatkan sebelum sumpahnya dipatahkan. Kau menyalin setiap nama tanpa mengubah ejaannya.\n\nDaftar itu tidak mencatat pangkat atau jumlah kemenangan. Di samping nama terdapat tempat tinggal dan benda kesayangan; catatan kecil tersebut membuat mereka kembali terlihat sebagai manusia.",
+      "Under the last stone lies Hollow Knight’s list of people he meant to save before his oath broke. You copy every name without changing a letter.\n\nThe list records neither rank nor victories. Beside each name are homes and treasured objects; these small details make the people human again.",
+      "最後の石の下にホロウナイトの救おうとした人々の名簿がある。誓いが破られる前の記録だ。一字も変えず写す。\n\n名簿に階級や勝利数はない。名前の隣には住まいと大切な品が記され、小さな記録が人々の姿を取り戻す。"
     ],
     [
-      "Ketika nama terakhir dikembalikan, penjaga menurunkan perisainya. Di gerbang tercantum pesan baru: yang telah tiada tidak boleh hilang untuk kedua kalinya dari sejarah.",
-      "When the final name is restored, the guardian lowers its shield. A new inscription reads: the departed must not disappear from history a second time.",
-      "最後の名が戻ると守護者は盾を下ろす。門に新しい言葉が刻まれる。去った者を歴史から二度消してはならない。"
+      "Ketika nama terakhir dikembalikan, penjaga menurunkan perisainya. Di gerbang tercantum pesan baru: yang telah tiada tidak boleh hilang untuk kedua kalinya dari sejarah.\n\nKau membiarkan ruang kosong di bawah prasasti agar keluarga dapat menambahkan ingatan mereka sendiri. Penjaga tetap berada di sana, tetapi kini ia menjaga sebuah tempat yang terbuka untuk semua.",
+      "When the final name is restored, the guardian lowers its shield. A new inscription reads: the departed must not disappear from history a second time.\n\nYou leave space below the inscription for families to add their memories. The guardian remains, now protecting a place open to everyone.",
+      "最後の名が戻ると守護者は盾を下ろす。門に新しい言葉が刻まれる。去った者を歴史から二度消してはならない。\n\n碑文の下には家族が思い出を足せる余白を残す。番人はそこにとどまるが、今は誰にでも開かれた場所を守っている。"
     ]
   ],
   "executioner": [
     [
-      "Di aula pengadilan, pedang besar bergerak tanpa tangan. Setiap langkah Hunter memunculkan gema putusan yang tidak pernah dibacakan kepada terdakwa.",
-      "In a courtroom, a great blade moves without a hand. Every step echoes a verdict never read to its accused.",
-      "法廷では手のない大剣が動く。一歩ごとに被告へ読み上げられなかった判決が響く。"
+      "Di aula pengadilan, pedang besar bergerak tanpa tangan. Setiap langkah Hunter memunculkan gema putusan yang tidak pernah dibacakan kepada terdakwa.\n\nDi bangku pengunjung, debu membentuk jejak kursi yang tak pernah dipindahkan. Pedang itu berhenti sesaat di depan meja bukti yang kosong, lalu kembali mengulang tugasnya.",
+      "In a courtroom, a great blade moves without a hand. Every step echoes a verdict never read to its accused.\n\nDust traces the unchanged seats in the gallery. The sword pauses before an empty evidence table, then resumes its endless duty.",
+      "法廷では手のない大剣が動く。一歩ごとに被告へ読み上げられなかった判決が響く。\n\n傍聴席には動かされなかった椅子の跡が残る。剣は空の証拠台の前で一瞬止まり、終わらない任務を繰り返す。"
     ],
     [
-      "Saat helm sang algojo terbuka, kau menemukan surat penolakan, bukan daftar hukuman. Ia pernah menolak melaksanakan perintah ketika bukti tidak mencukupi.",
-      "When the helmet opens you find a letter of refusal, not a list of sentences. It once refused an order because evidence was missing.",
-      "兜が開くと刑罰の一覧ではなく拒否の書が現れる。証拠が足りない命令をかつて拒んでいた。"
+      "Saat helm sang algojo terbuka, kau menemukan surat penolakan, bukan daftar hukuman. Ia pernah menolak melaksanakan perintah ketika bukti tidak mencukupi.\n\nSurat itu tidak memiliki tanda tangan pejabat, hanya bekas segel yang sengaja dirusak. Kau membacanya perlahan, menemukan pertanyaan yang tidak pernah memperoleh jawaban.",
+      "When the helmet opens you find a letter of refusal, not a list of sentences. It once refused an order because evidence was missing.\n\nThe letter has no official signature, only a deliberately broken seal. Reading carefully, you discover questions that were never answered.",
+      "兜が開くと刑罰の一覧ではなく拒否の書が現れる。証拠が足りない命令をかつて拒んでいた。\n\n手紙には役人の署名がなく、わざと壊された封印だけがある。丁寧に読むと、答えられなかった問いが現れる。"
     ],
     [
-      "Raven Oracle menyimpan salinan persidangan. Kalimat yang hilang membuktikan bahwa para terdakwa seharusnya dibebaskan; arsip dipotong untuk menjaga reputasi istana.",
-      "Raven Oracle holds a copy of the trial. A missing sentence proves the accused should have been freed; the record was cut to protect the court’s reputation.",
-      "レイヴンオラクルが裁判の写しを持つ。欠けた一文は被告が解放されるべきだったと示す。宮廷の評判を守るため記録が削られた。"
+      "Raven Oracle menyimpan salinan persidangan. Kalimat yang hilang membuktikan bahwa para terdakwa seharusnya dibebaskan; arsip dipotong untuk menjaga reputasi istana.\n\nDi bawah cahaya lentera, dua salinan menunjukkan tanggal yang sama tetapi isi yang berbeda. Kau membawa keduanya, karena kebenaran memerlukan bukti yang dapat diperiksa, bukan sekadar cerita yang meyakinkan.",
+      "Raven Oracle holds a copy of the trial. A missing sentence proves the accused should have been freed; the record was cut to protect the court’s reputation.\n\nBy lantern light, two copies show the same date but different contents. You keep both, because truth requires inspectable evidence rather than a persuasive tale.",
+      "レイヴンオラクルが裁判の写しを持つ。欠けた一文は被告が解放されるべきだったと示す。宮廷の評判を守るため記録が削られた。\n\n灯火の下で二つの写しは同じ日付なのに内容が違う。真実には説得力のある話でなく確認できる証拠が必要なので、両方を持ち帰る。"
     ],
     [
-      "Kau menaruh bukti di meja hakim. Pedang tidak lagi mengejar bayangan terdakwa; ia menjadi penanda bahwa wewenang harus dapat diperiksa, bahkan oleh Hunter biasa.",
-      "You place the evidence on the judge’s desk. The blade stops pursuing accused shadows, a reminder that authority must be accountable even to an ordinary Hunter.",
-      "裁判官の机に証拠を置く。剣は被告の影を追わなくなり、普通のハンターも権限を検証できるという印になる。"
+      "Kau menaruh bukti di meja hakim. Pedang tidak lagi mengejar bayangan terdakwa; ia menjadi penanda bahwa wewenang harus dapat diperiksa, bahkan oleh Hunter biasa.\n\nDi aula yang kini sunyi, kau membuka pintu samping bagi para saksi. Di tempat pedang dahulu berayun, ada ruang bagi kesaksian yang belum sempat disampaikan.",
+      "You place the evidence on the judge’s desk. The blade stops pursuing accused shadows, a reminder that authority must be accountable even to an ordinary Hunter.\n\nIn the silent hall, you open a side door for witnesses. Where the sword once swung, there is now room for testimony never heard.",
+      "裁判官の机に証拠を置く。剣は被告の影を追わなくなり、普通のハンターも権限を検証できるという印になる。\n\n静まった法廷で証人のために脇の扉を開く。かつて剣が振るわれた場所に、聞かれなかった証言の席ができる。"
     ]
   ],
   "marionette": [
     [
-      "Teater kosong masih memainkan pertunjukan yang sama. Boneka bertopeng menari mengikuti benang bercahaya, sementara tirai tertutup rapat dari luar.",
-      "An empty theater repeats the same play. A masked puppet dances on luminous strings while the curtains are sealed from outside.",
-      "無人の劇場で同じ演目が続く。仮面の人形が光る糸に従い踊り、幕は外から閉ざされている。"
+      "Teater kosong masih memainkan pertunjukan yang sama. Boneka bertopeng menari mengikuti benang bercahaya, sementara tirai tertutup rapat dari luar.\n\nDari balik panggung terdengar ketukan tongkat yang selalu mendahului gerakan boneka. Kau menyadari bahwa ia tidak pernah melihat penontonnya, hanya mengikuti arah cahaya dari atas.",
+      "An empty theater repeats the same play. A masked puppet dances on luminous strings while the curtains are sealed from outside.\n\nBehind the stage, a stick taps before every movement. The puppet has never seen its audience; it follows only the light from above.",
+      "無人の劇場で同じ演目が続く。仮面の人形が光る糸に従い踊り、幕は外から閉ざされている。\n\n舞台裏から動きに先立つ杖の音がする。人形は観客を見たことがなく、上からの光だけに従っていた。"
     ],
     [
-      "Benang pertama putus dan boneka berhenti tersenyum. Di panggung terdapat naskah yang menghapus semua dialog yang tidak memuji kerajaan.",
-      "The first string breaks and the puppet stops smiling. On stage lies a script deleting every line that did not praise the kingdom.",
-      "最初の糸が切れ、人形の笑みが消える。舞台の台本では王国を称えない台詞がすべて消されている。"
+      "Benang pertama putus dan boneka berhenti tersenyum. Di panggung terdapat naskah yang menghapus semua dialog yang tidak memuji kerajaan.\n\nSaat tangan boneka jatuh, satu halaman naskah terlepas. Ada kalimat yang dicoret begitu keras hingga kertas robek; di bawahnya masih terbaca nama seorang pemain.",
+      "The first string breaks and the puppet stops smiling. On stage lies a script deleting every line that did not praise the kingdom.\n\nAs the puppet's hand falls, a script page slips free. A sentence is crossed out so fiercely that the paper tears; a performer's name remains beneath it.",
+      "最初の糸が切れ、人形の笑みが消える。舞台の台本では王国を称えない台詞がすべて消されている。\n\n人形の手が落ちると台本の一枚が滑り落ちる。紙が破れるほど消された台詞の下には、役者の名が残っている。"
     ],
     [
-      "Di ruang ganti, kau menemukan partitur Nocturne Queen. Ia mengirim lagu untuk para pemain agar mereka dapat menyampaikan pesan melalui nada ketika kata dilarang.",
-      "Backstage you find Nocturne Queen’s score. She sent songs so performers could pass messages through notes when words were forbidden.",
-      "楽屋にノクターン女王の楽譜がある。言葉が禁じられた時、音で伝えられるよう曲を送っていた。"
+      "Di ruang ganti, kau menemukan partitur Nocturne Queen. Ia mengirim lagu untuk para pemain agar mereka dapat menyampaikan pesan melalui nada ketika kata dilarang.\n\nPartitur itu memuat jeda yang tidak terdapat dalam pertunjukan resmi. Kau mendengar bagaimana para pemain menyisipkan keberanian di antara nada yang diperbolehkan.",
+      "Backstage you find Nocturne Queen’s score. She sent songs so performers could pass messages through notes when words were forbidden.\n\nThe score contains pauses absent from the official performance. You hear how the performers placed courage between permitted notes.",
+      "楽屋にノクターン女王の楽譜がある。言葉が禁じられた時、音で伝えられるよう曲を送っていた。\n\n楽譜には公式の演目にない休符がある。許された音の間に役者たちが忍ばせた勇気を聞く。"
     ],
     [
-      "Kau membuka tirai dan menyerahkan naskah kosong kepada boneka. Untuk pertama kali, tarian berakhir bukan karena perintah, melainkan karena sang penari memilih berhenti.",
-      "You open the curtains and offer the puppet a blank script. For the first time the dance ends not on command, but because the dancer chooses to stop.",
-      "幕を開け、人形に白紙の台本を渡す。初めて命令ではなく踊り手自身の選択で踊りが終わる。"
+      "Kau membuka tirai dan menyerahkan naskah kosong kepada boneka. Untuk pertama kali, tarian berakhir bukan karena perintah, melainkan karena sang penari memilih berhenti.\n\nBoneka memandangi kursi-kursi kosong sebelum menuliskan satu kalimat baru. Tidak ada lonceng yang memerintahkannya kembali ke awal, dan panggung akhirnya menjadi miliknya.",
+      "You open the curtains and offer the puppet a blank script. For the first time the dance ends not on command, but because the dancer chooses to stop.\n\nThe puppet studies the empty seats and writes a new line. No bell orders it back to the beginning, and the stage is finally its own.",
+      "幕を開け、人形に白紙の台本を渡す。初めて命令ではなく踊り手自身の選択で踊りが終わる。\n\n人形は空席を見渡し、新しい台詞を一行書く。最初に戻れと命じる鐘は鳴らず、舞台はようやく自分のものとなる。"
     ]
   ],
   "minotaur": [
     [
-      "Di bawah benteng, Minotaur menggeser dinding setiap kali lonceng berbunyi. Anehnya, ia selalu meninggalkan jalan sempit menuju udara segar.",
-      "Under the fortress, the Minotaur shifts walls at every bell. Strangely, it always leaves a narrow path to fresh air.",
-      "要塞の地下で鐘が鳴るたびミノタウロスが壁を動かす。不思議にも外気へ通じる細道を残す。"
+      "Di bawah benteng, Minotaur menggeser dinding setiap kali lonceng berbunyi. Anehnya, ia selalu meninggalkan jalan sempit menuju udara segar.\n\nKau melempar batu kecil ke lorong yang baru terbuka. Dari arah itu terdengar aliran air, bukan derit perangkap; makhluk bertanduk tersebut rupanya sedang menjaga jalan napas di bawah benteng.",
+      "Under the fortress, the Minotaur shifts walls at every bell. Strangely, it always leaves a narrow path to fresh air.\n\nYou toss a pebble into the newly opened corridor. Water flows there rather than traps creaking; the horned creature is keeping a breathing passage beneath the fort.",
+      "要塞の地下で鐘が鳴るたびミノタウロスが壁を動かす。不思議にも外気へ通じる細道を残す。\n\n開いた通路へ小石を投げる。聞こえるのは罠の軋みでなく水音だ。角を持つ者は砦の下で息のできる道を守っていた。"
     ],
     [
-      "Pada dinding terdapat tinggi badan anak-anak yang pernah disembunyikan di sini. Labirin awalnya adalah tempat perlindungan, bukan jebakan.",
-      "Marks of children’s heights cover a wall. The maze began as a shelter, not a trap.",
-      "壁に子供たちの背丈の印がある。迷宮は罠ではなく避難所として造られた。"
+      "Pada dinding terdapat tinggi badan anak-anak yang pernah disembunyikan di sini. Labirin awalnya adalah tempat perlindungan, bukan jebakan.\n\nDi sudut ruangan, ada selimut kecil dan mangkuk kayu. Garis-garis tinggi badan tumbuh dari tahun ke tahun, menunjukkan bahwa tempat yang dianggap penjara pernah menjadi rumah.",
+      "Marks of children’s heights cover a wall. The maze began as a shelter, not a trap.\n\nA small blanket and wooden bowl sit in a corner. The height marks rise year by year, showing that the supposed prison once served as a home.",
+      "壁に子供たちの背丈の印がある。迷宮は罠ではなく避難所として造られた。\n\n部屋の隅には小さな毛布と木の椀がある。毎年高くなる身長の印は、牢獄と思われた場所がかつて家だったことを示す。"
     ],
     [
-      "Peta Golem membuktikan bahwa pintu utama pernah disegel dari luar. Minotaur terus membuka jalur kecil agar pengungsi yang tertinggal memiliki kesempatan.",
-      "The Golem’s map proves the main door was sealed from outside. The Minotaur kept opening small passages to give stranded refugees a chance.",
-      "ゴーレムの地図は正門が外から封じられたと示す。残された避難者のため小さな通路を開き続けた。"
+      "Peta Golem membuktikan bahwa pintu utama pernah disegel dari luar. Minotaur terus membuka jalur kecil agar pengungsi yang tertinggal memiliki kesempatan.\n\nKau menandai dinding yang aman untuk dilalui dan membandingkannya dengan jejak kaki lama. Peta menjadi lebih berarti ketika setiap garis dihubungkan dengan orang yang pernah mencari jalan keluar.",
+      "The Golem’s map proves the main door was sealed from outside. The Minotaur kept opening small passages to give stranded refugees a chance.\n\nYou mark safe walls and compare them with old footprints. A map gains meaning when every line is tied to someone who once sought a way out.",
+      "ゴーレムの地図は正門が外から封じられたと示す。残された避難者のため小さな通路を開き続けた。\n\n安全な壁を記し、古い足跡と照らす。出口を求めた人々と線が結びつくと、地図には意味が生まれる。"
     ],
     [
-      "Kau mengganti lonceng pengunci dengan tanda arah. Minotaur memecahkan dinding terakhir; labirin kini mempunyai jalan keluar yang dapat ditemukan siapa pun.",
-      "You replace the locking bell with direction signs. The Minotaur breaks the final wall; the maze now has an exit anyone can find.",
-      "施錠の鐘を道標に替える。ミノタウロスが最後の壁を壊し、誰でも出口を見つけられる迷宮になる。"
+      "Kau mengganti lonceng pengunci dengan tanda arah. Minotaur memecahkan dinding terakhir; labirin kini mempunyai jalan keluar yang dapat ditemukan siapa pun.\n\nSinar dari permukaan mencapai tanda-tanda di dinding untuk pertama kalinya. Kau meninggalkan beberapa anak panah baru di lorong, supaya tak seorang pun harus menunggu sang penjaga membuka jalan.",
+      "You replace the locking bell with direction signs. The Minotaur breaks the final wall; the maze now has an exit anyone can find.\n\nSunlight reaches the marks for the first time. You leave new arrows along the corridors so no one must wait for the guardian to open a passage.",
+      "施錠の鐘を道標に替える。ミノタウロスが最後の壁を壊し、誰でも出口を見つけられる迷宮になる。\n\n初めて地上の光が壁の印に届く。番人が道を開くのを待たなくてもよいよう、通路に新しい矢印を残す。"
     ]
   ],
   "leviathan": [
     [
-      "Di dasar laut, Leviathan mengitari menara yang loncengnya masih berbunyi. Gelembung udara terperangkap di bawah sisiknya seperti jendela kecil.",
-      "Below the sea, Leviathan circles a tower whose bell still rings. Air bubbles trapped beneath its scales resemble tiny windows.",
-      "海底でレヴィアタンが今も鐘の鳴る塔を巡る。鱗の下の気泡は小さな窓のようだ。"
+      "Di dasar laut, Leviathan mengitari menara yang loncengnya masih berbunyi. Gelembung udara terperangkap di bawah sisiknya seperti jendela kecil.\n\nDi balik kaca menara, lampu-lampu kecil menyala di ruangan yang telah lama ditinggalkan. Leviathan berenang perlahan di atas atap, seolah masih menghitung rumah yang harus mendapat udara.",
+      "Below the sea, Leviathan circles a tower whose bell still rings. Air bubbles trapped beneath its scales resemble tiny windows.\n\nBehind the tower windows, tiny lights glow in abandoned rooms. Leviathan swims slowly over the roofs, as if still counting homes in need of air.",
+      "海底でレヴィアタンが今も鐘の鳴る塔を巡る。鱗の下の気泡は小さな窓のようだ。\n\n塔の窓の奥で、無人の部屋に小さな灯りがともる。リヴァイアサンは空気を必要とする家を数えるように屋根の上をゆっくり泳ぐ。"
     ],
     [
-      "Satu sisik terbuka dan memperlihatkan peta saluran udara kota. Leviathan membawa udara kepada penghuni ketika bendungan SYSTEM gagal.",
-      "A scale opens to reveal the city’s air channels. Leviathan carried air to residents when the SYSTEM dam failed.",
-      "鱗が開き街の空気路の地図が現れる。SYSTEMの堤防が壊れた時、住民に空気を運んだ。"
+      "Satu sisik terbuka dan memperlihatkan peta saluran udara kota. Leviathan membawa udara kepada penghuni ketika bendungan SYSTEM gagal.\n\nPipa-pipa yang digambar pada sisik itu berakhir di rumah sakit dan ruang perlindungan. Kau melihat bahwa makhluk ini mengingat setiap cabang saluran lebih baik daripada mesin yang merancangnya.",
+      "A scale opens to reveal the city’s air channels. Leviathan carried air to residents when the SYSTEM dam failed.\n\nPipes drawn on the scale end at hospitals and shelters. The creature remembers every branch better than the machine that designed them.",
+      "鱗が開き街の空気路の地図が現れる。SYSTEMの堤防が壊れた時、住民に空気を運んだ。\n\n鱗に描かれた管は病院や避難所につながる。この生き物は設計した機械よりも各分岐をよく覚えている。"
     ],
     [
-      "Tanda pada bendungan sama dengan rune Abyssal Warden. Keduanya ditugaskan menutup sesuatu; tidak seorang pun diberi perintah untuk membuka jalan ketika warga terjebak.",
-      "The dam bears the Warden’s rune. Both guardians were ordered to seal something; neither was told to open a way when citizens were trapped.",
-      "堤防にウォーデンと同じ印がある。二人は封じる命令を受けたが、住民が閉じ込められた時に開く指示はなかった。"
+      "Tanda pada bendungan sama dengan rune Abyssal Warden. Keduanya ditugaskan menutup sesuatu; tidak seorang pun diberi perintah untuk membuka jalan ketika warga terjebak.\n\nSebuah katup di dasar bendungan masih terkunci dalam posisi tertutup. Kau mencatatnya sebagai kelemahan rancangan, agar gerbang berikutnya menyediakan jalur darurat bagi warga di kedua sisi.",
+      "The dam bears the Warden’s rune. Both guardians were ordered to seal something; neither was told to open a way when citizens were trapped.\n\nA valve beneath the dam remains locked shut. You record the design flaw so the next gate offers an emergency route for people on both sides.",
+      "堤防にウォーデンと同じ印がある。二人は封じる命令を受けたが、住民が閉じ込められた時に開く指示はなかった。\n\nダムの底の弁は閉じたまま固定されている。次の門に両側の住民のための非常経路が設けられるよう、設計上の欠点を記録する。"
     ],
     [
-      "Kau memasang pelampung di atas kota. Leviathan melepaskan gelembung terakhir ke permukaan; peta penyelamatan kini menjadi bagian dari rancangan gerbang baru.",
-      "You place buoys above the city. Leviathan releases its final bubble to the surface; the rescue map becomes part of a new gate design.",
-      "街の上に浮標を置く。レヴィアタンが最後の気泡を水面へ放つ。救助地図は新しい門の設計に加わる。"
+      "Kau memasang pelampung di atas kota. Leviathan melepaskan gelembung terakhir ke permukaan; peta penyelamatan kini menjadi bagian dari rancangan gerbang baru.\n\nDari atas air, pelampung-pelampung membentuk garis menuju pantai. Untuk pertama kalinya kota tenggelam itu memberikan arah kepada para pelaut, bukan sekadar peringatan untuk menjauh.",
+      "You place buoys above the city. Leviathan releases its final bubble to the surface; the rescue map becomes part of a new gate design.\n\nFrom above, the buoys form a line toward shore. For the first time, the drowned city offers sailors directions rather than only a warning to stay away.",
+      "街の上に浮標を置く。レヴィアタンが最後の気泡を水面へ放つ。救助地図は新しい門の設計に加わる。\n\n水上の浮標は岸へと線を描く。沈んだ街は初めて、船乗りに近づくなという警告でなく道を示す。"
     ]
   ],
   "hydra": [
     [
-      "Tiga kepala Hydra berbicara dalam nada berbeda di celah obsidian. Satu menyebut bahaya, satu meminta bantuan, satu terus mengulang angka dari laporan lama.",
-      "Three Hydra heads speak in different tones in an obsidian rift. One warns, one asks for help, one repeats numbers from an old report.",
-      "黒曜石の裂け目で三つの頭が異なる声を出す。一つは警告、一つは助けを求め、一つは古い報告の数字を繰り返す。"
+      "Tiga kepala Hydra berbicara dalam nada berbeda di celah obsidian. Satu menyebut bahaya, satu meminta bantuan, satu terus mengulang angka dari laporan lama.\n\nKetika ketiganya berbicara bersamaan, dinding memantulkan kata-kata menjadi deru yang sulit dipahami. Kau berhenti dan mendengarkan satu suara pada satu waktu; deru itu perlahan menjadi cerita.",
+      "Three Hydra heads speak in different tones in an obsidian rift. One warns, one asks for help, one repeats numbers from an old report.\n\nWhen all three speak, the walls turn their words into a roar. You pause to listen to each voice separately; the noise slowly becomes a story.",
+      "黒曜石の裂け目で三つの頭が異なる声を出す。一つは警告、一つは助けを求め、一つは古い報告の数字を繰り返す。\n\n三つの声が重なると壁に反響して轟音になる。一つずつ耳を傾けると、轟音は少しずつ物語になる。"
     ],
     [
-      "Kepala yang pertama terdiam dan dua lainnya melanjutkan kesaksian. Mereka bukan musuh terpisah, melainkan tiga penjaga yang dipaksa berbagi tubuh ketika gerbang runtuh.",
-      "The first head falls silent and the others continue its testimony. They were three guardians forced to share a body when the gate collapsed.",
-      "最初の頭が黙っても残りが証言を続ける。門の崩壊で一つの体に押し込められた三人の守護者だった。"
+      "Kepala yang pertama terdiam dan dua lainnya melanjutkan kesaksian. Mereka bukan musuh terpisah, melainkan tiga penjaga yang dipaksa berbagi tubuh ketika gerbang runtuh.\n\nMereka mengingat malam yang sama dari tiga tempat berbeda: menara, jembatan, dan gerbang. Tidak semua ingatan cocok, tetapi perbedaan itu membantu menjelaskan bagaimana reruntuhan terbentuk.",
+      "The first head falls silent and the others continue its testimony. They were three guardians forced to share a body when the gate collapsed.\n\nThey remember the same night from three places: tower, bridge and gate. Their memories differ, but those differences help explain the ruins.",
+      "最初の頭が黙っても残りが証言を続ける。門の崩壊で一つの体に押し込められた三人の守護者だった。\n\n同じ夜を塔、橋、門の三つの場所から覚えている。記憶は一致しないが、その違いが崩壊の理由を説明する手がかりとなる。"
     ],
     [
-      "Abyss Dragon pernah membawa cahaya untuk menuntun mereka, tetapi laporan SYSTEM hanya mencatat satu makhluk. Kau menyimpan ketiga kesaksian sebagai sumber yang berbeda.",
-      "Abyss Dragon once brought light to guide them, but the SYSTEM recorded only one creature. You preserve all three testimonies as separate sources.",
-      "深淵の竜が光で導いたがSYSTEMは一体としか記録しなかった。三つの証言を別々の資料として残す。"
+      "Abyss Dragon pernah membawa cahaya untuk menuntun mereka, tetapi laporan SYSTEM hanya mencatat satu makhluk. Kau menyimpan ketiga kesaksian sebagai sumber yang berbeda.\n\nKau menyusun kesaksian berdasarkan waktu dan tempat, bukan memilih suara yang paling keras. Pada celah di antara ingatan mereka, jejak pertolongan sang naga kembali terlihat.",
+      "Abyss Dragon once brought light to guide them, but the SYSTEM recorded only one creature. You preserve all three testimonies as separate sources.\n\nYou arrange testimony by time and place rather than choosing the loudest voice. In the gaps between memories, the dragon's rescue efforts emerge.",
+      "深淵の竜が光で導いたがSYSTEMは一体としか記録しなかった。三つの証言を別々の資料として残す。\n\n最も大きな声を選ばず、時刻と場所で証言を整理する。記憶の隙間から竜が行った救助の跡が見えてくる。"
     ],
     [
-      "Pada kemenangan ketiga, ketiga suara menyebut nama mereka sendiri. Mereka tetap hidup bersama, tetapi tidak lagi harus berbicara sebagai satu suara demi dianggap benar.",
-      "At the third victory all three voices name themselves. They remain together, but no longer need to speak as one to be heard.",
-      "三度目の勝利で三つの声が自分の名を告げる。共に生きても、一つの声にならなければ聞かれないことはない。"
+      "Pada kemenangan ketiga, ketiga suara menyebut nama mereka sendiri. Mereka tetap hidup bersama, tetapi tidak lagi harus berbicara sebagai satu suara demi dianggap benar.\n\nKetika ketiganya meninggalkan celah itu, mereka memilih jalan yang sama dengan alasan berbeda. Kau menulis ketiga nama pada satu batu tanpa menghapus batas di antara mereka.",
+      "At the third victory all three voices name themselves. They remain together, but no longer need to speak as one to be heard.\n\nWhen the three leave the fissure, they choose the same path for different reasons. You carve all three names on one stone without erasing their distinctions.",
+      "三度目の勝利で三つの声が自分の名を告げる。共に生きても、一つの声にならなければ聞かれないことはない。\n\n三者は別々の理由で同じ道を選び、裂け目を去る。一つの石に三つの名を刻むが、その違いは消さない。"
     ]
   ],
   "devourer": [
     [
-      "Di lorong abyss, lentera ungu mengikuti makhluk bertopeng. Setiap lentera mengulang potongan percakapan, tetapi tidak satu pun berasal dari suara sang makhluk.",
-      "In an abyssal passage, violet lanterns follow a masked being. Each repeats a fragment of conversation, none in the creature’s own voice.",
-      "深淵の通路で紫の灯が仮面の者に従う。どれも会話の断片を繰り返すが、その者自身の声ではない。"
+      "Di lorong abyss, lentera ungu mengikuti makhluk bertopeng. Setiap lentera mengulang potongan percakapan, tetapi tidak satu pun berasal dari suara sang makhluk.\n\nKau mendengar kalimat tentang roti yang belum diantar dan janji untuk kembali sebelum senja. Suara-suara itu terlalu sederhana untuk sebuah mantra; mereka berasal dari kehidupan yang tiba-tiba terputus.",
+      "In an abyssal passage, violet lanterns follow a masked being. Each repeats a fragment of conversation, none in the creature’s own voice.\n\nYou hear words about undelivered bread and a promise to return by dusk. The voices are too ordinary for spells; they come from lives abruptly interrupted.",
+      "深淵の通路で紫の灯が仮面の者に従う。どれも会話の断片を繰り返すが、その者自身の声ではない。\n\n届けられなかったパンや夕暮れまでに帰る約束が聞こえる。呪文にはあまりに日常的な声は、突然途切れた暮らしから来ている。"
     ],
     [
-      "Saat topeng retak, kau mendengar pesan terakhir warga yang tidak pernah sampai kepada keluarganya. Ia tidak memakan jiwa; ia menyimpan gema dari gerbang yang ditutup.",
-      "When the mask cracks you hear final messages never delivered to families. It does not devour souls; it stores echoes from gates that were sealed.",
-      "仮面が割れ、家族へ届かなかった最後の伝言が聞こえる。魂を食べるのではなく、閉じた門の残響を保存していた。"
+      "Saat topeng retak, kau mendengar pesan terakhir warga yang tidak pernah sampai kepada keluarganya. Ia tidak memakan jiwa; ia menyimpan gema dari gerbang yang ditutup.\n\nSang makhluk menjaga lentera dengan menutupi nyalanya ketika angin datang dari gerbang. Selama ini ia membawa pesan tanpa mengetahui ke mana harus mengantarkannya.",
+      "When the mask cracks you hear final messages never delivered to families. It does not devour souls; it stores echoes from gates that were sealed.\n\nThe creature shelters the lanterns from winds blowing through the gate. All this time it has carried messages without knowing where to deliver them.",
+      "仮面が割れ、家族へ届かなかった最後の伝言が聞こえる。魂を食べるのではなく、閉じた門の残響を保存していた。\n\n門から吹く風を受けるたび、生き物は灯を覆って守る。届け先を知らぬまま、ずっと伝言を運んできたのだ。"
     ],
     [
-      "Graveborn Guardian mengenali beberapa nama. Bersama kedua arsip itu kau dapat menghubungkan pesan dengan orang yang tepat tanpa menebak siapa pemilik suara.",
-      "Graveborn Guardian recognizes several names. Together the archives match messages to people without guessing whose voice is whose.",
-      "墓地の守護者がいくつかの名を認める。二つの記録を合わせ、声の主を憶測せず伝言を届けられる。"
+      "Graveborn Guardian mengenali beberapa nama. Bersama kedua arsip itu kau dapat menghubungkan pesan dengan orang yang tepat tanpa menebak siapa pemilik suara.\n\nSetiap pesan dicocokkan dengan catatan nama dan alamat sebelum dilepaskan. Beberapa masih belum memiliki tujuan yang pasti; kau menyimpannya tanpa menuliskan jawaban yang tidak diketahui.",
+      "Graveborn Guardian recognizes several names. Together the archives match messages to people without guessing whose voice is whose.\n\nEach message is matched to names and addresses before release. Some destinations remain uncertain; you preserve them without inventing answers.",
+      "墓地の守護者がいくつかの名を認める。二つの記録を合わせ、声の主を憶測せず伝言を届けられる。\n\n伝言は放つ前に名前と住所の記録と照合する。行き先が分からないものは、答えを作らずそのまま保存する。"
     ],
     [
-      "Satu per satu lentera dilepaskan untuk membawa pesan pulang. Yang tersisa adalah lentera kosong, tempat Devourer akhirnya dapat menyimpan suaranya sendiri.",
-      "One by one the lanterns are released to carry messages home. One empty lantern remains, a place for the Devourer’s own voice at last.",
-      "灯を一つずつ解放し伝言を帰す。空の灯が一つ残り、ようやく収集者自身の声を収められる。"
+      "Satu per satu lentera dilepaskan untuk membawa pesan pulang. Yang tersisa adalah lentera kosong, tempat Devourer akhirnya dapat menyimpan suaranya sendiri.\n\nDevourer memandang lentera kosong itu lama sekali. Dari dalamnya terdengar suara pelan yang belum pernah tercatat: suara seseorang yang akhirnya dapat memilih apa yang ingin ia katakan.",
+      "One by one the lanterns are released to carry messages home. One empty lantern remains, a place for the Devourer’s own voice at last.\n\nDevourer watches the empty lantern for a long time. From within comes a quiet, unrecorded voice: someone finally free to choose what to say.",
+      "灯を一つずつ解放し伝言を帰す。空の灯が一つ残り、ようやく収集者自身の声を収められる。\n\nデヴァウラーは空の灯を長く見つめる。そこから、記録されたことのない小さな声がする。ようやく何を語るか選べる者の声だ。"
     ]
   ],
   "behemoth": [
     [
-      "Di reruntuhan observatorium, Behemoth memikul pecahan langit di punggungnya. Bintang di antara tanduknya mengikuti pola yang tidak terdapat pada peta kerajaan.",
-      "In an observatory ruin, Behemoth carries fragments of sky on its back. Stars between its horns form a pattern absent from royal maps.",
-      "天文台の廃墟でベヒモスが空の欠片を背負う。角の間の星は王国の地図にない模様を描く。"
+      "Di reruntuhan observatorium, Behemoth memikul pecahan langit di punggungnya. Bintang di antara tanduknya mengikuti pola yang tidak terdapat pada peta kerajaan.\n\nDi bawah kaki raksasa itu terdapat jejak yang berhenti di sekitar bekas perkemahan. Ia tidak menghancurkan tenda-tenda yang tersisa, melainkan berdiri seakan masih menunggu rombongan terakhir.",
+      "In an observatory ruin, Behemoth carries fragments of sky on its back. Stars between its horns form a pattern absent from royal maps.\n\nThe giant's tracks stop near an abandoned camp. It does not crush the remaining tents; it stands as if waiting for the final group.",
+      "天文台の廃墟でベヒモスが空の欠片を背負う。角の間の星は王国の地図にない模様を描く。\n\n巨体の足跡は古い野営地のそばで途切れる。残ったテントを壊さず、最後の一行を待つように立っている。"
     ],
     [
-      "Kau membaca koordinat pengungsian di permukaan batu. Langit yang dipikulnya adalah peta rute warga saat bintang asli mulai padam.",
-      "You read evacuation coordinates etched in stone. The sky it carries is a map of refugees’ routes when the real stars went dark.",
-      "石に避難経路の座標が刻まれている。背負う空は本物の星が消え始めた時の避難者の地図だった。"
+      "Kau membaca koordinat pengungsian di permukaan batu. Langit yang dipikulnya adalah peta rute warga saat bintang asli mulai padam.\n\nPola bintang ternyata mengikuti nama-nama pos persinggahan. Di sisi peta terdapat tanda yang diperbaiki berkali-kali, sebab jalan yang aman kemarin belum tentu aman hari ini.",
+      "You read evacuation coordinates etched in stone. The sky it carries is a map of refugees’ routes when the real stars went dark.\n\nThe stars correspond to waystations. Along the map are repeatedly corrected marks, because a safe road yesterday may not be safe today.",
+      "石に避難経路の座標が刻まれている。背負う空は本物の星が消え始めた時の避難者の地図だった。\n\n星は中継地点の名と対応する。昨日安全だった道が今日も安全とは限らず、地図の端には何度も直された印がある。"
     ],
     [
-      "Bintang kecil dari Abyss Dragon cocok dengan satu koordinat. Behemoth mengakui bahwa peta tidak lagi cukup apabila jalan berubah, dan meminta tanda baru dari Hunter.",
-      "A tiny star from Abyss Dragon matches one coordinate. Behemoth admits the map is insufficient when roads change and asks the Hunter for new markers.",
-      "深淵の竜の小さな星が座標と一致する。道が変われば地図だけでは足りないと認め、新しい標識を求める。"
+      "Bintang kecil dari Abyss Dragon cocok dengan satu koordinat. Behemoth mengakui bahwa peta tidak lagi cukup apabila jalan berubah, dan meminta tanda baru dari Hunter.\n\nKau menambahkan satu tanda untuk jembatan yang masih utuh dan menghapus tanda pada jalan yang runtuh. Sang raksasa memperhatikan perubahan kecil itu seperti seseorang yang telah lama menunggu kabar.",
+      "A tiny star from Abyss Dragon matches one coordinate. Behemoth admits the map is insufficient when roads change and asks the Hunter for new markers.\n\nYou add a mark for an intact bridge and remove one for a collapsed road. The giant watches these small changes like someone long awaiting news.",
+      "深淵の竜の小さな星が座標と一致する。道が変われば地図だけでは足りないと認め、新しい標識を求める。\n\n無事な橋に印を足し、崩れた道の印を消す。巨人は長く知らせを待っていた者のように、その小さな変化を見守る。"
     ],
     [
-      "Kau meletakkan peta di meja observatorium. Behemoth melepaskan beban terakhir, sementara langit baru dapat diperbarui oleh siapa pun yang menemukan jalan aman.",
-      "You lay the map on the observatory table. Behemoth releases its last burden; anyone finding a safe route may now update the sky.",
-      "天文台の机に地図を置く。最後の重荷を下ろし、安全な道を見つけた者が新しい空を更新できるようになる。"
+      "Kau meletakkan peta di meja observatorium. Behemoth melepaskan beban terakhir, sementara langit baru dapat diperbarui oleh siapa pun yang menemukan jalan aman.\n\nObservatorium tidak lagi menjadi tempat menyimpan satu peta sempurna. Meja-meja baru menyediakan ruang bagi catatan perjalanan berikutnya, sehingga pengetahuan dapat tumbuh bersama dunia.",
+      "You lay the map on the observatory table. Behemoth releases its last burden; anyone finding a safe route may now update the sky.\n\nThe observatory no longer houses a single perfect map. New tables make room for future journey records, allowing knowledge to grow with the world.",
+      "天文台の机に地図を置く。最後の重荷を下ろし、安全な道を見つけた者が新しい空を更新できるようになる。\n\n天文台は一枚の完璧な地図を保管する場所ではなくなる。新しい机が次の旅の記録を受け入れ、知識は世界と共に育つ。"
     ]
   ],
   "archangel": [
     [
-      "Di menara emas, malaikat bersayap patah menjaga lonceng fajar. Ia menahan cahaya yang turun terlalu cepat, memberi waktu bagi kota di bawah untuk bangun.",
-      "In a golden tower, a broken-winged angel guards the dawn bell. It holds back light arriving too early, giving the city time to wake.",
-      "黄金の塔で翼の折れた天使が夜明けの鐘を守る。早すぎる光を抑え、下の街に目覚める時間を与える。"
+      "Di menara emas, malaikat bersayap patah menjaga lonceng fajar. Ia menahan cahaya yang turun terlalu cepat, memberi waktu bagi kota di bawah untuk bangun.\n\nCahaya di puncak menara begitu terang hingga bayangan tangga menghilang. Di bawahnya, kau melihat gerbang kota masih terbuka sedikit; sayap yang retak menahan mekanisme penutup.",
+      "In a golden tower, a broken-winged angel guards the dawn bell. It holds back light arriving too early, giving the city time to wake.\n\nLight atop the tower is so bright that stair shadows vanish. Below, the city gate remains slightly open; the cracked wings hold back its closing mechanism.",
+      "黄金の塔で翼の折れた天使が夜明けの鐘を守る。早すぎる光を抑え、下の街に目覚める時間を与える。\n\n塔頂の光が強すぎて階段の影も消える。下の城門はわずかに開き、ひび割れた翼が閉鎖装置を押しとどめている。"
     ],
     [
-      "Di bawah sayap tersimpan perintah lama untuk menutup semua gerbang pada fajar. Ia menolak karena masih ada rombongan yang belum kembali.",
-      "Beneath its wings lies an order to seal every gate at dawn. It refused because a caravan had not yet returned.",
-      "翼の下に夜明けに全ての門を閉じよという命令がある。帰らない隊商がいたため拒んだ。"
+      "Di bawah sayap tersimpan perintah lama untuk menutup semua gerbang pada fajar. Ia menolak karena masih ada rombongan yang belum kembali.\n\nPada kertas perintah terdapat ruang kosong di sebelah kalimat tentang rombongan terlambat. Sang malaikat menuliskan namanya sendiri di sana, mengambil tanggung jawab untuk menunggu.",
+      "Beneath its wings lies an order to seal every gate at dawn. It refused because a caravan had not yet returned.\n\nThe order leaves a blank beside the clause about late arrivals. The angel wrote his own name there, accepting responsibility for waiting.",
+      "翼の下に夜明けに全ての門を閉じよという命令がある。帰らない隊商がいたため拒んだ。\n\n命令書の遅着者に関する条項の横には空欄がある。天使はそこに自分の名を書き、待つ責任を引き受けた。"
     ],
     [
-      "Eclipse Seraph mengingat peristiwa yang sama dari sisi lain menara. Ia mencoba menghentikan cahaya; Archangel memberi peringatan. Catatan resmi hanya menyebut pembangkangan.",
-      "Eclipse Seraph remembers the event from the other side of the tower. One held back the light, the other warned; the official record mentions only disobedience.",
-      "日蝕のセラフも塔の反対側から同じ出来事を覚えている。一人は光を止め、一人は警告したが、公式記録は反抗とだけ記す。"
+      "Eclipse Seraph mengingat peristiwa yang sama dari sisi lain menara. Ia mencoba menghentikan cahaya; Archangel memberi peringatan. Catatan resmi hanya menyebut pembangkangan.\n\nDua penjaga menceritakan malam itu dari sudut berbeda. Jika kedua laporan dibaca bersama, tindakan mereka bukan pengkhianatan, melainkan upaya yang saling melengkapi untuk melindungi kota.",
+      "Eclipse Seraph remembers the event from the other side of the tower. One held back the light, the other warned; the official record mentions only disobedience.\n\nThe two guardians recount the night from different viewpoints. Read together, their actions were not betrayal but complementary attempts to protect the city.",
+      "日蝕のセラフも塔の反対側から同じ出来事を覚えている。一人は光を止め、一人は警告したが、公式記録は反抗とだけ記す。\n\n二人の番人は別の視点からその夜を語る。合わせて読めば裏切りではなく、街を守るために互いを補った行動だった。"
     ],
     [
-      "Lonceng kini memiliki dua nada: satu untuk waktu, satu untuk keselamatan. Archangel menyerahkan sayap emasnya sebagai tanda bahwa aturan dapat diperbaiki tanpa kehilangan tujuan.",
-      "The bell now has two tones, one for time and one for safety. Archangel leaves a golden feather as proof that rules can improve without losing their purpose.",
-      "鐘は時刻と安全を知らせる二つの音を持つ。目的を失わず規則を直せる証に金の羽を残す。"
+      "Lonceng kini memiliki dua nada: satu untuk waktu, satu untuk keselamatan. Archangel menyerahkan sayap emasnya sebagai tanda bahwa aturan dapat diperbaiki tanpa kehilangan tujuan.\n\nKau menguji kedua nada dengan penjaga di kaki menara. Ketika lonceng keselamatan berbunyi, pintu tetap terbuka sampai petugas memastikan jalannya kosong.",
+      "The bell now has two tones, one for time and one for safety. Archangel leaves a golden feather as proof that rules can improve without losing their purpose.\n\nYou test both tones with the guards below. When the safety bell sounds, the gate remains open until the passage is confirmed clear.",
+      "鐘は時刻と安全を知らせる二つの音を持つ。目的を失わず規則を直せる証に金の羽を残す。\n\n塔の下の番人と二つの音を試す。安全の鐘が鳴ると、通路の無人が確認されるまで門は開いたままだ。"
     ]
   ],
   "chronos": [
     [
-      "Jam raksasa di tengah kota berhenti pada satu menit sebelum fajar. Penjaganya mengulang gerakan yang sama, sementara debu di sekelilingnya terus menua.",
-      "A giant city clock stops one minute before dawn. Its keeper repeats a movement while the surrounding dust continues to age.",
-      "街の大時計が夜明け一分前で止まる。番人は同じ動きを繰り返すが周囲の塵は時を刻む。"
+      "Jam raksasa di tengah kota berhenti pada satu menit sebelum fajar. Penjaganya mengulang gerakan yang sama, sementara debu di sekelilingnya terus menua.\n\nSetiap kali jarum panjang bergerak sedikit, seorang burung di ambang jendela kembali mengepakkan sayap. Di jalan bawah, bayangan manusia berhenti tepat sebelum menyeberang.",
+      "A giant city clock stops one minute before dawn. Its keeper repeats a movement while the surrounding dust continues to age.\n\nWhenever the minute hand twitches, a bird at the window flaps again. On the street below, a human shadow stops just before crossing.",
+      "街の大時計が夜明け一分前で止まる。番人は同じ動きを繰り返すが周囲の塵は時を刻む。\n\n長針がわずかに動くたび、窓辺の鳥がまた羽ばたく。下の道では人影が渡る寸前で止まる。"
     ],
     [
-      "Di roda gigi terdapat tanggal saat kota terakhir dievakuasi. Sang penjaga menahan satu menit agar seseorang yang tertinggal dapat menyeberang.",
-      "A gear bears the date of the city’s final evacuation. The keeper held one minute to let a stranded person cross.",
-      "歯車に街の最後の避難の日付がある。取り残された人が渡れるよう一分を留めた。"
+      "Di roda gigi terdapat tanggal saat kota terakhir dievakuasi. Sang penjaga menahan satu menit agar seseorang yang tertinggal dapat menyeberang.\n\nDi dekat roda gigi terselip sehelai kain dari pakaian pengungsi. Chronos mengulang satu menit itu karena ia tidak dapat memastikan siapa yang berhasil melewati pintu sebelum tertutup.",
+      "A gear bears the date of the city’s final evacuation. The keeper held one minute to let a stranded person cross.\n\nA scrap of refugee clothing is caught near a gear. Chronos repeats that minute because he cannot confirm who passed through before the door closed.",
+      "歯車に街の最後の避難の日付がある。取り残された人が渡れるよう一分を留めた。\n\n歯車のそばに避難者の衣服の切れ端がある。扉が閉じる前に誰が渡れたか確認できず、クロノスは一分を繰り返す。"
     ],
     [
-      "Raven Oracle memiliki catatan bahwa orang itu sudah selamat, tetapi pesan tidak pernah sampai. Kau membawa salinannya ke ruang jam dan membacanya sampai selesai.",
-      "Raven Oracle has a record that the person survived, but the message never arrived. You bring a copy to the clock chamber and read it to the end.",
-      "レイヴンオラクルに生還の記録があるが伝言は届かなかった。写しを時計室へ持ち込み最後まで読む。"
+      "Raven Oracle memiliki catatan bahwa orang itu sudah selamat, tetapi pesan tidak pernah sampai. Kau membawa salinannya ke ruang jam dan membacanya sampai selesai.\n\nCatatan itu memuat nama dan tanda kedatangan di pos yang jauh dari kota. Kau membacakannya bersama tanggal yang benar; untuk pertama kalinya sang penjaga memiliki alasan untuk melepaskan jarum jam.",
+      "Raven Oracle has a record that the person survived, but the message never arrived. You bring a copy to the clock chamber and read it to the end.\n\nThe record gives a name and arrival mark at a distant outpost. You read it with the correct date; for the first time the guardian has reason to release the clock hands.",
+      "レイヴンオラクルに生還の記録があるが伝言は届かなかった。写しを時計室へ持ち込み最後まで読む。\n\n記録には名と遠い拠点への到着印がある。正しい日付と共に読むと、番人には初めて時計の針を解放する理由ができる。"
     ],
     [
-      "Jam mulai bergerak lagi. Chronos tidak mengembalikan waktu yang sudah berlalu; ia memberimu kunci untuk menjaga agar waktu yang tersisa dapat dipakai dengan bebas.",
-      "The clock moves again. Chronos does not restore lost time; it gives you a key to keep the time remaining free to use.",
-      "時計が再び動く。過ぎた時は戻さないが、残る時を自由に使えるよう鍵を渡す。"
+      "Jam mulai bergerak lagi. Chronos tidak mengembalikan waktu yang sudah berlalu; ia memberimu kunci untuk menjaga agar waktu yang tersisa dapat dipakai dengan bebas.\n\nSatu menit berikutnya tidak menghadirkan keajaiban, hanya suara biasa dari kota yang kembali bergerak. Namun bagi Chronos, suara itu cukup untuk membuktikan bahwa waktu boleh terus berjalan.",
+      "The clock moves again. Chronos does not restore lost time; it gives you a key to keep the time remaining free to use.\n\nThe next minute brings no miracle, only ordinary sounds of a moving city. For Chronos, that is enough to know time may continue.",
+      "時計が再び動く。過ぎた時は戻さないが、残る時を自由に使えるよう鍵を渡す。\n\n次の一分に奇跡はなく、動き出した街の普通の音だけがある。クロノスには、時が進んでよいと知るのにそれで十分だった。"
     ]
   ],
   "chaos": [
     [
-      "Di luar batas peta, bentuk yang terus berubah memecah garis cahaya. Setiap retakan memperlihatkan kemungkinan dunia yang berbeda, bukan sekadar kehampaan.",
-      "Beyond the map, a changing form breaks lines of light. Each fracture reveals a different possible world, not mere emptiness.",
-      "地図の外で変化し続ける姿が光の線を裂く。裂け目は虚無ではなく異なる世界の可能性を映す。"
+      "Di luar batas peta, bentuk yang terus berubah memecah garis cahaya. Setiap retakan memperlihatkan kemungkinan dunia yang berbeda, bukan sekadar kehampaan.\n\nSalah satu retakan menunjukkan hujan di tempat yang seharusnya kering. Di retakan lain, jembatan yang runtuh masih berdiri; kau menyadari bahwa bentuk-bentuk itu menyimpan jalan yang tidak pernah dipilih.",
+      "Beyond the map, a changing form breaks lines of light. Each fracture reveals a different possible world, not mere emptiness.\n\nOne fissure shows rain where there should be drought. In another a collapsed bridge still stands; the forms preserve paths that were never chosen.",
+      "地図の外で変化し続ける姿が光の線を裂く。裂け目は虚無ではなく異なる世界の可能性を映す。\n\n一つの裂け目には乾いたはずの地に雨が降り、別の裂け目では崩れた橋が立っている。選ばれなかった道が形の中に残っている。"
     ],
     [
-      "Satu bentuk bertahan cukup lama untuk menunjukkan desa yang tidak pernah dibangun. SYSTEM pernah memilih satu jalur keselamatan, tetapi kemungkinan lain tidak hilang begitu saja.",
-      "One shape persists long enough to show a village never built. The SYSTEM chose one path to safety, but the other possibilities did not simply vanish.",
-      "一つの形が建てられなかった村を映す。SYSTEMは一つの安全な道を選んだが、他の可能性は消えなかった。"
+      "Satu bentuk bertahan cukup lama untuk menunjukkan desa yang tidak pernah dibangun. SYSTEM pernah memilih satu jalur keselamatan, tetapi kemungkinan lain tidak hilang begitu saja.\n\nDesa itu memiliki ladang dan jalan keluar yang berbeda dari rancangan resmi. Kau tidak tahu apakah kehidupan di sana lebih baik; keberadaannya hanya membuktikan bahwa satu keputusan bukan satu-satunya kemungkinan.",
+      "One shape persists long enough to show a village never built. The SYSTEM chose one path to safety, but the other possibilities did not simply vanish.\n\nThe village has fields and exits unlike the official design. You cannot know whether life there was better; its existence only shows that one decision was not the sole possibility.",
+      "一つの形が建てられなかった村を映す。SYSTEMは一つの安全な道を選んだが、他の可能性は消えなかった。\n\n村には公式設計とは異なる畑と出口がある。そこでの暮らしが良かったかは分からない。ただ一つの決定が唯一の可能性ではなかったことを示す。"
     ],
     [
-      "The First Architect mengenali pola retakan pada rancangan pertamanya. Ia menyebutnya kesalahan; Chaos menunjukkan bahwa perubahan yang tidak terduga juga dapat menyelamatkan.",
-      "The First Architect recognizes the fractures from his first blueprint. He called them errors; Chaos shows that unexpected change can also save.",
-      "最初の設計者が初期図面の裂け目を認める。彼は誤りと呼んだが、混沌は予期せぬ変化も救いになると示す。"
+      "The First Architect mengenali pola retakan pada rancangan pertamanya. Ia menyebutnya kesalahan; Chaos menunjukkan bahwa perubahan yang tidak terduga juga dapat menyelamatkan.\n\nDi meja rancangan, kau menempatkan sketsa lama di samping sketsa baru. Architect mulai menandai bagian yang perlu dipertahankan dan bagian yang dapat diuji tanpa mengorbankan keselamatan warga.",
+      "The First Architect recognizes the fractures from his first blueprint. He called them errors; Chaos shows that unexpected change can also save.\n\nOn the drafting table you place old plans beside new ones. The Architect marks what must be preserved and what can be tested without risking residents.",
+      "最初の設計者が初期図面の裂け目を認める。彼は誤りと呼んだが、混沌は予期せぬ変化も救いになると示す。\n\n製図台に旧案と新案を並べる。設計者は守るべき部分と、住民の安全を損なわず試せる部分に印を付ける。"
     ],
     [
-      "Kau tidak mencoba menutup setiap retakan. Sebuah pintu uji dibangun dengan jalan kembali, agar pilihan baru bisa dicoba tanpa menghancurkan dunia yang telah ada.",
-      "You do not seal every fracture. A test gate is built with a way back, so new choices can be tried without destroying the existing world.",
-      "すべての裂け目を閉じない。帰り道のある試験門を造り、今ある世界を壊さず新しい選択を試せるようにする。"
+      "Kau tidak mencoba menutup setiap retakan. Sebuah pintu uji dibangun dengan jalan kembali, agar pilihan baru bisa dicoba tanpa menghancurkan dunia yang telah ada.\n\nPintu itu memiliki penanda yang jelas di kedua sisi. Chaos masih berubah bentuk di kejauhan, tetapi kini perubahan dapat dijelajahi tanpa harus meninggalkan semua yang sudah dibangun.",
+      "You do not seal every fracture. A test gate is built with a way back, so new choices can be tried without destroying the existing world.\n\nThe door has clear markers on both sides. Chaos still shifts in the distance, but change can now be explored without abandoning everything already built.",
+      "すべての裂け目を閉じない。帰り道のある試験門を造り、今ある世界を壊さず新しい選択を試せるようにする。\n\n扉の両側には明確な標識がある。遠くで混沌は形を変え続けるが、築いたものをすべて捨てずに変化を探れるようになる。"
     ]
   ],
   "monarch": [
     [
-      "Di istana tanpa rakyat, Monarch menjaga mahkota yang melayang di atas takhta. Setiap kursi di aula kosong memiliki nama seseorang yang pernah menolak takhta itu.",
-      "In a palace without subjects, the Monarch guards a crown hovering above a throne. Every empty chair bears the name of someone who refused it.",
-      "民のいない宮殿で王が浮かぶ王冠を守る。空席には王座を断った者の名が刻まれている。"
+      "Di istana tanpa rakyat, Monarch menjaga mahkota yang melayang di atas takhta. Setiap kursi di aula kosong memiliki nama seseorang yang pernah menolak takhta itu.\n\nDi bawah mahkota terdapat meja rapat yang tertutup debu. Kau menghitung kursi yang kosong dan mendapati bahwa sang Monarch masih menjaga letak masing-masing kursi, seolah berharap pemiliknya kembali.",
+      "In a palace without subjects, the Monarch guards a crown hovering above a throne. Every empty chair bears the name of someone who refused it.\n\nBeneath the crown stands a dusty council table. You count the empty seats and see that the Monarch has preserved each place, as if hoping its owner might return.",
+      "民のいない宮殿で王が浮かぶ王冠を守る。空席には王座を断った者の名が刻まれている。\n\n王冠の下に埃をかぶった会議卓がある。空席を数えると、主が戻ることを願うように君主が各席を保っていると分かる。"
     ],
     [
-      "Mahkota menawarkan kuasa atas semua gerbang dengan satu syarat: tidak pernah menyerahkan kendali. Monarch mengakui ia telah kehilangan seluruh penasihat karena syarat itu.",
-      "The crown offers control of all gates on one condition: never surrender control. The Monarch admits that condition cost every adviser.",
-      "王冠は全ての門の支配を与えるが、支配を譲らぬことが条件だ。その条件で全ての助言者を失ったと認める。"
+      "Mahkota menawarkan kuasa atas semua gerbang dengan satu syarat: tidak pernah menyerahkan kendali. Monarch mengakui ia telah kehilangan seluruh penasihat karena syarat itu.\n\nSetiap nasihat yang ditolak meninggalkan segel hitam pada mahkota. Benda itu semakin kuat, tetapi sang pemakainya semakin sulit mendengar suara di luar ruang takhta.",
+      "The crown offers control of all gates on one condition: never surrender control. The Monarch admits that condition cost every adviser.\n\nEach rejected piece of counsel left a black seal on the crown. The object grew stronger, while its wearer found it harder to hear voices outside the throne room.",
+      "王冠は全ての門の支配を与えるが、支配を譲らぬことが条件だ。その条件で全ての助言者を失ったと認める。\n\n退けられた助言ごとに王冠には黒い印が残った。品は強くなる一方、持ち主は玉座の外の声を聞きにくくなった。"
     ],
     [
-      "Void Sovereign menyimpan daftar keputusan yang diambil tanpa persetujuan warga. Kau membawa daftar itu ke aula dan menempatkan salinannya di setiap kursi.",
-      "Void Sovereign holds decisions made without citizens’ consent. You bring the list to the hall and place a copy on every chair.",
-      "虚無の王が住民の同意なしに下された決定を保存している。広間へ運び各席に写しを置く。"
+      "Void Sovereign menyimpan daftar keputusan yang diambil tanpa persetujuan warga. Kau membawa daftar itu ke aula dan menempatkan salinannya di setiap kursi.\n\nKau meminta Monarch membaca daftar tanpa melewatkan keputusan yang membuatnya malu. Di bawah tiap catatan, ia menuliskan siapa yang dahulu tidak mendapat kesempatan menyampaikan keberatan.",
+      "Void Sovereign holds decisions made without citizens’ consent. You bring the list to the hall and place a copy on every chair.\n\nYou ask the Monarch to read the list without skipping decisions that shame him. Beneath each entry he names those once denied the chance to object.",
+      "虚無の王が住民の同意なしに下された決定を保存している。広間へ運び各席に写しを置く。\n\n恥じる決定も飛ばさず読むよう君主に求める。各記録の下に、かつて異議を述べる機会を奪われた者の名を書く。"
     ],
     [
-      "Monarch meletakkan mahkota di meja biasa, bukan takhta. Dewan penjaga dibentuk agar kekuasaan dapat berpindah dan tidak menjadi penjara bagi satu orang selamanya.",
-      "The Monarch lays the crown on an ordinary table instead of the throne. A council forms so authority can pass on rather than imprison one person forever.",
-      "王は王冠を玉座でなく普通の机に置く。権限を渡せる評議会が生まれ、一人を永遠に閉じ込めない。"
+      "Monarch meletakkan mahkota di meja biasa, bukan takhta. Dewan penjaga dibentuk agar kekuasaan dapat berpindah dan tidak menjadi penjara bagi satu orang selamanya.\n\nKursi-kursi mulai terisi oleh penjaga dari berbagai wilayah. Tidak ada lagi satu pintu yang hanya dapat dibuka dari takhta; kunci dibagi sesuai tanggung jawab masing-masing.",
+      "The Monarch lays the crown on an ordinary table instead of the throne. A council forms so authority can pass on rather than imprison one person forever.\n\nGuardians from different regions begin filling the seats. No door can be opened only from the throne; keys are shared according to responsibility.",
+      "王は王冠を玉座でなく普通の机に置く。権限を渡せる評議会が生まれ、一人を永遠に閉じ込めない。\n\n各地の番人が席を埋め始める。玉座からしか開けられない扉はなくなり、鍵は責任に応じて分けられる。"
     ]
   ],
   "nameless": [
     [
-      "Di ujung arsip, sosok tanpa wajah duduk di antara halaman kosong. Ia tidak meminta disembah; ia hanya menunjuk satu kursi yang disediakan untukmu.",
-      "At the end of the archive, a faceless figure sits among blank pages. It asks for no worship, only points to a chair reserved for you.",
-      "記録の果てで顔のない者が白紙の間に座る。崇拝を求めず、あなたの席を指す。"
+      "Di ujung arsip, sosok tanpa wajah duduk di antara halaman kosong. Ia tidak meminta disembah; ia hanya menunjuk satu kursi yang disediakan untukmu.\n\nDi atas meja, buku-buku berisi halaman yang belum selesai. Sosok itu membalik satu halaman tanpa menyentuhnya, memperlihatkan catatan kecil yang tidak pernah memperoleh medali atau gelar.",
+      "At the end of the archive, a faceless figure sits among blank pages. It asks for no worship, only points to a chair reserved for you.\n\nOn the table lie books with unfinished pages. The figure turns one without touching it, revealing small acts that earned neither medals nor titles.",
+      "記録の果てで顔のない者が白紙の間に座る。崇拝を求めず、あなたの席を指す。\n\n机には書き終えられていない本がある。人影は触れずに一枚めくり、勲章も称号も得なかった小さな行いを示す。"
     ],
     [
-      "Ketika tabirnya terangkat, kau melihat ribuan catatan pilihan Hunter yang tidak tercatat sebagai kemenangan. Sosok itu menjaga semua keputusan kecil agar tidak lenyap.",
-      "When its veil lifts you see thousands of Hunter choices never recorded as victories. The figure keeps those small decisions from disappearing.",
-      "覆いが上がると勝利として記録されなかった無数の選択が見える。小さな決断が消えないよう守っていた。"
+      "Ketika tabirnya terangkat, kau melihat ribuan catatan pilihan Hunter yang tidak tercatat sebagai kemenangan. Sosok itu menjaga semua keputusan kecil agar tidak lenyap.\n\nAda catatan seseorang yang kembali menolong setelah gagal, dan seseorang yang berhenti untuk menjaga temannya. Kau memahami mengapa arsip itu tidak dapat disusun hanya berdasarkan jumlah Boss yang dikalahkan.",
+      "When its veil lifts you see thousands of Hunter choices never recorded as victories. The figure keeps those small decisions from disappearing.\n\nThere are records of someone returning to help after failure, and another stopping to protect a friend. You understand why the archive cannot be ranked only by bosses defeated.",
+      "覆いが上がると勝利として記録されなかった無数の選択が見える。小さな決断が消えないよう守っていた。\n\n失敗の後に助けに戻った者、友を守るために立ち止まった者の記録がある。倒したボスの数だけで記録を並べられない理由が分かる。"
     ],
     [
-      "Fragmen dari semua penjaga menemukan tempat di halaman berbeda. Tidak ada satu suara yang memiliki seluruh kebenaran; arsip memberi ruang bagi perbedaan dan koreksi.",
-      "Fragments from all guardians find places on separate pages. No single voice owns the whole truth; the archive makes room for differences and corrections.",
-      "全ての守護者の断片が別々の頁に収まる。一つの声が真実の全てを所有せず、記録は違いと訂正の余地を残す。"
+      "Fragmen dari semua penjaga menemukan tempat di halaman berbeda. Tidak ada satu suara yang memiliki seluruh kebenaran; arsip memberi ruang bagi perbedaan dan koreksi.\n\nKau menyatukan fragmen tanpa memaksakan akhir yang sama bagi semua penjaga. Beberapa kisah tetap memiliki pertanyaan terbuka, dan halaman kosong disisakan untuk jawaban yang belum ditemukan.",
+      "Fragments from all guardians find places on separate pages. No single voice owns the whole truth; the archive makes room for differences and corrections.\n\nYou assemble the fragments without forcing one ending on every guardian. Some stories retain open questions, with blank pages left for answers not yet found.",
+      "全ての守護者の断片が別々の頁に収まる。一つの声が真実の全てを所有せず、記録は違いと訂正の余地を残す。\n\nすべての番人に同じ結末を強いず、断片をまとめる。問いが残る物語には、まだ見つからない答えのための白紙を残す。"
     ],
     [
-      "Sosok itu menyerahkan pena tanpa nama dan menghilang dari kursinya. Kau tidak menerima perintah terakhir, hanya sebuah halaman yang dapat kau isi dengan langkah berikutnya.",
-      "The figure offers an unnamed pen and leaves its chair. You receive no final order, only a page you can fill with your next step.",
-      "名のないペンを渡し席を去る。最後の命令はなく、次の一歩を自分で書ける頁だけが残る。"
+      "Sosok itu menyerahkan pena tanpa nama dan menghilang dari kursinya. Kau tidak menerima perintah terakhir, hanya sebuah halaman yang dapat kau isi dengan langkah berikutnya.\n\nDi halaman pertama yang baru, kau tidak menulis pangkat atau skor. Kau mencatat satu hal yang akan dilakukan setelah meninggalkan arsip, lalu membawa pena itu kembali ke dunia yang masih terus berubah.",
+      "The figure offers an unnamed pen and leaves its chair. You receive no final order, only a page you can fill with your next step.\n\nOn the first new page, you write neither rank nor score. You record one thing to do after leaving the archive, then carry the pen back into a world still changing.",
+      "名のないペンを渡し席を去る。最後の命令はなく、次の一歩を自分で書ける頁だけが残る。\n\n新しい最初のページには階級も点数も書かない。記録庫を出てから行うことを一つ記し、今も変わる世界へペンを持ち帰る。"
     ]
   ]
 }});

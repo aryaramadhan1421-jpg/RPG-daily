@@ -1506,6 +1506,21 @@ function captureActiveDaySnapshot() {
         thresholdPct: Number(gameState.activeDayThresholdPct) || getStreakThresholdPct()
     };
 }
+var questCommitInProgress = false, questViewsDirty = false, questWidgetTimer = null;
+function syncCommittedQuestWidgets() {
+    if(questWidgetTimer!==null){clearTimeout(questWidgetTimer);questWidgetTimer=null;}
+    try {
+        if (typeof syncHomeScreenWidget === 'function') syncHomeScreenWidget();
+        else if (typeof syncAndroidHomeWidget === 'function') syncAndroidHomeWidget();
+    } catch (e) { console.warn('Widget sync:',e); }
+    try { window.V96?.syncWidget(); } catch (_) {}
+}
+function queueCommittedQuestWidgets(){
+    if(questWidgetTimer!==null)clearTimeout(questWidgetTimer);
+    questWidgetTimer=setTimeout(()=>{syncCommittedQuestWidgets();syncSystemReminders();},120);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&questWidgetTimer!==null){syncCommittedQuestWidgets();syncSystemReminders();}});
+window.addEventListener('pagehide',()=>{if(questWidgetTimer!==null){syncCommittedQuestWidgets();syncSystemReminders();}});
 function saveState() {
     if (V8Core.batch) return true;
     try {
@@ -1530,11 +1545,12 @@ function saveState() {
             }
         } catch (bridgeError) { console.error('Auto-backup Android gagal:', bridgeError); }
         try { window.v91AutoBackup?.(serialized); } catch(e) { console.warn('External backup:',e); }
-        try {
-            if (typeof syncHomeScreenWidget === 'function') syncHomeScreenWidget();
-            else if (typeof syncAndroidHomeWidget === 'function') syncAndroidHomeWidget();
-        } catch (widgetError) { console.error('Widget sync gagal:', widgetError); }
-        try { window.V96?.syncWidget(); } catch (_) {}
+        if (questCommitInProgress) queueCommittedQuestWidgets();
+        else {
+            const pending=questWidgetTimer!==null;
+            syncCommittedQuestWidgets();
+            if(pending)syncSystemReminders();
+        }
         return true;
     } catch (e) {
         V84History.notice(e);
@@ -2449,9 +2465,10 @@ function renderAll() {
     if (window.V7Raid) window.V7Raid.render();
     if(window.V8) window.V8.refresh();
     window.V96?.refresh();
+    questViewsDirty=false;
 }
 
-function renderStatus() {
+function renderStatus(questOnly=false) {
     const p = gameState.player;
     const reqXp = getRequiredXP(p.level);
     const rank = getPlayerRank(p.level);
@@ -2509,6 +2526,7 @@ function renderStatus() {
     }
 
 
+    if(questOnly)return;
     const rankNextLabel = document.getElementById('rank-next-label');
     const rankTargetLvl = document.getElementById('rank-target-lvl');
     const rankProgBar = document.getElementById('rank-progress-bar');
@@ -3378,7 +3396,7 @@ function v94QuestOrder(mode){
     if(saveState()!==true)gameState.questOrderMode=old;
     SoundFX.playClick();renderQuests();
 }
-function renderQuests() {
+function renderQuests(questOnly=false) {
     const sort=document.getElementById('v94-quest-sort');if(sort)sort.value=gameState.questOrderMode==='time'?'time':'manual';
     const container = document.getElementById('quest-list');
     container.innerHTML = '';
@@ -3546,8 +3564,7 @@ function renderQuests() {
         container.appendChild(card);
     });
     if (window.V7Quality && window.V7Quality.decorateQuestCards) window.V7Quality.decorateQuestCards();
-    renderArmory();
-    renderRedeemHistory();
+    if(!questOnly){renderArmory();renderRedeemHistory();}
 }
 
 function equipmentText(item) { const legacy={rel_chronos:['24h: +15% EXP, +10% INT XP','24時間：EXP +15%、INT XP +10%'],rel_grimoire:['24h: +12% EXP, +15% INT/WIS XP','24時間：EXP +12%、INT/WIS XP +15%'],rel_dumbbell:['24h: +25% STR XP, +10 Max HP','24時間：STR XP +25%、最大HP +10'],rel_coin_pouch:['24h: +20% Gold, +15% CHR XP','24時間：ゴールド +20%、CHR XP +15%']}; return item.descriptions ? v6Text(...item.descriptions) : v6Text(item.buffDesc,...(legacy[item.id]||[item.buffDesc,item.buffDesc])); }
@@ -3760,11 +3777,21 @@ function questMutation(action) {
     const before=JSON.stringify(gameState); let committed=false;
     const feedback=[];questMutationFeedback=feedback;
     V8Core.batch=true;
-    try { action(); V8Core.batch=false; committed=saveState()===true; }
+    try { action(); V8Core.batch=false; questCommitInProgress=true; committed=saveState()===true; }
     catch(e){ console.warn('Quest transaction:',e); }
-    finally { V8Core.batch=false;questMutationFeedback=null; }
+    finally { V8Core.batch=false;questCommitInProgress=false;questMutationFeedback=null; }
     if(!committed){gameState=JSON.parse(before);spawnFloatingReward(v6Text('Quest gagal disimpan. Progres sebelumnya dipertahankan.','Quest save failed. Previous progress retained.','クエストの保存に失敗しました。以前の進捗を保持します。'));}
-    try{renderAll();syncSystemReminders();if(committed)feedback.forEach(fn=>fn());}catch(e){console.warn('Quest display:',e);}
+    try{
+        const tab=document.getElementById('tab-quests');
+        if(tab&&!tab.classList.contains('hidden')){
+            questViewsDirty=true;
+            renderStatus(true);renderPenaltyQuestBanner();renderDailyComboBadge();renderQuests(true);
+            window.V96?.refreshQuestView?.();
+        }else{renderAll();}
+    }catch(e){console.warn('Quest display:',e);questViewsDirty=true;}
+    if(committed){for(const fn of feedback){try{fn();}catch(e){console.warn('Quest feedback:',e);}}}
+    // Nonessential Android updates run after the UI has had a chance to paint.
+    if(committed)queueCommittedQuestWidgets();
     return committed;
 }
 function questCanChange(q){
@@ -3982,7 +4009,7 @@ function v97FreezeWeek(key){return v97ShiftDate(key,-((new Date(key+'T12:00:00')
 function v97FreezeBought(key=formatDateKey(new Date())){return !!gameState.v97Freeze?.purchases?.[v97FreezeWeek(key)];}
 function v97FreezeUses(key=formatDateKey(new Date())){const start=v97ShiftDate(key,-6), dates=new Set(Object.keys(gameState.v97Freeze?.uses||{}));for(const [d,e] of Object.entries(gameState.history?.evaluations||{}))if(e?.streakStatus==='protected')dates.add(d);return [...dates].filter(d=>d>=start&&d<=key).length;}
 function v97FreezeLog(kind,key){const q=gameState.v97Freeze||(gameState.v97Freeze={});const list=q[kind]||(q[kind]={});list[key]=true;}
-function v97CanUseFreeze(key){return (gameState.player.shields||0)>0&&gameState.player.streak>0&&v97FreezeUses(key)<2&&!gameState.v97Freeze?.uses?.[key];}
+function v97CanUseFreeze(key){return (gameState.player.shields||0)>0&&gameState.player.streak>0&&!gameState.v97Freeze?.uses?.[key]&&gameState.history?.evaluations?.[key]?.streakStatus!=='protected';}
 const V7_FIXED_SURVIVAL_ITEMS=Object.freeze({
     s1:{title:'Minor Health Potion (+25% Max HP)',cost:250,type:'potion',healPct:0.25,desc:'Memulihkan 25% Max HP secara instan.'},
     s_v871_greater:{title:'Greater Health Potion (+50% Max HP)',cost:400,type:'potion',healPct:0.5,desc:'Memulihkan 50% Max HP secara instan.'},
@@ -4133,7 +4160,7 @@ function renderShop() {
                 </div>
                 <div class="min-w-0">
                     <h4 class="truncate" style="font-size: 0.875rem; font-weight: 700; color: #f1f5f9;">${escapeHtml(item.title)}</h4>
-                    <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">${escapeHtml(v6ShopDescription(item))}</p>${isShield?`<p class="v97-freeze-quota">${v6Text('Beli minggu ini','Purchases this week','今週の購入')}: ${isShieldWeekly?1:0}/1 · ${v6Text('Pakai 7 hari','Used in 7 days','7日間の使用')}: ${v97FreezeUses()}/2<br>${v6Text('Kuota beli reset Senin','Purchase quota resets Monday','購入枠は月曜更新')}</p>`:''}
+                    <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">${escapeHtml(v6ShopDescription(item))}</p>${isShield?`<p class="v97-freeze-quota">${v6Text('Beli minggu ini','Purchases this week','今週の購入')}: ${isShieldWeekly?1:0}/1 · ${v6Text('Pakai 7 hari','Used in 7 days','7日間の使用')}: ${v97FreezeUses()}<br>${v6Text('Freeze otomatis selama stok tersedia. Kuota beli reset Senin.','Freeze works automatically while stock lasts. Purchase quota resets Monday.','在庫がある限り自動で保護します。購入枠は月曜更新。')}</p>`:''}
                     ${isShield ? `<span class="font-display" style="display: inline-block; margin-top: 3px; font-size: 10px; font-weight: 700; color: ${isShieldMaxed ? '#fbbf24' : '#38bdf8'};">${v6Text('Stok Dimiliki','Owned','所持数')}: ${currentShields} / ${MAX_STREAK_SHIELDS}${isShieldMaxed ? ' (' + v6Text('MAKS','MAX','上限') + ')' : ''}</span>` : ''}
                 </div>
             </div>
@@ -5133,6 +5160,7 @@ function switchTab(tabName, silentTutorial = false) {
     if (!silentTutorial) SoundFX.playClick();
     document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
     document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+    if(questViewsDirty&&tabName!=='quests')renderAll();
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.remove('active');
@@ -6303,6 +6331,25 @@ let grimoireTotalPages = 1;
 let grimoireScale = 1.0;
 let grimoireCurrentFileName = '';
 let grimoireRenderTask = null;
+let grimoireWarmPage=null,grimoireWarmTimer=null;
+function grimoireClearWarm(){if(grimoireWarmTimer!==null)clearTimeout(grimoireWarmTimer);grimoireWarmTimer=null;grimoireWarmPage=null;}
+function grimoireWarmNext(doc,target,version){
+    grimoireClearWarm();
+    if(target>=doc.numPages)return;
+    grimoireWarmTimer=setTimeout(()=>{
+        grimoireWarmTimer=null;
+        if(doc!==grimoirePdfDoc||version!==grimoireRenderVersion||!grimoireReady)return;
+        const next=target+1;
+        const promise=doc.getPage(next).catch(()=>null);
+        grimoireWarmPage={doc,target:next,promise};
+    },180);
+}
+async function grimoireGetPage(doc,target){
+    const warm=grimoireWarmPage;
+    grimoireClearWarm();
+    if(warm?.doc===doc&&warm.target===target){const page=await warm.promise;if(page)return page;}
+    return doc.getPage(target);
+}
 let grimoireTextTask = null, grimoireReady = false, grimoirePinch = null;
 let grimoireFitScale = 1, grimoireCopyAllowed = true, grimoireTextState = 'loading';
 function grimoireTextHint(state=grimoireTextState){
@@ -6572,7 +6619,7 @@ async function closeGrimoireReader(){
     if(!node||node.classList.contains('hidden')||grimoireClosing||grimoireOpenBusy)return false;
     SoundFX.playClick();grimoireClosing=true;grimoireOpenBusy=true;
     const doc=grimoirePdfDoc,key=grimoireRecentKey,page=grimoireLastRenderedPage,total=grimoireTotalPages;
-    ++grimoireRenderVersion;grimoireReady=false;grimoireEndPreview();grimoireClearSelection();grimoireCancelText();
+    ++grimoireRenderVersion;grimoireClearWarm();grimoireReady=false;grimoireEndPreview();grimoireClearSelection();grimoireCancelText();
     node.classList.add('hidden');node.classList.remove('rpg-reader-full');document.body.style.overflow=grimoireBodyOverflow??'';grimoireBodyOverflow=null;
     grimoirePdfDoc=null;grimoireRecentKey=null;
     try{if(grimoireRenderTask){const task=grimoireRenderTask;grimoireRenderTask=null;try{task.cancel();await task.promise;}catch(_){} }if(key)await grimoireSavePosition(key,page,total);}
@@ -6600,7 +6647,7 @@ async function loadGrimoireFile(file,name,key,meta){
     let doc;
     try { doc=await loadingTask.promise; } catch(err){try{await loadingTask.destroy();}catch(_){}throw err;}
     // Switch only after parsing succeeds; cancel any obsolete rendering before replacing the document.
-    ++grimoireRenderVersion;
+    ++grimoireRenderVersion;grimoireClearWarm();
     grimoireReady=false;grimoireEndPreview();grimoireClearSelection();grimoireCancelText();
     if(grimoireRenderTask){try{grimoireRenderTask.cancel();await grimoireRenderTask.promise;}catch(_){} grimoireRenderTask=null;}
     const old=grimoirePdfDoc;grimoirePdfDoc=doc;if(old&&old!==doc){try{await old.destroy();}catch(_) {}}
@@ -6632,11 +6679,11 @@ async function renderGrimoirePage(pageNum,anchor=null) {
     const previous=grimoireCurrentPage;grimoireCurrentPage=target;
     grimoireReady=false;grimoireEndPreview();grimoireClearSelection();grimoireCancelText();grimoireTextHint('loading');
     try{
-        const page=await doc.getPage(target);if(version!==grimoireRenderVersion)return;
+        const page=await grimoireGetPage(doc,target);if(version!==grimoireRenderVersion)return;
         if(grimoireRenderTask){try{grimoireRenderTask.cancel();await grimoireRenderTask.promise;}catch(_){} }
         if(version!==grimoireRenderVersion)return;
         const viewport=page.getViewport({scale:grimoireScale});
-        const dpr=grimoireCanvasScale(viewport.width,viewport.height,window.devicePixelRatio||1);
+        const dpr=grimoireCanvasScale(viewport.width,viewport.height,Math.min(window.devicePixelRatio||1,grimoireScale<=grimoireFitScale+0.001?2:2.5));
         const canvas=document.getElementById('grimoire-pdf-canvas'),ctx=canvas.getContext('2d');
         canvas.width=Math.max(1,Math.floor(viewport.width*dpr));canvas.height=Math.max(1,Math.floor(viewport.height*dpr));
         canvas.style.width=viewport.width+'px';canvas.style.height=viewport.height+'px';
@@ -6648,7 +6695,8 @@ async function renderGrimoirePage(pageNum,anchor=null) {
         void grimoireRenderText(page,viewport,version);
         document.getElementById('grimoire-page-indicator').textContent=grimoireT('Hal','Page','ページ')+' '+target+' / '+grimoireTotalPages;
         document.getElementById('grimoire-zoom-label').textContent=Math.round(grimoireScale*100)+'%';
-        if(grimoireRecentKey){try{await grimoireSavePosition(grimoireRecentKey,target,doc.numPages);await renderGrimoireRecent();}catch(err){grimoireStatus(grimoireT('Halaman terakhir gagal disimpan.','Last page could not be saved.','最終ページを保存できませんでした。'));}}
+        grimoireWarmNext(doc,target,version);
+        if(grimoireRecentKey){try{await grimoireSavePosition(grimoireRecentKey,target,doc.numPages);}catch(err){grimoireStatus(grimoireT('Halaman terakhir gagal disimpan.','Last page could not be saved.','最終ページを保存できませんでした。'));}}
     }catch(err){if(version!==grimoireRenderVersion||err?.name==='RenderingCancelledException')return;console.warn('PDF render:',err);grimoireStatus(grimoireT('Halaman PDF gagal ditampilkan.','Could not render PDF page.','PDFページを表示できませんでした。'));if(grimoireOpenBusy)throw err;}
 }
 window.addEventListener('system-language-changed',renderGrimoireRecent);
@@ -8678,6 +8726,7 @@ function finishFingerprintUnlock() {
     if (typeof window.renderAll === 'function') {
         const _origRenderAll = window.renderAll;
         window.renderAll = function () {
+            if (V8Core.batch) return;
             _origRenderAll.apply(this, arguments);
             applyAppLanguage(getCurrentLang());
         };
@@ -10058,7 +10107,7 @@ const V6 = (() => {
   const a=articles.find(x=>x[0]===id);if(!a)return;articleId=id;const p=read(LKEY,{})[id]||{},chapters=(V6_CONTENT_LOCALES.chapters[id]?.[v6UiLang()]||CHAPTERS[id]),idx=Math.min(chapters.length-1,Math.max(0,Number(chapterOverride == null ? p.currentChapter : chapterOverride)||0)),c=chapters[idx];
   const chapterMarks=Array.isArray(p.chapterMarks)?p.chapterMarks.filter(n=>Number.isInteger(n)&&n>=0&&n<chapters.length):[];
   const markSelector=chapterMarks.length?`<select id="v7-library-mark-jump" class="v7-library-mark-jump"><option value="">${esc(v7LibraryT('Lompat ke bookmark bab','Jump to chapter bookmark','しおりへ移動'))}</option>${chapterMarks.map(n=>`<option value="${n}">${esc(v7LibraryT('Bab','Chapter','章'))} ${n+1}</option>`).join('')}</select>`:'';
-  body().innerHTML=`<div class="v6-card v6-article"><button class="v6-action" id="v6-back">← ${esc(v7LibraryT('Kembali ke Library','Back to Library','ライブラリーに戻る'))}</button><p class="v6-muted">${esc(v6CategoryLabel(a[2]))} · ${esc(v7LibraryT('BAB','CHAPTER','第'))} ${idx+1} / ${chapters.length}</p><h3>${esc(a[1])}</h3><div class="v6-progress"><span style="width:${Math.round((Number(p.chapter)||0)/chapters.length*100)}%"></span></div><h4 class="v6-chapter-text" translate="no">${esc(c.title)}</h4><p class="v6-muted">${esc(v7LibraryT('Esai tematik orisinal · berdasarkan sumber yang tercantum; bukan bab asli buku. Kutipan singkat diberi atribusi.','Original thematic essay · based on listed sources, not the original book chapter. Short quotations are attributed.','参考資料に基づくオリジナルのテーマ別解説。書籍の原文ではありません。短い引用には出典を示します。'))}</p>${c.paragraphs.map(x=>`<p class="v6-chapter-text" translate="no" style="line-height:1.85;margin:0 0 1em;overflow-wrap:anywhere">${esc(x)}</p>`).join('')}${libraryReferences(id,idx)}<div class="v6-toolbar v6-reader-nav"><button id="v6-prev" ${idx===0?'disabled':''}>← ${esc(v7LibraryT('Bab sebelumnya','Previous Chapter','前の章'))}</button><button id="v6-next">${esc(idx===chapters.length-1?v7LibraryT('✓ Selesaikan bacaan','✓ Finish Reading','✓ 読了する'):v7LibraryT('Bab berikutnya →','Next Chapter →','次の章 →'))}</button></div><p class="v6-muted">${esc(v7LibraryT('Progres','Progress','進捗'))} ${Math.min(chapters.length,Number(p.chapter)||0)} / ${chapters.length} ${esc(practicalIds.has(id)?v7LibraryT('bab · Panduan tanpa reward tambahan','chapters · Guide without extra rewards','章 · 追加報酬なし'):v7LibraryT('bab · Hadiah hanya saat penyelesaian pertama','chapters · Rewards only on the first completion','章 · 報酬は初回読了時のみ'))}</p><label class="v6-field">${esc(v7LibraryT('Catatan Pribadi','Personal Notes','個人メモ'))}<textarea id="v6-notes" placeholder="${esc(v7LibraryT('Catat hal yang kamu pelajari...','Write down what you learned...','学んだことをメモしましょう...'))}">${esc(p.notes||'')}</textarea></label><button id="v6-bookmark" class="v6-action">${esc(p.bookmark?v7LibraryT('★ Ditandai','★ Bookmarked','★ しおり済み'):v7LibraryT('☆ Tandai Bacaan','☆ Bookmark','☆ しおり'))}</button><div class="v7-library-markbar"><button id="v7-bookmark-chapter" class="v6-action">${chapterMarks.includes(idx)?'★':'☆'} ${esc(v7LibraryT('Tandai bab ini','Bookmark this chapter','この章を保存'))}</button>${markSelector}</div><p class="v6-muted">${esc(v7LibraryT('Posisi membaca tersimpan per buku. Bookmark bab tidak memberi reward tambahan.','Reading position is saved per book. Chapter bookmarks grant no extra rewards.','読書位置は本ごとに保存。しおりによる追加報酬はありません。'))}</p></div>`;
+  body().innerHTML=`<div class="v6-card v6-article"><button class="v6-action" id="v6-back">← ${esc(v7LibraryT('Kembali ke Library','Back to Library','ライブラリーに戻る'))}</button><p class="v6-muted">${esc(v6CategoryLabel(a[2]))} · ${esc(v7LibraryT('BAB','CHAPTER','第'))} ${idx+1} / ${chapters.length}</p><h3>${esc(a[1])}</h3><div class="v6-progress"><span style="width:${Math.round((Number(p.chapter)||0)/chapters.length*100)}%"></span></div><h4 class="v6-chapter-text" translate="no">${esc(c.title)}</h4>${c.paragraphs.map(x=>`<p class="v6-chapter-text" translate="no" style="line-height:1.85;margin:0 0 1em;overflow-wrap:anywhere">${esc(x)}</p>`).join('')}${libraryReferences(id,idx)}<div class="v6-toolbar v6-reader-nav"><button id="v6-prev" ${idx===0?'disabled':''}>← ${esc(v7LibraryT('Bab sebelumnya','Previous Chapter','前の章'))}</button><button id="v6-next">${esc(idx===chapters.length-1?v7LibraryT('✓ Selesaikan bacaan','✓ Finish Reading','✓ 読了する'):v7LibraryT('Bab berikutnya →','Next Chapter →','次の章 →'))}</button></div><p class="v6-muted">${esc(v7LibraryT('Progres','Progress','進捗'))} ${Math.min(chapters.length,Number(p.chapter)||0)} / ${chapters.length} ${esc(practicalIds.has(id)?v7LibraryT('bab · Panduan tanpa reward tambahan','chapters · Guide without extra rewards','章 · 追加報酬なし'):v7LibraryT('bab · Hadiah hanya saat penyelesaian pertama','chapters · Rewards only on the first completion','章 · 報酬は初回読了時のみ'))}</p><label class="v6-field">${esc(v7LibraryT('Catatan Pribadi','Personal Notes','個人メモ'))}<textarea id="v6-notes" placeholder="${esc(v7LibraryT('Catat hal yang kamu pelajari...','Write down what you learned...','学んだことをメモしましょう...'))}">${esc(p.notes||'')}</textarea></label><button id="v6-bookmark" class="v6-action">${esc(p.bookmark?v7LibraryT('★ Ditandai','★ Bookmarked','★ しおり済み'):v7LibraryT('☆ Tandai Bacaan','☆ Bookmark','☆ しおり'))}</button><div class="v7-library-markbar"><button id="v7-bookmark-chapter" class="v6-action">${chapterMarks.includes(idx)?'★':'☆'} ${esc(v7LibraryT('Tandai bab ini','Bookmark this chapter','この章を保存'))}</button>${markSelector}</div><p class="v6-muted">${esc(v7LibraryT('Posisi membaca tersimpan per buku. Bookmark bab tidak memberi reward tambahan.','Reading position is saved per book. Chapter bookmarks grant no extra rewards.','読書位置は本ごとに保存。しおりによる追加報酬はありません。'))}</p></div>`;
   localizeOverlay();
   document.getElementById('v6-back').onclick=renderLibrary;
   document.getElementById('v6-prev').onclick=()=>{updateArticle({currentChapter:idx-1});openArticle(id);document.getElementById('v6-overlay').scrollTop=0;};
