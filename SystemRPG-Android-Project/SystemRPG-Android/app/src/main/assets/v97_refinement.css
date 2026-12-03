@@ -206,3 +206,21 @@
 
 #v96-shadow .v971-relapse-summary{font-size:.8rem;color:var(--text-muted);overflow-wrap:anywhere;}
 #v96-shadow .v971-relapse-summary strong{color:var(--text-main);}
+
+/* Daily Main Reader & Navigation: preserve the rendered PDF; text is only a selection overlay. */
+#grimoire-text-layer:not(.has-pdf-text){visibility:hidden;pointer-events:none;user-select:none;-webkit-user-select:none;}
+#grimoire-text-layer,#grimoire-text-layer *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;-webkit-text-stroke:0 transparent!important;text-decoration:none!important;background:transparent!important;letter-spacing:normal!important;word-spacing:normal!important;}
+#grimoire-text-layer ::selection{background:rgba(56,130,246,.35)!important;color:transparent!important;-webkit-text-fill-color:transparent!important;}
+#grimoire-text-layer br::selection{background:transparent!important;}
+#grimoire-page-surface,#grimoire-pdf-canvas{background:#fff;filter:none!important;mix-blend-mode:normal;}
+.grimoire-page-jump{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;color:var(--text-main,#e2e8f0);font-size:.8rem;min-width:0;}
+#grimoire-page-number{width:4.5em;min-width:0;text-align:center;border:1px solid var(--v941-line,#334155);background:var(--v941-card,#101b2c);color:var(--text-main,#e2e8f0);border-radius:6px;padding:5px 3px;font:inherit;min-height:36px;}
+#grimoire-page-go{min-height:36px;border:1px solid var(--v941-line,#334155);border-radius:6px;padding:4px 8px;color:var(--cyan-400,#22d3ee);background:var(--v941-card,#101b2c);}
+#lofi-import-mp3{display:block!important;width:100%;min-height:40px;margin:8px 0 0;white-space:normal;}
+#v6-overlay.v6-reading .v6-panel-header{position:sticky;top:0;z-index:20;}
+#v6-header-close[hidden]{display:none!important;}
+#v6-overlay.v6-reading #v6-header-back,#v6-overlay.v6-reading #v6-header-close{flex:none;min-height:38px;}
+#v6-overlay.v6-reading #v6-header-close{min-width:38px;}
+.v7-boss-card .v7-battle-target-rule{margin-top:12px;}
+.v7-boss-card .v7-battle-daily-rule{margin-top:6px;}
+.v7-boss-card .v7-battle-rule{margin-top:14px;}

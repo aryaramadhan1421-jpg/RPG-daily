@@ -100,7 +100,7 @@
     </style>
     <link rel="stylesheet" href="v941_theme.css?v=9.4.1">
     <link rel="stylesheet" href="v96_productivity.css?v=9.7">
-    <link rel="stylesheet" href="v97_refinement.css?v=9.8.2-safe1">
+    <link rel="stylesheet" href="v97_refinement.css?v=daily-reader-nav1">
     <link rel="stylesheet" href="v973_cosmetics.css?v=9.7.8">
 </head>
 <body>
@@ -1013,12 +1013,6 @@
                                 style="padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: linear-gradient(to right, #9333ea, #4f46e5); color: #ffffff; font-size: 0.75rem; font-weight: 700; box-shadow: 0 2px 10px rgba(147, 51, 234, 0.35);">
                                 ▶ Putar Anime Lofi
                             </button>
-                            <button type="button" onclick="document.getElementById('lofi-local-mp3').click()"
-                                class="shrink-0"
-                                style="padding: 0.5rem 0.65rem; border-radius: 0.5rem; background: #1e293b; border: 1px solid #475569; color: #e2e8f0; font-size: 0.75rem; font-weight: 600;"
-                                title="Pilih MP3 Lofi dari Penyimpanan HP">
-                                🎵 MP3 HP
-                            </button>
                             <input type="file" id="lofi-local-mp3" accept="audio/*" onchange="loadLocalLofiMp3(event)" class="hidden">
                         </div>
 
@@ -1038,6 +1032,12 @@
                         <div class="rpg-music-picker v874-legacy-picker" hidden><label for="rpg-lofi-track">🎼 Offline Soundtrack</label><div class="lofi-playlist-controls"><button type="button" onclick="cycleRpgLofiTrack(-1)" aria-label="Previous soundtrack" title="Previous">⏮</button><select id="rpg-lofi-track" onchange="selectRpgLofiTrack(this.value)" aria-label="Choose soundtrack"><option value="moonlit">Moonlit Study</option><option value="night">Night Quest</option><option value="rainy-window">Rainy Window</option><option value="sakura-evening">Sakura Evening</option><option value="neon-station">Neon Station</option><option value="quiet-library">Quiet Library</option><option value="midnight-rain">Midnight Rain</option><option value="lantern-street">Lantern Street</option><option value="snowfall-dream">Snowfall Dream</option><option value="dawn-over-campus">Dawn Over Campus</option><option value="spring-original">Spring Original</option><option value="spring-lantern-walk">Spring Lantern Walk</option><option value="synth">Classic Synth</option><option value="custom">MP3 dari HP</option></select><button type="button" onclick="cycleRpgLofiTrack(1)" aria-label="Next soundtrack" title="Next">⏭</button></div></div>
                         <div class="v94-timer-controls"><label class="v91-music-timer"><span id="v91-timer-label">Sleep Timer</span><select id="v91-timer" onchange="v91SetMusicTimer(this.value)"><option value="900">15 min</option><option value="1800">30 min</option><option value="2700">45 min</option><option value="3600" selected>1 h</option><option value="7200">2 h</option><option value="10800">3 h</option><option value="0">∞</option><option value="custom" id="v94-custom-opt">Durasi custom</option></select></label><div class="v94-inline"><input id="v94-custom-min" type="number" min="1" max="1440" step="1" placeholder="1–1440 min" aria-label="Minutes" hidden><button id="v94-custom-apply" hidden onclick="v94ApplyCustom()">Terapkan</button></div><label class="v94-inline"><input id="v94-fade" type="checkbox" onchange="v94SetFade(this.checked)"><span id="v94-fade-text">Fade-out 15 detik</span></label></div>
                         <div id="v874-lofi-quick" class="v874-lofi-quick"></div>
+                            <button type="button" id="lofi-import-mp3" onclick="document.getElementById('lofi-local-mp3').click()"
+                                class="shrink-0"
+                                style="padding: 0.5rem 0.65rem; border-radius: 0.5rem; background: #1e293b; border: 1px solid #475569; color: #e2e8f0; font-size: 0.75rem; font-weight: 600;"
+                                title="Pilih MP3 Lofi dari Penyimpanan HP">
+                                ＋ Impor Musik MP3
+                            </button>
                         <section class="v8-section" id="v8-music"></section>
                         <audio id="lofi-local-audio-player" loop class="hidden"></audio>
                     </div>
@@ -1090,7 +1090,9 @@
                             <div class="flex flex-wrap items-center justify-between gap-1-5">
                                 <div class="flex items-center gap-1">
                                     <button type="button" onclick="changeGrimoirePage(-1)" class="font-display" style="background: var(--bg-slate-900); border: 1px solid #334155; color: #e2e8f0; padding: 4px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700;">◀</button>
-                                    <span id="grimoire-page-indicator" class="font-display" style="font-size: 11px; font-weight: 700; color: #fff; padding: 0 4px;">Hal 1 / 1</span>
+                                    <form id="grimoire-page-indicator" class="grimoire-page-jump" onsubmit="event.preventDefault();jumpGrimoirePage();" novalidate>
+                                        <label id="grimoire-jump-label" for="grimoire-page-number">Hal</label><input id="grimoire-page-number" type="number" min="1" max="1" step="1" value="1" inputmode="numeric" aria-label="Nomor halaman PDF"><span id="grimoire-page-total">/ 1</span><button id="grimoire-page-go" type="submit">Ke</button>
+                                    </form>
                                     <button type="button" onclick="changeGrimoirePage(1)" class="font-display" style="background: var(--bg-slate-900); border: 1px solid #334155; color: #e2e8f0; padding: 4px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700;">▶</button>
                                 </div>
 
@@ -2132,7 +2134,7 @@
     </div>
 
     <!-- ==================== JAVASCRIPT LOGIC ==================== -->
-<div id="v6-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Hunter Archive"><div class="v6-panel"><header class="v6-panel-header"><button type="button" onclick="V6.close()" aria-label="Kembali">← Kembali</button><strong id="v6-heading">HUNTER ARCHIVE</strong><div id="v6-mini-hud" class="v6-mini-hud" aria-label="SYSTEM RPG HUD">
+<div id="v6-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Hunter Archive"><div class="v6-panel"><header class="v6-panel-header"><button type="button" id="v6-header-back" onclick="V6.back()" aria-label="Kembali">← Kembali</button><button type="button" id="v6-header-close" onclick="V6.close()" hidden aria-label="Tutup Library">×</button><strong id="v6-heading">HUNTER ARCHIVE</strong><div id="v6-mini-hud" class="v6-mini-hud" aria-label="SYSTEM RPG HUD">
 <span title="Gold">🪙 <b id="v6-archive-gold">0</b></span>
 <span title="Streak">🔥 <b id="v6-archive-streak">0</b></span>
 <span id="v6-archive-shield" class="hidden" title="Streak Freeze">🛡️ <b id="v6-archive-shields">0</b></span>
@@ -2147,9 +2149,9 @@
     <script src="v7_quality.js?v=daily-tour1"></script>
     <script src="v84_history.js?v=8.4"></script>
     <script src="v87_treasury.js?v=8.7"></script>
-    <script src="app.js?v=daily-tour1"></script>
+    <script src="app.js?v=daily-reader-nav1"></script>
     <script src="v7_lore.js?v=daily-lore2"></script>
-    <script src="v7_raid.js?v=daily-tour1"></script>
+    <script src="v7_raid.js?v=daily-reader-nav1"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
     <script src="v7_motivation.js?v=daily-tour1"></script>
     <script src="v7_growth.js?v=9.8.0"></script>

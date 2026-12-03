@@ -3396,6 +3396,14 @@ function v94QuestOrder(mode){
     if(saveState()!==true)gameState.questOrderMode=old;
     SoundFX.playClick();renderQuests();
 }
+function isDefaultHabitTitle(q){
+    if(!q||q.category!=='Daily Quest')return false;
+    const preset=DEFAULT_DAILY_HABITS.find(item=>item.title===q.title);
+    return !!preset&&(String(q.id)===preset.id||/^dh_\d+_[a-z0-9]+$/i.test(String(q.id)));
+}
+function isLocalizedQuestTitle(q){
+    return isDefaultHabitTitle(q)||(q.id==='q_main_1'&&q.title==='Selesaikan Modul Utama Proyek / Target Mingguan')||(q.id==='q_boss_1'&&q.title==='Presentasi Penting / Taklukkan Tantangan Terberat Minggu Ini');
+}
 function renderQuests(questOnly=false) {
     const sort=document.getElementById('v94-quest-sort');if(sort)sort.value=gameState.questOrderMode==='time'?'time':'manual';
     const container = document.getElementById('quest-list');
@@ -3444,7 +3452,7 @@ function renderQuests(questOnly=false) {
         const matchStatus = currentQuestStatusFilter === 'ALL' ||
             (currentQuestStatusFilter === 'ACTIVE' && !q.completed) ||
             (currentQuestStatusFilter === 'DONE' && q.completed);
-        const matchSearch = !questSearchQuery || q.title.toLowerCase().includes(questSearchQuery);
+        const matchSearch = !questSearchQuery || q.title.toLowerCase().includes(questSearchQuery) || (isDefaultHabitTitle(q)&&typeof window.t==='function'&&window.t(q.title).toLowerCase().includes(questSearchQuery));
         const matchDay = currentQuestDayFilter === 'ALL' || isQuestActiveOnDate(q, getCurrentGameDateKey());
         return matchCat && matchTime && matchStatus && matchSearch && matchDay;
     });
@@ -3541,7 +3549,7 @@ function renderQuests(questOnly=false) {
                             <span class="font-display v941-stat-chip" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; ${statStyles[q.stat] || ''}">+${getQuestStatXpGain(q)} ${q.stat} XP</span>
                             ${isCount ? `<span class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.4);">🔢 Hitungan</span>` : ''}
                         </div>
-                        <p class="${isDone ? 'line-through' : ''}" style="font-size: 0.875rem; font-weight: 500; color: ${isDone ? '#94a3b8' : '#f1f5f9'}; line-height: 1.35;">${escapeHtml(q.title)}</p>
+                        <p ${isLocalizedQuestTitle(q)?'':'data-user-quest-title translate="no"'} class="${isDone ? 'line-through' : ''}" style="font-size: 0.875rem; font-weight: 500; color: ${isDone ? '#94a3b8' : '#f1f5f9'}; line-height: 1.35;">${escapeHtml(q.title)}</p>
                     </div>
                     ${offDay?`<small class="rpg981-offday-label">${v6Text('Tidak dijadwalkan hari ini','Not scheduled today','本日の予定外')}</small>`:''}
                     ${counterControlsHtml}
@@ -4572,7 +4580,7 @@ function populateDungeonLinkedQuests() {
     const prevVal = sel.value;
     const activeQuests = gameState.quests.filter(q => !q.completed);
     sel.innerHTML = `<option value="">-- Fokus Umum (+INT saja) --</option>` +
-        activeQuests.map(q => `<option value="${q.id}">[${q.category === 'Daily Quest' ? 'Daily' : (q.category === 'Main Quest' ? 'Main' : 'Boss')}] ${escapeHtml(q.title)}</option>`).join('');
+        activeQuests.map(q => `<option ${isLocalizedQuestTitle(q)?'':'data-user-quest-title translate="no"'} value="${q.id}">[${q.category === 'Daily Quest' ? 'Daily' : (q.category === 'Main Quest' ? 'Main' : 'Boss')}] ${escapeHtml(q.title)}</option>`).join('');
     if (activeQuests.some(q => q.id === prevVal)) {
         sel.value = prevVal;
     }
@@ -6358,13 +6366,16 @@ function grimoireTextHint(state=grimoireTextState){
     const close=document.getElementById('grimoire-close-reader');if(close)close.textContent=grimoireT('Tutup ×','Close ×','閉じる ×');
     const more=document.getElementById('grimoire-more-pdfs');if(more)more.textContent=grimoireT('Pilih PDF','Choose PDFs','PDFを選択');
     const select=document.getElementById('grimoire-reader-books');if(select?.options[0])select.options[0].textContent=grimoireT('Riwayat PDF','PDF history','PDF履歴');
+    const jump=document.getElementById('grimoire-jump-label');if(jump)jump.textContent=grimoireT('Hal','Page','ページ');
+    const input=document.getElementById('grimoire-page-number');if(input){input.setAttribute('aria-label',grimoireT('Nomor halaman PDF','PDF page number','PDFページ番号'));input.title=grimoireT('Ketik nomor halaman','Enter page number','ページ番号を入力');}
+    const go=document.getElementById('grimoire-page-go');if(go)go.textContent=grimoireT('Ke','Go','移動');
     if(!hint)return;
     const labels={loading:grimoireT('Memuat teks…','Loading text…','テキストを読み込み中…'),ready:grimoireT('Tekan lama kata untuk memilih dan menyalin. Di desktop, seret teks lalu Ctrl+C.','Long-press a word to select and copy. On desktop, drag to select and press Ctrl+C.','単語を長押しして選択・コピー。PCではドラッグしてCtrl+C。'),empty:grimoireT('Tidak ada teks yang dapat dipilih di halaman ini (misalnya hasil scan).','No selectable text on this page (for example, a scan).','このページに選択可能なテキストがありません（スキャンなど）。'),restricted:grimoireT('Dokumen ini membatasi penyalinan teks.','This document restricts text copying.','この文書はテキストのコピーを制限しています。'),error:grimoireT('Teks tidak dapat dipilih pada halaman ini. PDF tetap dapat dibaca.','Text selection is unavailable on this page. You can still read the PDF.','このページではテキストを選択できませんが、閲覧は可能です。')};
     hint.textContent=labels[state]||labels.loading;
 }
 function grimoireCancelText(){
     if(grimoireTextTask){try{grimoireTextTask.cancel();}catch(_){}grimoireTextTask=null;}
-    const layer=document.getElementById('grimoire-text-layer');if(layer){layer.replaceChildren();layer.removeAttribute('data-main-rotation');layer.style.removeProperty('width');layer.style.removeProperty('height');}
+    const layer=document.getElementById('grimoire-text-layer');if(layer){layer.replaceChildren();layer.classList.remove('has-pdf-text');layer.removeAttribute('data-main-rotation');layer.style.removeProperty('width');layer.style.removeProperty('height');}
 }
 function grimoireClearSelection(){
     const layer=document.getElementById('grimoire-text-layer'),selection=window.getSelection?.();
@@ -6405,8 +6416,8 @@ async function grimoireRenderText(page,viewport,version){
         layer.style.setProperty('--scale-factor',String(viewport.scale));
         const task=window.pdfjsLib.renderTextLayer({textContentSource:content,container:layer,viewport});grimoireTextTask=task;
         await task.promise;
-        if(version===grimoireRenderVersion){grimoireTextTask=null;grimoireTextHint('ready');}
-    }catch(err){if(version!==grimoireRenderVersion)return;layer.replaceChildren();grimoireTextTask=null;grimoireTextHint('error');console.warn('PDF text:',err);}
+        if(version===grimoireRenderVersion){grimoireTextTask=null;layer.classList.add('has-pdf-text');grimoireTextHint('ready');}
+    }catch(err){if(version!==grimoireRenderVersion)return;layer.replaceChildren();layer.classList.remove('has-pdf-text');grimoireTextTask=null;grimoireTextHint('error');console.warn('PDF text:',err);}
 }
 function initGrimoireGestures(){
     const box=document.getElementById('grimoire-viewport'),stage=document.getElementById('grimoire-page-stage');if(!box||!stage)return;
@@ -6447,6 +6458,10 @@ function initGrimoireGestures(){
 
 
 let grimoireEnginePromise=null;
+function grimoireDocumentOptions(bytes){
+    const resources='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/';
+    return {data:bytes,isEvalSupported:false,disableFontFace:false,useSystemFonts:true,cMapUrl:resources+'cmaps/',cMapPacked:true,standardFontDataUrl:resources+'standard_fonts/'};
+}
 function ensureGrimoireEngine(){
     const configure=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return window.pdfjsLib;};
     if(window.pdfjsLib)return Promise.resolve(configure());
@@ -6604,7 +6619,7 @@ async function openGrimoireRecent(key){
 async function cacheGrimoireFile(file){
     const engine=await ensureGrimoireEngine(),bytes=await file.arrayBuffer(),key=await grimoireFileKey(bytes);
     if(await grimoireRead('books',key))return;
-    const task=engine.getDocument({data:bytes,isEvalSupported:false});let doc;
+    const task=engine.getDocument(grimoireDocumentOptions(bytes));let doc;
     try{doc=await task.promise;await grimoireSaveBook({key,name:file.name,page:1,totalPages:doc.numPages,updatedAt:Date.now()},file);}
     finally{try{if(doc)await doc.destroy();else await task.destroy();}catch(_){} }
 }
@@ -6629,7 +6644,14 @@ async function closeGrimoireReader(){
     return true;
 }
 window.grimoireBack=()=>{const node=document.getElementById('grimoire-reader-workspace');if(!node||node.classList.contains('hidden'))return false;void closeGrimoireReader();return true;};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.grimoireBack())e.preventDefault();});
+// Android's native Back bridge calls this synchronously, returning true for handled overlays.
+window.systemReaderBack=()=>{
+    if(window.grimoireBack())return true;
+    const archive=document.getElementById('v6-overlay'),settings=document.getElementById('font-settings-modal');
+    if(archive&&!archive.classList.contains('hidden')&&settings&&!settings.classList.contains('hidden')){closeFontSettingsModal();return true;}
+    return typeof V6!=='undefined'&&V6.back();
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.systemReaderBack())e.preventDefault();});
 async function handleGrimoirePdfUpload(e) {
     const files=Array.from(e.target.files||[]);e.target.value='';if(!files.length||grimoireOpenBusy)return;
     SoundFX.playClick();grimoireOpenBusy=true;grimoirePendingRemove=null;grimoireStatus('');
@@ -6644,7 +6666,7 @@ async function loadGrimoireFile(file,name,key,meta){
     const engine=await ensureGrimoireEngine();
     const bytes=await file.arrayBuffer();
     if(!key){key=await grimoireFileKey(bytes);try{meta=await grimoireRead('books',key);}catch(_) {}}
-    const loadingTask=engine.getDocument({data:bytes,isEvalSupported:false});
+    const loadingTask=engine.getDocument(grimoireDocumentOptions(bytes));
     let doc;
     try { doc=await loadingTask.promise; } catch(err){try{await loadingTask.destroy();}catch(_){}throw err;}
     // Switch only after parsing succeeds; cancel any obsolete rendering before replacing the document.
@@ -6677,12 +6699,17 @@ async function renderGrimoirePage(pageNum,anchor=null) {
     if (!grimoirePdfDoc) return;
     const doc=grimoirePdfDoc,version=++grimoireRenderVersion;
     const target=Math.max(1,Math.min(grimoireTotalPages,pageNum));
-    const previous=grimoireCurrentPage;grimoireCurrentPage=target;
+    const previous=grimoireLastRenderedPage;grimoireCurrentPage=target;
     grimoireReady=false;grimoireEndPreview();grimoireClearSelection();grimoireCancelText();grimoireTextHint('loading');
     try{
         const page=await grimoireGetPage(doc,target);if(version!==grimoireRenderVersion)return;
         if(grimoireRenderTask){try{grimoireRenderTask.cancel();await grimoireRenderTask.promise;}catch(_){} }
         if(version!==grimoireRenderVersion)return;
+        if(previous!==target&&!anchor&&Math.abs(grimoireScale-grimoireFitScale)<.015){
+            const box=document.getElementById('grimoire-viewport'),css=getComputedStyle(box),size=page.getViewport({scale:1});
+            grimoireFitScale=Math.max(1,box.clientWidth-(parseFloat(css.paddingLeft)||0)-(parseFloat(css.paddingRight)||0))/size.width;
+            grimoireScale=grimoireFitScale;
+        }
         const viewport=page.getViewport({scale:grimoireScale});
         const dpr=grimoireCanvasScale(viewport.width,viewport.height,Math.min(window.devicePixelRatio||1,grimoireScale<=grimoireFitScale+0.001?2:2.5));
         const canvas=document.getElementById('grimoire-pdf-canvas'),ctx=canvas.getContext('2d');
@@ -6694,17 +6721,34 @@ async function renderGrimoirePage(pageNum,anchor=null) {
         await task.promise;if(version!==grimoireRenderVersion)return;
         grimoireRenderTask=null;grimoireReady=true;grimoireLastRenderedPage=target;
         void grimoireRenderText(page,viewport,version);
-        document.getElementById('grimoire-page-indicator').textContent=grimoireT('Hal','Page','ページ')+' '+target+' / '+grimoireTotalPages;
+        grimoireSyncPageControl(target);
         document.getElementById('grimoire-zoom-label').textContent=Math.round(grimoireScale*100)+'%';
         grimoireWarmNext(doc,target,version);
         if(grimoireRecentKey){try{await grimoireSavePosition(grimoireRecentKey,target,doc.numPages);}catch(err){grimoireStatus(grimoireT('Halaman terakhir gagal disimpan.','Last page could not be saved.','最終ページを保存できませんでした。'));}}
-    }catch(err){if(version!==grimoireRenderVersion||err?.name==='RenderingCancelledException')return;console.warn('PDF render:',err);grimoireStatus(grimoireT('Halaman PDF gagal ditampilkan.','Could not render PDF page.','PDFページを表示できませんでした。'));if(grimoireOpenBusy)throw err;}
+    }catch(err){if(version!==grimoireRenderVersion||err?.name==='RenderingCancelledException')return;grimoireCurrentPage=grimoireLastRenderedPage;grimoireSyncPageControl();console.warn('PDF render:',err);grimoireStatus(grimoireT('Halaman PDF gagal ditampilkan.','Could not render PDF page.','PDFページを表示できませんでした。'));if(grimoireOpenBusy)throw err;}
 }
 window.addEventListener('system-language-changed',renderGrimoireRecent);
 window.addEventListener('system-language-changed',()=>grimoireTextHint());
 document.addEventListener('DOMContentLoaded',initGrimoireGestures,{once:true});
 document.addEventListener('DOMContentLoaded',renderGrimoireRecent,{once:true});
 
+function grimoireSyncPageControl(page=grimoireLastRenderedPage){
+    const field=document.getElementById('grimoire-page-number'),total=document.getElementById('grimoire-page-total');
+    if(field){field.max=String(grimoireTotalPages);field.value=String(page);}
+    if(total)total.textContent='/ '+grimoireTotalPages;
+}
+async function jumpGrimoirePage(){
+    if(!grimoirePdfDoc||grimoireOpenBusy||grimoireClosing)return false;
+    const field=document.getElementById('grimoire-page-number');
+    const target=Number(field.value);
+    if(!field.value.trim()||!Number.isInteger(target)||target<1||target>grimoireTotalPages){
+        grimoireStatus(grimoireT('Masukkan halaman 1–','Enter a page from 1–','ページ番号を1〜')+grimoireTotalPages+grimoireT('.','.','の範囲で入力してください。'));
+        return false;
+    }
+    field.blur();SoundFX.playClick();grimoireStatus('');
+    if(target===grimoireCurrentPage&&grimoireReady)return true;
+    await renderGrimoirePage(target);return grimoireReady&&grimoireLastRenderedPage===target;
+}
 async function changeGrimoirePage(delta) {
     if (!grimoirePdfDoc || grimoireOpenBusy || !grimoireReady) return;
     const target = grimoireCurrentPage + delta;
@@ -7855,6 +7899,7 @@ function finishFingerprintUnlock() {
             '▶ Putar Anime Lofi': '▶ Play Anime Lofi',
             '⏸ Jeda Anime Lofi': '⏸ Pause Anime Lofi',
             '🎵 MP3 HP': '🎵 Phone MP3',
+            '＋ Impor Musik MP3': '＋ Import MP3 Music',
             'ANCIENT GRIMOIRE // PDF READER': 'ANCIENT GRIMOIRE // PDF READER',
             'Pilih file .PDF dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir otomatis tersimpan saat menekan 🔖 Tandai Hal Ini.': 'Select a .PDF file from your phone to read while the focus timer runs. The last page is saved automatically when you press 🔖 Bookmark Page.',
             'Pilih file .PDF dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir otomatis tersimpan saat kamu menekan 🔖 Tandai Hal Ini.': 'Select a .PDF file from your phone to read while the focus timer runs. The last page is saved automatically when you press 🔖 Bookmark Page.',
@@ -8077,7 +8122,42 @@ function finishFingerprintUnlock() {
             'Siap menemani fokus Dungeon • Offline Synth': 'ダンジョン集中をサポート • オフライン音源',
             '▶ Putar Anime Lofi': '▶ アニメLo-Fi再生',
             '⏸ Jeda Anime Lofi': '⏸ アニメLo-Fi一時停止',
+            "Shalat Subuh": "ファジュル礼拝",
+            "Dzikir Pagi": "朝のズィクル",
+            "Baca Alquran dan Artinya": "クルアーンとその意味を読む",
+            "Duolingo, Airlearn, Elevate": "Duolingo、Airlearn、Elevateで学習",
+            "Volingo": "Volingoで学習",
+            "Neuronation": "Neuronationで脳トレ",
+            "Tulis latihan hiragana katakan": "ひらがな・カタカナの書き取り練習",
+            "Baca buku": "読書",
+            "Minum air putih": "水を飲む",
+            "Rapih rapih": "部屋を片付ける",
+            "Plank 1 menit dan Push Up 10x": "プランク1分・腕立て伏せ10回",
+            "Angkat beban": "筋力トレーニング",
+            "Olahraga, senam, jalan atau aktivitas yang mengeluarkan keringat minimal 10 menit": "運動・体操・散歩など、汗をかく活動を最低10分行う",
+            "Belajar bahasa jepang 1 bab volingo": "Volingoで日本語を1課勉強する",
+            "Belajar bahasa inggris 1 bab volingo": "Volingoで英語を1課勉強する",
+            "Sarapan": "朝食",
+            "Mandi pagi": "朝のシャワー",
+            "Skincare mosturizer dan sunscreen": "朝のスキンケア（保湿・日焼け止め）",
+            "Podcast self improvement": "自己啓発のポッドキャストを聴く",
+            "Shalat Zuhur": "ズフル礼拝",
+            "Makan siang": "昼食",
+            "YouTube podcast english": "YouTubeで英語のポッドキャストを聴く",
+            "Brainstorm dengan chatgpt, latihan berbicara bahasa inggris atau jepang": "ChatGPTとアイデアを出し合い、英語または日本語の会話を練習する",
+            "Belajar persiapan karir": "キャリアに向けた学習",
+            "Shalat Ashar": "アスル礼拝",
+            "Dzikir sore": "夕方のズィクル",
+            "Angkat beban sore": "夕方の筋力トレーニング",
+            "Mandi sore": "夕方のシャワー",
+            "Shalat Magrib": "マグリブ礼拝",
+            "Makan malam": "夕食",
+            "Shalat Isya": "イシャー礼拝",
+            "No sugar": "砂糖を控える",
+            "Plank sit-up": "プランク・腹筋運動",
+            "Gosok gigi facial wash moisturizer": "歯磨き・洗顔・保湿",
             '🎵 MP3 HP': '🎵 端末MP3',
+            '＋ Impor Musik MP3': '＋ MP3音楽を追加',
             'ANCIENT GRIMOIRE // PDF READER': '古代の魔導書 // PDFリーダー',
             'Pilih file .PDF dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir otomatis tersimpan saat menekan 🔖 Tandai Hal Ini.': '端末から .PDF ファイルを選択して集中タイマー中に閲覧できます。🔖 このページを保存 を押すと最後のページが自動保存されます。',
             'Pilih file .PDF dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir otomatis tersimpan saat kamu menekan 🔖 Tandai Hal Ini.': '端末から .PDF ファイルを選択して集中タイマー中に閲覧できます。🔖 このページを保存 を押すと最後のページが自動保存されます。',
@@ -8566,7 +8646,7 @@ function finishFingerprintUnlock() {
         if (!node) return;
         // PDF text is source content, not UI: never translate or mutate selectable words.
         const owner=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement;
-        if(owner?.closest('#grimoire-text-layer,#grimoire-gesture-hint,#grimoire-text-hint,.v6-chapter-text'))return;
+        if(owner?.closest('#grimoire-text-layer,#grimoire-file-title,#grimoire-gesture-hint,#grimoire-text-hint,#grimoire-jump-label,#grimoire-page-go,#v6-header-back,[data-user-quest-title],.v6-chapter-text'))return;
 
         if (node.nodeType === Node.TEXT_NODE) {
             if (!ORIGINAL_TEXT_MAP.has(node)) {
@@ -10809,7 +10889,7 @@ const V6 = (() => {
    return `<section class="v6-chapter-text" translate="no" style="margin:20px 0 16px;padding-top:14px;border-top:1px solid currentColor"><h4>${esc(v7LibraryT('Sumber & bacaan lanjutan','Sources & further reading','参考文献・関連資料'))}</h4>${entries.map(([name,url])=>`<p style="font-size:12px;line-height:1.5;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;white-space:normal">${esc(name)}<br>${esc(url)}</p>`).join('')}</section>`;
  }
  const journalFields=[['good','Hal Baik Hari Ini','Apa yang membuatmu bersyukur atau senang?'],['improve','Refleksi Singkat','Apa yang ingin kamu perbaiki?'],['tomorrow','Harapan Besok','Satu hal yang ingin kamu usahakan besok']];
- let journalDate=null,articleId=null,filter='All';
+ let journalDate=null,articleId=null,filter='All',articleSave=null;
  const ui=(id,en,ja)=>{const l=(typeof v6UiLang==='function'?v6UiLang():'id');return l==='en'?en:l==='ja'?ja:id;};
  function localizeOverlay(){
   const overlay=document.getElementById('v6-overlay');if(!overlay)return;
@@ -10838,13 +10918,22 @@ const V6 = (() => {
  }
  const body=()=>document.getElementById('v6-body');
  const date=()=>typeof getCurrentGameDateKey==='function'?getCurrentGameDateKey():new Date().toISOString().slice(0,10);
- function show(title){document.getElementById('v6-heading').textContent=title;document.getElementById('v6-overlay').classList.remove('hidden');document.body.style.overflow='hidden';updateV6ArchiveHud();if(!window.V85Journal?.isActive())setTimeout(localizeOverlay,0);document.getElementById('v6-overlay').scrollTop=0;}
- function close(){if(window.V85Journal?.isActive()){if(!V85Journal.close())return;}else if(journalDate && !confirmDiscard())return; journalDate=null;document.getElementById('v6-overlay').classList.add('hidden');document.body.style.overflow='';}
+ function archiveScrollTop(){const overlay=document.getElementById('v6-overlay');if(overlay)overlay.scrollTop=0;if(body())body().scrollTop=0;}
+ function updateReaderHeader(){
+  const overlay=document.getElementById('v6-overlay'),backBtn=document.getElementById('v6-header-back'),closeBtn=document.getElementById('v6-header-close');
+  overlay.classList.toggle('v6-reading',!!articleId);
+  if(backBtn){backBtn.textContent=articleId?ui('← Library','← Library','← ライブラリー'):ui('← Kembali','← Back','← 戻る');backBtn.setAttribute('aria-label',articleId?ui('Kembali ke Library','Back to Library','ライブラリーに戻る'):ui('Kembali','Back','戻る'));}
+  if(closeBtn){closeBtn.hidden=!articleId;closeBtn.setAttribute('aria-label',ui('Tutup Library','Close Library','ライブラリーを閉じる'));closeBtn.title=closeBtn.getAttribute('aria-label');}
+ }
+ function saveArticleDraft(){return !articleId||!articleSave||articleSave();}
+ function back(){const overlay=document.getElementById('v6-overlay');if(!overlay||overlay.classList.contains('hidden'))return false;if(articleId){if(saveArticleDraft()){renderLibrary();archiveScrollTop();}return true;}close();return true;}
+ function show(title){updateReaderHeader();document.getElementById('v6-heading').textContent=title;document.getElementById('v6-overlay').classList.remove('hidden');document.body.style.overflow='hidden';updateV6ArchiveHud();if(!window.V85Journal?.isActive())setTimeout(localizeOverlay,0);document.getElementById('v6-overlay').scrollTop=0;}
+ function close(){if(!saveArticleDraft())return false;if(window.V85Journal?.isActive()){if(!V85Journal.close())return false;}else if(journalDate && !confirmDiscard())return false; journalDate=null;articleId=null;articleSave=null;updateReaderHeader();document.getElementById('v6-overlay').classList.add('hidden');document.body.style.overflow='';return true;}
  const moods=[['Very Happy','🤩'],['Happy','😊'],['Neutral','😐'],['Sad','😔'],['Stressed','😣']];
  let journalDirty=false;
  function confirmDiscard(){return !journalDirty || confirm('Perubahan jurnal belum disimpan. Buang perubahan?');}
- function openJournal(){if(window.V85Journal){articleId=null;journalDate=null;V85Journal.open(date());show(ui('HUNTER JOURNAL','HUNTER JOURNAL','ハンター日記'));return;}journalDate=date();journalDirty=false;renderJournal();show('HUNTER JOURNAL');}
- function openJournalAt(day){if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return;if(window.V85Journal){articleId=null;journalDate=null;V85Journal.open(day);show(ui('HUNTER JOURNAL','HUNTER JOURNAL','ハンター日記'));return;}journalDate=day;journalDirty=false;renderJournal();show('HUNTER JOURNAL');}
+ function openJournal(){if(!saveArticleDraft())return;if(window.V85Journal){articleId=null;journalDate=null;V85Journal.open(date());show(ui('HUNTER JOURNAL','HUNTER JOURNAL','ハンター日記'));return;}journalDate=date();journalDirty=false;renderJournal();show('HUNTER JOURNAL');}
+ function openJournalAt(day){if(!saveArticleDraft())return;if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return;if(window.V85Journal){articleId=null;journalDate=null;V85Journal.open(day);show(ui('HUNTER JOURNAL','HUNTER JOURNAL','ハンター日記'));return;}journalDate=day;journalDirty=false;renderJournal();show('HUNTER JOURNAL');}
  function renderJournal(){
   journalDirty=false;
   const records=read(JKEY,{}),data=records[journalDate]||{},dates=Object.keys(records).sort().reverse();
@@ -10869,7 +10958,7 @@ const V6 = (() => {
   renderJournal();document.getElementById('v6-save-status').textContent='✓ Journal saved'+reward;
   if(typeof renderHistory==='function')renderHistory();
  }
- function openLibrary(){if(window.V85Journal?.isActive()&&!V85Journal.close())return;articleId=null;filter='All';renderLibrary();show(v7LibraryT('KNOWLEDGE LIBRARY','KNOWLEDGE LIBRARY','知識ライブラリー'));requestAnimationFrame(()=>{const overlay=document.getElementById('v6-overlay');if(overlay)overlay.scrollTop=0;const content=document.getElementById('v6-body');if(content)content.scrollTop=0;});}
+ function openLibrary(){if(!saveArticleDraft())return;if(window.V85Journal?.isActive()&&!V85Journal.close())return;articleId=null;filter='All';renderLibrary();show(v7LibraryT('KNOWLEDGE LIBRARY','KNOWLEDGE LIBRARY','知識ライブラリー'));requestAnimationFrame(()=>{const overlay=document.getElementById('v6-overlay');if(overlay)overlay.scrollTop=0;const content=document.getElementById('v6-body');if(content)content.scrollTop=0;});}
  function completedChapters(p,n){
   // Older saves stored only a high-water mark, not individual completions.
   if(Array.isArray(p.completedChapters))return [...new Set(p.completedChapters.filter(i=>Number.isInteger(i)&&i>=0&&i<n))].sort((a,b)=>a-b);
@@ -10877,7 +10966,7 @@ const V6 = (() => {
   return Array.from({length:count},(_,i)=>i);
  }
  function renderLibrary(){
-  articleId=null;
+  articleId=null;articleSave=null;updateReaderHeader();
   const progress=read(LKEY,{}),cats=['All',...new Set(articles.map(a=>a[2]))];
   const recentlyRead=articles.map(a=>({a,p:progress[a[0]]||{}})).filter(x=>x.p.updatedAt)
     .sort((x,y)=>String(y.p.updatedAt).localeCompare(String(x.p.updatedAt)))[0];
@@ -10887,22 +10976,23 @@ const V6 = (() => {
   localizeOverlay();
   document.getElementById('v6-category').onchange=e=>{filter=e.target.value;renderLibrary()};
  }
- function openArticle(id,chapterOverride){
+ function openArticle(id,chapterOverride,preserveScroll=false){
+  if(!saveArticleDraft())return;
+  const overlay=document.getElementById('v6-overlay'),oldScroll=overlay.scrollTop;
   const a=articles.find(x=>x[0]===id);if(!a)return;
   if(window.V85Journal?.isActive()&&!V85Journal.close())return;
-  articleId=id;const p=read(LKEY,{})[id]||{},chapters=(V6_CONTENT_LOCALES.chapters[id]?.[v6UiLang()]||CHAPTERS[id]),idx=Math.min(chapters.length-1,Math.max(0,Number(chapterOverride == null ? p.currentChapter : chapterOverride)||0)),c=chapters[idx];
+  articleId=id;articleSave=null;const p=read(LKEY,{})[id]||{},chapters=(V6_CONTENT_LOCALES.chapters[id]?.[v6UiLang()]||CHAPTERS[id]),idx=Math.min(chapters.length-1,Math.max(0,Number(chapterOverride == null ? p.currentChapter : chapterOverride)||0)),c=chapters[idx];
   const completed=completedChapters(p,chapters.length);
   if(p.currentChapter!==idx||!p.updatedAt)updateArticle({currentChapter:idx});
   document.getElementById('v6-heading').textContent=v7LibraryT('KNOWLEDGE LIBRARY','KNOWLEDGE LIBRARY','知識ライブラリー');
   const chapterMarks=Array.isArray(p.chapterMarks)?p.chapterMarks.filter(n=>Number.isInteger(n)&&n>=0&&n<chapters.length):[];
   const markSelector=chapterMarks.length?`<select id="v7-library-mark-jump" class="v7-library-mark-jump"><option value="">${esc(v7LibraryT('Lompat ke bookmark bab','Jump to chapter bookmark','しおりへ移動'))}</option>${chapterMarks.map(n=>`<option value="${n}">${esc(v7LibraryT('Bab','Chapter','章'))} ${n+1}</option>`).join('')}</select>`:'';
-  body().innerHTML=`<div class="v6-card v6-article"><button class="v6-action" id="v6-back">← ${esc(v7LibraryT('Kembali ke Library','Back to Library','ライブラリーに戻る'))}</button><p class="v6-muted">${esc(v6CategoryLabel(a[2]))} · ${esc(v7LibraryT('BAB','CHAPTER','第'))} ${idx+1} / ${chapters.length}</p><h3>${esc(a[1])}</h3><div class="v6-progress"><span style="width:${Math.round((idx+1)/chapters.length*100)}%"></span></div><h4 class="v6-chapter-text" translate="no">${esc(c.title)}</h4>${c.paragraphs.map(x=>`<p class="v6-chapter-text" translate="no" style="line-height:1.85;margin:0 0 1em;overflow-wrap:anywhere">${esc(x)}</p>`).join('')}${libraryReferences(id,idx)}<div class="v6-toolbar v6-reader-nav"><button id="v6-prev" ${idx===0?'disabled':''}>← ${esc(v7LibraryT('Bab sebelumnya','Previous Chapter','前の章'))}</button><button id="v6-next">${esc(idx===chapters.length-1?v7LibraryT('✓ Tandai bab selesai','✓ Mark chapter complete','✓ この章を読了'):v7LibraryT('Bab berikutnya →','Next Chapter →','次の章 →'))}</button></div><p class="v6-muted">${esc(v7LibraryT('Bab selesai','Chapters completed','読了した章'))} ${completed.length} / ${chapters.length} ${esc(practicalIds.has(id)?v7LibraryT('bab · Panduan tanpa reward tambahan','chapters · Guide without extra rewards','章 · 追加報酬なし'):v7LibraryT('bab · Hadiah hanya saat penyelesaian pertama','chapters · Rewards only on the first completion','章 · 報酬は初回読了時のみ'))}</p><label class="v6-field">${esc(v7LibraryT('Catatan Pribadi','Personal Notes','個人メモ'))}<textarea translate="no" id="v6-notes" placeholder="${esc(v7LibraryT('Catat hal yang kamu pelajari...','Write down what you learned...','学んだことをメモしましょう...'))}">${esc(p.chapterNotes?.[idx]||'')}</textarea></label><div class="v6-toolbar"><button id="v6-note-save">${esc(v7LibraryT('Simpan catatan','Save note','メモを保存'))}</button><button id="v6-note-journal">${esc(v7LibraryT('Ke Journal','Send to Journal','日記に追加'))}</button></div>${p.notes?`<details><summary>${esc(v7LibraryT('Catatan umum buku (lama)','General book note (previous)','本全体のメモ（以前の記録）'))}</summary><p class="v6-chapter-text" translate="no">${esc(p.notes)}</p></details>`:''}<button id="v6-bookmark" class="v6-action">${esc(p.bookmark?v7LibraryT('★ Ditandai','★ Bookmarked','★ しおり済み'):v7LibraryT('☆ Tandai Bacaan','☆ Bookmark','☆ しおり'))}</button><div class="v7-library-markbar"><button id="v7-bookmark-chapter" class="v6-action">${chapterMarks.includes(idx)?'★':'☆'} ${esc(v7LibraryT('Tandai bab ini','Bookmark this chapter','この章を保存'))}</button>${markSelector}</div><p class="v6-muted">${esc(v7LibraryT('Posisi membaca tersimpan per buku. Bookmark bab tidak memberi reward tambahan.','Reading position is saved per book. Chapter bookmarks grant no extra rewards.','読書位置は本ごとに保存。しおりによる追加報酬はありません。'))}</p></div>`;
+  body().innerHTML=`<div class="v6-card v6-article"><p class="v6-muted">${esc(v6CategoryLabel(a[2]))} · ${esc(v7LibraryT('BAB','CHAPTER','第'))} ${idx+1} / ${chapters.length}</p><h3>${esc(a[1])}</h3><div class="v6-progress"><span style="width:${Math.round((idx+1)/chapters.length*100)}%"></span></div><h4 class="v6-chapter-text" translate="no">${esc(c.title)}</h4>${c.paragraphs.map(x=>`<p class="v6-chapter-text" translate="no" style="line-height:1.85;margin:0 0 1em;overflow-wrap:anywhere">${esc(x)}</p>`).join('')}${libraryReferences(id,idx)}<div class="v6-toolbar v6-reader-nav"><button id="v6-prev" ${idx===0?'disabled':''}>← ${esc(v7LibraryT('Bab sebelumnya','Previous Chapter','前の章'))}</button><button id="v6-next">${esc(idx===chapters.length-1?v7LibraryT('✓ Tandai bab selesai','✓ Mark chapter complete','✓ この章を読了'):v7LibraryT('Bab berikutnya →','Next Chapter →','次の章 →'))}</button></div><p class="v6-muted">${esc(v7LibraryT('Bab selesai','Chapters completed','読了した章'))} ${completed.length} / ${chapters.length} ${esc(practicalIds.has(id)?v7LibraryT('bab · Panduan tanpa reward tambahan','chapters · Guide without extra rewards','章 · 追加報酬なし'):v7LibraryT('bab · Hadiah hanya saat penyelesaian pertama','chapters · Rewards only on the first completion','章 · 報酬は初回読了時のみ'))}</p><label class="v6-field">${esc(v7LibraryT('Catatan Pribadi','Personal Notes','個人メモ'))}<textarea translate="no" id="v6-notes" placeholder="${esc(v7LibraryT('Catat hal yang kamu pelajari...','Write down what you learned...','学んだことをメモしましょう...'))}">${esc(p.chapterNotes?.[idx]||'')}</textarea></label><div class="v6-toolbar"><button id="v6-note-save">${esc(v7LibraryT('Simpan catatan','Save note','メモを保存'))}</button><button id="v6-note-journal">${esc(v7LibraryT('Ke Journal','Send to Journal','日記に追加'))}</button></div>${p.notes?`<details><summary>${esc(v7LibraryT('Catatan umum buku (lama)','General book note (previous)','本全体のメモ（以前の記録）'))}</summary><p class="v6-chapter-text" translate="no">${esc(p.notes)}</p></details>`:''}<button id="v6-bookmark" class="v6-action">${esc(p.bookmark?v7LibraryT('★ Ditandai','★ Bookmarked','★ しおり済み'):v7LibraryT('☆ Tandai Bacaan','☆ Bookmark','☆ しおり'))}</button><div class="v7-library-markbar"><button id="v7-bookmark-chapter" class="v6-action">${chapterMarks.includes(idx)?'★':'☆'} ${esc(v7LibraryT('Tandai bab ini','Bookmark this chapter','この章を保存'))}</button>${markSelector}</div><p class="v6-muted">${esc(v7LibraryT('Posisi membaca tersimpan per buku. Bookmark bab tidak memberi reward tambahan.','Reading position is saved per book. Chapter bookmarks grant no extra rewards.','読書位置は本ごとに保存。しおりによる追加報酬はありません。'))}</p></div>`;
   localizeOverlay();
-  document.getElementById('v6-back').onclick=()=>{if(saveNote())renderLibrary();};
   document.getElementById('v6-prev').onclick=()=>{if(!saveNote()||!updateArticle({currentChapter:idx-1}))return;openArticle(id);document.getElementById('v6-overlay').scrollTop=0;};
   const noteInput=document.getElementById('v6-notes');
   const saveNote=()=>{const latest=read(LKEY,{})[id]||{},value=noteInput.value;if((latest.chapterNotes?.[idx]||'')===value)return true;return updateArticle({chapterNotes:{...latest.chapterNotes,[idx]:value}});};
-  noteInput.onchange=saveNote;
+  articleSave=saveNote;noteInput.onchange=saveNote;
   document.getElementById('v6-note-save').onclick=()=>{if(saveNote())v6Notice(v7LibraryT('Catatan tersimpan','Note saved','メモを保存しました'));};
   document.getElementById('v6-note-journal').onclick=()=>{const text=noteInput.value.trim();if(!text){v6Notice(v7LibraryT('Tulis catatan terlebih dahulu','Write a note first','先にメモを書いてください'));return;}if(!saveNote())return;const result=window.V85Journal?.addReadingReflection?.({bookId:id,chapter:idx,book:a[1],title:c.title,text});v6Notice(result==='duplicate'?v7LibraryT('Catatan ini sudah ada di Journal hari ini','This note is already in today’s Journal','このメモは今日の日記にあります'):result===true?v7LibraryT('Catatan ditambahkan ke Journal hari ini','Note added to today’s Journal','今日の日記に追加しました'):v7LibraryT('Gagal menambahkan catatan ke Journal','Could not add note to Journal','日記に追加できませんでした'));};
   document.getElementById('v6-next').onclick=()=>{
@@ -10911,19 +11001,21 @@ const V6 = (() => {
    const destination=idx===chapters.length-1&&!finished?Array.from({length:chapters.length},(_,i)=>i).find(i=>!done.includes(i)):Math.min(chapters.length-1,idx+1);
    if(!updateArticle({completedChapters:done,chapter:next,currentChapter:destination,percent:Math.round(next/chapters.length*100),read:!!latest.read||finished}))return;
    if(finished&&!latest.read){const key=date(),ledger=read('system_rpg_v6_read_rewards',{}),today=ledger[key]||[];if(!practicalIds.has(id)&&!today.includes(id)&&today.length<2){today.push(id);ledger[key]=today;if(write('system_rpg_v6_read_rewards',ledger)){addRewards(5,0,'INT',5,true);saveState();spawnFloatingReward('📖 +5 EXP & +5 INT XP');}}}
-   if(idx===chapters.length-1&&finished){renderLibrary();v6Notice(v7LibraryT('📚 Bacaan selesai! Catatan dan progres tersimpan.','📚 Reading completed! Your notes and progress were saved.','📚 読了しました！メモと進捗を保存しました。'));}else{openArticle(id,destination);document.getElementById('v6-overlay').scrollTop=0;if(idx===chapters.length-1)v6Notice(v7LibraryT('Lanjutkan bab yang belum selesai','Continue with an unfinished chapter','未読の章を続けましょう'));}
+   if(idx===chapters.length-1&&finished){renderLibrary();archiveScrollTop();v6Notice(v7LibraryT('📚 Bacaan selesai! Catatan dan progres tersimpan.','📚 Reading completed! Your notes and progress were saved.','📚 読了しました！メモと進捗を保存しました。'));}else{openArticle(id,destination);document.getElementById('v6-overlay').scrollTop=0;if(idx===chapters.length-1)v6Notice(v7LibraryT('Lanjutkan bab yang belum selesai','Continue with an unfinished chapter','未読の章を続けましょう'));}
   };
-  document.getElementById('v6-bookmark').onclick=()=>{updateArticle({bookmark:!read(LKEY,{})[id]?.bookmark});openArticle(id,idx)};
+  document.getElementById('v6-bookmark').onclick=()=>{if(saveNote()&&updateArticle({bookmark:!read(LKEY,{})[id]?.bookmark}))openArticle(id,idx,true)};
   document.getElementById('v7-bookmark-chapter').onclick=()=>{
    const all=read(LKEY,{}), current=all[id]||{},marks=new Set(Array.isArray(current.chapterMarks)?current.chapterMarks:[]);
    if(marks.has(idx))marks.delete(idx);else marks.add(idx);
-   updateArticle({chapterMarks:[...marks].sort((a,b)=>a-b),currentChapter:idx});openArticle(id,idx);
+   if(saveNote()&&updateArticle({chapterMarks:[...marks].sort((a,b)=>a-b),currentChapter:idx}))openArticle(id,idx,true);
   };
   const jump=document.getElementById('v7-library-mark-jump');
-  if(jump)jump.onchange=e=>{if(e.target.value!==''){const at=Number(e.target.value);updateArticle({currentChapter:at});openArticle(id,at);}};
+  if(jump)jump.onchange=e=>{if(e.target.value!==''&&saveNote()){const at=Number(e.target.value);if(updateArticle({currentChapter:at}))openArticle(id,at);}};
+  updateReaderHeader();
+  if(preserveScroll){overlay.scrollTop=oldScroll;}else{archiveScrollTop();requestAnimationFrame(()=>{if(articleId===id&&!overlay.classList.contains('hidden'))archiveScrollTop();});}
  }
  function updateArticle(patch){const all=read(LKEY,{});all[articleId]={...all[articleId],...patch,updatedAt:new Date().toISOString()};return write(LKEY,all);}
- return {openJournal,openJournalAt,openLibrary,openArticle,close,refreshLanguage:()=>{if(document.getElementById('v6-overlay')?.classList.contains('hidden'))return;if(window.V85Journal?.isActive()){V85Journal.render();document.getElementById('v6-heading').textContent=ui('HUNTER JOURNAL','HUNTER JOURNAL','ハンター日記');return;}if(articleId){openArticle(articleId);}else if(document.getElementById('v6-category')){renderLibrary();}else{localizeOverlay();}}};
+ return {openJournal,openJournalAt,openLibrary,openArticle,close,back,refreshLanguage:()=>{if(document.getElementById('v6-overlay')?.classList.contains('hidden'))return;if(window.V85Journal?.isActive()){V85Journal.render();document.getElementById('v6-heading').textContent=ui('HUNTER JOURNAL','HUNTER JOURNAL','ハンター日記');return;}if(articleId){openArticle(articleId,undefined,true);}else if(document.getElementById('v6-category')){renderLibrary();}else{localizeOverlay();}}};
 })();
 
 window.addEventListener('system-language-changed',()=>{if(typeof renderShop==='function')renderShop();if(typeof renderOracle==='function')renderOracle();});
