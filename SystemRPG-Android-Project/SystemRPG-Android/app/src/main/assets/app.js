@@ -6308,7 +6308,10 @@ let grimoireFitScale = 1, grimoireCopyAllowed = true, grimoireTextState = 'loadi
 function grimoireTextHint(state=grimoireTextState){
     grimoireTextState=state;
     const hint=document.getElementById('grimoire-text-hint'),gesture=document.getElementById('grimoire-gesture-hint');
-    if(gesture)gesture.textContent=grimoireT('Cubit atau rentangkan dua jari untuk zoom. Geser untuk membaca.','Pinch with two fingers to zoom. Drag to scroll.','2本の指で拡大・縮小。スワイプでスクロール。');
+    if(gesture)gesture.textContent=grimoireT('Geser kiri/kanan saat Fit untuk ganti halaman. Cubit untuk zoom.','Swipe left/right at Fit to turn pages. Pinch to zoom.','幅に合わせた表示で左右にスワイプするとページ移動。ピンチで拡大・縮小。');
+    const close=document.getElementById('grimoire-close-reader');if(close)close.textContent=grimoireT('Tutup ×','Close ×','閉じる ×');
+    const more=document.getElementById('grimoire-more-pdfs');if(more)more.textContent=grimoireT('Pilih PDF','Choose PDFs','PDFを選択');
+    const select=document.getElementById('grimoire-reader-books');if(select?.options[0])select.options[0].textContent=grimoireT('Riwayat PDF','PDF history','PDF履歴');
     if(!hint)return;
     const labels={loading:grimoireT('Memuat teks…','Loading text…','テキストを読み込み中…'),ready:grimoireT('Tekan lama kata untuk memilih dan menyalin. Di desktop, seret teks lalu Ctrl+C.','Long-press a word to select and copy. On desktop, drag to select and press Ctrl+C.','単語を長押しして選択・コピー。PCではドラッグしてCtrl+C。'),empty:grimoireT('Tidak ada teks yang dapat dipilih di halaman ini (misalnya hasil scan).','No selectable text on this page (for example, a scan).','このページに選択可能なテキストがありません（スキャンなど）。'),restricted:grimoireT('Dokumen ini membatasi penyalinan teks.','This document restricts text copying.','この文書はテキストのコピーを制限しています。'),error:grimoireT('Teks tidak dapat dipilih pada halaman ini. PDF tetap dapat dibaca.','Text selection is unavailable on this page. You can still read the PDF.','このページではテキストを選択できませんが、閲覧は可能です。')};
     hint.textContent=labels[state]||labels.loading;
@@ -6386,6 +6389,13 @@ function initGrimoireGestures(){
         void renderGrimoirePage(grimoireCurrentPage,p.anchor);
     };
     box.addEventListener('touchend',finish,{passive:false});box.addEventListener('touchcancel',finish,{passive:false});
+    // A short horizontal single-finger swipe at fit width changes pages, never a pinch or selection.
+    let swipe=null;
+    const selectionActive=()=>{const sel=window.getSelection?.();return !!(sel&&!sel.isCollapsed&&document.getElementById('grimoire-text-layer')?.contains(sel.anchorNode));};
+    box.addEventListener('touchstart',e=>{swipe=null;if(e.touches.length!==1||grimoirePinch||!grimoireReady||grimoireOpenBusy||grimoireScale>grimoireFitScale+.015||selectionActive())return;const p=e.touches[0];swipe={id:p.identifier,x:p.clientX,y:p.clientY,time:performance.now()};},{passive:true});
+    box.addEventListener('touchmove',e=>{if(!swipe)return;if(e.touches.length!==1||grimoirePinch||Math.abs(e.touches[0].clientY-swipe.y)>35)swipe=null;},{passive:true});
+    box.addEventListener('touchcancel',()=>{swipe=null;},{passive:true});
+    box.addEventListener('touchend',e=>{const start=swipe;swipe=null;if(!start||e.touches.length||selectionActive()||grimoirePinch||!grimoireReady||grimoireOpenBusy||performance.now()-start.time>450)return;const p=Array.from(e.changedTouches).find(t=>t.identifier===start.id);if(!p)return;const dx=p.clientX-start.x,dy=p.clientY-start.y;if(Math.abs(dx)>=65&&Math.abs(dx)>Math.abs(dy)*2){if(e.cancelable)e.preventDefault();void changeGrimoirePage(dx<0?1:-1);}},{passive:false});
     grimoireTextHint();
 }
 
@@ -6447,8 +6457,7 @@ let grimoireRecentKey = null, grimoireOpenBusy = false, grimoireRenderVersion = 
 let grimoireRecentListVersion = 0, grimoirePendingRemove = null;
 const grimoireT = (id,en,ja) => v6Text(id,en,ja);
 function grimoireStatus(message) {
-    const el = document.getElementById('grimoire-recent-status');
-    if (el) el.textContent = message;
+    for(const id of ['grimoire-recent-status','grimoire-reader-status']){const el=document.getElementById(id);if(el)el.textContent=message;}
 }
 function grimoireDB() {
     return new Promise((resolve,reject) => {
@@ -6510,6 +6519,7 @@ async function renderGrimoireRecent() {
     if(hint)hint.textContent=grimoireT('Buka PDF untuk membaca. Halaman terakhir otomatis tersimpan untuk PDF dalam riwayat.','Open a PDF to read. The last page is saved automatically for PDFs in your history.','PDFを開いて読書できます。履歴のPDFは最後のページが自動保存されます。');
     try {
         const books=await grimoireRead('books'); if(version!==grimoireRecentListVersion)return;
+        const picker=document.getElementById('grimoire-reader-books');if(picker){picker.replaceChildren(new Option(grimoireT('Riwayat PDF','PDF history','PDF履歴'),''));for(const b of [...books].sort((a,b)=>b.updatedAt-a.updatedAt))picker.add(new Option(b.name,b.key));picker.value=grimoireRecentKey||'';}
         el.replaceChildren();
         if(!books.length){el.textContent=grimoireT('Belum ada PDF. Buka file sekali untuk menyimpannya di sini.','No PDFs yet. Open a file once to keep it here.','PDFはまだありません。一度開くとここに保存されます。');return;}
         for(const book of books.sort((a,b)=>b.updatedAt-a.updatedAt)){
@@ -6542,12 +6552,45 @@ async function openGrimoireRecent(key){
     }catch(err){console.warn('PDF history:',err);grimoireStatus(grimoireT('PDF tidak dapat dibuka. Coba buka kembali file aslinya.','Could not open PDF. Try opening the original file again.','PDFを開けません。元のファイルを開き直してください。'));}
     finally{grimoireOpenBusy=false;await renderGrimoireRecent();}
 }
+// Multi-file import keeps only one live PDF document in memory. Additional PDFs enter the history.
+async function cacheGrimoireFile(file){
+    const engine=await ensureGrimoireEngine(),bytes=await file.arrayBuffer(),key=await grimoireFileKey(bytes);
+    if(await grimoireRead('books',key))return;
+    const task=engine.getDocument({data:bytes,isEvalSupported:false});let doc;
+    try{doc=await task.promise;await grimoireSaveBook({key,name:file.name,page:1,totalPages:doc.numPages,updatedAt:Date.now()},file);}
+    finally{try{if(doc)await doc.destroy();else await task.destroy();}catch(_){} }
+}
+let grimoireLastRenderedPage=1,grimoireClosing=false,grimoireBodyOverflow=null;
+function openGrimoireWorkspace(){
+    const node=document.getElementById('grimoire-reader-workspace');
+    if(node.parentElement!==document.body)document.body.appendChild(node);
+    if(grimoireBodyOverflow===null)grimoireBodyOverflow=document.body.style.overflow;
+    document.body.style.overflow='hidden';node.classList.remove('hidden');node.classList.add('rpg-reader-full');
+}
+async function closeGrimoireReader(){
+    const node=document.getElementById('grimoire-reader-workspace');
+    if(!node||node.classList.contains('hidden')||grimoireClosing||grimoireOpenBusy)return false;
+    SoundFX.playClick();grimoireClosing=true;grimoireOpenBusy=true;
+    const doc=grimoirePdfDoc,key=grimoireRecentKey,page=grimoireLastRenderedPage,total=grimoireTotalPages;
+    ++grimoireRenderVersion;grimoireReady=false;grimoireEndPreview();grimoireClearSelection();grimoireCancelText();
+    node.classList.add('hidden');node.classList.remove('rpg-reader-full');document.body.style.overflow=grimoireBodyOverflow??'';grimoireBodyOverflow=null;
+    grimoirePdfDoc=null;grimoireRecentKey=null;
+    try{if(grimoireRenderTask){const task=grimoireRenderTask;grimoireRenderTask=null;try{task.cancel();await task.promise;}catch(_){} }if(key)await grimoireSavePosition(key,page,total);}
+    catch(err){grimoireStatus(grimoireT('Halaman terakhir gagal disimpan.','Last page could not be saved.','最終ページを保存できませんでした。'));}
+    finally{try{await doc?.destroy();}catch(_){}const canvas=document.getElementById('grimoire-pdf-canvas');canvas.width=1;canvas.height=1;grimoireClosing=false;grimoireOpenBusy=false;document.getElementById('grimoire-empty-hint')?.classList.remove('hidden');await renderGrimoireRecent();}
+    return true;
+}
+window.grimoireBack=()=>{const node=document.getElementById('grimoire-reader-workspace');if(!node||node.classList.contains('hidden'))return false;void closeGrimoireReader();return true;};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.grimoireBack())e.preventDefault();});
 async function handleGrimoirePdfUpload(e) {
-    const file=e.target.files?.[0];e.target.value='';if(!file||grimoireOpenBusy)return;
+    const files=Array.from(e.target.files||[]);e.target.value='';if(!files.length||grimoireOpenBusy)return;
     SoundFX.playClick();grimoireOpenBusy=true;grimoirePendingRemove=null;grimoireStatus('');
-    try{await loadGrimoireFile(file,file.name,null,null);}
-    catch(err){console.warn('PDF open:',err);grimoireStatus(grimoireT('PDF tidak dapat dibuka. Periksa koneksi internet, format atau sandi file.','Could not open PDF. Check internet connection, file format or password.','PDFを開けません。通信・形式・パスワードを確認してください。'));}
-    finally{grimoireOpenBusy=false;await renderGrimoireRecent();}
+    const failed=[];let first=null;
+    grimoireStatus(grimoireT('Memuat PDF…','Loading PDFs…','PDFを読み込み中…'));
+    try{
+        for(const file of files){try{if(!first){await loadGrimoireFile(file,file.name,null,null);first=file;}else await cacheGrimoireFile(file);}catch(err){console.warn('PDF import:',err);failed.push(file.name);}}
+        if(failed.length)grimoireStatus(grimoireT('Gagal membuka/menyimpan: ','Could not open/save: ','開く・保存できないファイル: ')+failed.join(', '));else if(grimoireRecentKey)grimoireStatus('');
+    }finally{grimoireOpenBusy=false;await renderGrimoireRecent();}
 }
 async function loadGrimoireFile(file,name,key,meta){
     const engine=await ensureGrimoireEngine();
@@ -6568,7 +6611,8 @@ async function loadGrimoireFile(file,name,key,meta){
     const saved=meta||ensureGrimoireBookmarks()[name];
     grimoireCurrentPage=(saved&&Number.isInteger(saved.page)&&saved.page>=1&&saved.page<=doc.numPages)?saved.page:1;
     document.getElementById('grimoire-empty-hint').classList.add('hidden');
-    document.getElementById('grimoire-reader-workspace').classList.remove('hidden');
+    openGrimoireWorkspace();
+    grimoireLastRenderedPage=grimoireCurrentPage;
     document.getElementById('grimoire-file-title').textContent=name;
     await fitGrimoireWidth(true);
     try{
@@ -6600,7 +6644,7 @@ async function renderGrimoirePage(pageNum,anchor=null) {
         if(anchor)grimoireRestoreAnchor(anchor);else if(previous!==target){const box=document.getElementById('grimoire-viewport');box.scrollTop=0;box.scrollLeft=0;}
         const task=page.render({canvasContext:ctx,viewport,transform:dpr===1?null:[dpr,0,0,dpr,0,0]});grimoireRenderTask=task;
         await task.promise;if(version!==grimoireRenderVersion)return;
-        grimoireRenderTask=null;grimoireReady=true;
+        grimoireRenderTask=null;grimoireReady=true;grimoireLastRenderedPage=target;
         void grimoireRenderText(page,viewport,version);
         document.getElementById('grimoire-page-indicator').textContent=grimoireT('Hal','Page','ページ')+' '+target+' / '+grimoireTotalPages;
         document.getElementById('grimoire-zoom-label').textContent=Math.round(grimoireScale*100)+'%';
@@ -6613,7 +6657,7 @@ document.addEventListener('DOMContentLoaded',initGrimoireGestures,{once:true});
 document.addEventListener('DOMContentLoaded',renderGrimoireRecent,{once:true});
 
 async function changeGrimoirePage(delta) {
-    if (!grimoirePdfDoc || grimoireOpenBusy) return;
+    if (!grimoirePdfDoc || grimoireOpenBusy || !grimoireReady) return;
     const target = grimoireCurrentPage + delta;
     if (target < 1 || target > grimoireTotalPages) return;
     SoundFX.playClick();
@@ -6730,8 +6774,8 @@ function closeFontSettingsModal() {
 }
 
 function applySavedFontSettings() {
-    const scaleKey = (typeof gameState !== 'undefined' && gameState.fontScale) || localStorage.getItem('sysrpg_zoom_key') || 'normal';
-    const famKey = (typeof gameState !== 'undefined' && gameState.fontFamily) || localStorage.getItem('sysrpg_ffam_key') || 'cyber';
+    const scaleKey = (typeof gameState !== 'undefined' && gameState.fontScale) || localStorage.getItem('sysrpg_zoom_key') || 'large';
+    const famKey = (typeof gameState !== 'undefined' && gameState.fontFamily) || localStorage.getItem('sysrpg_ffam_key') || 'clean';
 
     document.documentElement.style.setProperty('--app-font-scale', FONT_SCALES[scaleKey] || '15px');
     document.documentElement.style.setProperty('--app-display-font', FONT_FAMILIES[famKey] || "'Orbitron', sans-serif");

@@ -100,7 +100,7 @@
     </style>
     <link rel="stylesheet" href="v941_theme.css?v=9.4.1">
     <link rel="stylesheet" href="v96_productivity.css?v=9.7">
-    <link rel="stylesheet" href="v97_refinement.css?v=9.8.2">
+    <link rel="stylesheet" href="v97_refinement.css?v=9.8.2-safe1">
     <link rel="stylesheet" href="v973_cosmetics.css?v=9.7.8">
 </head>
 <body>
@@ -1003,7 +1003,7 @@
                         <label for="grimoire-pdf-input" class="font-display shadow-neon-purple" style="cursor: pointer; background: rgba(168,85,247,0.22); color: #e9d5ff; border: 1px solid rgba(192,132,252,0.5); font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 0.65rem; white-space: nowrap;">
                             📂 Buka PDF
                         </label>
-                        <input type="file" id="grimoire-pdf-input" accept="application/pdf,.pdf" onchange="handleGrimoirePdfUpload(event)" class="hidden">
+                        <input type="file" id="grimoire-pdf-input" accept="application/pdf,.pdf" multiple onchange="handleGrimoirePdfUpload(event)" class="hidden">
                     </div>
 
                     <!-- ANIME LOFI 1-HOUR STUDY RADIO (DUNGEON) -->
@@ -1072,7 +1072,10 @@
                     </div>
 
                     <!-- Active PDF Controls & Canvas -->
-                    <div id="grimoire-reader-workspace" class="hidden space-y-2-5">
+                    <div id="grimoire-reader-workspace" class="hidden space-y-2-5" role="dialog" aria-modal="true" aria-label="PDF Reader">
+                        <div class="rpg-reader-top"><button type="button" id="grimoire-more-pdfs" onclick="if(!grimoireOpenBusy){SoundFX.playClick();document.getElementById('grimoire-pdf-input').click();}">Pilih PDF</button><button type="button" id="grimoire-close-reader" onclick="closeGrimoireReader()">Tutup ×</button></div>
+                        <select id="grimoire-reader-books" aria-label="PDF history" onchange="if(this.value&&!grimoireOpenBusy){openGrimoireRecent(this.value);}else{this.value=grimoireRecentKey||'';}"><option value="">Riwayat PDF</option></select>
+                        <p id="grimoire-reader-status" class="grimoire-reader-hint" role="status"></p>
                         <div style="background: rgba(2,6,23,0.8); border: 1px solid #334155; border-radius: 0.75rem; padding: 0.5rem 0.65rem;" class="space-y-2">
                             <div class="flex items-center justify-between gap-2">
                                 <p id="grimoire-file-title" class="font-display truncate" style="font-size: 0.75rem; font-weight: 700; color: #67e8f9;">-</p>
@@ -2142,13 +2145,13 @@
     <script src="v7_quality.js"></script>
     <script src="v84_history.js?v=8.4"></script>
     <script src="v87_treasury.js?v=8.7"></script>
-    <script src="app.js?v=9.8.2"></script>
+    <script src="app.js?v=9.8.2-safe1"></script>
     <script src="v7_lore.js?v=8.2"></script>
-    <script src="v7_raid.js?v=9.8.0"></script>
+    <script src="v7_raid.js?v=9.8.0-safe1"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
     <script src="v7_motivation.js?v=9.7.1"></script>
     <script src="v7_growth.js?v=9.8.0"></script>
-    <script src="v8_room.js?v=8.8"></script>
+    <script src="v8_room.js?v=room-safe1"></script>
     <script src="v8_ui.js?v=9.8.0"></script>
 
     <script src="v85_journal.js?v=9.7"></script>

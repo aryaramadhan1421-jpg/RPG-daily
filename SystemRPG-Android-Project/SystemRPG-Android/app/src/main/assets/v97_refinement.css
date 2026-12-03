@@ -102,7 +102,7 @@
 #v96-shadow .v96-badges{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(50px,1fr))!important;gap:6px!important}
 #v96-shadow .v96-badges>*{min-height:38px!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:5px!important;text-align:center;font-size:.75rem!important}
 #v96-shadow .v961-shadow details>summary{min-height:36px!important;font-size:.8rem!important;padding:4px 0!important;text-transform:none!important}
-.v7-replay-hunter[data-v97-hunter=illustrated] .v971-weapon{transform:translate(44px,38px) scale(.73) translate(-57px,-57px)!important;transform-origin:0 0!important;transform-box:view-box}
+
 .v7-replay-hunter[data-v97-hunter=illustrated] .v97-illustrated-body image{filter:none!important}
 @media(max-width:340px){#v6-journal-entry,#v82-sanctuary-entry{padding:10px!important}#v6-journal-entry .v6-entry-actions button,#v82-sanctuary-entry .v874-sanctuary-card button{max-width:88px!important}}
 
@@ -179,3 +179,27 @@
 #grimoire-text-layer[data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%);}
 #grimoire-text-layer[data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%);}
 #grimoire-text-layer[data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%);}
+
+/* Daily Main targeted fixes — no global theme or typography override. */
+#grimoire-reader-workspace.rpg-reader-full:not(.hidden){position:fixed;inset:0;z-index:150000;display:flex;flex-direction:column;gap:6px;overflow:hidden;background:var(--bg-slate-900,#0b1220);padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));box-sizing:border-box;}
+#grimoire-reader-workspace.rpg-reader-full>*{margin:0!important;flex-shrink:0;min-width:0}
+#grimoire-reader-workspace.rpg-reader-full #grimoire-viewport{flex:1 1 0;min-height:0;max-height:none;overscroll-behavior:contain;}
+#grimoire-reader-workspace.rpg-reader-full .rpg-reader-top{display:flex;justify-content:space-between;gap:8px;}
+#grimoire-reader-workspace.rpg-reader-full .rpg-reader-top button{border:1px solid var(--v941-line,#334155);background:var(--v941-card,#101b2c);color:var(--text-main,#e2e8f0);border-radius:8px;padding:6px 12px;min-height:44px;}
+#grimoire-reader-workspace.rpg-reader-full #grimoire-file-title{min-width:0;overflow:hidden;text-overflow:ellipsis;max-width:65%;}
+#grimoire-reader-workspace.rpg-reader-full .grimoire-reader-hint{font-size:.7rem;line-height:1.35;}
+.v7-battle-arena .v7-replay-stage{height:clamp(300px,calc(65vw + 105px),430px);min-height:300px;}
+.v7-battle-arena .v7-replay-boss{right:3%;bottom:64px;width:63%;height:calc(100% - 83px);display:flex;align-items:flex-end;justify-content:center;}
+.v7-battle-arena .v7-replay-boss img{width:100%;height:100%;object-fit:contain!important;object-position:center bottom!important;mask-image:none!important;-webkit-mask-image:none!important;}
+.v7-story-cover{height:auto!important;width:auto!important;max-width:100%;max-height:70dvh;object-fit:contain!important;margin:16px auto 11px!important;}
+.v81-raid-current img,.v7-victory-boss img,.v7-boss-art{object-fit:contain!important;}
+.v7-replay-hunter[data-v97-hunter=female] .v97-classic-body{display:none;}
+.v7-replay-hunter[data-v97-hunter=female] .v97-illustrated-body{display:inline;}
+.v7-battle-arena .v7-replay-hunter[data-v97-hunter=female]:not([data-v97-art-failed=true]){width:88px;height:145px;left:3%;}
+.v7-replay-hunter[data-v97-art-failed=true] .v971-weapon{visibility:hidden;}
+.v7-battle-arena.v973-trial-arena .v7-replay-stage{height:clamp(245px,62vw,320px);min-height:245px;}
+.v7-battle-arena.v973-trial-arena .v7-replay-boss{bottom:24px;right:4%;width:50%;height:calc(100% - 42px);}
+
+#grimoire-reader-workspace.rpg-reader-full #grimoire-reader-books{width:100%;min-height:40px;background:var(--v941-card,#101b2c);color:var(--text-main,#e2e8f0);border:1px solid var(--v941-line,#334155);border-radius:8px;padding:6px 10px;text-overflow:ellipsis;}
+#grimoire-reader-status:empty{display:none;}
+.v7-replay-hunter.v7-aura-equipped>svg{filter:drop-shadow(0 1px 4px rgba(34,211,238,.36));}

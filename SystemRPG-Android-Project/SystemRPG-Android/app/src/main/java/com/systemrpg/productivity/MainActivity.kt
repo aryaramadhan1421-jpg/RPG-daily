@@ -811,10 +811,11 @@ class MainActivity : ComponentActivity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (this::webView.isInitialized && webView.canGoBack()) {
-            webView.goBack()
-        } else {
-            super.onBackPressed()
+        if (!this::webView.isInitialized) { super.onBackPressed(); return }
+        webView.evaluateJavascript("Boolean(window.grimoireBack && window.grimoireBack())") { handled ->
+            if (handled != "true") {
+                if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
+            }
         }
     }
 
