@@ -352,14 +352,18 @@
     function normalCleared(w, damage=w.damage) { return w.maxDamage>0 && damage+1e-6>=w.normalTarget; }
     function modeCleared(w, damage=w.damage) { return w.maxDamage>0 && damage+1e-6>=w.challengeTarget; }
     function claimedTier(w) { return w.rewardTier || (w.mode==='challenge'?'challenge':'normal'); }
+    function challengeClaimed(w){return !!(w.rewardClaimed&&claimedTier(w)==='challenge');}
+    function normalPaid(w){return !!(w.rewardClaimed&&claimedTier(w)==='normal');}
     function activeClaimable(v,w) {
-        return !!(w && !w.closed && !v.archive[w.week] && !w.rewardClaimed && normalCleared(w));
+        return !!(w && !w.closed && !v.archive[w.week] && !challengeClaimed(w) && normalCleared(w) && (!normalPaid(w)||modeCleared(w)));
     }
     function finalizeWeek(v) {
         const w=v.active;
         if(!w||w.closed||v.archive[w.week]) return false;
         const won=w.maxDamage>0&&w.damage+1e-6>=w.normalTarget;
-        const challenge=won&&(w.rewardClaimed?claimedTier(w)==='challenge':modeCleared(w));
+        const challenge=won&&(challengeClaimed(w)||modeCleared(w));
+        const upgrade=challenge&&normalPaid(w);
+        const paid=!!w.rewardClaimed&&!upgrade;
         // Reward stays pending until user claims it. No changes to Hunter HP/streak.
         const dayDamage={};
         for(const [hitKey,raw] of Object.entries(w.hits||{})) {
@@ -368,8 +372,9 @@
             dayDamage[day]=Math.round(((dayDamage[day]||0)+Math.max(0,Number(raw)||0))*100)/100;
         }
         v.archive[w.week]={week:w.week,bossId:w.bossId,mode:w.mode,damage:w.damage,
-            maxDamage:w.maxDamage,normalTarget:w.normalTarget,won,challenge,claimed:!won||w.rewardClaimed===true,
-            gold:won?120:0,crystals:won?(challenge?10:6):0,
+            maxDamage:w.maxDamage,normalTarget:w.normalTarget,won,challenge,claimed:!won||paid,
+            gold:won?(upgrade?0:120):0,crystals:won?(upgrade?4:challenge?10:6):0,
+            ...(upgrade?{normalPaid:true}:{}),
             hits:Object.keys(w.hits||{}).length,
             // Snapshot purely for historical statistics; never used in rewards.
             dayDamage,daysContributed:Object.keys(dayDamage).filter(k=>dayDamage[k]>0).length};
@@ -400,7 +405,7 @@
         if (Object.prototype.hasOwnProperty.call(w.hits,hitKey) ||
             Object.prototype.hasOwnProperty.call(v.questHitLedger,hitKey)) return false;
         // If the weekly maximum was reached, don't create zero-damage queued attacks.
-        if(w.rewardClaimed||modeCleared(w))return false;
+        if(challengeClaimed(w)||modeCleared(w))return false;
         const allocation=w.balanceVersion===2?adaptiveAllocation(w,dateKey,q.id):null;
         const hit=(allocation?allocation.units/DAMAGE_SCALE:LEGACY_HIT)*Math.max(0,Math.min(1,Number(credit)||0));
         if(hit<=0)return false;
@@ -467,14 +472,14 @@
 
 function renderVictory(w,p) {
     if(!w || !p || !normalCleared(w,p.displayedDamage))return '';
-    const challenge=w.rewardClaimed?claimedTier(w)==='challenge':modeCleared(w,p.displayedDamage);
+    const challenge=challengeClaimed(w)||modeCleared(w,p.displayedDamage);
     const b=ROSTER.find(x=>x.id===w.bossId);
     const label=challenge?t('✦ CHALLENGE CLEAR · BOSS DEFEATED!','✦ CHALLENGE CLEAR · BOSS DEFEATED!','✦ チャレンジ達成 · ボス撃破！'):
         t('⚔ NORMAL CLEAR','⚔ NORMAL CLEAR','⚔ 通常クリア');
     const desc=challenge?t('Boss berhasil dikalahkan sepenuhnya!','The Boss is fully defeated!','ボスを完全撃破！'):
-        w.rewardClaimed?t('Raid selesai. Boss baru Senin.','Raid complete. New Boss Monday.','レイド終了。次のボスは月曜日。'):
+        normalPaid(w)?t('Hadiah Normal diterima. Lanjutkan untuk 4 Kristal tambahan.','Normal claimed. Continue for 4 additional Crystals.','通常報酬受取済み。追加4クリスタルを目指そう。'):
         t('Klaim sekarang atau lanjutkan sampai HP Boss habis.','Claim now or continue until the Boss HP reaches zero.','今すぐ受け取るか、HPがゼロになるまで続けよう。');
-    const gold=120,crystals=challenge?10:6;
+    const gold=normalPaid(w)?0:120,crystals=normalPaid(w)?(challenge?4:0):challenge?10:6;
     const bonus=challenge?`<div class="v7-victory-bonus">✨ ${esc(t('Eclipse Aura permanen saat Challenge Clear pertama.','Permanent Eclipse Aura on your first Challenge Clear.','初回達成でエクリプスオーラ。'))}</div>`:'';
     const provisional=p.pending.length>0?`<small class="v7-victory-pending">${esc(t('Masih ada serangan menunggu ditampilkan.','More queued attacks remain.','未再生の攻撃あり。'))}</small>`:'';
     return `<div class="v7-victory-card ${challenge?'v7-victory-challenge':''}" role="status" aria-live="polite">
@@ -485,7 +490,7 @@ function renderVictory(w,p) {
         <div><strong>🪙 +${gold}</strong><small>Gold</small></div>
         <div><strong>💠 +${crystals}</strong><small>${esc(t('Kristal Raid','Raid Crystals','レイドクリスタル'))}</small></div>
       </div>${bonus}${provisional}
-      <p class="v7-victory-info">${esc(t('Hadiah sekali per minggu. Klaim mengakhiri raid. Boss berikutnya muncul Senin.','One reward per week. Claiming ends the raid. The next Boss arrives Monday.','報酬は週に一度。受取でレイド終了。次のボスは月曜日。'))}</p>
+      <p class="v7-victory-info">${esc(t('Total hadiah mingguan maksimal 120 Gold dan 10 Kristal. Normal dapat ditingkatkan ke Challenge.','Weekly maximum: 120 Gold and 10 Crystals. Normal can be upgraded to Challenge.','週の報酬上限：120ゴールドと10クリスタル。通常からチャレンジへ更新可能。'))}</p>
     </div>`;
 }
 function paintVictory(w,p) {
@@ -508,7 +513,7 @@ function paintVictory(w,p) {
         if(pending)pending.textContent=p.pending.length+' '+t('serangan menunggu','attacks queued','未再生の攻撃');
         const arena=document.querySelector('.v7-boss-card');
         if(arena) {
-            arena.classList.toggle('v7-enraged',normalCleared(w,p.displayedDamage)&&!w.rewardClaimed&&!modeCleared(w,p.displayedDamage));
+            arena.classList.toggle('v7-enraged',normalCleared(w,p.displayedDamage)&&!challengeClaimed(w)&&!modeCleared(w,p.displayedDamage));
             arena.classList.toggle('v7-defeated',modeCleared(w,p.displayedDamage));
         }
         paintVictory(w,p); // visual-only: never finalizes rewards or changes actual raid HP.
@@ -638,14 +643,15 @@ function paintVictory(w,p) {
         const v=state(), archived=v.archive[week], w=v.active;
         const live=!archived && w && w.week===week && activeClaimable(v,w);
         const full=live&&modeCleared(w);
-        const r=live?{won:true,claimed:false,gold:120,crystals:full?10:6,challenge:full,bossId:w.bossId}:archived;
+        const upgrade=live&&full&&normalPaid(w);
+        const r=live?{won:true,claimed:false,gold:upgrade?0:120,crystals:upgrade?4:full?10:6,challenge:full,bossId:w.bossId}:archived;
         if(activeBattle||!r||!r.won||r.claimed) return false;
         // No XP, streak, rank or battle buffs; gold and crystals only.
         if(!gameState.player||!Number.isFinite(Number(gameState.player.gold))) return false;
         const oldGold=gameState.player.gold,oldCrystals=v.raidCrystals;
         const hadAura=v.cosmetics.owned.auras.includes('aura_eclipse');
         r.claimed=true;
-        const oldTier=live?w.rewardTier:undefined;
+        const oldTier=live?w.rewardTier:undefined,oldClaimed=live?w.rewardClaimed:undefined;
         if(live){w.rewardClaimed=true;w.rewardTier=r.challenge?'challenge':'normal';}
         gameState.player.gold=Number(gameState.player.gold)+r.gold;
         const oldReport=JSON.stringify(gameState.v8Report||null);
@@ -654,14 +660,14 @@ function paintVictory(w,p) {
         if(r.challenge && !hadAura) v.cosmetics.owned.auras.push('aura_eclipse');
         if(saveState() !== true) {
             gameState.v8Report=JSON.parse(oldReport);
-            r.claimed=false;if(live){delete w.rewardClaimed;if(oldTier===undefined)delete w.rewardTier;else w.rewardTier=oldTier;}gameState.player.gold=oldGold;v.raidCrystals=oldCrystals;
+            r.claimed=false;if(live){if(oldClaimed===undefined)delete w.rewardClaimed;else w.rewardClaimed=oldClaimed;if(oldTier===undefined)delete w.rewardTier;else w.rewardTier=oldTier;}gameState.player.gold=oldGold;v.raidCrystals=oldCrystals;
             if(!hadAura)v.cosmetics.owned.auras=v.cosmetics.owned.auras.filter(id=>id!=='aura_eclipse');
             return false;
         }
         try{renderAll();render();}catch(e){console.error('Raid reward saved; refresh failed',e);}
         showClaimReward(r,r.challenge&&!hadAura);return true;
     }
-    // No mode selector: claim the highest earned tier once, or keep fighting.
+    // Normal may be claimed early; a later Challenge pays only the difference.
     function closeClaimDialog() {
         const el=document.getElementById('v7-claim-overlay');
         if(el){el.remove();const btn=document.querySelector('.v7-live-claim button, .v7-archive-reward-row button');if(btn)btn.focus();}
@@ -679,14 +685,12 @@ function paintVictory(w,p) {
         if(v.archive[week])return claim(week);
         if(!w||w.week!==week||!activeClaimable(v,w)||activeBattle)return false;
         if(modeCleared(w))return claim(week);
-        // Only the Normal early exit requires confirmation.
-        claimDialog(`<span class="v7-claim-tag">NORMAL CLEAR</span><h3 id="v7-claim-title">${esc(t('Akhiri Raid sekarang?','Finish this raid now?','今週のレイドを終了しますか？'))}</h3><p>${esc(t('Kamu akan menerima 120 Gold dan 6 Kristal Raid. Kesempatan Challenge minggu ini berakhir setelah klaim.','You will receive 120 Gold and 6 Raid Crystals. This week’s Challenge opportunity ends when you claim.','120ゴールドとレイドクリスタル6個を獲得。受取後は今週のチャレンジに挑戦できません。'))}</p><button type="button" class="v7-raid-btn" onclick="V7Raid.closeClaimDialog()">${esc(t('Lanjut bertarung','Keep fighting','戦闘を続ける'))}</button><button type="button" class="v7-raid-btn v7-claim-btn" onclick="V7Raid.confirmClaim('${esc(week)}')">${esc(t('Klaim Normal','Claim Normal','通常報酬を受取'))}</button>`);
-        return true;
+        return claim(week);
     }
     function confirmClaim(week){closeClaimDialog();return claim(week);}
     function showClaimReward(r,newAura) {
         const b=ROSTER.find(x=>x.id===r.bossId);
-        claimDialog(`<span class="v7-claim-tag">${r.challenge?'✦ CHALLENGE CLEAR ✦':'⚔ NORMAL CLEAR'}</span><div class="v7-claim-chest" aria-hidden="true">🎁</div><div class="v7-claim-loot"><h3 id="v7-claim-title">${esc(t('HADIAH RAID DIPEROLEH!','RAID REWARD ACQUIRED!','レイド報酬獲得！'))}</h3>${b?`<p>${esc(b.name)}</p>`:''}<div class="v7-claim-items"><div>🪙 <strong>+${r.gold}</strong><small>Gold</small></div><div>💠 <strong>+${r.crystals}</strong><small>${esc(t('Kristal Raid','Raid Crystals','レイドクリスタル'))}</small></div></div>${newAura?`<p class="v7-claim-aura">✨ Eclipse Aura · ${esc(t('Terbuka permanen!','Permanently unlocked!','永久解放！'))}</p>`:''}<p>${esc(t('Hadiah tersimpan. Boss baru muncul Senin.','Reward saved. New Boss arrives Monday.','報酬を保存しました。次のボスは月曜日。'))}</p></div><button type="button" class="v7-raid-btn v7-claim-btn" onclick="V7Raid.closeClaimDialog()">${esc(t('Terima','Continue','閉じる'))}</button>`,true);
+        claimDialog(`<span class="v7-claim-tag">${r.challenge?'✦ CHALLENGE CLEAR ✦':'⚔ NORMAL CLEAR'}</span><div class="v7-claim-chest" aria-hidden="true">🎁</div><div class="v7-claim-loot"><h3 id="v7-claim-title">${esc(t('HADIAH RAID DIPEROLEH!','RAID REWARD ACQUIRED!','レイド報酬獲得！'))}</h3>${b?`<p>${esc(b.name)}</p>`:''}<div class="v7-claim-items"><div>🪙 <strong>+${r.gold}</strong><small>Gold</small></div><div>💠 <strong>+${r.crystals}</strong><small>${esc(t('Kristal Raid','Raid Crystals','レイドクリスタル'))}</small></div></div>${newAura?`<p class="v7-claim-aura">✨ Eclipse Aura · ${esc(t('Terbuka permanen!','Permanently unlocked!','永久解放！'))}</p>`:''}<p>${esc((r.challenge?t('Hadiah tersimpan. Boss baru muncul Senin.','Reward saved. New Boss arrives Monday.','報酬を保存しました。次のボスは月曜日。'):t('Hadiah tersimpan. Lanjutkan Challenge bila Raid masih aktif.','Reward saved. Continue Challenge if the Raid is still active.','報酬保存済み。レイド開催中ならチャレンジを続けられます。')))}</p></div><button type="button" class="v7-raid-btn v7-claim-btn" onclick="V7Raid.closeClaimDialog()">${esc(t('Terima','Continue','閉じる'))}</button>`,true);
         try{if(typeof SoundFX!=='undefined')SoundFX.playLevelUp();}catch(_){}
     }
     function unlock(itemId) {
@@ -905,7 +909,7 @@ function renderAppearance() {
         const pct=p.max?remaining/p.max*100:0,normal=normalCleared(w,p.displayedDamage);
         const challenge=normal&&p.displayedDamage+1e-6>=w.challengeTarget;
         const attacks=Object.keys(w.hits||{}).length;
-        return hunterSelector() + `<div class="v7-boss-card ${modeCleared(w,p.displayedDamage)?'v7-defeated':normal&&!w.rewardClaimed?'v7-enraged':''}">
+        return hunterSelector() + `<div class="v7-boss-card ${modeCleared(w,p.displayedDamage)?'v7-defeated':normal&&!challengeClaimed(w)?'v7-enraged':''}">
             <div class="v7-muted">${esc(w.week)} · ${esc(t('RAID BEBAS','OPEN RAID','自由レイド'))}</div>
             <div class="v7-battle-arena ${b.color?'v82-new-boss':''}" style="--v82-boss-color:${b.color||'#a78bfa'};--v82-boss-speed:${3.1+b.tier*.4}s">
               <div class="v7-arena-title"><strong>🐉 ${esc(b.name)}</strong><small>${esc(b.epithets?t(b.epithets.id,b.epithets.en,b.epithets.ja):b.epithet)}</small><button type="button" class="v7-boss-story-link" onclick="V7Raid.openBossStory('${b.id}')">📖 ${esc(t('Baca Lore','Read Lore','物語を読む'))}</button></div>
@@ -929,12 +933,12 @@ function renderAppearance() {
               </div>
             </div>
             <div id="v7-victory-slot">${renderVictory(w,p)}</div>
-            ${activeClaimable(v,w)?`<div class="v7-live-claim">${button(modeCleared(w)?t('🎁 Klaim Challenge · 10 Kristal','🎁 Claim Challenge · 10 Crystals','🎁 チャレンジ報酬 · 10個'):t('🎁 Klaim Normal · 6 Kristal','🎁 Claim Normal · 6 Crystals','🎁 通常報酬 · 6個'),`V7Raid.requestClaim('${esc(w.week)}')`,'v7-claim-btn')+`<small class="v7-muted">${esc(t('Damage tercatat','Recorded damage','記録ダメージ'))}: ${damageLabel(w.damage)} / ${damageLabel(w.maxDamage)}</small>`}</div>`:w.rewardClaimed?`<p class="v7-live-claim">${esc(t('✓ Hadiah sudah diklaim · Boss baru Senin','✓ Reward claimed · New Boss Monday','✓ 受取済み・次のボスは月曜日'))}</p>`:''}
+            ${activeClaimable(v,w)?`<div class="v7-live-claim">${button(modeCleared(w)?(normalPaid(w)?t('🎁 Klaim tambahan · 4 Kristal','🎁 Claim upgrade · 4 Crystals','🎁 追加報酬 · 4個'):t('🎁 Klaim Challenge · 10 Kristal','🎁 Claim Challenge · 10 Crystals','🎁 チャレンジ報酬 · 10個')):t('🎁 Klaim Normal · 6 Kristal','🎁 Claim Normal · 6 Crystals','🎁 通常報酬 · 6個'),`V7Raid.requestClaim('${esc(w.week)}')`,'v7-claim-btn')+`<small class="v7-muted">${esc(t('Damage tercatat','Recorded damage','記録ダメージ'))}: ${damageLabel(w.damage)} / ${damageLabel(w.maxDamage)}</small>`}</div>`:w.rewardClaimed?`<p class="v7-live-claim">${esc(normalPaid(w)?t('✓ Normal diklaim · lanjutkan Challenge','✓ Normal claimed · continue Challenge','✓ 通常報酬受取済み・チャレンジ継続'):t('✓ Hadiah sudah diklaim · Boss baru Senin','✓ Reward claimed · New Boss Monday','✓ 受取済み・次のボスは月曜日'))}</p>`:''}
             <p class="v7-muted" id="v7-pending-hits">${p.pending.length} ${esc(t('serangan menunggu','attacks queued','未再生の攻撃'))}</p>
             <p class="v7-result">${p.max===0?esc(t('Tidak ada Habits terjadwal saat minggu dimulai.','No habits scheduled at week start.','週の開始時点で予定された習慣はありません。')):
               p.pending.length?esc(t('⚔️ Serangan tersimpan. Tekan tombol untuk menyaksikan!','⚔️ Attacks saved. Tap to watch!','⚔️ 攻撃を保存しました。ボタンを押して戦闘を再生！')):
               challenge?esc(t('✨ CHALLENGE CLEAR!','✨ CHALLENGE CLEAR!','✨ チャレンジ達成！')):
-              normal?esc(w.rewardClaimed?t('🏆 Raid selesai','🏆 Raid complete','🏆 レイド終了'):t('🔥 Normal tercapai · klaim atau lanjutkan Challenge','🔥 Normal reached · claim or continue Challenge','🔥 通常達成・受取またはチャレンジ継続')):
+              normal?esc(normalPaid(w)?t('🔥 Normal diklaim · lanjutkan Challenge','🔥 Normal claimed · continue Challenge','🔥 通常報酬受取済み・チャレンジ継続'):t('🔥 Normal tercapai · klaim atau lanjutkan Challenge','🔥 Normal reached · claim or continue Challenge','🔥 通常達成・受取またはチャレンジ継続')):
               esc(t('Selesaikan Habits untuk menyiapkan serangan.','Complete habits to queue attacks.','習慣達成で攻撃が貯まります。'))}</p>
             <div class="v7-button-row v7-battle-actions">
               ${p.pending.length?
@@ -946,7 +950,7 @@ function renderAppearance() {
                   title="${esc(t('Animasi saja. Tidak menambah damage atau reward.','Visual only. No extra damage or rewards.','演出のみ。ダメージや報酬は増えません。'))}">
                   ${esc(t('↻ Battle Replay','↻ Battle Replay','↻ バトルリプレイ'))}</button>
             </div>
-            <p class="v7-muted v7-battle-target-rule">${esc(t('Normal clear','Normal clear','通常クリア'))}${w.balanceVersion===2?' (40%)':''}: ${damageLabel(w.normalTarget)} ${esc(t('damage','damage','ダメージ'))} · ${esc(t('Challenge','Challenge','チャレンジ'))}${w.balanceVersion===2?' (100% HP)':''}: ${damageLabel(w.challengeTarget)} ${esc(t('damage','damage','ダメージ'))}</p>
+            <p class="v7-muted v7-battle-target-rule">${esc(t('Normal clear','Normal clear','通常クリア'))}${w.balanceVersion===2?' '+esc(t('(40% potensi mingguan)','(40% weekly potential)','（週間総ダメージ枠の40%）')):''}: ${damageLabel(w.normalTarget)} ${esc(t('damage','damage','ダメージ'))} · ${esc(t('Challenge','Challenge','チャレンジ'))}${w.balanceVersion===2?' (100% HP)':''}: ${damageLabel(w.challengeTarget)} ${esc(t('damage','damage','ダメージ'))}</p>
             ${w.balanceVersion===2?`<p class="v7-muted v7-battle-daily-rule">${esc(t('Setiap hari aktif: maksimal 100 damage, dibagi ke Habits yang dijadwalkan. Quest baru dapat memakai sisa jatah damage hari ini; target Boss tetap terkunci sampai Raid berikutnya.','Each active day: up to 100 damage, divided among scheduled habits. New quests can use remaining daily damage; Boss targets stay locked for this week.','活動日ごとに最大100ダメージを習慣に分配します。新しいクエストは当日の残りダメージ枠を利用でき、今週のボス目標は固定です。'))}</p>`:''}
             <p class="v7-muted v7-battle-rule">${esc(t('Satu Daily Quest memberi satu serangan per tanggal. Centang ulang tidak memberi serangan tambahan. Damage langsung tersimpan; HP Boss di layar berkurang saat benturan.','Each Daily Quest grants one attack per date. Rechecking never grants extra attacks. Damage saves immediately; visible Boss HP drops on impact.','各デイリークエストは1日に1回だけ攻撃できます。チェックし直しても攻撃は増えません。ダメージは即時保存され、演出時にHP表示が減少します。'))}</p>
         </div>`;
@@ -965,7 +969,7 @@ function renderAppearance() {
 function renderArchive() {
     const v=state(),rows=Object.values(v.archive).sort((a,b)=>b.week.localeCompare(a.week));
     const w=v.active, b=w&&ROSTER.find(x=>x.id===w.bossId);
-    const live=w&&b&&!v.archive[w.week]?`<div class="v81-raid-current"><img src="bosses/${esc(b.id)}.webp" alt=""><div><small>${esc(t('Minggu berjalan','Current week','今週'))} · ${esc(w.week)}</small><strong>${esc(b.name)}</strong><p>${esc(normalCleared(w)?(modeCleared(w)&&(!w.rewardClaimed||claimedTier(w)==='challenge')?'Challenge Clear':'Normal Clear'):t('Dalam pertarungan','In progress','進行中'))} · ${Math.round(w.damage*100)/100}/${w.challengeTarget} DMG</p><p>${esc(w.rewardClaimed?t('Hadiah diklaim','Reward claimed','報酬受取済み'):t('Hadiah melalui panel Boss','Claim rewards in Boss panel','報酬はボス画面で受取'))}</p><button type="button" class="v7-raid-btn" onclick="V7Raid.openBossStory('${b.id}')">📖 ${esc(t('Baca kisah','Read story','物語を読む'))}</button></div></div>`:'';
+    const live=w&&b&&!v.archive[w.week]?`<div class="v81-raid-current"><img src="bosses/${esc(b.id)}.webp" alt=""><div><small>${esc(t('Minggu berjalan','Current week','今週'))} · ${esc(w.week)}</small><strong>${esc(b.name)}</strong><p>${esc(normalCleared(w)?(modeCleared(w)?'Challenge Clear':'Normal Clear'):t('Dalam pertarungan','In progress','進行中'))} · ${Math.round(w.damage*100)/100}/${w.challengeTarget} DMG</p><p>${esc(w.rewardClaimed?(normalPaid(w)&&modeCleared(w)?t('Tambahan 4 Kristal menunggu klaim','4 bonus Crystals ready to claim','追加4クリスタル受取可能'):t('Hadiah diklaim','Reward claimed','報酬受取済み')):t('Hadiah melalui panel Boss','Claim rewards in Boss panel','報酬はボス画面で受取'))}</p><button type="button" class="v7-raid-btn" onclick="V7Raid.openBossStory('${b.id}')">📖 ${esc(t('Baca kisah','Read story','物語を読む'))}</button></div></div>`:'';
     const summary=rows.map(r=>{const boss=ROSTER.find(b=>b.id===r.bossId);
         const status=r.challenge?t('✦ CHALLENGE CLEAR','✦ CHALLENGE CLEAR','✦ チャレンジ達成'):
             r.won?t('⚔ NORMAL CLEAR','⚔ NORMAL CLEAR','⚔ 通常クリア'):
@@ -984,7 +988,7 @@ function renderArchive() {
              `<span class="v7-archive-status">${r.claimed&&r.won?esc(t('✓ Diklaim','✓ Claimed','受取済み')):'—'}</span>`}
         </div>`;
     }).join('');
-    return `<div class="v7-raid-panel"><h3>🏆 ${esc(t('ARSIP RAID','RAID ARCHIVE','レイド履歴'))}</h3><p class="v7-muted">${esc(t('Hadiah setiap Raid dibayarkan sekali; klaim yang sudah dilakukan tetap tercatat.','Each raid reward is paid once; previous claims stay recorded.','各レイドの報酬は一度だけ受け取れます。受取済みの記録は保持されます。'))}</p>${live}${summary||`<p class="v7-muted">${esc(t('Belum ada minggu yang berakhir.','No completed weeks yet.','記録はありません。'))}</p>`}</div>`;
+    return `<div class="v7-raid-panel"><h3>🏆 ${esc(t('ARSIP RAID','RAID ARCHIVE','レイド履歴'))}</h3><p class="v7-muted">${esc(t('Klaim Normal dan tambahan Challenge tercatat; arsip lama tetap utuh.','Normal claims and Challenge upgrades are recorded; older archives remain intact.','通常報酬と追加チャレンジ報酬を記録。過去の履歴は維持されます。'))}</p>${live}${summary||`<p class="v7-muted">${esc(t('Belum ada minggu yang berakhir.','No completed weeks yet.','記録はありません。'))}</p>`}</div>`;
 }
     // Preview is read-only: does not equip, spend Raid Crystals or modify save data.
     function hunterStyle(){return ['classic','illustrated','female'].includes(gameState.v97Hunter)?gameState.v97Hunter:'classic';}

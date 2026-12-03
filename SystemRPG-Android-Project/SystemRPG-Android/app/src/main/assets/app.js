@@ -1058,7 +1058,7 @@ function getCurrentGameDateKey() {
     return gameState.selectedDate;
 }
 
-function recordActivityHistory(title, type, stat, xp, gold, questId = null) {
+function recordActivityHistory(title, type, stat, xp, gold, questId = null, balanceBaseXp = null) {
     if (!gameState.history) {
         gameState.history = { dailyCounts: {}, logs: [] };
     }
@@ -1072,6 +1072,7 @@ function recordActivityHistory(title, type, stat, xp, gold, questId = null) {
         type,
         stat,
         xp,
+        ...(Number.isFinite(balanceBaseXp)?{balanceBaseXp}:{}),
         gold,
         dateStr: dateKey
     });
@@ -1610,12 +1611,17 @@ function getRequiredXP(level) {
     return Math.round(650 + 320 * Math.pow(level, 1.48));
 }
 
+// Balance 2026: keep XP units, thresholds and saved reward ledgers unchanged.
+// Only newly earned Daily Quest rewards receive a bounded progression bonus.
+function dailyHunterProgressionFactor(level) { return 2 + Math.min(18, Math.max(0, (Number(level)||1)-1)*0.35); }
+function dailyStatProgressionFactor(level, stat) { return (2 + Math.min(20, Math.max(0, (Number(level)||1)-1)*0.40)) * (stat==='CHR'?1.45:1); }
+function deathGoldLoss(gold, count) { const value=Math.max(0, Number(gold)||0);const n=Math.max(1,Number(count)||1);return Math.min(value, Math.floor(value*(n===1?.10:n===2?.20:.30)), n===1?500:n===2?1000:1500); }
 function getTodayDailyXpEarned() {
     const todayKey = getCurrentGameDateKey();
     const logs = V84History.onDate(gameState,'logs',todayKey);
     return logs
         .filter(l => l.dateStr === todayKey && l.type === 'Daily Quest')
-        .reduce((sum, l) => sum + (l.xp || 0), 0);
+        .reduce((sum, l) => sum + (l.balanceBaseXp ?? l.xp ?? 0), 0);
 }
 
 function getAverageStatLevel(statsObj) {
@@ -2033,7 +2039,7 @@ function updateStatusLocaleNodes() {
 function getHpCondition() {
     syncPlayerMaxHp();
     const ratio = gameState.player.maxHp > 0 ? (gameState.player.hp / gameState.player.maxHp) : 1;
-    if (ratio >= getStreakThresholdRatio()) {
+    if (ratio >= 0.80) {
         return {
             label: statusText('prime'),
             xpMod: 0.10,
@@ -2069,7 +2075,7 @@ function getDiscountedShopCost(baseCost) {
     return Math.max(5, Math.round(baseCost * (1 - chrShopDiscount)));
 }
 
-function addRewards(baseXp, baseGold, statType = null, statXpGain = 15, silentFloat = false, recordReward = null, onCommit = null) {
+function addRewards(baseXp, baseGold, statType = null, statXpGain = 15, silentFloat = false, recordReward = null, onCommit = null, source = null) {
     ensureProgressionBalance(gameState.lastRealDate || formatDateKey(new Date()));
     const balance = gameState.progressionBalance;
     const player = gameState.player;
@@ -2088,11 +2094,13 @@ function addRewards(baseXp, baseGold, statType = null, statXpGain = 15, silentFl
     const totalXpMult = Math.max(0.25, mult + titleObj.xpBonus + hpCond.xpMod + passives.intXpBonus + relicBuffs.xpBonus);
     const totalGoldMult = Math.max(0.25, 1 + titleObj.goldBonus + hpCond.goldMod + relicBuffs.goldBonus);
 
-    const finalXp = Math.round(baseXp * totalXpMult);
+    const balanceBaseXp = Math.round(baseXp * totalXpMult);
+    const isDaily = source === 'daily';
+    const finalXp = isDaily ? Math.round(balanceBaseXp * dailyHunterProgressionFactor(player.level)) : balanceBaseXp;
     const finalGold = Math.round(baseGold * totalGoldMult);
 
     const statBonusMult = (statType && relicBuffs.statMult[statType]) ? (1 + relicBuffs.statMult[statType]) : 1;
-    const finalStatXpGain = Math.round(statXpGain * statBonusMult);
+    const finalStatXpGain = Math.round(statXpGain * statBonusMult * (isDaily && version===2 && statType ? dailyStatProgressionFactor(player.stats[statType],statType) : 1));
 
     gameState.player.xp += finalXp;
     gameState.player.gold += finalGold;
@@ -2180,7 +2188,7 @@ function addRewards(baseXp, baseGold, statType = null, statXpGain = 15, silentFl
         try { growthEvent = window.V7Growth.capture(growthBefore, window.V7Growth.snapshot(gameState.player)); }
         catch (growthError) { console.warn('Growth capture skipped:', growthError); }
     }
-    const result = { finalXp, finalGold, statType, statXpGain: creditedStatXp, statCurveVersion: version };
+    const result = { finalXp, finalGold, balanceBaseXp, statType, statXpGain: creditedStatXp, statCurveVersion: version };
     // Keep quest reward metadata in the same save as XP/Gold and the heal milestone.
     if (typeof recordReward === 'function') recordReward(result);
     const rewardsSaved = saveState();
@@ -2383,7 +2391,7 @@ function takeDamage(amount, suppressDeathModal = false, deferPersistence = false
         const prevXp = Math.max(0, Number(gameState.player.xp) || 0);
         const prevGold = Math.max(0, Number(gameState.player.gold) || 0);
         const prevStreak = Math.max(0, Number(gameState.player.streak) || 0);
-        const lostGold = Math.min(prevGold, Math.floor(prevGold * goldPenaltyRate));
+        const lostGold = deathGoldLoss(prevGold, deathCount7d);
         const lostXp = Math.min(prevXp, Math.floor(prevXp * xpPenaltyRate));
 
         // Death never lowers the Hunter's level or rank: only current-level XP progress is reduced.
@@ -2405,6 +2413,7 @@ function takeDamage(amount, suppressDeathModal = false, deferPersistence = false
             repeatKnockout: false,
             deathCount7d,
             goldPenaltyRate,
+            goldPenaltyCap: deathCount7d===1?500:deathCount7d===2?1000:1500,
             xpPenaltyRate,
             lostGold,
             remainingGold: gameState.player.gold,
@@ -2424,7 +2433,7 @@ function takeDamage(amount, suppressDeathModal = false, deferPersistence = false
             penaltyQuestProgress: gameState.penaltyQuest.progress || 0,
             penaltyQuestTarget: gameState.penaltyQuest.targetCount || 2,
             penaltyQuestWasActive: penaltyWasActive,
-            summaryText: `Kematian ke-${deathCount7d} dalam 7 hari. Gold -${Math.round(goldPenaltyRate * 100)}% (-${lostGold} G), EXP -${Math.round(xpPenaltyRate * 100)}% (-${lostXp}), Rank dan Level tetap. ${streakLost ? `Streak berkurang ${streakLost} hari. ` : ''}Bangkit dengan ${gameState.player.hp}/${maxHp} HP.`
+            summaryText: `Kematian ke-${deathCount7d} dalam 7 hari. Gold -${lostGold} G, EXP -${Math.round(xpPenaltyRate * 100)}% (-${lostXp}), Rank dan Level tetap. ${streakLost ? `Streak berkurang ${streakLost} hari. ` : ''}Bangkit dengan ${gameState.player.hp}/${maxHp} HP.`
         };
 
         if (!suppressDeathModal) {
@@ -2475,7 +2484,7 @@ function renderStatus(questOnly=false) {
     const mult = getStreakMultiplier();
     const balanceStatus = document.getElementById('progression-balance-status');
     if (balanceStatus) balanceStatus.textContent = statCurveVersion() === 2
-        ? v6Text('Balanced Stat aktif', 'Balanced Stat active', 'バランス型能力値：有効')
+        ? v6Text('Bonus EXP Daily aktif', 'Daily EXP bonus active', 'デイリーEXPボーナス有効')
         : v6Text('Balanced Stat mulai besok', 'Balanced Stat starts next day', 'バランス型能力値：翌日開始');
 
     const hudGoldEl = document.getElementById('header-gold');
@@ -3859,7 +3868,7 @@ function applyQuestToggle(id, preserveCount = false, tier = null) {
         const statXpEarned = Math.round(getQuestStatXpGain(q)*rewardScale);
         const rewardResult = addRewards(Math.round(effectiveBaseXp*rewardScale), Math.round(effectiveBaseGold*rewardScale), q.stat, statXpEarned, isCrit, result => {
             q.lastReward = { xp: result.finalXp, gold: result.finalGold, stat: q.stat, statXpGain: result.statXpGain, statCurveVersion: result.statCurveVersion };
-        });
+        }, null, q.category === 'Daily Quest' ? 'daily' : null);
         if (isCrit) {
             spawnFloatingReward(`⚡ CRITICAL CLEAR! +${rewardResult.finalXp} XP | +${rewardResult.finalGold} Gold (1.5x)`);
         }
@@ -3880,7 +3889,7 @@ function applyQuestToggle(id, preserveCount = false, tier = null) {
             }, 300);
         }
 
-        recordActivityHistory(tier ? `${q.title} · ${tier}` : q.title, q.category, q.stat, rewardResult.finalXp, rewardResult.finalGold, q.id);
+        recordActivityHistory(tier ? `${q.title} · ${tier}` : q.title, q.category, q.stat, rewardResult.finalXp, rewardResult.finalGold, q.id, rewardResult.balanceBaseXp);
 
         // Penalty Quest hanya dihitung dari Daily Quest yang benar-benar diselesaikan.
         // Hook ini sebelumnya belum dipanggil, sehingga progress penalty tidak pernah bertambah.
@@ -5241,7 +5250,7 @@ function showSystemModal(title, body, deathReport = null, evalReport = null) {
             const deathCount = Math.max(1, Number(deathReport.deathCount7d) || 1);
             const cards = [
                 ['KEMATIAN / 7 HARI', `${deathCount}x`, '☠️'],
-                ['GOLD DIPOTONG', `-${Math.round((deathReport.goldPenaltyRate || 0) * 100)}% (-${deathReport.lostGold} G)`, '🪙'],
+                ['GOLD DIPOTONG', `-${deathReport.lostGold} G`, '🪙'],
                 ['SISA GOLD', `${deathReport.remainingGold} G`, '💰'],
                 ['EXP DIPOTONG', `-${Math.round((deathReport.xpPenaltyRate || 0) * 100)}% (-${deathReport.lostXp} XP)`, '✦'],
                 ['SISA EXP', `${deathReport.remainingXp} XP`, '✨'],
@@ -5324,7 +5333,7 @@ const HUNTER_HEALTH_GUIDE = {
                 'Level Hunter baru memulihkan hingga 30% Max HP; kenaikan Rank baru memulihkan HP penuh. Bonus tiap level/rank hanya sekali, tidak berulang setelah pembatalan quest.'
             ]],
             ['☠️ Jika HP Mencapai Nol', [
-                'HP 0 menyebabkan YOU DIED. Dalam 7 hari: kematian pertama mengurangi 10% Gold dan 0% XP; kedua 20% Gold dan 5% XP; ketiga dan seterusnya 30% Gold dan 10% XP.',
+                'HP 0 menyebabkan YOU DIED. Dalam 7 hari: kematian pertama mengurangi 10% Gold dan 0% XP; kedua 20% Gold dan 5% XP; ketiga dan seterusnya 30% Gold dan 10% XP. Maksimum Gold hilang masing-masing 500, 1.000 dan 1.500 G.',
                 'Pada kematian ketiga atau berikutnya dalam 7 hari, streak berkurang 1 jika ada. Level dan Rank tidak turun.',
                 'Hunter bangkit otomatis dengan 30% Max HP (minimal 1 HP). Penalty Quest: selesaikan 2 Daily Quest untuk pemulihan sekitar 25% Max HP (minimal 20 HP) dan +15 Gold.'
             ]]
@@ -5352,7 +5361,7 @@ const HUNTER_HEALTH_GUIDE = {
                 'A new Hunter level restores up to 30% Max HP; a new Rank restores full HP. Each milestone grants recovery only once, even after undoing quests.'
             ]],
             ['☠️ When HP Reaches Zero', [
-                'At 0 HP, YOU DIED triggers. Deaths within 7 days: first loses 10% Gold and 0% XP; second 20% Gold and 5% XP; third+ 30% Gold and 10% XP.',
+                'At 0 HP, YOU DIED triggers. Deaths within 7 days: first loses 10% Gold and 0% XP; second 20% Gold and 5% XP; third+ 30% Gold and 10% XP. Gold loss is capped at 500, 1,000 and 1,500 G respectively.',
                 'On the third or later death within 7 days, lose 1 streak day if any. Level and Rank remain unchanged.',
                 'Revive automatically with 30% Max HP (minimum 1 HP). The Penalty Quest requires 2 Daily Quests to earn roughly 25% Max HP healing (at least 20 HP) and +15 Gold.'
             ]]
@@ -5380,7 +5389,7 @@ const HUNTER_HEALTH_GUIDE = {
                 '新しいハンターレベルに到達すると最大HPの30%まで回復し、新ランクに到達するとHPが全回復します。クエストを取り消しても各到達ボーナスは一度限りです。'
             ]],
             ['☠️ HPが0になると', [
-                'HPが0になるとYOU DIEDが発生します。7日間の死亡回数：1回目はゴールド10%、XP0%；2回目はゴールド20%、XP5%；3回目以降はゴールド30%、XP10%を失います。',
+                'HPが0になるとYOU DIEDが発生します。7日間の死亡回数：1回目はゴールド10%、XP0%；2回目はゴールド20%、XP5%；3回目以降はゴールド30%、XP10%を失います。ゴールド損失の上限は順に500、1,000、1,500 Gです。',
                 '7日以内の3回目以降はストリークが1日減少します。レベルとランクは下がりません。',
                 '最大HPの30%（最低1 HP）で自動復活します。ペナルティクエストでデイリークエスト2件を完了すると、最大HPの約25%（最低20 HP）と15ゴールドを獲得します。'
             ]]

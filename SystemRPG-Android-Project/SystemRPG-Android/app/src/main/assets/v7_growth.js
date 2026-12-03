@@ -80,6 +80,7 @@ function toast(evt){
 function onReward(evt,options={}){if(options.silent)return; latest=evt;if(!evt.changes.some(c=>c.type==='hunter')){setTimeout(()=>toast(evt),550);} }
 let open=false;
 function toggle(){open=!open;const d=document.getElementById('v7-growth-details'),b=document.getElementById('v7-growth-toggle');if(d)d.hidden=!open;if(b)b.setAttribute('aria-expanded',String(open));render();}
+let galleryOpen=false;
 function achievementCards(p){
  const r=String(rank(p)).replace(/-RANK$/,''),log=V84History.records(gameState,'growthEvents');
  const has=(id)=>log.some(c=>c.id===id);
@@ -95,7 +96,7 @@ function achievementCards(p){
  {name:'🐉 First Boss Clear',ok:defeated.length>=1},
  {name:'🐉 5 Weekly Victories',ok:defeated.length>=5}
  ];
- return `<div class="v7-growth-row"><strong>🏅 ${esc(t('gallery'))}</strong><small>${esc(t('perfect'))}</small><div class="v7-growth-grid">${arr.map(x=>`<div class="v7-growth-badge" data-locked="${!x.ok}"><strong>${esc(x.ok?'🏆':'🔒')} ${esc(x.name)}</strong>${esc(x.ok?t('earned'):t('locked'))}</div>`).join('')}</div></div>`;
+ return `<details class="v7-growth-row rpg-balance-gallery" ${galleryOpen?'open':''} ontoggle="V7Growth.galleryOpen(this.open)"><summary>🏅 ${esc(t('gallery'))} · ${arr.filter(x=>x.ok).length}/${arr.length}</summary><small>${esc(t('perfect'))}</small><div class="v7-growth-grid">${arr.map(x=>`<div class="v7-growth-badge" data-locked="${!x.ok}"><strong>${esc(x.ok?'🏆':'🔒')} ${esc(x.name)}</strong>${esc(x.ok?t('earned'):t('locked'))}</div>`).join('')}</div></details>`;
 }
 // V9.4 milestone reward ledger is saved with the player, never re-awarded after streak reset.
 const STREAK_REWARDS=Object.freeze([
@@ -169,7 +170,7 @@ function render(){
  const m=document.getElementById('v7-growth-milestones'),a=document.getElementById('v7-growth-achievements');if(!m||!a)return;
  let needed=0;try{needed=getRequiredXP(p.level);}catch(_){needed=0;}
  const current=Math.max(0,Number(p.xp)||0),pct=needed?Math.min(100,Math.round(current/needed*100)):0;
- const next=[7,14,30,60,100,365].find(x=>x>(Number(p.streak)||0))||365;
+ const next=[7,14,30,60,100,180,365].find(x=>x>(Number(p.streak)||0))||365;
  const milestones=[`<div class="v7-growth-row"><strong>🎯 ${esc(t('next'))}: ${esc(t('level'))} ${p.level+1}</strong><small>${esc(Math.max(0,needed-current))} ${esc(t('remaining'))}</small><div class="v7-growth-bar"><span style="width:${pct}%"></span></div></div>`,
  `<div class="v7-growth-row">🔥 ${esc(t('streak'))}: <strong>${p.streak||0}/${next} ${esc(t('days'))}</strong><div class="v7-growth-bar"><span style="width:${Math.min(100,Math.round((Number(p.streak)||0)/next*100))}%"></span></div></div>`];
  const k=STATS.filter(x=>Number(p.stats[x])<10).sort((x,y)=>Number(p.stats[y])-Number(p.stats[x]))[0];
@@ -186,5 +187,5 @@ function appendChronicle(container,week){
  area.innerHTML=`<summary class="font-display">✨ ${esc(t('growth'))} <small>(${entries.length})</small></summary>${entries.length?'<ul>'+entries.map(e=>`<li>${esc(e.date)} · ${esc(e.type==='stat'?e.stat+' Lv.'+e.from+' → '+e.to:e.type==='rank'?'Rank '+e.from+' → '+e.to:'Hunter Lv.'+e.from+' → '+e.to)}</li>`).join('')+'</ul>':`<p>${esc(t('none'))}</p>`}`;
  container.appendChild(area);
 }
-window.V7Growth={developmentData,claimStreak,streakOpen:v=>{streakRewardOpen=!!v;},snapshot,capture,onReward,render,toggle,decorateLevelModal,appendChronicle};
+window.V7Growth={developmentData,claimStreak,galleryOpen:v=>{galleryOpen=!!v;},streakOpen:v=>{streakRewardOpen=!!v;},snapshot,capture,onReward,render,toggle,decorateLevelModal,appendChronicle};
 })();

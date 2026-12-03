@@ -224,3 +224,11 @@
 .v7-boss-card .v7-battle-target-rule{margin-top:12px;}
 .v7-boss-card .v7-battle-daily-rule{margin-top:6px;}
 .v7-boss-card .v7-battle-rule{margin-top:14px;}
+
+/* Growth: local typography only; existing global font scale and type stay untouched. */
+#v7-growth-details .v94-milestones,#v7-growth-details .rpg-balance-gallery{font-size:.88rem;line-height:1.45}
+#v7-growth-details .v94-milestones>summary,#v7-growth-details .rpg-balance-gallery>summary{font-size:.88rem;font-weight:700;cursor:pointer;min-height:38px;align-content:center;color:var(--cyan-400)}
+#v7-growth-details .v94-milestones small,#v7-growth-details .rpg-balance-gallery>small{font-size:.76rem;line-height:1.4}
+#v7-growth-details .v94-milestone-row b{font-size:.85rem;line-height:1.35}
+#v7-growth-details .v94-milestone-row>small,#v7-growth-details .v94-milestone-row>button{font-size:.75rem;flex-shrink:0}
+#v7-growth-details .rpg-balance-gallery[open] .v7-growth-grid{margin-top:8px}
