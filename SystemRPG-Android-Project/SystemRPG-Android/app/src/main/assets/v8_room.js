@@ -16,10 +16,10 @@ function conflicts(id){return slots.find(g=>g.includes(id))||[];}
 function render(s,weapon,bossId){
  s=s||{};const on=new Set(visibleEquipped(s).filter(k=>all.has(k)));
  const [light,tint,opacity]=colors[s.theme]||colors.night;
- const sprite=k=>{const [x,y,w,h]=layout[k];return `<image ${k==='_foreground_bed'?'aria-hidden="true"':`data-room-item="${k}"`} href="sanctuary/v3/${k}.png" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;};
+ const sprite=k=>{const [x,y,w,h]=layout[k];return `<image ${k==='_foreground_bed'?'aria-hidden="true"':`data-room-item="${k}"`} href="sanctuary/v3/${k}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;};
  const layers=Object.keys(order).sort((a,b)=>order[a]-order[b]).filter(k=>k==='_foreground_bed'||on.has(k)).map(sprite).join('');
  const sparks=s.effects===false?'':`<g aria-hidden="true" pointer-events="none">${Array.from({length:12},(_,i)=>`<circle cx="${650+(i*191)%930}" cy="${100+(i*137)%690}" r="${i%4===0?2.3:1.2}" fill="${light}" opacity=".25" class="v874-room-spark" style="--spark-delay:${-(i%9)*.7}s"/>`).join('')}</g>`;
- return `<svg class="v8-room v874-cinematic-room sanctuary-rebuild-room sanctuary-v3-room" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet" style="aspect-ratio:${W}/${H};height:auto;width:100%;max-height:none" role="img" aria-label="Hunter Sanctuary"><image href="sanctuary/v3/chamber.png" width="${W}" height="${H}"/>${layers}${opacity?`<rect width="${W}" height="${H}" fill="${tint}" opacity="${opacity}" pointer-events="none"/>`:''}${sparks}</svg>`;
+ return `<svg class="v8-room v874-cinematic-room sanctuary-rebuild-room sanctuary-v3-room" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet" style="aspect-ratio:${W}/${H};height:auto;width:100%;max-height:none" role="img" aria-label="Hunter Sanctuary"><image href="sanctuary/v3/chamber.webp" width="${W}" height="${H}"/>${layers}${opacity?`<rect width="${W}" height="${H}" fill="${tint}" opacity="${opacity}" pointer-events="none"/>`:''}${sparks}</svg>`;
 }
 window.V8Room={render,visibleEquipped,conflicts,slots,layout};
 })();

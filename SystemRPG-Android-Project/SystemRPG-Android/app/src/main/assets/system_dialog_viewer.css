@@ -1,0 +1,31 @@
+/* Scoped UI; does not alter global typography, theme or saved settings. */
+.system-dialog,.sanctuary-viewer{box-sizing:border-box;color:var(--text-primary,#e2e8f0);background:var(--bg-slate-900,#142238);border:1px solid #426580;border-radius:16px;padding:20px;box-shadow:0 18px 70px #0009;font-family:inherit;font-size:inherit;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;}
+.system-dialog{width:min(440px,calc(100vw - 24px));margin:auto;position:fixed;inset:0;height:fit-content;z-index:2147483000;}
+.system-dialog::backdrop,.sanctuary-viewer::backdrop{background:rgba(2,7,18,.8)}
+.system-dialog-fallback[open]{box-shadow:0 0 0 100vmax #020712cc;}
+.system-dialog-title{font-size:1.05em;font-weight:800;color:var(--cyan-400,#67d5fa);margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid #426580;}
+.system-dialog-message{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:0 0 16px;}
+.system-dialog-actions{display:flex;gap:10px;justify-content:flex-end;}
+.system-dialog button,.sanctuary-viewer button{font:inherit;font-weight:700;border:1px solid #426580;border-radius:10px;padding:10px 14px;min-height:44px;background:var(--bg-slate-800,#1b2a43);color:var(--text-primary,#e2e8f0);cursor:pointer;}
+.system-dialog-actions button{flex:1;}.system-dialog .system-dialog-accept{background:#16445c;color:#d5f4ff;border-color:#38bdf8;}
+.system-dialog button:disabled,.sanctuary-viewer button:disabled{opacity:.45;cursor:default;}
+.system-dialog-input{display:block;box-sizing:border-box;width:100%;margin:0 0 16px;padding:12px;border:1px solid #426580;border-radius:8px;background:var(--bg-slate-800,#1b2a43);color:var(--text-primary,#e2e8f0);font:inherit;}
+.v8-overlay .sanctuary-view-launch{display:block;position:relative;width:100%;padding:0;border:0;border-radius:0;overflow:hidden;background:#080d17;cursor:zoom-in;}
+.sanctuary-view-badge{position:absolute;right:8px;bottom:8px;padding:5px 9px;border-radius:8px;background:#081321d9;color:#e5f5ff;font-size:.78em;line-height:1.2;border:1px solid #ffffff45;pointer-events:none;}
+.sanctuary-view-paused .v874-room-spark{animation-play-state:paused!important;}
+.sanctuary-viewer[open]{position:fixed;inset:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;background:#080d17;color:#e2e8f0;display:flex;flex-direction:column;padding:0;overflow:hidden;z-index:2147482999;}
+.sanctuary-viewer-bar,.sanctuary-viewer-tools{display:flex;align-items:center;gap:8px;padding:8px 12px;flex:0 0 auto;background:#101b2c;}
+.sanctuary-viewer-bar{padding-top:max(8px,env(safe-area-inset-top));justify-content:space-between;}.sanctuary-viewer-bar h2{font-size:1em;margin:0;}.sanctuary-viewer-tools{justify-content:center;flex-wrap:wrap;padding-bottom:max(8px,env(safe-area-inset-bottom));}.sanctuary-viewer-tools button{min-width:44px;}.sanctuary-viewer-hint{font-size:.75em;color:#a7b8cf;text-align:center;}
+.sanctuary-viewer-stage{flex:1;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;user-select:none;cursor:grab;}.sanctuary-viewer-stage:active{cursor:grabbing;}.sanctuary-viewer-stage svg{flex:none;max-width:none!important;max-height:none!important;transform-origin:center;pointer-events:none;}
+@media(max-height:480px){.sanctuary-viewer-bar,.sanctuary-viewer-tools{padding:4px 8px;}.sanctuary-viewer-hint{display:none;}}
+/* Landscape gives the artwork the full available height; controls sit above it. */
+.sanctuary-viewer .sanctuary-viewer-bar,.sanctuary-viewer .sanctuary-viewer-tools{box-sizing:border-box;width:100%;max-width:none;margin:0;}
+@media (orientation:landscape) and (max-height:540px){
+ .sanctuary-viewer .sanctuary-viewer-bar{position:absolute;inset:0 0 auto auto;width:auto;background:transparent;z-index:2;border:0;}
+ .sanctuary-viewer-bar h2{display:none;}
+ .sanctuary-viewer .sanctuary-viewer-tools{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:auto;flex-direction:column;background:transparent;z-index:2;padding:0;}
+ .sanctuary-viewer-tools button{background:#101b2ce8;min-width:48px;padding:8px;}
+ .sanctuary-viewer-hint{display:none;}
+}
+
+.system-dialog-shield{position:fixed;inset:0;background:#020712cc;z-index:2147482998;touch-action:none;}

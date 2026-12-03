@@ -3630,8 +3630,8 @@ function toggleEquipRelic(relicId){
     SoundFX.playClick();spawnFloatingReward((removing?v6Text('Dilepas: ','Unequipped: ','外した装備：'):v6Text('Dipasang: ','Equipped: ','装備：'))+r.name);return true;
 }
 
-function restoreDefaultHabits() {
-    SoundFX.playClick();
+async function restoreDefaultHabits(approved = false) {
+    if(!approved)SoundFX.playClick();
     const previous = gameState.quests;
     const existing = new Set(previous.map(q=>q.title));
     const added = DEFAULT_DAILY_HABITS.filter(preset=>!existing.has(preset.title)).map(preset=>({
@@ -3644,7 +3644,7 @@ function restoreDefaultHabits() {
     const presets=combined.filter(q=>rank.has(q.title));
     const sorted=[...presets].sort((a,b)=>rank.get(a.title)-rank.get(b.title));
     const reordered=presets.some((q,i)=>q!==sorted[i]);
-    if(reordered&&!confirm(v6Text('Susun Quest preset sesuai urutan default? Quest, progres, dan reward lama tetap ada.','Restore the default preset order? Existing quests, progress and rewards remain.','プリセットの初期順序に戻しますか？既存のクエスト・進行状況・報酬は保持されます。')))return;
+    if(reordered&&!approved){if(await SystemDialog.ask(v6Text('Susun Quest preset sesuai urutan default? Quest, progres, dan reward lama tetap ada.','Restore the default preset order? Existing quests, progress and rewards remain.','プリセットの初期順序に戻しますか？既存のクエスト・進行状況・報酬は保持されます。')) && gameState.quests===previous) return restoreDefaultHabits(true);return;}
     if(!added.length&&!reordered){spawnFloatingReward('✅ Semua Default Daily Habit Sudah Ada!');return;}
     // Only reorder the preset entries; custom entries retain their positions relative to each other.
     let i=0;gameState.quests=combined.map(q=>rank.has(q.title)?sorted[i++]:q);
@@ -3703,7 +3703,7 @@ function toggleQuestCountInputs(mode) {
     else box.classList.add('hidden');
 }
 
-function adjustQuestCount(id, delta) {
+function adjustQuestCount(id, delta, silentClick = false) {
     const q=gameState.quests.find(item=>item.id===id);
     if(!q||q.trackingType!=='count'||q.v8Tier||!Number.isFinite(delta)||!questCanChange(q))return;
     const target=Math.max(1,q.targetCount||1),prev=q.currentCount||0,next=Math.max(0,Math.min(target,prev+delta));
@@ -3713,22 +3713,25 @@ function adjustQuestCount(id, delta) {
         q.currentCount=next;
         if(next>=target&&!q.completed)applyQuestToggle(id,true);
         else if(next<target&&q.completed)applyQuestToggle(id,true);
-        else {SoundFX.playClick();spawnFloatingReward(`📊 ${q.title}: ${next} / ${target} ${q.unit||'kali'}`);}
+        else {if(!silentClick)SoundFX.playClick();spawnFloatingReward(`📊 ${q.title}: ${next} / ${target} ${q.unit||'kali'}`);}
     });
 }
 
-function promptSetQuestCount(id) {
+async function promptSetQuestCount(id) {
     const q = gameState.quests.find(item => item.id === id);
     if (!q || q.trackingType !== 'count' || q.v8Tier) return;
     const target = Math.max(1, q.targetCount || 1);
     const unit = q.unit || 'kali';
-    const raw = window.prompt(`Masukkan progres hitungan untuk "${q.title}" (0 - ${target} ${unit}):`, String(q.currentCount || 0));
+    const day=getCurrentGameDateKey();
+    SoundFX.playClick();
+    const raw = await SystemDialog.input(v6Text(`Masukkan progres hitungan untuk "${q.title}" (0–${target} ${unit}):`,`Enter progress for "${q.title}" (0–${target} ${unit}):`,`「${q.title}」の進捗を入力 (0–${target} ${unit}):`), String(q.currentCount || 0), {numeric:true,min:0,max:target});
+    if(gameState.quests.find(item=>item.id===id)!==q||getCurrentGameDateKey()!==day)return;
     if (raw === null) return;
     const val = parseInt(raw, 10);
     if (isNaN(val)) return;
     const clamped = Math.max(0, Math.min(target, val));
     const diff = clamped - (q.currentCount || 0);
-    if (diff !== 0) adjustQuestCount(id, diff);
+    if (diff !== 0) adjustQuestCount(id, diff, true);
 }
 
 function handleAddQuest(e) {
@@ -6655,12 +6658,15 @@ async function closeGrimoireReader(){
 window.grimoireBack=()=>{const node=document.getElementById('grimoire-reader-workspace');if(!node||node.classList.contains('hidden'))return false;void closeGrimoireReader();return true;};
 // Android's native Back bridge calls this synchronously, returning true for handled overlays.
 window.systemReaderBack=()=>{
+    if(window.SystemDialog?.back())return true;
+    if(window.SanctuaryViewer?.back())return true;
+    if(window.V8?.back?.())return true;
     if(window.grimoireBack())return true;
     const archive=document.getElementById('v6-overlay'),settings=document.getElementById('font-settings-modal');
     if(archive&&!archive.classList.contains('hidden')&&settings&&!settings.classList.contains('hidden')){closeFontSettingsModal();return true;}
     return typeof V6!=='undefined'&&V6.back();
 };
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.systemReaderBack())e.preventDefault();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.systemReaderBack()){e.preventDefault();e.stopImmediatePropagation();}});
 async function handleGrimoirePdfUpload(e) {
     const files=Array.from(e.target.files||[]);e.target.value='';if(!files.length||grimoireOpenBusy)return;
     SoundFX.playClick();grimoireOpenBusy=true;grimoirePendingRemove=null;grimoireStatus('');
@@ -10937,10 +10943,10 @@ const V6 = (() => {
  function saveArticleDraft(){return !articleId||!articleSave||articleSave();}
  function back(){const overlay=document.getElementById('v6-overlay');if(!overlay||overlay.classList.contains('hidden'))return false;if(articleId){if(saveArticleDraft()){renderLibrary();archiveScrollTop();}return true;}close();return true;}
  function show(title){updateReaderHeader();document.getElementById('v6-heading').textContent=title;document.getElementById('v6-overlay').classList.remove('hidden');document.body.style.overflow='hidden';updateV6ArchiveHud();if(!window.V85Journal?.isActive())setTimeout(localizeOverlay,0);document.getElementById('v6-overlay').scrollTop=0;}
- function close(){if(!saveArticleDraft())return false;if(window.V85Journal?.isActive()){if(!V85Journal.close())return false;}else if(journalDate && !confirmDiscard())return false; journalDate=null;articleId=null;articleSave=null;updateReaderHeader();document.getElementById('v6-overlay').classList.add('hidden');document.body.style.overflow='';return true;}
+ function close(approved=false){if(!saveArticleDraft())return false;if(window.V85Journal?.isActive()){if(!V85Journal.close())return false;}else if(journalDate && journalDirty && !approved){const day=journalDate;confirmDiscard().then(ok=>{if(ok&&journalDate===day&&!window.V85Journal?.isActive())close(true);});return false;} journalDate=null;articleId=null;articleSave=null;updateReaderHeader();document.getElementById('v6-overlay').classList.add('hidden');document.body.style.overflow='';return true;}
  const moods=[['Very Happy','🤩'],['Happy','😊'],['Neutral','😐'],['Sad','😔'],['Stressed','😣']];
  let journalDirty=false;
- function confirmDiscard(){return !journalDirty || confirm('Perubahan jurnal belum disimpan. Buang perubahan?');}
+ async function confirmDiscard(){return !journalDirty || await SystemDialog.ask(ui('Perubahan jurnal belum disimpan. Buang perubahan?','Journal changes are unsaved. Discard changes?','日記の変更が保存されていません。破棄しますか？'));}
  function openJournal(){if(!saveArticleDraft())return;if(window.V85Journal){articleId=null;journalDate=null;V85Journal.open(date());show(ui('HUNTER JOURNAL','HUNTER JOURNAL','ハンター日記'));return;}journalDate=date();journalDirty=false;renderJournal();show('HUNTER JOURNAL');}
  function openJournalAt(day){if(!saveArticleDraft())return;if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return;if(window.V85Journal){articleId=null;journalDate=null;V85Journal.open(day);show(ui('HUNTER JOURNAL','HUNTER JOURNAL','ハンター日記'));return;}journalDate=day;journalDirty=false;renderJournal();show('HUNTER JOURNAL');}
  function renderJournal(){
@@ -10949,8 +10955,8 @@ const V6 = (() => {
   const list=dates.map(d=>`<button type="button" class="v6-history-item" data-day="${esc(d)}"><strong>${esc(d)} · ${moods.find(m=>m[0]===records[d].mood)?.[1]||'📖'} ${esc(records[d].mood||'')}</strong><small>${esc((records[d].good||records[d].achievements||records[d].activities||'Baca jurnal lengkap').slice(0,90))}</small><span class="v6-muted">Buka seluruh isi jurnal →</span></button>`).join('');
   body().innerHTML=`<div class="v6-journal-hero"><span>✦ HUNTER CHRONICLE</span><h3>Jejak Perjalanan Hunter</h3><p>Catatan pribadi, tersimpan hanya setelah kamu menekan Save Journal.</p><div class="v6-journal-stats"><span>📅 ${dates.length} Hari Tercatat</span><span>✍️ Manual Save</span></div></div><div class="v6-card"><h3>📜 Journal Archive</h3><div class="v6-history-list">${list||'<p class="v6-muted">Belum ada jurnal tersimpan.</p>'}</div></div><div class="v6-card"><h3>📓 ${records[journalDate]?'Read / Edit Journal':'New Daily Record'}</h3><p class="v6-muted">Tanggal: ${esc(journalDate)} · Semua isi catatan lama ditampilkan lengkap di bawah.</p><label class="v6-field">Tanggal jurnal<input id="v6-journal-date" type="date" value="${esc(journalDate)}"></label><div class="v6-field">How are you feeling today?<div class="v6-moods">${moods.map(([m,e])=>`<button type="button" class="v6-mood ${data.mood===m?'selected':''}" data-mood="${esc(m)}"><span>${e}</span><small>${esc(m)}</small></button>`).join('')}</div><input type="hidden" id="v6-mood" value="${esc(data.mood||'')}"></div>${(data.activities||data.achievements)?`<div class="v6-card"><h3>📚 Catatan lama</h3>${data.activities?`<p>${esc(data.activities)}</p>`:''}${data.achievements?`<p>${esc(data.achievements)}</p>`:''}</div>`:''}${journalFields.map(([id,title,hint])=>`<label class="v6-field">${esc(title)}<textarea id="v6-${id}" placeholder="${esc(hint)}">${esc(data[id]||'')}</textarea></label>`).join('')}<button type="button" class="v6-next-day" id="v6-save-journal">💾 ${records[journalDate]?'Update Journal':'Save Journal'}</button><p id="v6-save-status" class="v6-muted">${records[journalDate]?'✓ Jurnal tersimpan · Ubah lalu tekan Update':'Belum disimpan'}</p></div>`;
   localizeOverlay();
-  body().querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{if(!confirmDiscard())return;journalDate=b.dataset.day;renderJournal();body().querySelector('.v6-card:last-child')?.scrollIntoView({behavior:'smooth',block:'start'});});
-  document.getElementById('v6-journal-date').onchange=e=>{if(!confirmDiscard()){e.target.value=journalDate;return;}if(!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value))return;journalDate=e.target.value;renderJournal();};
+  body().querySelectorAll('[data-day]').forEach(b=>b.onclick=async()=>{if(!await confirmDiscard())return;journalDate=b.dataset.day;renderJournal();body().querySelector('.v6-card:last-child')?.scrollIntoView({behavior:'smooth',block:'start'});});
+  document.getElementById('v6-journal-date').onchange=async e=>{const value=e.target.value;if(!await confirmDiscard()){e.target.value=journalDate;return;}if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return;journalDate=value;renderJournal();};
   body().querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{document.getElementById('v6-mood').value=b.dataset.mood;body().querySelectorAll('[data-mood]').forEach(x=>x.classList.toggle('selected',x===b));markDirty();});
   journalFields.forEach(([id])=>document.getElementById('v6-'+id).oninput=markDirty);
   document.getElementById('v6-save-journal').onclick=saveJournal;
@@ -11164,7 +11170,7 @@ window.addEventListener('DOMContentLoaded', () => {
    const stable=JSON.stringify(storage);if(!force&&stable===window.v91LastBackup)return;
    if(bridge.queueExternalBackup(JSON.stringify({format:FORMAT,version:1,createdAt:new Date().toISOString(),storage}),force))window.v91LastBackup=stable;
  };
- window.v91ChooseBackup=function(){if(!confirm(v6Text('Folder cadangan menyimpan Journal dan Treasury tanpa enkripsi. Pilih folder privat milikmu. Lanjut?','Backups include unencrypted Journal and Treasury. Choose a private folder. Continue?','バックアップには暗号化されていない日記・家計が含まれます。個人用フォルダを選びますか？')))return;window.AndroidBridge?.chooseExternalBackup?.();};
+ window.v91ChooseBackup=async function(){SoundFX.playClick();if(!await SystemDialog.ask(v6Text('Folder cadangan menyimpan Journal dan Treasury tanpa enkripsi. Pilih folder privat milikmu. Lanjut?','Backups include unencrypted Journal and Treasury. Choose a private folder. Continue?','バックアップには暗号化されていない日記・家計が含まれます。個人用フォルダを選びますか？')))return;window.AndroidBridge?.chooseExternalBackup?.();};
  window.v91DisableBackup=function(){window.AndroidBridge?.disableExternalBackup?.();window.v91RefreshControls();};
  window.v91RefreshControls=function(){const b=document.getElementById('v91-backup-box'),bridge=window.AndroidBridge;if(b){b.hidden=!bridge?.chooseExternalBackup;if(!b.hidden){document.getElementById('v91-backup-enable').textContent=v6Text('Pilih folder backup otomatis','Choose automatic backup folder','自動バックアップ先を選択');document.getElementById('v91-backup-disable').textContent=v6Text('Nonaktifkan','Disable','無効にする');document.getElementById('v91-backup-status').textContent=bridge.externalBackupStatus?.()||v6Text('Belum aktif','Not enabled','未設定');}}
  const label=document.getElementById('v91-timer-label');if(label)label.textContent=v6Text('Sleep Timer','Sleep Timer','スリープタイマー');const sel=document.getElementById('v91-timer');if(sel){const n=v91LofiLimit();if(![...sel.options].some(o=>o.value===String(n))){const o=new Option(`${n/60} min`,String(n));o.dataset.custom='1';sel.querySelector('[data-custom]')?.remove();sel.add(o);}if(sel.value!=='custom')sel.value=String(n);}

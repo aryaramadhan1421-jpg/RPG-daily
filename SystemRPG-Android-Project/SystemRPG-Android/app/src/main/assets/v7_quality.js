@@ -18,24 +18,7 @@
     clearTimeout(inform._timer);
     inform._timer=setTimeout(()=>toast.remove(),3400);
   }
-  function ask(message, token) {
-    return new Promise(resolve=>{
-      const layer=document.createElement('div');layer.className='v7-quest-dialog-backdrop';
-      const dialog=document.createElement('div');dialog.className='v7-quest-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
-      const h=document.createElement('strong');h.textContent=t('Konfirmasi Quest','Quest Confirmation','クエストの確認');
-      const p=document.createElement('p');p.textContent=message;
-      const actions=document.createElement('div');actions.className='v7-quest-dialog-actions';
-      const cancel=document.createElement('button');cancel.type='button';cancel.textContent=t('Batal','Cancel','キャンセル');
-      const accept=document.createElement('button');accept.type='button';accept.textContent=t('Konfirmasi','Confirm','確認');
-      let input=null;
-      if(token){input=document.createElement('input');input.setAttribute('aria-label',t('Ketik kata konfirmasi','Type confirmation word','確認の言葉を入力'));input.placeholder=token;accept.disabled=true;input.oninput=()=>{accept.disabled=input.value.trim()!==token;};}
-      function finish(value){document.removeEventListener('keydown',keyHandler,true);layer.remove();resolve(value);}
-      const keyHandler=e=>{if(e.key==='Escape'){e.preventDefault();finish(false);}};
-      cancel.onclick=()=>finish(false);accept.onclick=()=>finish(true);
-      actions.append(cancel,accept);dialog.append(h,p);if(input)dialog.append(input);dialog.append(actions);layer.append(dialog);document.body.appendChild(layer);
-      document.addEventListener('keydown',keyHandler,true);(input||cancel).focus();
-    });
-  }
+  function ask(message, token) {return SystemDialog.ask(message,{token,title:t('Konfirmasi Quest','Quest Confirmation','クエストの確認')});}
   function tomorrow() {
     const d = new Date(); d.setDate(d.getDate()+1);
     return typeof formatDateKey === 'function' ? formatDateKey(d) : [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -104,12 +87,13 @@
   async function clearAll(){
     const ids=gameState.quests.map(q=>String(q.id));if(!ids.length)return false;
     const immediate=canClearNow(),token=t('HAPUS','DELETE','削除');
-    if(!(await ask(immediate?t(`Hapus semua ${ids.length} Quest sekarang? Progres dan riwayat lama tetap utuh. Ketik ${token}.`,`Clear all ${ids.length} Quests now? Progress and history remain. Type ${token}.`,`${ids.length}件を今すぐ削除します。進行状況と履歴は保持します。${token}と入力してください。`):t(`Jadwalkan penghapusan ${ids.length} Quest setelah evaluasi hari ini? Ketik ${token}.`,`Schedule removal of ${ids.length} Quests after today's evaluation? Type ${token}.`, `本日の評価後に${ids.length}件を削除しますか？${token}と入力してください。`),token)))return false;
+    if(!(await ask(immediate?t(`Hapus semua ${ids.length} Quest sekarang? Progres dan riwayat lama tetap utuh. Ketik ${token}.`,`Clear all ${ids.length} Quests now? Progress and history remain. Type ${token}.`,`${ids.length}件を今すぐ削除します。進行状況と履歴は保持します。${token}と入力してください。`):t(`Quest tidak akan langsung hilang karena perlindungan progres. Jadwalkan penghapusan ${ids.length} Quest setelah evaluasi hari ini? Ketik ${token}.`,`Quests remain visible to protect progress. Schedule removal of ${ids.length} Quests after today's evaluation? Type ${token}.`, `進行状況を守るためすぐには消えません。本日の評価後に${ids.length}件を削除しますか？${token}と入力してください。`),token)))return false;
     const snapshot=JSON.stringify(gameState);
     if(immediate&&canClearNow()){const set=new Set(ids);gameState.quests=gameState.quests.filter(q=>!set.has(String(q.id)));if(gameState.v7PendingQuestOps){for(const id of ids)delete gameState.v7PendingQuestOps.changes[id];if(!Object.keys(gameState.v7PendingQuestOps.changes).length)delete gameState.v7PendingQuestOps;}}
     else {const pending=data();pending.applyOn=tomorrow();for(const id of ids)pending.changes[id]={remove:true};}
     if(saveState()!==true){gameState=JSON.parse(snapshot);inform(t('Gagal menyimpan; perubahan dibatalkan.','Save failed; changes canceled.','保存できませんでした。'));return false;}
-    renderAll();if(typeof syncSystemReminders==='function')syncSystemReminders();return true;
+    renderAll();if(typeof syncSystemReminders==='function')syncSystemReminders();
+    inform(ids.some(id=>gameState.quests.some(q=>String(q.id)===id))?t('Penghapusan dijadwalkan setelah evaluasi harian. Quest masih tampil hari ini.','Removal scheduled after daily evaluation. Quests remain visible today.','日次評価後に削除します。本日は表示されたままです。'):t('Semua Quest telah dihapus. Progres lama tetap aman.','Quests removed. Previous progress is preserved.','クエストを削除しました。以前の進行状況は保持されます。'));return true;
   }
   function decorateQuestCards() {
     const host=document.getElementById('v7-quest-manager');if(!host)return;
