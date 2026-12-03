@@ -100,7 +100,7 @@
     </style>
     <link rel="stylesheet" href="v941_theme.css?v=9.4.1">
     <link rel="stylesheet" href="v96_productivity.css?v=9.7">
-    <link rel="stylesheet" href="v97_refinement.css?v=identity1">
+    <link rel="stylesheet" href="v97_refinement.css?v=immersive1">
     <link rel="stylesheet" href="v973_cosmetics.css?v=9.7.8">
     <link rel="stylesheet" href="system_dialog_viewer.css?v=performance1">
 </head>
@@ -1059,12 +1059,7 @@
                         <input type="file" id="grimoire-pdf-input" accept="application/pdf,.pdf" multiple onchange="handleGrimoirePdfUpload(event)" class="hidden">
                     </div>
 
-                    <section id="grimoire-recent" class="v96-section" aria-labelledby="grimoire-recent-heading">
-                        <strong id="grimoire-recent-heading">Lanjutkan membaca</strong>
-                        <div id="grimoire-latest" class="space-y-2"></div>
-                        <details id="grimoire-history-fold"><summary id="grimoire-history-heading">Riwayat PDF</summary><div id="grimoire-recent-list" class="space-y-2"></div></details>
-                        <p id="grimoire-recent-status" class="v96-status" role="status"></p>
-                    </section>
+                    <section id="grimoire-recent" class="v96-section" translate="no" aria-labelledby="grimoire-recent-heading"><strong id="grimoire-recent-heading">PDF Library</strong><div class="immersive-library-filter"><input id="grimoire-search" type="search" placeholder="Search books…" aria-label="Search books"><select id="grimoire-filter" aria-label="Filter books"><option value="all">All books</option><option value="favorite">Favorites</option><option value="finished">Finished</option></select></div><div id="grimoire-recent-list"></div><p id="grimoire-recent-status" role="status"></p></section>
                     <!-- Saved Bookmarks Shelf -->
                     <div id="grimoire-bookmarks-bar" class="space-y-1-5">
                         <div class="flex items-center justify-between" style="font-size: 10px; color: var(--text-muted);">
@@ -1075,38 +1070,10 @@
                     </div>
 
                     <!-- Active PDF Controls & Canvas -->
-                    <div id="grimoire-reader-workspace" class="hidden space-y-2-5" role="dialog" aria-modal="true" aria-label="PDF Reader">
-                        <div class="rpg-reader-top"><button type="button" id="grimoire-more-pdfs" onclick="if(!grimoireOpenBusy){SoundFX.playClick();document.getElementById('grimoire-pdf-input').click();}">Pilih PDF</button><button type="button" id="grimoire-close-reader" onclick="closeGrimoireReader()">Tutup ×</button></div>
-                        <select id="grimoire-reader-books" aria-label="PDF history" onchange="if(this.value&&!grimoireOpenBusy){openGrimoireRecent(this.value);}else{this.value=grimoireRecentKey||'';}"><option value="">Riwayat PDF</option></select>
-                        <p id="grimoire-reader-status" class="grimoire-reader-hint" role="status"></p>
-                        <div style="background: rgba(2,6,23,0.8); border: 1px solid #334155; border-radius: 0.75rem; padding: 0.5rem 0.65rem;" class="space-y-2">
-                            <div class="flex items-center justify-between gap-2">
-                                <p id="grimoire-file-title" class="font-display truncate" style="font-size: 0.75rem; font-weight: 700; color: #67e8f9;">-</p>
-                                <button type="button" onclick="saveCurrentGrimoireBookmark()" class="font-display shrink-0" style="background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(251,191,36,0.5); font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 0.5rem;">
-                                    🔖 Tandai Hal Ini
-                                </button>
-                            </div>
-
-                            <!-- Page Navigation + Zoom Controls -->
-                            <div class="flex flex-wrap items-center justify-between gap-1-5">
-                                <div class="flex items-center gap-1">
-                                    <button type="button" onclick="changeGrimoirePage(-1)" class="font-display" style="background: var(--bg-slate-900); border: 1px solid #334155; color: #e2e8f0; padding: 4px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700;">◀</button>
-                                    <form id="grimoire-page-indicator" class="grimoire-page-jump" onsubmit="event.preventDefault();jumpGrimoirePage();" novalidate>
-                                        <label id="grimoire-jump-label" for="grimoire-page-number">Hal</label><input id="grimoire-page-number" type="number" min="1" max="1" step="1" value="1" inputmode="numeric" aria-label="Nomor halaman PDF"><span id="grimoire-page-total">/ 1</span><button id="grimoire-page-go" type="submit">Ke</button>
-                                    </form>
-                                    <button type="button" onclick="changeGrimoirePage(1)" class="font-display" style="background: var(--bg-slate-900); border: 1px solid #334155; color: #e2e8f0; padding: 4px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700;">▶</button>
-                                </div>
-
-                                <div class="flex items-center gap-1">
-                                    <button type="button" onclick="zoomGrimoire(-0.2)" class="font-display" style="background: var(--bg-slate-900); border: 1px solid #334155; color: #67e8f9; padding: 4px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700;" title="Zoom Out">➖</button>
-                                    <button type="button" onclick="fitGrimoireWidth()" class="font-display" style="background: rgba(6,182,212,0.18); border: 1px solid rgba(34,211,238,0.45); color: #67e8f9; padding: 4px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700;" title="Fit Lebar Layar HP">Fit</button>
-                                    <button type="button" onclick="zoomGrimoire(0.2)" class="font-display" style="background: var(--bg-slate-900); border: 1px solid #334155; color: #67e8f9; padding: 4px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700;" title="Zoom In">➕</button>
-                                    <span id="grimoire-zoom-label" class="font-display" style="font-size: 10px; color: var(--text-muted); margin-left: 2px;">100%</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <p id="grimoire-gesture-hint" class="grimoire-reader-hint">Cubit atau rentangkan dua jari untuk zoom.</p>
+                    <div id="grimoire-reader-workspace" class="hidden space-y-2-5" role="dialog" aria-modal="true" aria-label="PDF Reader" translate="no">
+                        <button type="button" id="grimoire-quick-mark" aria-label="Bookmark" onclick="grimoireToggleMark()">☆</button>
+                        <div id="grimoire-toolbar" translate="no"><div class="immersive-title"><button type="button" id="grimoire-close-reader" onclick="closeGrimoireReader()">Close ×</button><strong id="grimoire-file-title"></strong></div><div class="immersive-navigation"><button onclick="changeGrimoirePage(-1)">‹</button><form onsubmit="event.preventDefault();jumpGrimoirePage()"><label id="grimoire-jump-label" for="grimoire-page-number">Page</label> <input id="grimoire-page-number" type="number" min="1" max="1" value="1" inputmode="numeric"><span id="grimoire-page-total">/ 1</span><button id="grimoire-page-go">Go</button></form><button onclick="changeGrimoirePage(1)">›</button></div><input id="grimoire-slider" type="range" min="1" max="1" value="1" aria-label="Page" oninput="document.getElementById('grimoire-page-number').value=this.value" onchange="jumpGrimoirePage()"><div class="immersive-navigation"><button onclick="zoomGrimoire(-.2)">−</button><button id="grimoire-fit-page" onclick="grimoireFit('page')">Fit Page</button><button id="grimoire-fit-width" onclick="grimoireFit('width')">Fit Width</button><button onclick="zoomGrimoire(.2)">+</button><span id="grimoire-zoom-label">100%</span></div><select id="grimoire-marks" aria-label="Bookmarks" onchange="if(this.value){document.getElementById('grimoire-page-number').value=this.value;jumpGrimoirePage();}"></select><p id="grimoire-text-hint" role="status"></p></div>
+                        <p id="grimoire-reader-status" role="status"></p>
                         <div id="grimoire-viewport" class="pdf-viewport-box">
                             <div id="grimoire-page-stage">
                                 <div id="grimoire-page-surface">
@@ -1115,7 +1082,7 @@
                                 </div>
                             </div>
                         </div>
-                        <p id="grimoire-text-hint" class="grimoire-reader-hint" role="status"></p>
+                        <button id="grimoire-counter" type="button" onclick="grimoireShowControls(!document.getElementById('grimoire-reader-workspace').classList.contains('immersive-controls'))">1 / 1</button>
                     </div>
 
                     <div id="grimoire-empty-hint" style="background: rgba(2,6,23,0.65); border: 1px dashed #334155; border-radius: 0.75rem; padding: 0.85rem; text-align: center; font-size: 11px; color: var(--text-muted);">Pilih file .PDF dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir disimpan otomatis untuk PDF dalam riwayat bacaan.</div>
@@ -2151,7 +2118,8 @@
     <script src="v7_quality.js?v=performance1"></script>
     <script src="v84_history.js?v=performance1"></script>
     <script src="v87_treasury.js?v=8.7"></script>
-    <script src="app.js?v=identity1"></script>
+    <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
+    <script src="app.js?v=immersive1"></script>
     <script src="v7_lore.js?v=daily-lore2"></script>
     <script src="v7_raid.js?v=identity1"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
@@ -2160,7 +2128,7 @@
     <script src="v8_room.js?v=performance1"></script>
     <script src="v8_ui.js?v=performance1"></script>
 
-    <script src="v85_journal.js?v=performance1"></script>
+    <script src="v85_journal.js?v=immersive1"></script>
     <script src="v86_treasury.js?v=8.7"></script>
     <script src="v89_kanji.js?v=9.0"></script>
     <script src="v89_academy.js?v=9.2"></script>

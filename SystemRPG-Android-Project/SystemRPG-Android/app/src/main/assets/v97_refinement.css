@@ -262,3 +262,16 @@
 
 .v7-replay-stage[data-weapon-fx=sunfire] .v7-replay-impact::after{border-color:var(--rpg98-fx);box-shadow:0 0 18px var(--rpg98-fx),inset 0 0 12px var(--rpg98-fx);}
 .v7-replay-stage[data-weapon-fx=iron] .v7-replay-slash{box-shadow:0 0 8px var(--rpg98-fx);}
+
+/* Immersive reader: document rendering isolated from RPG typography. */
+#grimoire-reader-workspace.rpg-reader-full:not(.hidden){padding:0;gap:0;background:#080e19;}
+#grimoire-reader-workspace.rpg-reader-full #grimoire-viewport{padding:0;border:0;border-radius:0;display:block;align-content:safe center;background:#080e19;min-height:0;flex:1 1 0;}
+#grimoire-page-surface,#grimoire-text-layer{font-size:initial;letter-spacing:normal!important;word-spacing:normal!important;font-weight:normal!important;text-transform:none!important;}
+#grimoire-text-layer span{letter-spacing:normal!important;word-spacing:normal!important;text-transform:none!important;}
+#grimoire-quick-mark{position:absolute;right:8px;top:8px;z-index:4;width:44px;height:44px;background:#101b2cda;color:#fcd34d;border:1px solid #475569;border-radius:8px;font-size:23px;}
+#grimoire-counter{flex:none!important;min-height:36px!important;text-align:center;color:#e2e8f0;background:#101b2c;border:0;font-size:.85rem;}
+#grimoire-toolbar{display:none;position:absolute;z-index:5;left:6px;right:6px;bottom:40px;max-height:70%;overflow:auto;background:var(--v941-card,#101b2c);color:var(--text-main,#e2e8f0);border:1px solid #334155;border-radius:10px;padding:10px;}
+.immersive-controls #grimoire-toolbar{display:grid;gap:8px;} .immersive-title,.immersive-navigation,.immersive-library-filter{display:flex;align-items:center;gap:6px;flex-wrap:wrap;} .immersive-title strong{overflow-wrap:anywhere;min-width:0;flex:1;} .immersive-navigation form{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+#grimoire-toolbar button,#grimoire-toolbar select,.immersive-library-filter input,.immersive-library-filter select,.immersive-book-actions button{background:var(--v941-card,#101b2c);color:var(--text-main,#e2e8f0);border:1px solid #334155;border-radius:7px;padding:6px;min-height:36px;}
+#grimoire-reader-status:not(:empty){position:absolute;top:56px;left:8px;right:8px;background:#101b2c;color:#fcd34d;padding:8px;z-index:6;pointer-events:none;} .immersive-library-filter input{flex:1;min-width:100px;}
+.immersive-book{margin-top:8px;padding:8px;border:1px solid var(--v941-line,#334155);border-radius:9px;background:var(--v941-card,#101b2c);} .immersive-book-open{display:flex;gap:10px;width:100%;text-align:start;align-items:center;color:inherit;background:transparent;border:0;} .immersive-cover{width:64px;height:90px;object-fit:contain;background:#0b1320;display:grid;place-items:center;flex:none;border-radius:4px;} .immersive-book-open div{flex:1;min-width:0;display:grid;gap:5px;overflow-wrap:anywhere;} .immersive-book-open progress{width:100%;height:6px;accent-color:#22d3ee;} .immersive-book-actions{display:flex;justify-content:flex-end;gap:8px;} .immersive-book-actions button{min-width:44px;}
