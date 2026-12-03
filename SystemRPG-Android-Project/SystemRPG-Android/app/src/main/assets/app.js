@@ -1447,11 +1447,13 @@ function checkRealDayRollover() {
                 gameState.player.longestStreak = Math.max(gameState.player.longestStreak || 0, gameState.player.streak);
             }
             if (pct === 100) gameState.player.hp = Math.min(gameState.player.maxHp, gameState.player.hp + tier.regenAmt);
+        } else if (gameState.v97Freeze?.uses?.[key]) {
+            status = 'protected'; protectedDays++;
         } else if (v97CanUseFreeze(key)) {
             gameState.player.shields -= 1; v97FreezeLog('uses',key);
             status = 'protected'; protectedDays++;
         } else {
-            gameState.player.streak = 0;
+            gameState.player.streak = 0; gameState.lastStreakDate = null;
             status = 'broken'; brokenDays++;
         }
         let appliedDamage = 0;
@@ -5043,8 +5045,11 @@ function confirmJournalAndAdvance(saveJournal) {
    if (tier.rawDamage > 0) {
         let streakStatusText = '';
         let streakIcon = '🔥';
-        if (tier.resetStreak) {
-            if (v97CanUseFreeze(currentKey)) {
+        if (totalDaily>0 && ratio+1e-9<getStreakThresholdRatio()) {
+            if (gameState.v97Freeze?.uses?.[currentKey]) {
+                gameState.history.evaluations[currentKey].streakStatus='protected';
+                streakStatusText = `Shield · ${gameState.player.streak}`; streakIcon='🛡️';
+            } else if (v97CanUseFreeze(currentKey)) {
                 gameState.player.shields -= 1; v97FreezeLog('uses',currentKey); gameState.history.evaluations[currentKey].streakStatus='protected';
                 streakStatusText = `Ditahan Shield (${gameState.player.streak} hr • Sisa: ${gameState.player.shields})`;
                 streakIcon = '🛡️';
@@ -5052,10 +5057,13 @@ function confirmJournalAndAdvance(saveJournal) {
                 const oldStreak = gameState.player.streak;
                 gameState.player.streak = 0;
                 gameState.lastStreakDate = null;
+                gameState.history.evaluations[currentKey].streakStatus='broken';
                 streakStatusText = oldStreak > 0 ? `${oldStreak} → 0 Hari (Reset)` : '0 Hari';
                 streakIcon = '💔';
             }
         } else {
+            gameState.history.evaluations[currentKey].streakStatus='completed';
+            if(gameState.lastStreakDate!==currentKey){gameState.player.streak=(gameState.player.streak||0)+1;gameState.lastStreakDate=currentKey;gameState.player.longestStreak=Math.max(gameState.player.longestStreak||0,gameState.player.streak);}
             streakStatusText = `${gameState.player.streak} Hari (Aman ≥${getStreakThresholdPct()}%)`;
         }
 
@@ -5091,7 +5099,8 @@ function confirmJournalAndAdvance(saveJournal) {
         }
     } else {
         SoundFX.playQuestComplete();
-        if (gameState.lastStreakDate !== currentKey) {
+        gameState.history.evaluations[currentKey].streakStatus=totalDaily?'completed':'no_quests';
+        if (totalDaily && gameState.lastStreakDate !== currentKey) {
             gameState.player.streak += 1;
             if (gameState.player.streak > (gameState.player.longestStreak || 0)) {
                 gameState.player.longestStreak = gameState.player.streak;
@@ -6593,7 +6602,7 @@ async function renderGrimoireRecent(){
  heading.textContent=T('Perpustakaan PDF','PDF Library','PDFライブラリー');search.placeholder=T('Cari buku…','Search books…','本を検索…');filter.options[0].textContent=T('Semua','All books','すべて');filter.options[1].textContent=T('Favorit','Favorites','お気に入り');filter.options[2].textContent=T('Selesai','Finished','読了');
  try{const books=await grimoireRead('books');if(version!==grimoireRecentListVersion)return;
  el.replaceChildren();const found=books.sort((a,b)=>b.updatedAt-a.updatedAt).filter(b=>(grimoireFilter==='all'||(grimoireFilter==='favorite'?b.favorite:b.finished))&&b.name.toLowerCase().includes(grimoireSearch.toLowerCase()));
- for(const b of found){const row=document.createElement('div');row.className='immersive-book';const open=document.createElement('button');open.type='button';open.className='immersive-book-open';open.onclick=()=>openGrimoireRecent(b.key);const cover=document.createElement(b.cover?'img':'span');cover.className='immersive-cover';if(b.cover){cover.src=b.cover;cover.alt='';cover.loading='lazy';}else{cover.textContent='📖';cover.dataset.coverKey=b.key;}const info=document.createElement('div'),title=document.createElement('strong'),sub=document.createElement('small'),bar=document.createElement('progress');title.textContent=b.name;sub.textContent=`${T('Hal','Page','ページ')} ${b.page||1} / ${b.totalPages||'?'}${b.size?' · '+(b.size/1048576).toFixed(1)+' MB':''}`;bar.max=Math.max(1,b.totalPages||1);bar.value=Math.min(bar.max,b.page||1);info.append(title,sub,bar);open.append(cover,info);row.append(open);
+ for(const b of found){const row=document.createElement('div');row.className='immersive-book';const open=document.createElement('button');open.type='button';open.className='immersive-book-open';open.onclick=()=>openGrimoireRecent(b.key);const cover=document.createElement(b.cover?'img':'span');cover.className='immersive-cover';if(b.cover){cover.src=b.cover;cover.alt='';cover.loading='lazy';}else{cover.textContent='📖';cover.dataset.coverKey=b.key;}const info=document.createElement('div'),title=document.createElement('strong'),sub=document.createElement('small'),bar=document.createElement('progress');title.textContent=b.name;sub.textContent=`${T('Hal','Page','ページ')} ${b.page||1} / ${b.totalPages||'?'}${b.marks?.length?' · 🔖 '+b.marks.length:''}${b.size?' · '+(b.size/1048576).toFixed(1)+' MB':''}`;bar.max=Math.max(1,b.totalPages||1);bar.value=Math.min(bar.max,b.page||1);info.append(title,sub,bar);open.append(cover,info);row.append(open);
  const actions=document.createElement('div');actions.className='immersive-book-actions';for(const [label,desc,fn] of [[b.favorite?'★':'☆',T('Favorit','Favorite','お気に入り'),()=>grimoireUpdateMeta(b.key,{favorite:!b.favorite})],[b.finished?'✓✓':'✓',T('Tandai selesai','Mark finished','読了を切替'),()=>grimoireUpdateMeta(b.key,{finished:!b.finished})],[grimoirePendingRemove===b.key?'?':'×',T('Hapus salinan','Remove copy','コピーを削除'),()=>removeGrimoireRecent(b.key)]]){const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.title=desc;btn.setAttribute('aria-label',desc);btn.onclick=async()=>{try{await fn();await renderGrimoireRecent();}catch(_){grimoireStatus(T('Gagal menyimpan','Could not save','保存できません'));}};actions.append(btn);}row.append(actions);el.append(row);}
  if(!found.length)el.textContent=T('Tidak ada buku. Impor PDF untuk memulai.','No books found. Import a PDF to begin.','本がありません。PDFを追加してください。');
  grimoireObserveCovers(el);
@@ -6625,7 +6634,7 @@ async function openGrimoireRecent(key){
 // Multi-file import keeps only one live PDF document in memory. Additional PDFs enter the history.
 async function cacheGrimoireFile(file){
     const engine=await ensureGrimoireEngine(),bytes=await file.arrayBuffer(),key=await grimoireFileKey(bytes);
-    if(await grimoireRead('books',key))return;
+    const existing=await grimoireRead('books',key);if(existing){if(!await grimoireRead('files',key))await grimoireSaveBook(existing,file);return;}
     const task=engine.getDocument(grimoireDocumentOptions(bytes));let doc;
     try{doc=await task.promise;await grimoireSaveBook({key,name:file.name,page:1,totalPages:doc.numPages,updatedAt:Date.now(),size:file.size,cover:await grimoireCover(doc)},file);}
     finally{try{if(doc)await doc.destroy();else await task.destroy();}catch(_){} }
@@ -6654,7 +6663,9 @@ async function closeGrimoireReader(){
 window.grimoireBack=()=>{const node=document.getElementById('grimoire-reader-workspace');if(!node||node.classList.contains('hidden'))return false;const sel=getSelection();if(sel&&!sel.isCollapsed&&document.getElementById('grimoire-text-layer')?.contains(sel.anchorNode)){grimoireClearSelection();return true;}void closeGrimoireReader();return true;};
 // Android's native Back bridge calls this synchronously, returning true for handled overlays.
 window.systemReaderBack=()=>{
+    if(window.RPGTranslator?.back?.())return true;
     if(window.SystemDialog?.back())return true;
+    if(window.RPGAcademyExtra?.back?.())return true;
     if(window.V7Raid?.closeCosmeticPreview?.())return true;
     if(window.SanctuaryViewer?.back())return true;
     if(window.V8?.back?.())return true;
@@ -6690,8 +6701,11 @@ async function loadGrimoireFile(file,name,key,meta){
     grimoireCopyAllowed=true;
     try{const permissions=await doc.getPermissions();if(Array.isArray(permissions))grimoireCopyAllowed=permissions.includes(engine.PermissionFlag?.COPY??16);}catch(_){grimoireCopyAllowed=false;}
     const box=document.getElementById('grimoire-viewport');box.scrollTop=0;box.scrollLeft=0;
-    const saved=meta||ensureGrimoireBookmarks()[name];
-    grimoireActiveMeta={...(meta||{}),key,name,totalPages:doc.numPages,marks:Array.isArray(meta?.marks)?meta.marks: (ensureGrimoireBookmarks()[name]?.page?[ensureGrimoireBookmarks()[name].page]:[])};
+    const legacy=Object.hasOwn(ensureGrimoireBookmarks(),name)?ensureGrimoireBookmarks()[name]:null;
+    const saved=meta||(legacy&&Number(legacy.totalPages)===doc.numPages?legacy:null);
+    grimoireActiveMeta={...(meta||{}),key,name,totalPages:doc.numPages,marks:Array.isArray(meta?.marks)?meta.marks.filter(n=>Number.isInteger(n)&&n>=1&&n<=doc.numPages): []};
+    // Legacy bookmarks use a filename, not a content hash. Only merge an unambiguous matching name and page count; retain the original legacy record.
+    if(!meta?.legacyBookmarkChecked&&legacy&&Number.isInteger(legacy.page)&&legacy.page>=1&&legacy.page<=doc.numPages&&Number(legacy.totalPages)===doc.numPages){try{const names=(await grimoireRead('books')).filter(b=>b.name===name&&b.key!==key);if(!names.length){grimoireActiveMeta.marks=[...new Set([...grimoireActiveMeta.marks,legacy.page])];grimoireActiveMeta.legacyBookmarkChecked=true;}}catch(_){}}
     grimoireCurrentPage=(saved&&Number.isInteger(saved.page)&&saved.page>=1&&saved.page<=doc.numPages)?saved.page:1;
     document.getElementById('grimoire-empty-hint').classList.add('hidden');
     openGrimoireWorkspace();
@@ -9164,7 +9178,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "dungeon",
       "targets": [
-        "#v89-study h2",
+        "#v89-academy-nav [data-enter]",
         "#dungeon-subtab-flashcard"
       ],
       "icon": "🃏",
@@ -9446,7 +9460,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "dungeon",
       "targets": [
-        "#v89-study h2",
+        "#v89-academy-nav [data-enter]",
         "#dungeon-subtab-flashcard"
       ],
       "icon": "🃏",
@@ -9728,7 +9742,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "dungeon",
       "targets": [
-        "#v89-study h2",
+        "#v89-academy-nav [data-enter]",
         "#dungeon-subtab-flashcard"
       ],
       "icon": "🃏",
@@ -10710,6 +10724,7 @@ function saveFlashcardForm(e) {
     flashcardState.isFlipped = false;
     saveFlashcardState();
     renderFlashcardUI();
+    window.RPGAcademyExtra?.refresh();
     if (typeof spawnFloatingReward === 'function') {
         const uiLang = localStorage.getItem('system_rpg_lang') || localStorage.getItem('sysrpg_lang') || 'id';
         const uiDict = FC_I18N_MAP[uiLang] || FC_I18N_MAP.id;
@@ -11085,7 +11100,7 @@ window.addEventListener('DOMContentLoaded', () => {
 (function () {
  'use strict';
  const FORMAT='system-rpg-v6-backup', MAIN='system_rpg_productivity_offline_v2';
- const EXTRA=['system_rpg_flashcards_v1','sysrpg_tutorial_v2','system_rpg_lang','sysrpg_zoom_key','sysrpg_ffam_key','system_rpg_v6_journal','system_rpg_v85_journal_drafts','system_rpg_v6_journal_rewards','system_rpg_v6_library','system_rpg_v6_read_rewards'];
+ const EXTRA=['system_rpg_flashcards_v1','sysrpg_tutorial_v2','system_rpg_lang','sysrpg_zoom_key','sysrpg_ffam_key','system_rpg_v6_journal','system_rpg_v85_journal_drafts','system_rpg_v6_journal_rewards','system_rpg_v6_library','system_rpg_v6_read_rewards','rpg8_playlists','rpg8_playlistScope','rpg8_track','rpg8_awakening','rpg8_sfx','rpg8_music','rpg8_awakeningVolume'];
  const SLOT_PREFIX='system_rpg_manual_save_slot_v2_';
  let manualBackupBusy=false;
  const MAX_BACKUP_BYTES=100*1024*1024;
@@ -11093,6 +11108,7 @@ window.addEventListener('DOMContentLoaded', () => {
    const obj=readBackup();
    if(!window.V85Journal?.backupPhotos)throw Error(v6Text('Modul foto belum siap. Coba lagi.','Photo module not ready. Try again.','写真モジュールの準備ができていません。'));
    obj.journalMedia=await window.V85Journal.backupPhotos(obj.storage);
+   obj.readerMedia=await window.RPGBackupMedia.capture(!!document.getElementById('rpg-backup-media')?.checked);
    const raw=JSON.stringify(obj);
    if(new Blob([raw]).size>MAX_BACKUP_BYTES)throw Error(v6Text('Cadangan melebihi 100 MB. Ekspor foto per bulan dari Kenangan.','Backup exceeds 100 MB. Export photos by month from Memories.','100 MBを超えています。思い出から月ごとに書き出してください。'));
    return {obj,raw};
@@ -11114,6 +11130,7 @@ window.addEventListener('DOMContentLoaded', () => {
    const state=JSON.parse(raw);if(!valid(state)||!V84History.validRaw(raw))throw Error(v6Text('Struktur Quest, Hunter, atau arsip tidak valid.','Invalid Quest, Hunter, or archive data.','クエスト、ハンター、または記録データが無効です。'));
    for(const k of EXTRA)if(Object.hasOwn(obj.storage,k)&&typeof obj.storage[k]!=='string')throw Error('Data tambahan rusak: '+k);
    if(Object.hasOwn(obj,'journalMedia')&&(!obj.journalMedia||typeof obj.journalMedia!=='object'||Array.isArray(obj.journalMedia)))throw Error('Invalid journal media');
+   if(Object.hasOwn(obj,'readerMedia'))window.RPGBackupMedia.validate(obj.readerMedia);
    return {raw,state};
  }
  function modal(title,render){
@@ -11140,12 +11157,13 @@ window.addEventListener('DOMContentLoaded', () => {
    confirmScreen('KONFIRMASI LOAD GAME',`Hunter: ${name} · ${checked.state.quests.length} Quest. Progres aktif akan diganti dengan backup ${new Date(obj.createdAt).toLocaleString('id-ID')}. ${Object.hasOwn(obj,'journalMedia')?'':v6Text('Cadangan lama ini tidak menyertakan file foto.','This older backup does not include photo files.','このバックアップには写真ファイルが含まれていません。')}`,async()=>{
      if(isDungeonRunning||gameState.v88Dungeon){notice('DUNGEON',v6Text('Selesaikan Dungeon dahulu.','Finish Dungeon first.','先にダンジョンを完了してください。'));return;}
      if(manualBackupBusy)return;manualBackupBusy=true;
-     const keys=EXTRA;const old={};
+     const keys=EXTRA;const old={};let undoReader=null;
      try{
        if(Object.hasOwn(obj,'journalMedia')){
          if(!window.V85Journal?.restorePhotos)throw Error('Photo module not ready');
          await window.V85Journal.restorePhotos(obj.storage,obj.journalMedia);
        }
+       if(Object.hasOwn(obj,'readerMedia'))undoReader=await window.RPGBackupMedia.restore(obj.readerMedia);
        if(isDungeonRunning||gameState.v88Dungeon)throw Error('Dungeon is running');
        keys.forEach(k=>old[k]=localStorage.getItem(k));
        EXTRA.forEach(k=>{if(Object.hasOwn(obj.storage,k))localStorage.setItem(k,obj.storage[k]);});
@@ -11153,7 +11171,7 @@ window.addEventListener('DOMContentLoaded', () => {
        if(mode==='local'){try{window.AndroidBridge?.saveAutoBackup?.(checked.raw);}catch(_){} }
        // Reload immediately: no timer may overwrite the restored state with the old in-memory game.
        window.location.reload();
-     }catch(e){keys.forEach(k=>{if(!Object.hasOwn(old,k))return;try{if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k]);}catch(_){}});notice('LOAD GAGAL','Penyimpanan tidak berhasil: '+e.message);}finally{manualBackupBusy=false;}
+     }catch(e){if(undoReader)try{await undoReader();}catch(err){console.error('Reader rollback failed',err);}keys.forEach(k=>{if(!Object.hasOwn(old,k))return;try{if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k]);}catch(_){}});notice('LOAD GAGAL','Penyimpanan tidak berhasil: '+e.message);}finally{manualBackupBusy=false;}
    });
  }
  function deleteSlotCopy(n){
@@ -11188,7 +11206,7 @@ window.addEventListener('DOMContentLoaded', () => {
  });};
  let autoTimer=null,autoRunning=false,autoAgain=false,autoForce=false,autoPhotoSignature=null,autoPhotoCache=null;
  window.v91AutoBackup=function(raw,force=false){if(!window.AndroidBridge?.autoBackupEnabled?.())return;autoForce=autoForce||force;if(autoRunning){autoAgain=true;return;}if(autoTimer!==null){if(!force)return;clearTimeout(autoTimer);}autoTimer=setTimeout(runAutoBackup,force?0:1500);};
- async function runAutoBackup(){autoTimer=null;const bridge=window.AndroidBridge;if(!bridge?.autoBackupEnabled?.())return;autoRunning=true;const force=autoForce;autoForce=false;try{const raw=V84History.read(MAIN);if(!raw||!V84History.validRaw(raw))return;const state=JSON.parse(raw);if(!valid(state))return;delete state.v88Dungeon;const storage={[MAIN]:JSON.stringify(state)};EXTRA.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)storage[k]=v;});const stable=JSON.stringify(storage);if(!force&&stable===window.v91LastBackup)return;const ids=window.V85Journal.backupPhotoIds(storage),sig=JSON.stringify([...ids].sort());if(sig!==autoPhotoSignature||!autoPhotoCache){autoPhotoCache=await window.V85Journal.backupPhotos(storage);autoPhotoSignature=sig;}const payload=JSON.stringify({format:FORMAT,version:1,createdAt:new Date().toISOString(),storage,journalMedia:autoPhotoCache});if(new Blob([payload]).size>MAX_BACKUP_BYTES)throw Error('Backup exceeds 100 MB');if(!bridge.autoBackupEnabled?.())return;if(!bridge.queueExternalBackup(payload,force))throw Error('Backup queue rejected');window.v91LastBackup=stable;window.v91PhotoBackupError='';}catch(e){window.v91PhotoBackupError=v6Text('Backup foto gagal. Periksa ruang dan akses folder.','Photo backup failed. Check storage and folder access.','写真のバックアップに失敗しました。空き容量とフォルダ権限を確認してください。');console.warn('Auto backup:',e);window.v91LastBackup=null;}finally{autoRunning=false;if(autoAgain||autoForce){autoAgain=false;window.v91AutoBackup(null,autoForce);}window.v91RefreshControls();}}
+ async function runAutoBackup(){autoTimer=null;const bridge=window.AndroidBridge;if(!bridge?.autoBackupEnabled?.())return;autoRunning=true;const force=autoForce;autoForce=false;try{const raw=V84History.read(MAIN);if(!raw||!V84History.validRaw(raw))return;const state=JSON.parse(raw);if(!valid(state))return;delete state.v88Dungeon;const storage={[MAIN]:JSON.stringify(state)};EXTRA.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)storage[k]=v;});const readerMedia=await window.RPGBackupMedia.capture(false);const stable=JSON.stringify([storage,readerMedia]);if(!force&&stable===window.v91LastBackup)return;const ids=window.V85Journal.backupPhotoIds(storage),sig=JSON.stringify([...ids].sort());if(sig!==autoPhotoSignature||!autoPhotoCache){autoPhotoCache=await window.V85Journal.backupPhotos(storage);autoPhotoSignature=sig;}const payload=JSON.stringify({format:FORMAT,version:1,createdAt:new Date().toISOString(),storage,journalMedia:autoPhotoCache,readerMedia});if(new Blob([payload]).size>MAX_BACKUP_BYTES)throw Error('Backup exceeds 100 MB');if(!bridge.autoBackupEnabled?.())return;if(!bridge.queueExternalBackup(payload,force))throw Error('Backup queue rejected');window.v91LastBackup=stable;window.v91PhotoBackupError='';}catch(e){window.v91PhotoBackupError=v6Text('Backup foto gagal. Periksa ruang dan akses folder.','Photo backup failed. Check storage and folder access.','写真のバックアップに失敗しました。空き容量とフォルダ権限を確認してください。');console.warn('Auto backup:',e);window.v91LastBackup=null;}finally{autoRunning=false;if(autoAgain||autoForce){autoAgain=false;window.v91AutoBackup(null,autoForce);}window.v91RefreshControls();}}
  window.v91ChooseBackup=async function(){SoundFX.playClick();if(!await SystemDialog.ask(v6Text('Folder cadangan menyimpan Journal dan Treasury tanpa enkripsi. Pilih folder privat milikmu. Lanjut?','Backups include unencrypted Journal and Treasury. Choose a private folder. Continue?','バックアップには暗号化されていない日記・家計が含まれます。個人用フォルダを選びますか？')))return;window.AndroidBridge?.chooseExternalBackup?.();};
  window.v91DisableBackup=function(){window.AndroidBridge?.disableExternalBackup?.();window.v91RefreshControls();};
  window.v91RefreshControls=function(){const b=document.getElementById('v91-backup-box'),bridge=window.AndroidBridge;if(b){b.hidden=!bridge?.chooseExternalBackup;if(!b.hidden){document.getElementById('v91-backup-enable').textContent=v6Text('Pilih folder backup otomatis','Choose automatic backup folder','自動バックアップ先を選択');document.getElementById('v91-backup-disable').textContent=v6Text('Nonaktifkan','Disable','無効にする');document.getElementById('v91-backup-status').textContent=window.v91PhotoBackupError||bridge.externalBackupStatus?.()||v6Text('Belum aktif','Not enabled','未設定');}}
@@ -11223,7 +11241,8 @@ window.addEventListener('DOMContentLoaded', () => {
         if(el.matches('.identity-gate-trial .v976-pad'))return;
         // Academy feedback owns answer/rating audio, avoiding a fallback click over the chime.
         if(el.closest('#v89-academy-panel')&&['answer','match-meaning','kanji-good','kanji-bad','kanji-hard','kanji-easy','learn-answer'].includes(el.dataset.act))return;
-        if(!el.closest('#grimoire-reader-workspace,#tab-status,#tab-dungeon,#tab-shop,#tab-treasury,.v8-overlay,#v7-cosmetic-preview-overlay,#v7-story-overlay,#v7-claim-overlay,#sysrpg-save-overlay,#v7-motivation-overlay,#v7-quest-manager,#v7-quest-manager-panel,.v7-quest-dialog,.v86-btn,.v86-tx'))return;
+        if(el.closest('#v89-academy-panel')&&['answer','check'].includes(el.dataset.extra))return;
+        if(!el.closest('#dungeon-mode-flashcard,#grimoire-reader-workspace,#tab-status,#tab-dungeon,#tab-shop,#tab-treasury,.v8-overlay,#v7-cosmetic-preview-overlay,#v7-story-overlay,#v7-claim-overlay,#sysrpg-save-overlay,#v7-motivation-overlay,#v7-quest-manager,#v7-quest-manager-panel,.v7-quest-dialog,.v86-btn,.v86-tx'))return;
         const before=clicks;
         setTimeout(()=>{if(clicks===before)SoundFX.playClick();},0);
     },true);
