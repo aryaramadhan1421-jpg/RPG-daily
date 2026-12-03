@@ -122,7 +122,7 @@
 .v941-theme-list .v974-theme-choice[data-theme-choice=cyber]{--v974-theme-accent:#38bdf8}.v941-theme-list .v974-theme-choice[data-theme-choice=solar]{--v974-theme-accent:#f59e0b}.v941-theme-list .v974-theme-choice[data-theme-choice=crimson]{--v974-theme-accent:#fb7185}.v941-theme-list .v974-theme-choice[data-theme-choice=cursed]{--v974-theme-accent:#a78bfa}.v941-theme-list .v974-theme-choice[data-theme-choice=emerald]{--v974-theme-accent:#34d399}.v941-theme-list .v974-theme-choice[data-theme-choice=monarch]{--v974-theme-accent:#fbbf24}.v941-theme-list .v974-theme-choice[data-theme-choice=cobalt]{--v974-theme-accent:#60a5fa}
 
 /* V9.7.2 — full-width Shadow Conquest artwork, without stretching. */
-#v96-shadow .v961-hero img{aspect-ratio:16/9!important;width:100%!important;height:auto!important;max-height:none!important;object-fit:cover!important;object-position:center 32%!important;}
+#v96-shadow .v961-hero img{aspect-ratio:auto!important;width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important;object-position:center!important;}
 #grimoire-recent{padding:10px;display:grid;gap:8px;}
 #grimoire-recent-list .grimoire-recent-row{display:flex;align-items:center;gap:6px;min-width:0;}
 #grimoire-recent-list .grimoire-recent-open{flex:1;min-width:0;text-align:start;white-space:normal;overflow-wrap:anywhere;display:grid;gap:3px;}
@@ -203,3 +203,6 @@
 #grimoire-reader-workspace.rpg-reader-full #grimoire-reader-books{width:100%;min-height:40px;background:var(--v941-card,#101b2c);color:var(--text-main,#e2e8f0);border:1px solid var(--v941-line,#334155);border-radius:8px;padding:6px 10px;text-overflow:ellipsis;}
 #grimoire-reader-status:empty{display:none;}
 .v7-replay-hunter.v7-aura-equipped>svg{filter:drop-shadow(0 1px 4px rgba(34,211,238,.36));}
+
+#v96-shadow .v971-relapse-summary{font-size:.8rem;color:var(--text-muted);overflow-wrap:anywhere;}
+#v96-shadow .v971-relapse-summary strong{color:var(--text-main);}

@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-    <link rel="stylesheet" href="style.css?v=9.4.1">
+    <link rel="stylesheet" href="style.css?v=daily-tour1">
     <style>
         .death-stat-grid {
             display: grid;
@@ -106,6 +106,7 @@
 <body>
     <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
     <div id="system-splash-screen">
+        <div class="rpg-gate-fx" aria-hidden="true"><div class="gate-grid"></div><div class="gate-ring"></div><div class="gate-corners"></div><i class="gate-particle" style="--x:15%;--y:21%;--delay:-0s"></i><i class="gate-particle" style="--x:82%;--y:22%;--delay:-1s"></i><i class="gate-particle" style="--x:10%;--y:50%;--delay:-2s"></i><i class="gate-particle" style="--x:89%;--y:53%;--delay:-3s"></i><i class="gate-particle" style="--x:23%;--y:75%;--delay:-4s"></i><i class="gate-particle" style="--x:78%;--y:78%;--delay:-0s"></i><i class="gate-particle" style="--x:36%;--y:14%;--delay:-1s"></i><i class="gate-particle" style="--x:63%;--y:86%;--delay:-2s"></i></div>
         <!-- Adaptive App Launcher Icon -->
         <div class="launcher-icon-box">
             <img src="system-rpg-logo.png" alt="SYSTEM RPG" class="splash-brand-logo">
@@ -990,22 +991,6 @@
                     </div>
                 </div>
 
-                <!-- ANCIENT GRIMOIRE READER (PDF READER WHILE RAIDING) -->
-                <div class="system-card space-y-3" style="border-color: rgba(192, 132, 252, 0.45);">
-                    <div class="flex items-center justify-between gap-2" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
-                        <div class="flex items-center gap-1-5">
-                            <span style="font-size: 1rem;">📖</span>
-                            <div>
-                                <h3 class="font-display" style="font-weight: 700; font-size: 0.875rem; text-transform: uppercase; color: #d8b4fe;">ANCIENT GRIMOIRE READER</h3>
-                                <p style="font-size: 10px; color: var(--text-muted);">Baca PDF materi belajar/buku sambil Dungeon Raid berjalan</p>
-                            </div>
-                        </div>
-                        <label for="grimoire-pdf-input" class="font-display shadow-neon-purple" style="cursor: pointer; background: rgba(168,85,247,0.22); color: #e9d5ff; border: 1px solid rgba(192,132,252,0.5); font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 0.65rem; white-space: nowrap;">
-                            📂 Buka PDF
-                        </label>
-                        <input type="file" id="grimoire-pdf-input" accept="application/pdf,.pdf" multiple onchange="handleGrimoirePdfUpload(event)" class="hidden">
-                    </div>
-
                     <!-- ANIME LOFI 1-HOUR STUDY RADIO (DUNGEON) -->
                     <div style="width: 100%; display: block; margin-top: 0.5rem; margin-bottom: 0.5rem; padding: 0.875rem; border-radius: 0.75rem; border: 1px solid rgba(168, 85, 247, 0.45); background: rgba(15, 23, 42, 0.88); box-shadow: inset 0 0 16px rgba(168, 85, 247, 0.08);">
                         <div class="flex items-center justify-between gap-2" style="margin-bottom: 0.625rem;">
@@ -1057,9 +1042,26 @@
                         <audio id="lofi-local-audio-player" loop class="hidden"></audio>
                     </div>
 
+                <!-- ANCIENT GRIMOIRE READER (PDF READER WHILE RAIDING) -->
+                <div class="system-card space-y-3" style="border-color: rgba(192, 132, 252, 0.45);">
+                    <div class="flex items-center justify-between gap-2" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                        <div class="flex items-center gap-1-5">
+                            <span style="font-size: 1rem;">📖</span>
+                            <div>
+                                <h3 class="font-display" style="font-weight: 700; font-size: 0.875rem; text-transform: uppercase; color: #d8b4fe;">ANCIENT GRIMOIRE READER</h3>
+                                <p style="font-size: 10px; color: var(--text-muted);">Baca PDF materi belajar/buku sambil Dungeon Raid berjalan</p>
+                            </div>
+                        </div>
+                        <label for="grimoire-pdf-input" class="font-display shadow-neon-purple" style="cursor: pointer; background: rgba(168,85,247,0.22); color: #e9d5ff; border: 1px solid rgba(192,132,252,0.5); font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 0.65rem; white-space: nowrap;">
+                            📂 Buka PDF
+                        </label>
+                        <input type="file" id="grimoire-pdf-input" accept="application/pdf,.pdf" multiple onchange="handleGrimoirePdfUpload(event)" class="hidden">
+                    </div>
+
                     <section id="grimoire-recent" class="v96-section" aria-labelledby="grimoire-recent-heading">
                         <strong id="grimoire-recent-heading">Lanjutkan membaca</strong>
-                        <div id="grimoire-recent-list" class="space-y-2"></div>
+                        <div id="grimoire-latest" class="space-y-2"></div>
+                        <details id="grimoire-history-fold"><summary id="grimoire-history-heading">Riwayat PDF</summary><div id="grimoire-recent-list" class="space-y-2"></div></details>
                         <p id="grimoire-recent-status" class="v96-status" role="status"></p>
                     </section>
                     <!-- Saved Bookmarks Shelf -->
@@ -2142,14 +2144,14 @@
     </div>
     <!-- Safe bulk-quest scheduling must load BEFORE app.js runs day rollover. -->
     <script src="v8_core.js?v=8.9"></script>
-    <script src="v7_quality.js"></script>
+    <script src="v7_quality.js?v=daily-tour1"></script>
     <script src="v84_history.js?v=8.4"></script>
     <script src="v87_treasury.js?v=8.7"></script>
-    <script src="app.js?v=daily-journal1"></script>
+    <script src="app.js?v=daily-tour1"></script>
     <script src="v7_lore.js?v=daily-lore2"></script>
-    <script src="v7_raid.js?v=daily-journal1-9.8.0-safe1"></script>
+    <script src="v7_raid.js?v=daily-tour1"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
-    <script src="v7_motivation.js?v=daily-journal1"></script>
+    <script src="v7_motivation.js?v=daily-tour1"></script>
     <script src="v7_growth.js?v=9.8.0"></script>
     <script src="v8_room.js?v=room-safe1"></script>
     <script src="v8_ui.js?v=9.8.0"></script>

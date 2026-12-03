@@ -582,6 +582,17 @@ function paintVictory(w,p) {
             scheduleBattle(()=>playBattleFrame(session),session.reduced?110:stage.classList.contains('v7-final-blow')?1150:760);
         },session.reduced?0:440);
     }
+    function focusBattleArena(){
+        const arena=document.querySelector('.v7-battle-arena');if(!arena)return;
+        const rect=arena.getBoundingClientRect(), top=document.querySelector('header.hunter-hud')?.getBoundingClientRect().bottom||0;
+        const nav=document.querySelector('nav'), bottom=Math.min(window.innerHeight,nav?.getBoundingClientRect().top||window.innerHeight);
+        if(rect.top<top+8||rect.bottom>bottom-8){
+            arena.scrollIntoView({block:'start',behavior:'instant'});
+            // Account for the fixed HUD, independent of the current font setting.
+            const delta=arena.getBoundingClientRect().top-top-8;
+            if(Math.abs(delta)>4){let parent=arena.parentElement;while(parent&&parent!==document.body&&parent!==document.documentElement){if(/(auto|scroll)/.test(getComputedStyle(parent).overflowY)&&parent.scrollHeight>parent.clientHeight+4)break;parent=parent.parentElement;}if(!parent||parent===document.body||parent===document.documentElement)window.scrollBy(0,delta);else parent.scrollTop+=delta;}
+        }
+    }
     function replay() {
         if(activeBattle)return false;
         const w=state().active;if(!w)return false;
@@ -595,6 +606,7 @@ function paintVictory(w,p) {
         const session={week:w,frames:battleFrames(hits),step:0,visualOnly,reduced,weapon:state().cosmetics.equipped.weapon};
         activeBattle=session;
         const btn=document.getElementById('v7-watch-battle');if(btn)btn.disabled=true;
+        focusBattleArena();
         playBattleFrame(session);
         return true;
     }
@@ -609,6 +621,7 @@ function paintVictory(w,p) {
         const session={week:w,frames:battleFrames(hits),step:0,visualOnly:true,reduced,weapon:state().cosmetics.equipped.weapon};
         activeBattle=session;
         const btn=document.getElementById('v7-visual-replay');if(btn)btn.disabled=true;
+        focusBattleArena();
         playBattleFrame(session);
         return true;
     }
@@ -918,8 +931,6 @@ function renderAppearance() {
             <div id="v7-victory-slot">${renderVictory(w,p)}</div>
             ${activeClaimable(v,w)?`<div class="v7-live-claim">${button(modeCleared(w)?t('🎁 Klaim Challenge · 10 Kristal','🎁 Claim Challenge · 10 Crystals','🎁 チャレンジ報酬 · 10個'):t('🎁 Klaim Normal · 6 Kristal','🎁 Claim Normal · 6 Crystals','🎁 通常報酬 · 6個'),`V7Raid.requestClaim('${esc(w.week)}')`,'v7-claim-btn')+`<small class="v7-muted">${esc(t('Damage tercatat','Recorded damage','記録ダメージ'))}: ${damageLabel(w.damage)} / ${damageLabel(w.maxDamage)}</small>`}</div>`:w.rewardClaimed?`<p class="v7-live-claim">${esc(t('✓ Hadiah sudah diklaim · Boss baru Senin','✓ Reward claimed · New Boss Monday','✓ 受取済み・次のボスは月曜日'))}</p>`:''}
             <p class="v7-muted" id="v7-pending-hits">${p.pending.length} ${esc(t('serangan menunggu','attacks queued','未再生の攻撃'))}</p>
-            <p class="v7-muted">${esc(t('Normal clear','Normal clear','通常クリア'))}${w.balanceVersion===2?' (40%)':''}: ${damageLabel(w.normalTarget)} ${esc(t('damage','damage','ダメージ'))} · ${esc(t('Challenge','Challenge','チャレンジ'))}${w.balanceVersion===2?' (100% HP)':''}: ${damageLabel(w.challengeTarget)} ${esc(t('damage','damage','ダメージ'))}</p>
-            ${w.balanceVersion===2?`<p class="v7-muted">${esc(t('Setiap hari aktif: maksimal 100 damage, dibagi ke Habits yang dijadwalkan. Tambah/kurangi Quest berlaku mulai besok; target Boss tetap terkunci sampai Raid berikutnya.','Each active day: up to 100 damage, divided among scheduled habits. Quest edits apply from tomorrow; Boss targets stay locked for this week.','活動日ごとに最大100ダメージを習慣に分配します。クエスト編集は翌日から反映され、今週のボス目標は固定です。'))}</p>`:''}
             <p class="v7-result">${p.max===0?esc(t('Tidak ada Habits terjadwal saat minggu dimulai.','No habits scheduled at week start.','週の開始時点で予定された習慣はありません。')):
               p.pending.length?esc(t('⚔️ Serangan tersimpan. Tekan tombol untuk menyaksikan!','⚔️ Attacks saved. Tap to watch!','⚔️ 攻撃を保存しました。ボタンを押して戦闘を再生！')):
               challenge?esc(t('✨ CHALLENGE CLEAR!','✨ CHALLENGE CLEAR!','✨ チャレンジ達成！')):
@@ -935,6 +946,8 @@ function renderAppearance() {
                   title="${esc(t('Animasi saja. Tidak menambah damage atau reward.','Visual only. No extra damage or rewards.','演出のみ。ダメージや報酬は増えません。'))}">
                   ${esc(t('↻ Battle Replay','↻ Battle Replay','↻ バトルリプレイ'))}</button>
             </div>
+            <p class="v7-muted">${esc(t('Normal clear','Normal clear','通常クリア'))}${w.balanceVersion===2?' (40%)':''}: ${damageLabel(w.normalTarget)} ${esc(t('damage','damage','ダメージ'))} · ${esc(t('Challenge','Challenge','チャレンジ'))}${w.balanceVersion===2?' (100% HP)':''}: ${damageLabel(w.challengeTarget)} ${esc(t('damage','damage','ダメージ'))}</p>
+            ${w.balanceVersion===2?`<p class="v7-muted">${esc(t('Setiap hari aktif: maksimal 100 damage, dibagi ke Habits yang dijadwalkan. Quest baru dapat memakai sisa jatah damage hari ini; target Boss tetap terkunci sampai Raid berikutnya.','Each active day: up to 100 damage, divided among scheduled habits. New quests can use remaining daily damage; Boss targets stay locked for this week.','活動日ごとに最大100ダメージを習慣に分配します。新しいクエストは当日の残りダメージ枠を利用でき、今週のボス目標は固定です。'))}</p>`:''}
             <p class="v7-muted v7-battle-rule">${esc(t('Satu Daily Quest memberi satu serangan per tanggal. Centang ulang tidak memberi serangan tambahan. Damage langsung tersimpan; HP Boss di layar berkurang saat benturan.','Each Daily Quest grants one attack per date. Rechecking never grants extra attacks. Damage saves immediately; visible Boss HP drops on impact.','各デイリークエストは1日に1回だけ攻撃できます。チェックし直しても攻撃は増えません。ダメージは即時保存され、演出時にHP表示が減少します。'))}</p>
         </div>`;
     }
@@ -1033,7 +1046,9 @@ function renderArchive() {
         for(const key of ['v7Frame','v7FrameOrigin','v97Tier','v72Scanner','v97Scanner'])delete el.dataset[key];
         // Frame belongs exclusively to the portrait. Remove any legacy frame decoration.
         el.style.removeProperty('--v7-frame-color');
-        el.style.setProperty('--v976-ink',fingerprint?v973Color(fingerprint):'#22d3ee');
+        const ink=fingerprint?v973Color(fingerprint):'#22d3ee';
+        el.style.setProperty('--v976-ink',ink);
+        el.closest('#system-splash-screen,.v976-auth-preview')?.style.setProperty('--gate-ink',ink);
         v973Overlay(el,null,'frame');v973Overlay(el,fingerprint,'scanner');
     }
     function v973AuthPreview(){return `<div class="v976-auth-preview"><div class="v976-pad v973-auth-pad" aria-hidden="true">${v973Fingerprint()}<i class="v973-scan"></i></div><small>${esc(t('Fingerprint Awakening · Ukuran asli','Awakening fingerprint · Actual size','覚醒指紋 · 実寸'))}</small></div>`;}
@@ -1062,7 +1077,7 @@ function renderArchive() {
     }
     let v973PreviewSerial=0;
     function v973Arena(item,eq){const aura=item?.kind==='auras'?item:getCosmetic(eq.aura),weapon=item?.kind==='weapons'?item:getCosmetic(eq.weapon),boss=ROSTER.find(b=>b.id===gameState.v7Raid?.active?.bossId)||ROSTER[0];const serial='v973trial'+(++v973PreviewSerial);const markup=v973HunterMarkup().replaceAll('v7-hunter-armor',serial+'armor').replaceAll('v7-hunter-cloak',serial+'cloak');return `<div class="v7-battle-arena v973-trial-arena"><div class="v7-replay-stage"><div class="v7-replay-hunter" data-v973-trial>${markup}</div><div class="v7-replay-boss"><img src="bosses/${boss.id}.webp" alt="${esc(boss.name)}"></div><div class="v7-replay-slash slash-one"></div><div class="v7-replay-slash slash-two"></div><div class="v7-replay-slash slash-three"></div><div class="v7-replay-impact">✦</div></div></div><div class="v973-actions">${ATTACKS.map((a,j)=>`<button type="button" class="v7-raid-btn" data-v973-attack="${j}">${esc(attackFxName(weapon?.id,j))}</button>`).join('')}</div>`;}
-    function v973Trial(root,item,eq){if(!item)return;root.innerHTML=item.kind==='frames'?`<div class="v978-portrait-trial">${v973Portrait(item)}<small>${esc(t('Foto profil Hunter','Hunter profile portrait','ハンタープロフィール画像'))}</small></div>`:item.kind==='fingerprints'?v973AuthPreview()+`<button type="button" class="v7-raid-btn" data-v973-scan>${esc(t('Coba pemindaian','Try scan','スキャンを試す'))}</button>`:v973Arena(item,eq);v973FillPortrait(root);if(item.kind==='fingerprints')v976PaintPreview(root,item);const icon=root.querySelector('[data-v973-trial]');if(icon)v973PaintHunter(icon,item.kind==='auras'?item:getCosmetic(eq.aura),item.kind==='weapons'?item:getCosmetic(eq.weapon));const previewWeapon=item.kind==='weapons'?item.id:eq.weapon;applyWeaponFx(root.querySelector('.v7-replay-stage'),previewWeapon);root.querySelectorAll('[data-v973-attack]').forEach(btn=>btn.onclick=()=>{const stage=root.querySelector('.v7-replay-stage');stage.classList.remove('v7-replay-active',...ATTACKS.map(a=>a.style));void stage.offsetWidth;stage.classList.add('v7-replay-active',ATTACKS[Number(btn.dataset.v973Attack)].style);});const scan=root.querySelector('[data-v973-scan]');if(scan)scan.onclick=()=>{const el=root.querySelector('.v973-auth-pad,.v973-scanner');if(!el)return;el.classList.remove('v973-scanning');void el.offsetWidth;el.classList.add('v973-scanning');};}
+    function v973Trial(root,item,eq){if(!item)return;root.innerHTML=item.kind==='frames'?`<div class="v978-portrait-trial">${v973Portrait(item)}<small>${esc(t('Foto profil Hunter','Hunter profile portrait','ハンタープロフィール画像'))}</small></div>`:item.kind==='fingerprints'?v973AuthPreview()+`<button type="button" class="v7-raid-btn" data-v973-scan>${esc(t('Coba pemindaian','Try scan','スキャンを試す'))}</button>`:v973Arena(item,eq);v973FillPortrait(root);if(item.kind==='fingerprints'){const preview=root.querySelector('.v976-auth-preview');const fx=document.querySelector('#system-splash-screen>.rpg-gate-fx');if(preview&&fx){preview.classList.add('v976-gate-preview');preview.prepend(fx.cloneNode(true));}v976PaintPreview(root,item);}const icon=root.querySelector('[data-v973-trial]');if(icon)v973PaintHunter(icon,item.kind==='auras'?item:getCosmetic(eq.aura),item.kind==='weapons'?item:getCosmetic(eq.weapon));const previewWeapon=item.kind==='weapons'?item.id:eq.weapon;applyWeaponFx(root.querySelector('.v7-replay-stage'),previewWeapon);root.querySelectorAll('[data-v973-attack]').forEach(btn=>btn.onclick=()=>{const stage=root.querySelector('.v7-replay-stage');stage.classList.remove('v7-replay-active',...ATTACKS.map(a=>a.style));void stage.offsetWidth;stage.classList.add('v7-replay-active',ATTACKS[Number(btn.dataset.v973Attack)].style);});const scan=root.querySelector('[data-v973-scan]');if(scan)scan.onclick=()=>{const el=root.querySelector('.v973-auth-pad,.v973-scanner');if(!el)return;el.classList.remove('v973-scanning');void el.offsetWidth;el.classList.add('v973-scanning');clearTimeout(el._gateScanTimer);el._gateScanTimer=setTimeout(()=>el.classList.remove('v973-scanning'),850);};}
     function closeCosmeticPreview(){document.getElementById('v7-cosmetic-preview-overlay')?.remove();}
     function v973Modal(title,body){closeCosmeticPreview();const overlay=document.createElement('div');overlay.id='v7-cosmetic-preview-overlay';overlay.className='v7-cosmetic-overlay';overlay.innerHTML=`<div class="v7-cosmetic-modal v973-modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="v7-cosmetic-modal-top"><h3>${esc(title)}</h3><button type="button" class="v7-raid-btn" data-v973-close aria-label="${esc(t('Tutup','Close','閉じる'))}">✕</button></div>${body}</div>`;overlay.querySelector('[data-v973-close]').onclick=closeCosmeticPreview;overlay.onclick=e=>{if(e.target===overlay)closeCosmeticPreview();};document.body.appendChild(overlay);overlay.querySelector('[data-v973-close]').focus();return overlay;}
     function previewCosmetic(id){const item=getCosmetic(id);if(!item)return false;const eq={...gameState.v7Raid?.cosmetics?.equipped};const overlay=v973Modal(item.name,`<p class="v7-muted">${esc(t('COBA GRATIS · Tidak mengubah Gold, inventori, atau damage.','FREE TRY ON · No Gold, inventory or damage changes.','無料試着 · ゴールド・所持品・ダメージは変わりません。'))}</p><div class="v973-trial"></div>`);v973Trial(overlay.querySelector('.v973-trial'),item,eq);return true;}
