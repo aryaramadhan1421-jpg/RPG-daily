@@ -46,5 +46,52 @@ function dataUrl(blob){return new Promise((resolve,reject)=>{const r=new FileRea
 async function exportMemories(){if(busy)return;busy=true;try{const filter=o=>Object.fromEntries(Object.entries(o).filter(([d])=>!month||d.startsWith(month))),all=filter(records()),ds=filter(read(D)),ids=new Set([...Object.values(all),...Object.values(ds)].flatMap(x=>photos(x).map(p=>p.id))),media={};for(const id of ids){const item=await store('readonly',os=>os.get(id));if(!item?.blob)throw Error('Referenced photo is missing');media[id]=await dataUrl(item.blob);}const json=JSON.stringify({format:'SYSTEM-RPG-JOURNAL-MEMORIES',version:1,journals:all,drafts:ds,media}),filename='SYSTEM-RPG-Memories-'+(month||'all')+'-'+today()+'.json';if(new Blob([json]).size>100*1024*1024){notice(t('Cadangan melebihi 100 MB. Pilih bulan tertentu dan ekspor ulang.','Backup exceeds 100 MB. Select a specific month and export again.','100 MBを超えています。月を選択して再度エクスポートしてください。'));return;}if(window.AndroidBridge?.exportV84Backup){if(window.AndroidBridge.exportV84Backup(json,filename,v6UiLang())!==true)throw Error('Export failed');}else{const u=URL.createObjectURL(new Blob([json],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);}notice(t('Pilih lokasi dan simpan cadangan.','Choose a location and save the backup.','保存先を選んでください。'));}catch(e){failed(e);}finally{busy=false;}}
 async function importMemories(file){if(busy)return;busy=true;try{if(file.size>100*1024*1024)throw Error('Backup too large');const x=JSON.parse(await file.text());if(x?.format!=='SYSTEM-RPG-JOURNAL-MEMORIES'||x.version!==1||![x.journals,x.drafts,x.media].every(o=>o&&typeof o==='object'&&!Array.isArray(o)))throw Error('Invalid backup');const old=records(),ds=read(D);for(const obj of [x.journals,x.drafts])for(const [d,r] of Object.entries(obj)){if(!validDay(d)||!r||typeof r!=='object'||Array.isArray(r)||['title','body','mood','good','improve','tomorrow','activities','achievements'].some(k=>r[k]!=null&&typeof r[k]!=='string')||photos(r).length>10||photos(r).some(p=>!Object.hasOwn(x.media,p.id)||p.caption!=null&&typeof p.caption!=='string'))throw Error('Invalid entry');}const incoming={};for(const [id,value] of Object.entries(x.media)){if(!/^[a-zA-Z0-9-]{1,100}$/.test(id)||typeof value!=='string'||!/^data:image\/(webp|png|jpeg);base64,/.test(value))throw Error('Invalid photo');const blob=await (await fetch(value)).blob();if(blob.size>20*1024*1024)throw Error('Photo too large');incoming[id]=blob;}if(!confirm(t('Impor menambahkan catatan yang belum ada. Catatan pada tanggal yang sama tidak ditimpa. Lanjutkan?','Import adds missing entries. Existing dates are not overwritten. Continue?','未登録の記録のみ追加し、既存の日付は上書きしません。続行しますか？')))return;const dbase=await db();await new Promise((res,rej)=>{const tx=dbase.transaction('photos','readwrite'),os=tx.objectStore('photos');for(const [id,blob] of Object.entries(incoming)){const req=os.get(id);req.onsuccess=()=>{if(!req.result)os.add({id,blob});};}tx.oncomplete=res;tx.onerror=tx.onabort=()=>rej(tx.error);});const beforeJ=localStorage.getItem(K),beforeD=localStorage.getItem(D);try{write(K,{...x.journals,...old});write(D,{...x.drafts,...ds});}catch(e){try{beforeJ===null?localStorage.removeItem(K):localStorage.setItem(K,beforeJ);beforeD===null?localStorage.removeItem(D):localStorage.setItem(D,beforeD);}catch(_){}throw e;}render();notice(t('Impor kenangan selesai.','Memory import complete.','思い出の読み込み完了。'));}catch(e){failed(e);}finally{busy=false;}}
 document.addEventListener('click',e=>{if(!active)return;const el=e.target.closest?.('#v6-body summary,#v6-body input[type=file]');if(el&&!el.disabled&&typeof SoundFX!=='undefined')SoundFX.playClick();});
-window.V85Journal={open,close,render,isActive:()=>active};
+// Full-save photo payload, separate from the main game state and auto-save hot path.
+function backupPhotoIds(storage){
+ const ids=new Set();
+ for(const key of [K,D]){
+  if(!Object.hasOwn(storage,key))continue;
+  const records=JSON.parse(storage[key]);
+  if(!records||typeof records!=='object'||Array.isArray(records))throw Error('Invalid journal snapshot');
+  for(const record of Object.values(records)){
+   if(!record||typeof record!=='object'||Array.isArray(record))throw Error('Invalid journal entry');
+   if(record.photos!=null&&(!Array.isArray(record.photos)||record.photos.length>10))throw Error('Invalid journal photos');
+   for(const photo of record.photos||[]){if(!photo||typeof photo.id!=='string'||!/^[a-zA-Z0-9-]{1,100}$/.test(photo.id))throw Error('Invalid photo ID');ids.add(photo.id);}
+  }
+ }
+ return ids;
+}
+async function backupPhotos(storage){
+ const media=Object.create(null);let size=0;
+ for(const id of backupPhotoIds(storage)){
+  const item=await store('readonly',os=>os.get(id));
+  if(!item?.blob)throw Error(t('Foto jurnal tidak ditemukan: ','Journal photo missing: ','日記の写真がありません：')+id);
+  const value=await dataUrl(item.blob);
+  if(!/^data:image\/(webp|png|jpeg);base64,/.test(value))throw Error('Unsupported photo format');
+  size+=value.length;if(size>100*1024*1024)throw Error(t('Foto melebihi batas 100 MB. Ekspor per bulan melalui Kenangan.','Photos exceed 100 MB. Export by month via Memories.','写真が100 MBを超えています。思い出から月ごとに書き出してください。'));
+  media[id]=value;
+ }
+ return media;
+}
+async function restorePhotos(storage,media){
+ const ids=backupPhotoIds(storage),missing=[];
+ if(!media||typeof media!=='object'||Array.isArray(media)||Object.keys(media).length!==ids.size)throw Error('Invalid journal media manifest');
+ for(const id of ids){
+  const value=Object.hasOwn(media,id)?media[id]:null;
+  if(typeof value!=='string'||!/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(value))throw Error('Invalid or missing photo: '+id);
+  const blob=await (await fetch(value)).blob();
+  if(!blob.size||blob.size>20*1024*1024)throw Error('Invalid photo size');
+  const old=await store('readonly',os=>os.get(id));
+  if(old){if(!old.blob||await dataUrl(old.blob)!==value)throw Error('Photo ID conflict: '+id);}
+  else missing.push({id,blob});
+ }
+ if(!missing.length)return;
+ // Never overwrite existing photos. The transaction commits all new blobs or none.
+ const d=await db();await new Promise((resolve,reject)=>{
+  const tx=d.transaction('photos','readwrite'),os=tx.objectStore('photos');
+  tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||Error('Photo restore failed'));
+  try{for(const item of missing)os.add(item);}catch(e){try{tx.abort();}catch(_){}reject(e);}
+ });
+}
+window.V85Journal={open,close,render,isActive:()=>active,backupPhotos,restorePhotos};
 })();

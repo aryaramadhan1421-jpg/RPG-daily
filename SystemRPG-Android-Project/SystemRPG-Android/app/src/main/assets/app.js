@@ -3615,26 +3615,25 @@ function toggleEquipRelic(relicId){
 
 function restoreDefaultHabits() {
     SoundFX.playClick();
-    let addedCount = 0;
-    DEFAULT_DAILY_HABITS.forEach(preset => {
-        const exists = gameState.quests.some(q => q.title === preset.title);
-        if (!exists) {
-            gameState.quests.unshift({
-                ...preset,
-                id: 'dh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                completed: false
-            });
-            addedCount++;
-        }
-    });
-
-    if (addedCount > 0) {
-        saveState();
-        renderAll();
-        spawnFloatingReward(`✨ ${addedCount} Default Daily Habit Ditambahkan!`);
-    } else {
-        spawnFloatingReward('✅ Semua Default Daily Habit Sudah Ada!');
-    }
+    const previous = gameState.quests;
+    const existing = new Set(previous.map(q=>q.title));
+    const added = DEFAULT_DAILY_HABITS.filter(preset=>!existing.has(preset.title)).map(preset=>({
+        ...preset,
+        id: 'dh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10),
+        completed: false
+    }));
+    const rank=new Map(DEFAULT_DAILY_HABITS.map((q,i)=>[q.title,i]));
+    const combined=[...added,...previous];
+    const presets=combined.filter(q=>rank.has(q.title));
+    const sorted=[...presets].sort((a,b)=>rank.get(a.title)-rank.get(b.title));
+    const reordered=presets.some((q,i)=>q!==sorted[i]);
+    if(reordered&&!confirm(v6Text('Susun Quest preset sesuai urutan default? Quest, progres, dan reward lama tetap ada.','Restore the default preset order? Existing quests, progress and rewards remain.','プリセットの初期順序に戻しますか？既存のクエスト・進行状況・報酬は保持されます。')))return;
+    if(!added.length&&!reordered){spawnFloatingReward('✅ Semua Default Daily Habit Sudah Ada!');return;}
+    // Only reorder the preset entries; custom entries retain their positions relative to each other.
+    let i=0;gameState.quests=combined.map(q=>rank.has(q.title)?sorted[i++]:q);
+    if(saveState()!==true){gameState.quests=previous;renderAll();return;}
+    renderAll();
+    spawnFloatingReward(added.length?`✨ ${added.length} Default Daily Habit Ditambahkan!`:v6Text('✅ Urutan preset dipulihkan','✅ Preset order restored','✅ プリセット順序を復元しました'));
 }
 
 // ==========================================
@@ -10157,6 +10156,16 @@ window.addEventListener('DOMContentLoaded', () => {
  const FORMAT='system-rpg-v6-backup', MAIN='system_rpg_productivity_offline_v2';
  const EXTRA=['system_rpg_flashcards_v1','sysrpg_tutorial_v2','system_rpg_lang','sysrpg_zoom_key','sysrpg_ffam_key','system_rpg_v6_journal','system_rpg_v85_journal_drafts','system_rpg_v6_journal_rewards','system_rpg_v6_library','system_rpg_v6_read_rewards'];
  const SLOT_PREFIX='system_rpg_manual_save_slot_v2_';
+ let manualBackupBusy=false;
+ const MAX_BACKUP_BYTES=100*1024*1024;
+ async function completeBackup(){
+   const obj=readBackup();
+   if(!window.V85Journal?.backupPhotos)throw Error(v6Text('Modul foto belum siap. Coba lagi.','Photo module not ready. Try again.','写真モジュールの準備ができていません。'));
+   obj.journalMedia=await window.V85Journal.backupPhotos(obj.storage);
+   const raw=JSON.stringify(obj);
+   if(new Blob([raw]).size>MAX_BACKUP_BYTES)throw Error(v6Text('Cadangan melebihi 100 MB. Ekspor foto per bulan dari Kenangan.','Backup exceeds 100 MB. Export photos by month from Memories.','100 MBを超えています。思い出から月ごとに書き出してください。'));
+   return {obj,raw};
+ }
  const css='background:#071827;color:#e2e8f0;border:1px solid #155e75;border-radius:12px;padding:14px;';
  const btn='border:1px solid #0891b2;border-radius:8px;background:#083344;color:#a5f3fc;padding:10px;font-weight:700;cursor:pointer;';
  function valid(s){return s&&typeof s==='object'&&!Array.isArray(s)&&s.player&&typeof s.player==='object'&&Array.isArray(s.quests)&&s.quests.every(q=>q&&typeof q==='object'&&q.id!=null);}
@@ -10173,6 +10182,7 @@ window.addEventListener('DOMContentLoaded', () => {
    const raw=obj.storage[MAIN];if(typeof raw!=='string')throw Error('Backup tidak berisi progres.');
    const state=JSON.parse(raw);if(!valid(state)||!V84History.validRaw(raw))throw Error(v6Text('Struktur Quest, Hunter, atau arsip tidak valid.','Invalid Quest, Hunter, or archive data.','クエスト、ハンター、または記録データが無効です。'));
    for(const k of EXTRA)if(Object.hasOwn(obj.storage,k)&&typeof obj.storage[k]!=='string')throw Error('Data tambahan rusak: '+k);
+   if(Object.hasOwn(obj,'journalMedia')&&(!obj.journalMedia||typeof obj.journalMedia!=='object'||Array.isArray(obj.journalMedia)))throw Error('Invalid journal media');
    return {raw,state};
  }
  function modal(title,render){
@@ -10196,19 +10206,27 @@ window.addEventListener('DOMContentLoaded', () => {
    if(isDungeonRunning||gameState.v88Dungeon){notice('DUNGEON',v6Text('Selesaikan atau batalkan Dungeon sebelum Load.','Finish or cancel Dungeon before loading.','ロード前にダンジョンを完了または中止してください。'));return;}
    let checked;try{checked=parseBackup(obj);}catch(e){notice('LOAD GAGAL',e.message);return;}
    const name=String(checked.state.player.name||'Hunter').slice(0,50);
-   confirmScreen('KONFIRMASI LOAD GAME',`Hunter: ${name} · ${checked.state.quests.length} Quest. Progres aktif akan diganti dengan backup ${new Date(obj.createdAt).toLocaleString('id-ID')}.`,()=>{
+   confirmScreen('KONFIRMASI LOAD GAME',`Hunter: ${name} · ${checked.state.quests.length} Quest. Progres aktif akan diganti dengan backup ${new Date(obj.createdAt).toLocaleString('id-ID')}. ${Object.hasOwn(obj,'journalMedia')?'':v6Text('Cadangan lama ini tidak menyertakan file foto.','This older backup does not include photo files.','このバックアップには写真ファイルが含まれていません。')}`,async()=>{
      if(isDungeonRunning||gameState.v88Dungeon){notice('DUNGEON',v6Text('Selesaikan Dungeon dahulu.','Finish Dungeon first.','先にダンジョンを完了してください。'));return;}
-     const keys=EXTRA;const old={};keys.forEach(k=>old[k]=localStorage.getItem(k));
+     if(manualBackupBusy)return;manualBackupBusy=true;
+     const keys=EXTRA;const old={};
      try{
+       if(Object.hasOwn(obj,'journalMedia')){
+         if(!window.V85Journal?.restorePhotos)throw Error('Photo module not ready');
+         await window.V85Journal.restorePhotos(obj.storage,obj.journalMedia);
+       }
+       if(isDungeonRunning||gameState.v88Dungeon)throw Error('Dungeon is running');
+       keys.forEach(k=>old[k]=localStorage.getItem(k));
        EXTRA.forEach(k=>{if(Object.hasOwn(obj.storage,k))localStorage.setItem(k,obj.storage[k]);});
        const mode=V84History.write(MAIN,checked.raw,true);
        if(mode==='local'){try{window.AndroidBridge?.saveAutoBackup?.(checked.raw);}catch(_){} }
        // Reload immediately: no timer may overwrite the restored state with the old in-memory game.
        window.location.reload();
-     }catch(e){keys.forEach(k=>{try{if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k]);}catch(_){}});notice('LOAD GAGAL','Penyimpanan tidak berhasil: '+e.message);}
+     }catch(e){keys.forEach(k=>{if(!Object.hasOwn(old,k))return;try{if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k]);}catch(_){}});notice('LOAD GAGAL','Penyimpanan tidak berhasil: '+e.message);}finally{manualBackupBusy=false;}
    });
  }
  function deleteSlotCopy(n){
+   if(manualBackupBusy)throw Error(v6Text('Tunggu proses cadangan selesai.','A backup operation is in progress.','バックアップ処理中です。'));
    const key=SLOT_PREFIX+n,old=localStorage.getItem(key);
    if(old===null)throw Error(v6Text('Slot kosong.','Slot is empty.','スロットは空です。'));
    if(old===V84History.marker&&window.AndroidBridge?.deleteV871Slot?.(n)!==true)throw Error(v6Text('Penghapusan slot native gagal. Pastikan APK terbaru terpasang.','Native slot deletion failed. Install the updated APK.','ネイティブスロットの削除に失敗しました。最新版をインストールしてください。'));
@@ -10222,7 +10240,7 @@ window.addEventListener('DOMContentLoaded', () => {
      line(card,`SLOT ${n} · ${s?desc(s):v6Text('KOSONG','EMPTY','空き')}`).style.overflowWrap='anywhere';
      const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:'+ (s?'minmax(0,1fr) auto':'minmax(0,1fr)')+';gap:7px;';card.appendChild(row);
      const save=action(row,s?v6Text('💾 Timpa','💾 Overwrite','💾 上書き'):v6Text('💾 Simpan','💾 Save','💾 保存'),()=>{
-       const doSave=()=>{try{const obj=readBackup();writeSlot(n,JSON.stringify(obj));window.sysrpgOpenSaveCenter(v6Text('Progres tersimpan di Slot ','Progress saved in Slot ','保存しました：スロット ')+n);}catch(e){notice(v6Text('SAVE GAGAL','SAVE FAILED','保存失敗'),e.message);}};
+       const doSave=async()=>{if(manualBackupBusy)return;manualBackupBusy=true;try{const {raw}=await completeBackup();writeSlot(n,raw);window.sysrpgOpenSaveCenter(v6Text('Progres tersimpan di Slot ','Progress saved in Slot ','保存しました：スロット ')+n);}catch(e){notice(v6Text('SAVE GAGAL','SAVE FAILED','保存失敗'),e.message);}finally{manualBackupBusy=false;}};
        if(s)confirmScreen(v6Text('TIMPA SLOT ','OVERWRITE SLOT ','上書き：スロット ')+n,v6Text('Cadangan lama di slot ini akan diganti. Lanjutkan?','Replace the previous copy in this slot?','このスロットの以前のデータを上書きしますか？'),doSave);else doSave();
      });save.style.textAlign='center';
      if(s){const del=action(row,v6Text('🗑 Hapus','🗑 Delete','🗑 削除'),()=>{
@@ -10230,7 +10248,7 @@ window.addEventListener('DOMContentLoaded', () => {
          try{deleteSlotCopy(n);window.sysrpgOpenSaveCenter(v6Text('Slot berhasil dikosongkan: ','Slot cleared: ','スロットを削除しました：')+n);}catch(e){notice(v6Text('HAPUS GAGAL','DELETE FAILED','削除失敗'),e.message);}
        });});del.classList.add('v871-danger');del.style.textAlign='center';del.setAttribute('aria-label',v6Text('Hapus Slot ','Delete Slot ','スロット削除 ')+n);}
    }
-   line(b,v6Text('Slot lokal hilang jika data aplikasi dibersihkan. Simpan juga backup eksternal.','Local slots are lost if app data is cleared. Keep an external backup too.','アプリデータを消去するとスロットも消えます。外部バックアップも保存してください。'));
+   line(b,v6Text('Save Slot dan ekspor JSON manual menyertakan foto jurnal. Backup otomatis tetap menyimpan progres dan teks saja. Slot lokal hilang jika data aplikasi dibersihkan.','Save slots and manual JSON exports include journal photos. Automatic backups still include progress and text only. Local slots are lost if app data is cleared.','保存スロットと手動JSONには日記の写真が含まれます。自動バックアップは進行状況と文章のみです。アプリデータを消去するとスロットも消えます。'));
  });};
  window.sysrpgOpenLoadCenter=function(){modal('📂 HUNTER LOAD GAME',(b)=>{
    line(b,'Pilih slot yang ingin dipulihkan. Tidak perlu mencari file di Drive.');
@@ -10252,12 +10270,13 @@ window.addEventListener('DOMContentLoaded', () => {
  window.v91BackupSelected=function(){window.v91LastBackup=null;try{window.v91AutoBackup(V84History.read(MAIN),true);}catch(_){}window.v91RefreshControls();};
  function v91BackupTick(){try{window.v91RefreshControls();if(window.AndroidBridge?.autoBackupEnabled?.()){const status=window.AndroidBridge.externalBackupStatus?.()||'';if(status.includes('ERROR'))window.v91LastBackup=null;window.v91AutoBackup(V84History.read(MAIN));}}catch(_){}}
  setTimeout(v91BackupTick,1000);setInterval(v91BackupTick,30000);window.addEventListener('system-language-changed',window.v91RefreshControls);document.addEventListener('visibilitychange',()=>{if(!document.hidden)v91BackupTick();});
- window.sysrpgExportBackup=function(){
-   try{const obj=readBackup(),filename='SYSTEM_RPG_Backup_'+new Date().toISOString().slice(0,10)+'.json',json=JSON.stringify(obj);
+ window.sysrpgExportBackup=async function(){
+   if(manualBackupBusy)return;manualBackupBusy=true;
+   try{const {raw:json}=await completeBackup(),filename='SYSTEM_RPG_Backup_'+new Date().toISOString().slice(0,10)+'.json';
      if(window.AndroidBridge?.exportV84Backup){if(window.AndroidBridge.exportV84Backup(json,filename,v6UiLang())!==true)throw Error(v6Text('Ekspor tidak dapat dimulai.','Export could not start.','エクスポートを開始できません。'));notice(v6Text('EXPORT DIMULAI','EXPORT STARTED','エクスポート開始'),v6Text('Pilih lokasi penyimpanan JSON. Hasil akan dikonfirmasi oleh Android.','Choose where to save the JSON. Android will confirm the result.','JSONの保存先を選択してください。結果はAndroidで通知されます。'));return;}
      const blob=new Blob([json],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
      notice('EXPORT DIMULAI','Permintaan penyimpanan JSON sudah dikirim. Periksa folder Download atau lokasi yang dipilih; ekspor belum dapat dipastikan berhasil dari dalam WebView.');
-   }catch(e){notice('EXPORT GAGAL',e.message);}
+   }catch(e){notice('EXPORT GAGAL',e.message);}finally{manualBackupBusy=false;}
  };
  window.sysrpgImportBackup=async function(event){const input=event?.target;const file=input?.files?.[0];if(!file)return;
    try{if(file.size>100*1024*1024)throw Error('File terlalu besar (maks. 100 MB).');const obj=JSON.parse(await file.text());parseBackup(obj);restore(obj);}catch(e){notice('IMPORT GAGAL',e.message);}finally{if(input)input.value='';}

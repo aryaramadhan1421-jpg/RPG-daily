@@ -38,7 +38,7 @@ function pendingCore(){
 function create(){
  let root=document.getElementById('v7-motivation-overlay');if(root)return root;
  root=document.createElement('div');root.id='v7-motivation-overlay';root.className='hidden';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Daily Hunter Briefing');
- root.innerHTML='<section class="v7-motivation-card"><div class="v7-motivation-kicker" id="v7-motivation-kicker"></div><div class="v7-motivation-icon" aria-hidden="true">⚔️</div><h2 id="v7-motivation-title"></h2><p id="v7-motivation-message"></p><div class="v7-motivation-stats"><div><small id="v7-motivation-streak-label"></small><strong id="v7-motivation-streak"></strong></div><div><small id="v7-motivation-goal-label"></small><strong id="v7-motivation-goal"></strong></div></div><div class="v7-motivation-mission"><strong id="v7-motivation-mission-label"></strong><p id="v7-motivation-mission-text"></p></div><div class="v7-motivation-actions"><button type="button" id="v7-motivation-skip"></button><button type="button" id="v7-motivation-start"></button></div></section>';
+ root.innerHTML='<section class="v7-motivation-card"><div class="v7-motivation-kicker" id="v7-motivation-kicker"></div><div class="v7-motivation-icon" aria-hidden="true">⚔️</div><h2 id="v7-motivation-title"></h2><p id="v7-motivation-message" style="font-style:italic"></p><div class="v7-motivation-stats"><div><small id="v7-motivation-streak-label"></small><strong id="v7-motivation-streak"></strong></div><div><small id="v7-motivation-goal-label"></small><strong id="v7-motivation-goal"></strong></div></div><div class="v7-motivation-actions"><button type="button" id="v7-motivation-skip"></button><button type="button" id="v7-motivation-start"></button></div></section>';
  document.body.appendChild(root);
  function close(){root.classList.add('hidden');root.style.display='none';}
  root.querySelector('#v7-motivation-skip').addEventListener('click',close);
@@ -68,9 +68,6 @@ function offer(){
  root.querySelector('#v7-motivation-streak').textContent=streak+' '+t.days;
  root.querySelector('#v7-motivation-goal-label').textContent=t.goal;
  root.querySelector('#v7-motivation-goal').textContent=next?next+' '+t.days:'★';
- root.querySelector('.v7-motivation-mission').hidden=false;
- root.querySelector('#v7-motivation-mission-label').textContent=t.mission;
- root.querySelector('#v7-motivation-mission-text').textContent=plan.mission;
  root.querySelector('#v7-motivation-skip').textContent=t.later;
  root.querySelector('#v7-motivation-start').textContent=t.start;
  root.classList.remove('hidden');root.style.display='flex';

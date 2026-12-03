@@ -1130,7 +1130,7 @@ function renderExchange() {
         const folds=new Set([...el.querySelectorAll("details[data-raid-fold][open]")].map(x=>x.dataset.raidFold));
         const rewards=pendingRewards();
         const banner=rewards.length?`<div class="v7-raid-panel">🎁 ${esc(t('Reward menunggu klaim','Rewards ready to claim','受け取り待ち報酬'))}: ${rewards.length}</div>`:'';
-        el.innerHTML=`<div class="v7-raid-panel v7-header"><span>⚔️ SYSTEM RPG · ${esc(t('BOSS MINGGUAN','WEEKLY BOSS','週間ボス'))}</span><small>${esc(t('Offline • Boss tidak mengurangi HP Hunter','Offline • Boss does not attack Hunter HP','オフライン・ボスはハンターのHPを減らしません'))}</small></div>
+        el.innerHTML=`<div class="v7-raid-panel v7-header"><span>⚔️ SYSTEM RPG · ${esc(t('BOSS MINGGUAN','WEEKLY BOSS','週間ボス'))}</span></div>
           ${banner}${renderBoss()}
           ${renderArchive()}${renderCodex()}`;
         el.querySelectorAll("details[data-raid-fold]").forEach(x=>x.open=folds.has(x.dataset.raidFold));
