@@ -232,3 +232,33 @@
 #v7-growth-details .v94-milestone-row b{font-size:.85rem;line-height:1.35}
 #v7-growth-details .v94-milestone-row>small,#v7-growth-details .v94-milestone-row>button{font-size:.75rem;flex-shrink:0}
 #v7-growth-details .rpg-balance-gallery[open] .v7-growth-grid{margin-top:8px}
+
+/* Hunter Identity: color belongs to the equipped cosmetic, never another slot. */
+.v7-replay-hunter{filter:drop-shadow(0 0 5px var(--identity-glow,#67e8f9));}
+.v7-replay-hunter.v7-aura-equipped>svg,.v7-replay-hunter>svg{filter:drop-shadow(0 1px 4px var(--identity-glow,#67e8f9));}
+.v973-shop-mock-aura img{filter:drop-shadow(0 0 5px var(--v973-color,#67e8f9));}
+.v7-replay-stage[data-weapon-fx] .v7-replay-slash{box-shadow:0 0 17px var(--rpg98-fx,#67e8f9);}
+.v7-replay-stage:is([data-weapon-fx=shadow],[data-weapon-fx=obsidian],[data-weapon-fx=monarch]) .v7-replay-impact::after{box-shadow:-22px -17px 5px var(--rpg98-fx),19px -19px 5px var(--rpg98-fx),18px 15px 5px var(--rpg98-fx),-20px 16px 5px var(--rpg98-fx);}
+.v7-replay-stage:is([data-weapon-fx=ember],[data-weapon-fx=eternal],[data-weapon-fx=crimson]) .v7-replay-slash{background:linear-gradient(90deg,transparent,var(--rpg98-fx),#fff,transparent);}
+.v7-replay-stage:is([data-weapon-fx=ember],[data-weapon-fx=crimson],[data-weapon-fx=eternal],[data-weapon-fx=sakura],[data-weapon-fx=frost],[data-weapon-fx=glacial]) .v7-replay-impact::after{box-shadow:-21px -16px 0 var(--rpg98-fx),18px -22px 0 var(--rpg98-fx),28px 7px 0 var(--rpg98-fx),-17px 12px 0 var(--rpg98-fx);}
+.v7-replay-stage[data-weapon-fx=sakura] .v7-replay-slash{box-shadow:0 4px 0 var(--rpg98-fx),0 -4px 12px var(--rpg98-fx);}
+@keyframes v7PhantomStrike{0%,100%{transform:translateX(0);opacity:1;filter:drop-shadow(0 0 5px var(--identity-glow,#67e8f9))}24%{transform:translateX(28px);opacity:.3;filter:blur(2px)}42%{transform:translateX(108px) scaleX(-1);opacity:1;filter:drop-shadow(-12px 0 4px var(--rpg98-fx,#67e8f9))}61%{transform:translateX(77px) scaleX(-1)}75%{transform:translateX(22px);opacity:.35}}
+.identity-gate-trial.v976-gate-preview{position:fixed;inset:0;z-index:100001;border-radius:0;padding:24px!important;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;text-align:center;background:radial-gradient(circle at 50% 38%,#0f172a 0%,#05070c 85%);overflow:auto;}
+.identity-gate-trial .gate-ring{width:min(84vw,510px);top:47%;}
+.identity-gate-trial .gate-corners{inset:18px;}
+.identity-gate-trial .launcher-icon-box{background:transparent!important;border:0!important;box-shadow:none!important;animation:none!important;}
+.identity-gate-trial .launcher-icon-box::before{content:none!important;}
+.identity-gate-title small,.identity-gate-status{color:var(--gate-ink,#22d3ee);font-weight:700;letter-spacing:.1em;}
+.identity-gate-title h1{font-size:1.85rem;color:#fff;letter-spacing:.1em;margin:.3rem 0;text-shadow:0 0 18px var(--gate-ink);}
+.identity-gate-title p{color:#fcd34d;font-weight:700;}
+.identity-gate-trial .v976-pad{touch-action:none;cursor:pointer;margin-top:1rem;}
+.identity-gate-trial .identity-gate-close{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;z-index:8;}
+.identity-gate-trial.identity-gate-success .gate-ring{animation:gate-release .55s ease-out both;}
+@media(prefers-reduced-motion:reduce){.identity-gate-trial.identity-gate-success .gate-ring{animation:none!important;}}
+
+#system-splash-screen>p.font-display:first-of-type,#system-splash-screen #fp-status-text{color:var(--gate-ink,#22d3ee)!important;}
+#system-splash-screen>h1{text-shadow:0 0 18px var(--gate-ink,#22d3ee)!important;}
+.identity-gate-trial .v973-scan{color:var(--gate-ink,#22d3ee);}
+
+.v7-replay-stage[data-weapon-fx=sunfire] .v7-replay-impact::after{border-color:var(--rpg98-fx);box-shadow:0 0 18px var(--rpg98-fx),inset 0 0 12px var(--rpg98-fx);}
+.v7-replay-stage[data-weapon-fx=iron] .v7-replay-slash{box-shadow:0 0 8px var(--rpg98-fx);}

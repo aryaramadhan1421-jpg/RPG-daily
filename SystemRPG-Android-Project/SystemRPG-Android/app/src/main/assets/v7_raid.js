@@ -123,7 +123,22 @@
         {"id":"v871_raid_auras_1","kind":"auras","name":"Starlight Aura","cost":32,"css":"#93c5fd","sigil":"✦"},
         {"id":"v871_raid_auras_2","kind":"auras","name":"Frost Warden","cost":40,"css":"#67e8f9","sigil":"❄"},
         {"id":"v871_raid_auras_3","kind":"auras","name":"Abyssal Vortex","cost":55,"css":"#a78bfa","sigil":"◆"},
-        {"id":"v871_raid_auras_4","kind":"auras","name":"Phoenix Ascendant","cost":65,"css":"#fb923c","sigil":"☀"}
+        {"id":"v871_raid_auras_4","kind":"auras","name":"Phoenix Ascendant","cost":65,"css":"#fb923c","sigil":"☀"},
+        {"id":"identity_frost_seal","kind":"fingerprints","name":"Frost Seal","cost":15,"css":"#7dd3fc","designIndex":0,"profile":"frost"},
+        {"id":"identity_bloodmoon_gate","kind":"fingerprints","name":"Bloodmoon Gate","cost":25,"css":"#f43f5e","designIndex":7,"profile":"bloodmoon"},
+        {"id":"identity_celestial_rune","kind":"fingerprints","name":"Celestial Rune","cost":35,"css":"#fbbf24","designIndex":8,"profile":"celestial"},
+        {"id":"identity_abyssal_scanner","kind":"fingerprints","name":"Abyssal Scanner","cost":50,"css":"#a78bfa","designIndex":5,"profile":"abyss"},
+        {"id":"identity_monarch_awakening","kind":"fingerprints","name":"Monarch Awakening","cost":80,"css":"#e0e7ff","designIndex":1,"profile":"monarch"},
+        {"id":"identity_raid_frost","kind":"weapons","name":"Frost Reaver","cost":22,"css":"#38bdf8","designIndex":0,"profile":"frost"},
+        {"id":"identity_raid_eclipse","kind":"weapons","name":"Eclipse Reaver","cost":36,"css":"#a78bfa","designIndex":0,"profile":"monarch"},
+        {"id":"identity_raid_solar","kind":"weapons","name":"Celestial Glaive","cost":55,"css":"#fde68a","designIndex":0,"profile":"sunfire"},
+        {"id":"identity_raid_crimson","kind":"weapons","name":"Blood Oath","cost":75,"css":"#f43f5e","designIndex":0,"profile":"bloodmoon"},
+        {"id":"identity_raid_royal","kind":"auras","name":"Royal Aura","cost":25,"css":"#fbbf24","designIndex":12,"profile":"royal"},
+        {"id":"identity_raid_storm","kind":"auras","name":"Thunder Dominion","cost":45,"css":"#60a5fa","designIndex":14,"profile":"storm"},
+        {"id":"identity_raid_monarch","kind":"auras","name":"Monarch Halo","cost":70,"css":"#e0e7ff","designIndex":19,"profile":"monarch"},
+        {"id":"identity_raid_sigil","kind":"frames","name":"Runic Bastion","cost":20,"css":"#5eead4","designIndex":11,"profile":"rune"},
+        {"id":"identity_raid_moon","kind":"frames","name":"Bloodmoon Crest","cost":40,"css":"#f43f5e","designIndex":23,"profile":"blood"},
+        {"id":"identity_raid_monarch_frame","kind":"frames","name":"Monarch Diadem","cost":75,"css":"#fde68a","designIndex":25,"profile":"monarch"}
     ]);
     // Permanent Gold cosmetics; independent of 24-hour relics and Raid Crystal rewards.
     const GOLD_COLLECTION=Object.freeze([
@@ -166,7 +181,24 @@
         {"id":"v871_gold_fingerprints_2","kind":"fingerprints","name":"Neural Scanner","cost":4000,"css":"#7dd3fc","sigil":"❄"},
         {"id":"v871_gold_fingerprints_3","kind":"fingerprints","name":"Void Scanner","cost":16000,"css":"#a78bfa","sigil":"◆"},
         {"id":"v871_gold_fingerprints_4","kind":"fingerprints","name":"Ember Scanner","cost":7000,"css":"#fb923c","sigil":"☀"},
-        {"id":"v871_gold_fingerprints_5","kind":"fingerprints","name":"Phantom Scanner","cost":14000,"css":"#fb7185","sigil":"✧"}
+        {"id":"v871_gold_fingerprints_5","kind":"fingerprints","name":"Phantom Scanner","cost":14000,"css":"#fb7185","sigil":"✧"},
+        {"id":"identity_gold_novice","kind":"weapons","name":"Silver Apprentice","cost":500,"css":"#cbd5e1","designIndex":0,"profile":"iron"},
+        {"id":"identity_gold_tide","kind":"weapons","name":"Tidal Blade","cost":1000,"css":"#38bdf8","designIndex":0,"profile":"frost"},
+        {"id":"identity_gold_jade","kind":"weapons","name":"Jade Scimitar","cost":1400,"css":"#4ade80","designIndex":0,"profile":"verdant"},
+        {"id":"identity_gold_dawn","kind":"weapons","name":"Dawn Saber","cost":4500,"css":"#fbbf24","designIndex":0,"profile":"sunfire"},
+        {"id":"identity_gold_mist","kind":"auras","name":"Azure Mist","cost":500,"css":"#38bdf8","designIndex":11,"profile":"mist"},
+        {"id":"identity_gold_leaf","kind":"auras","name":"Emerald Breeze","cost":750,"css":"#4ade80","designIndex":10,"profile":"leaf"},
+        {"id":"identity_gold_rose","kind":"auras","name":"Rose Halo","cost":1000,"css":"#f9a8d4","designIndex":12,"profile":"halo"},
+        {"id":"identity_gold_violet","kind":"auras","name":"Violet Pulse","cost":1500,"css":"#a78bfa","designIndex":13,"profile":"pulse"},
+        {"id":"identity_gold_royal","kind":"auras","name":"Golden Ascension","cost":6500,"css":"#fbbf24","designIndex":16,"profile":"solar"},
+        {"id":"identity_gold_silver","kind":"frames","name":"Silver Circuit","cost":500,"css":"#cbd5e1","designIndex":3,"profile":"circuit"},
+        {"id":"identity_gold_ocean","kind":"frames","name":"Ocean Crest","cost":800,"css":"#38bdf8","designIndex":8,"profile":"ocean"},
+        {"id":"identity_gold_rose_frame","kind":"frames","name":"Rose Emblem","cost":1200,"css":"#f9a8d4","designIndex":17,"profile":"petal"},
+        {"id":"identity_gold_topaz","kind":"frames","name":"Topaz Guard","cost":1500,"css":"#fbbf24","designIndex":12,"profile":"seal"},
+        {"id":"identity_gold_azure","kind":"fingerprints","name":"Azure Seal","cost":600,"css":"#38bdf8","designIndex":4,"profile":"circuit"},
+        {"id":"identity_gold_jade_scanner","kind":"fingerprints","name":"Jade Rune","cost":900,"css":"#4ade80","designIndex":2,"profile":"verdant"},
+        {"id":"identity_gold_rose_scanner","kind":"fingerprints","name":"Rose Sigil","cost":1200,"css":"#f9a8d4","designIndex":3,"profile":"petal"},
+        {"id":"identity_gold_sun","kind":"fingerprints","name":"Solar Gate","cost":1500,"css":"#fbbf24","designIndex":6,"profile":"solar"}
     ]);
     const STREAK_COLLECTION=Object.freeze([
         {id:'v94_streak_frame30',kind:'frames',name:'Unbroken Will',css:'#fbbf24',sigil:'✦'},
@@ -532,7 +564,7 @@ function paintVictory(w,p) {
         {name:()=>t('SERANGAN BAYANGAN','PHANTOM STRIKE','ファントムストライク'),style:'v7-move-phantom'},
         {name:()=>t('PENGHANCUR JURANG','ABYSS BREAKER','アビスブレイカー'),style:'v7-move-abyss'}
     ];
-    const RPG98_WEAPON_FX=Object.freeze({"default": ["shadow", "#c084fc", "✦", "Bayangan", "Shadow", "影", 6, 125], "weapon_iron": ["iron", "#d1d5db", "✧", "Baja", "Steel", "鋼", 3, 106], "weapon_frost": ["frost", "#7dd3fc", "❄", "Es", "Frost", "氷", 8, 122], "weapon_crimson": ["crimson", "#fb7185", "✶", "Bara merah", "Crimson", "紅炎", 6, 132], "weapon_monarch": ["monarch", "#a855f7", "✷", "Raja bayangan", "Monarch", "影の王", 10, 145], "v871_gold_weapons_0": ["verdant", "#34d399", "✿", "Alam", "Verdant", "緑", 6, 114], "v871_gold_weapons_1": ["sakura", "#f9a8d4", "❀", "Sakura", "Sakura", "桜", 3, 144], "v871_gold_weapons_2": ["glacial", "#bae6fd", "◇", "Kristal es", "Glacial", "氷晶", 11, 135], "v871_gold_weapons_3": ["obsidian", "#a78bfa", "◆", "Obsidian", "Obsidian", "黒曜石", 12, 120], "v871_gold_weapons_4": ["ember", "#fb923c", "✺", "Api", "Ember", "炎", 9, 125], "v871_gold_weapons_5": ["sentinel", "#94a3b8", "✚", "Penjaga", "Sentinel", "守護", 5, 115], "v871_gold_weapons_6": ["sunfire", "#fbbf24", "☀", "Cahaya surya", "Sunfire", "太陽", 12, 150], "v871_gold_weapons_7": ["bloodmoon", "#f43f5e", "☾", "Bulan merah", "Bloodmoon", "血月", 7, 138], "v94_streak_weapon180": ["eternal", "#fca5a5", "✹", "Api abadi", "Eternal Flame", "永遠の炎", 8, 148]});
+    const RPG98_WEAPON_FX=Object.freeze({"default":["cyan","#67e8f9","✦","Energi biru","Azure energy","蒼いエネルギー",6,125],"weapon_iron":["iron","#d1d5db","✧","Baja","Steel","鋼",3,106],"weapon_frost":["frost","#7dd3fc","❄","Es","Frost","氷",8,122],"weapon_crimson":["crimson","#fb7185","✶","Bara merah","Crimson","紅炎",6,132],"weapon_monarch":["monarch","#c084fc","✷","Raja bayangan","Monarch","影の王",10,145],"v871_gold_weapons_0":["verdant","#34d399","✿","Alam","Verdant","緑",6,114],"v871_gold_weapons_1":["sakura","#f9a8d4","❀","Sakura","Sakura","桜",3,144],"v871_gold_weapons_2":["glacial","#7dd3fc","◇","Kristal es","Glacial","氷晶",11,135],"v871_gold_weapons_3":["obsidian","#a78bfa","◆","Obsidian","Obsidian","黒曜石",12,120],"v871_gold_weapons_4":["ember","#fb923c","✺","Api","Ember","炎",9,125],"v871_gold_weapons_5":["sentinel","#94a3b8","✚","Penjaga","Sentinel","守護",5,115],"v871_gold_weapons_6":["sunfire","#fbbf24","☀","Cahaya surya","Sunfire","太陽",12,150],"v871_gold_weapons_7":["bloodmoon","#fb7185","☾","Bulan merah","Bloodmoon","血月",7,138],"v94_streak_weapon180":["eternal","#fca5a5","✹","Api abadi","Eternal Flame","永遠の炎",8,148],"identity_raid_frost":["frost","#38bdf8","❅","Es","Frost","氷",10,137],"identity_raid_eclipse":["monarch","#a78bfa","✷","Raja bayangan","Monarch","影の王",13,151],"identity_raid_solar":["sunfire","#fde68a","✺","Cahaya surya","Sunfire","太陽",9,158],"identity_raid_crimson":["bloodmoon","#f43f5e","☾","Bulan merah","Bloodmoon","血月",10,146],"identity_gold_novice":["iron","#cbd5e1","✧","Baja","Steel","鋼",3,92],"identity_gold_tide":["frost","#38bdf8","≋","Es","Frost","氷",6,119],"identity_gold_jade":["verdant","#4ade80","✿","Alam","Verdant","緑",5,128],"identity_gold_dawn":["sunfire","#fbbf24","☼","Cahaya surya","Sunfire","太陽",8,140]});
     function weaponFx(id){return RPG98_WEAPON_FX[id]||RPG98_WEAPON_FX.default;}
     function applyWeaponFx(stage,id){if(!stage)return;const f=weaponFx(id);stage.dataset.weaponFx=f[0];stage.style.setProperty('--rpg98-fx',f[1]);stage.style.setProperty('--rpg98-slash-height',f[6]+'px');stage.style.setProperty('--rpg98-slash-width',f[7]+'px');const impact=stage.querySelector('.v7-replay-impact');if(impact)impact.textContent=f[2];}
     function attackFxName(id,index){const f=weaponFx(id);return t(f[3],f[4],f[5])+' · '+ATTACKS[index%ATTACKS.length].name();}
@@ -697,7 +729,8 @@ function paintVictory(w,p) {
         const v=state(),item=EXCHANGE.find(x=>x.id===itemId);
         if(!item||item.challengeOnly||v.cosmetics.owned[item.kind].includes(itemId)||v.raidCrystals<item.cost) return false;
         v.raidCrystals-=item.cost;v.cosmetics.owned[item.kind].push(itemId);
-        if(saveState()!==true){v.raidCrystals+=item.cost;v.cosmetics.owned[item.kind]=v.cosmetics.owned[item.kind].filter(id=>id!==itemId);return false;}
+        let committed=false;try{committed=saveState()===true;}catch(e){console.error(e);}
+        if(!committed){v.raidCrystals+=item.cost;v.cosmetics.owned[item.kind]=v.cosmetics.owned[item.kind].filter(id=>id!==itemId);return false;}
         render();return true;
     }
     function requestGoldPurchase(id){
@@ -771,7 +804,15 @@ function collapseAppearance() {
         v871_gold_weapons_5:['M-7 -11L-7 -49 -4 -57 0 -68 4 -57 7 -49 7 -11Z','M-15 -11L-10 -15 -4 -10 4 -10 10 -15 15 -11 10 -4 -10 -4Z','M0 -56V-16',0],
         v871_gold_weapons_6:['M-11 -11L-13 -48 -7 -57 0 -71 7 -57 13 -48 11 -11Z','M-19 -10L-14 -22 -7 -13 0 -17 7 -13 14 -22 19 -10 10 -3 -10 -3Z','M0 -61V-16',3],
         v871_gold_weapons_7:['M-8 -11L-12 -23 -5 -29 -12 -39 -4 -44 -7 -56 2 -71 10 -57 7 -47 14 -35 6 -29 12 -20 8 -11Z','M-18 -7L-15 -24 -7 -13 0 -17 7 -13 15 -24 18 -7 9 -3 -9 -3Z','M1 -61L-3 -49 4 -36 -3 -25 0 -15',3],
-        v94_streak_weapon180:['M-8 -11Q-14 -26 -4 -36L-9 -46Q-4 -56 3 -71Q15 -51 7 -42L12 -30Q7 -24 7 -11Z','M-18 -8L-13 -20 -5 -11 0 -15 5 -11 13 -20 18 -8 10 -3 -10 -3Z','M2 -60Q-6 -48 1 -38T0 -16',3]
+        v94_streak_weapon180:['M-8 -11Q-14 -26 -4 -36L-9 -46Q-4 -56 3 -71Q15 -51 7 -42L12 -30Q7 -24 7 -11Z','M-18 -8L-13 -20 -5 -11 0 -15 5 -11 13 -20 18 -8 10 -3 -10 -3Z','M2 -60Q-6 -48 1 -38T0 -16',3],
+        "identity_raid_frost":["M-8 -11L-9 -31 -4 -41 -7 -56 0 -72 8 -54 6 -41 11 -28 6 -11Z","M-15 -9L-9 -19 0 -11 9 -19 15 -9 8 -4H-8Z","M0 -62L-3 -43 3 -28 0 -15",2],
+        "identity_raid_eclipse":["M-8 -11L-12 -43 -6 -50 -10 -58 0 -74 10 -58 6 -50 12 -43 8 -11Z","M-18 -8L-13 -20 0 -13 13 -20 18 -8 7 -4H-7Z","M0 -64V-15",3],
+        "identity_raid_solar":["M-5 -11L-6 -32 -12 -43 0 -75 13 -43 6 -32 5 -11Z","M-18 -10L-10 -21 0 -12 10 -21 18 -10 10 -4H-10Z","M0 -63L-4 -43 0 -17",3],
+        "identity_raid_crimson":["M-7 -11L-11 -31 -5 -42 -9 -54 4 -72 12 -53 6 -41 12 -30 7 -11Z","M-17 -9L-13 -23 -4 -11 0 -16 4 -11 13 -23 17 -9 8 -4H-8Z","M3 -62L-2 -44 3 -30 0 -16",3],
+        "identity_gold_novice":["M-4 -11L-4 -52 0 -63 4 -52 4 -11Z","M-10 -9H10V-5H-10Z","M0 -51V-15",0],
+        "identity_gold_tide":["M-6 -11Q-12 -42 1 -68Q14 -44 6 -11Z","M-12 -10Q-8 -20 0 -10Q8 -20 12 -10L8 -5H-8Z","M1 -58Q-4 -32 0 -15",1],
+        "identity_gold_jade":["M-4 -11Q-15 -41 4 -70Q17 -49 7 -31L4 -11Z","M-14 -10L-8 -18 0 -10 8 -15 14 -8 6 -4H-6Z","M3 -58Q-5 -37 0 -15",1],
+        "identity_gold_dawn":["M-7 -11L-9 -51 0 -70 9 -51 7 -11Z","M-17 -10L-9 -16 0 -12 9 -16 17 -10 7 -5H-7Z","M0 -60V-15",2]
     });
     let v972SwordSerial=0;
     function v972SwordArt(item, fallbackColor='#67e8f9'){
@@ -804,7 +845,7 @@ function applyCosmetics() {
     if(logo){logo.classList.remove('v7-equipped-frame');v973Overlay(logo,null,'frame');for(const k of ['v7Frame','v7FrameOrigin','v97Tier'])delete logo.dataset[k];logo.style.removeProperty('--v7-frame-color');}
     const aura=getCosmetic(v.cosmetics.equipped.aura),weapon=getCosmetic(v.cosmetics.equipped.weapon),fingerprint=getCosmetic(v.cosmetics.equipped.fingerprint);
     if(awakening)v976PaintPad(awakening,fingerprint);
-    v973PaintHunter(document.getElementById('v7-hunter-silhouette'),aura,weapon);
+    v973PaintHunter(document.getElementById('v7-hunter-silhouette'),aura,weapon);applyWeaponFx(document.querySelector('#v7-raid-content .v7-replay-stage'),weapon?.id);
 }
 // V9.7.7: four direct equipment selectors. No simulated purchases or save changes.
 function v977Slots(){return [
@@ -829,7 +870,7 @@ function v977OpenPicker(slot){
         if(ok){closeCosmeticPreview();renderAppearance();document.querySelector(`[data-v977-slot="${slot}"]`)?.focus({preventScroll:true});}
         else overlay.querySelector('.v977-error').textContent=t('Gagal menyimpan pilihan. Coba lagi.','Could not save selection. Try again.','装備を保存できませんでした。もう一度お試しください。');
     });
-    overlay.querySelectorAll('[data-v977-reward]').forEach(btn=>btn.onclick=()=>{if(!previewCosmetic(btn.dataset.v977Reward))return;const modal=document.querySelector('#v7-cosmetic-preview-overlay .v973-modal');if(!modal)return;const back=document.createElement('button');back.type='button';back.className='v7-raid-btn';back.textContent=t('← Kembali ke koleksi','← Back to collection','← コレクションに戻る');back.onclick=()=>v977OpenPicker(slot);modal.appendChild(back);});
+    overlay.querySelectorAll('[data-v977-reward]').forEach(btn=>btn.onclick=()=>{if(!previewCosmetic(btn.dataset.v977Reward))return;const modal=document.querySelector('#v7-cosmetic-preview-overlay .v973-modal, #v7-cosmetic-preview-overlay.identity-gate-trial');if(!modal)return;const back=document.createElement('button');back.type='button';back.className='v7-raid-btn';back.textContent=t('← Kembali ke koleksi','← Back to collection','← コレクションに戻る');back.onclick=()=>v977OpenPicker(slot);modal.appendChild(back);});
     return true;
 }
 function renderAppearance() {
@@ -837,7 +878,7 @@ function renderAppearance() {
     const root=document.getElementById('v7-hunter-appearance');if(!root)return;
     const v=state();applyCosmetics();
     const frame=getCosmetic(v.cosmetics.equipped.frame),aura=getCosmetic(v.cosmetics.equipped.aura),weapon=getCosmetic(v.cosmetics.equipped.weapon),fingerprint=getCosmetic(v.cosmetics.equipped.fingerprint);
-    const visuals={frame:v973Portrait(frame),aura:`<div class="v977-aura-stage"><div class="v7-replay-hunter v977-aura-avatar" data-v977-avatar>${v973HunterMarkup().replaceAll('v7-hunter-armor','v977-avatar-armor').replaceAll('v7-hunter-cloak','v977-avatar-cloak')}</div></div>`,weapon:cosmeticArt(weapon||{kind:'weapons',css:aura?.css||'#67e8f9'}),fingerprint:v973AuthPreview()};
+    const visuals={frame:v973Portrait(frame),aura:`<div class="v977-aura-stage"><div class="v7-replay-hunter v977-aura-avatar" data-v977-avatar>${v973HunterMarkup().replaceAll('v7-hunter-armor','v977-avatar-armor').replaceAll('v7-hunter-cloak','v977-avatar-cloak')}</div></div>`,weapon:cosmeticArt(weapon||{kind:'weapons',css:'#67e8f9'}),fingerprint:v973AuthPreview()};
     const cards=v977Slots().map(([kind,slot,title,defaultName])=>{const item=getCosmetic(v.cosmetics.equipped[slot]);return `<div class="v977-slot-card" data-v977-card="${slot}"><span class="v977-category">${esc(title)}</span><div class="v977-slot-art" aria-hidden="true">${visuals[slot]}</div><button type="button" class="v977-slot-button" data-v977-slot="${slot}" aria-haspopup="dialog" aria-label="${esc(t('Pilih ','Choose ','選択：')+title+' · '+(item?.name||defaultName))}"><span>${esc(item?.name||defaultName)}</span><span aria-hidden="true">›</span></button></div>`;}).join('');
     root.innerHTML=`${hunterSelector()}<p class="v977-hint">${esc(t('Ketuk kartu untuk mengganti kosmetik.','Tap a card to change cosmetics.','カードをタップして装飾を変更。'))}</p><div class="v977-slot-grid">${cards}</div><div class="v7-appearance-footer"><span>${esc(t('Kosmetik tidak menambah statistik atau damage.','Cosmetics never boost stats or damage.','見た目だけの変更です。'))}</span><button type="button" class="v7-raid-btn" onclick="V7Raid.collapseAppearance()">${esc(t('Tutup Koleksi','Close Collection','コレクションを閉じる'))}</button></div>`;
     v973FillPortrait(root);v976PaintPreview(root,fingerprint);v973PaintHunter(root.querySelector('[data-v977-avatar]'),aura,weapon);
@@ -1003,19 +1044,20 @@ function renderArchive() {
       fingerprints:['rune','royal','verdant','sakura','neural','void','ember','phantom','legend']
     };
     const v973Catalog=Object.freeze(COSMETIC_ITEMS.map(i=>Object.freeze({...i})));
-    const v973KindItems=k=>v973Catalog.filter(i=>i.kind===k);
-    function v973Profile(i){return v973Profiles[i.kind]?.[v973KindItems(i.kind).findIndex(x=>x.id===i.id)]||'default';}
+    const v973LegacyDesignIndex=Object.freeze({"frame_rank_awakened":0,"frame_rank_d":1,"frame_rank_arcane":2,"frame_rank_b":3,"frame_rank_royal":4,"frame_rank_sovereign":5,"frame_rank_national":6,"frame_moon":7,"frame_eclipse":8,"v871_raid_frames_0":9,"v871_raid_frames_1":10,"v871_raid_frames_2":11,"v871_raid_frames_3":12,"v871_raid_frames_4":13,"frame_gold_luxury":14,"frame_gold_celestial":15,"v871_gold_frames_0":16,"v871_gold_frames_1":17,"v871_gold_frames_2":18,"v871_gold_frames_3":19,"v871_gold_frames_4":20,"v871_gold_frames_5":21,"v871_gold_frames_6":22,"v871_gold_frames_7":23,"v94_streak_frame30":24,"v94_streak_frame365":25,"aura_shadow":0,"aura_crimson":1,"aura_eclipse":2,"v871_raid_auras_0":3,"v871_raid_auras_1":4,"v871_raid_auras_2":5,"v871_raid_auras_3":6,"v871_raid_auras_4":7,"aura_gold_ember":8,"aura_gold_aurora":9,"v871_gold_auras_0":10,"v871_gold_auras_1":11,"v871_gold_auras_2":12,"v871_gold_auras_3":13,"v871_gold_auras_4":14,"v871_gold_auras_5":15,"v871_gold_auras_6":16,"v871_gold_auras_7":17,"v94_streak_aura100":18,"v94_streak_aura365":19,"fp_gold_rune":0,"fp_gold_royal":1,"v871_gold_fingerprints_0":2,"v871_gold_fingerprints_1":3,"v871_gold_fingerprints_2":4,"v871_gold_fingerprints_3":5,"v871_gold_fingerprints_4":6,"v871_gold_fingerprints_5":7,"v94_streak_fp365":8});
+    function v973Index(i){return v973LegacyDesignIndex[i.id]??i.designIndex??0;}
+    function v973Profile(i){return i.profile||v973Profiles[i.kind]?.[v973Index(i)]||'default';}
     function v973Quality(i){if(!i)return 0;if(i.source==='rank')return Math.min(4,Math.floor(i.minRankIndex*0.75));if(i.id?.startsWith('v94_')||i.challengeOnly)return 4;if(EXCHANGE.some(x=>x.id===i.id))return i.cost>=50?4:i.cost>=30?3:2;return i.cost>=22000?4:i.cost>=12000?3:i.cost>=6000?2:1;}
     const v973Color=i=>/^#[0-9a-f]{6}$/i.test(i?.css||'')?i.css:'#67e8f9';
     const v973Polar=(r,a)=>[50+r*Math.cos(a*Math.PI/180),50+r*Math.sin(a*Math.PI/180)];
     const v973Poly=(n,r,angle=0)=>Array.from({length:n},(_,j)=>v973Polar(r,angle+j*360/n).map(x=>x.toFixed(2)).join(',')).join(' ');
     function v973Gem(x,y,c,r=4){return `<path d="M${x} ${y-r}l${r*.72} ${r} -${r*.72} ${r} -${r*.72} -${r}Z" fill="${c}" stroke="#f8fafc" stroke-width=".7"/>`;}
-    function v973Frame(i){if(!i)return '';const c=v973Color(i),q=v973Quality(i),k=v973Profile(i),n=v973KindItems('frames').findIndex(x=>x.id===i.id);const shapes=[
+    function v973Frame(i){if(!i)return '';const c=v973Color(i),q=v973Quality(i),k=v973Profile(i),n=v973Index(i);const shapes=[
       'M10 10H90V90H10Z','M20 6H80L94 20V80L80 94H20L6 80V20Z','M50 5Q94 5 94 50T50 95Q6 95 6 50T50 5Z','M5 26H14V5H86V14H95V74H86V95H14V86H5Z','M12 19L50 4 88 19V75L50 96 12 75Z','M50 4L96 50 50 96 4 50Z','M6 14L25 6H75L94 14 86 50 94 86 75 94H25L6 86 14 50Z','M50 5A45 45 0 1 0 50 95A45 45 0 1 0 50 5Z','M50 3L80 9 96 36 91 75 65 96 35 96 9 75 4 36 20 9Z','M8 8Q50 18 92 8Q82 50 92 92Q50 82 8 92Q18 50 8 8Z','M50 4L64 13 86 14 86 36 96 50 86 64 86 86 64 87 50 96 36 87 14 86 14 64 4 50 14 36 14 14 36 13Z','M22 4H78L96 31 86 50 96 69 78 96H22L4 69 14 50 4 31Z','M50 4L91 24 96 60 71 96H29L4 60 9 24Z'];const path=shapes[n%shapes.length];const motif=n%7;const ornaments=Array.from({length:q===0?0:4+q*2},(_,j)=>{const a=j*360/(4+q*2)+(n*13)%45,[x,y]=v973Polar(43,a);return motif===0?v973Gem(x.toFixed(1)*1,y.toFixed(1)*1,c,2+q*.6):motif===1?`<g transform="translate(${x} ${y}) rotate(${a+90})"><path d="M0 -7Q-8 -1 0 6Q8 -1 0 -7Z" fill="${c}" stroke="#f8fafc" stroke-width=".6"/></g>`:motif===2?`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-5 -4H2L6 0 2 4H-5L-2 0Z" fill="${c}"/></g>`:motif===3?`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-4 -4L4 4M-4 4L4 -4M0 -6V6" stroke="${c}" stroke-width="1.5"/></g>`:motif===4?`<circle cx="${x}" cy="${y}" r="${2+q*.5}" fill="#17243c" stroke="${c}" stroke-width="1.7"/>`:motif===5?`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-6 0Q0 -9 6 0Q0 9 -6 0Z" fill="${c}"/></g>`:`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-5 3L0 -6 5 3 0 1Z" fill="${c}"/></g>`;}).join('');
       const crest=k==='crown'?`<path d="M31 13L29 3 41 8 50 1 59 8 71 3 69 13Z" fill="${c}"/>`:k==='astral'||k==='monarch'?`<path d="M25 16L18 2 36 9 50 0 64 9 82 2 75 16Z M8 24L1 7 18 16 22 30Z M92 24L99 7 82 16 78 30Z" fill="#87602c" stroke="${c}" stroke-width="1.8"/>${v973Gem(50,9,'#fff0b2',6)}`:q>=3?`<polygon points="${v973Poly(4,8,0)}" transform="translate(0 -42)" fill="${c}" stroke="#fff" stroke-width=".6"/>`:'';
       return `<svg class="v973-art" data-design="${esc(i.id||'default')}" viewBox="0 0 100 100" aria-hidden="true"><path d="${path}" fill="none" stroke="#0b1020" stroke-width="${5+q*1.3}" stroke-linejoin="round"/><path d="${path}" fill="none" stroke="${c}" stroke-width="${2+q*.65}" stroke-linejoin="round"/>${q>=2?`<path d="${path}" transform="translate(50 50) scale(.83) translate(-50 -50)" fill="none" stroke="${c}" stroke-width="1.2" opacity=".8"/>`:''}${q>=3?`<polygon points="${v973Poly(6+n%5,47,n*7)}" fill="none" stroke="${c}" opacity=".65" stroke-width=".9" stroke-dasharray="${2+n%5} 3"/>`:''}${ornaments}${crest}</svg>`;
     }
-    function v973Aura(i){if(!i)return '';const c=v973Color(i),q=v973Quality(i),n=v973KindItems('auras').findIndex(x=>x.id===i.id),k=v973Profile(i),count=4+q*3;const patterns=[
+    function v973Aura(i){if(!i)return '';const c=v973Color(i),q=v973Quality(i),n=v973Index(i),k=v973Profile(i),count=4+q*3;const patterns=[
       `<ellipse cx="50" cy="52" rx="30" ry="45" stroke-dasharray="5 7"/>`,
       `<path d="M10 80Q0 44 25 11L20 46 45 8 42 39 69 4 63 44 91 20Q103 58 90 80Z"/>`,
       `<circle cx="50" cy="47" r="38"/><circle cx="62" cy="37" r="31" stroke-dasharray="2 4"/>`,
@@ -1038,7 +1080,7 @@ function renderArchive() {
       `<ellipse cx="50" cy="50" rx="46" ry="30" transform="rotate(45 50 50)"/><ellipse cx="50" cy="50" rx="46" ry="30" transform="rotate(-45 50 50)"/><circle cx="50" cy="50" r="45"/>`];
       const particles=Array.from({length:count},(_,j)=>{const [x,y]=v973Polar(43,(j*360/count+n*17));return v973Gem(+x.toFixed(1),+y.toFixed(1),c,1.5+q*.45);}).join('');return `<svg class="v973-art v973-aura-art" data-design="${esc(i.id||'default')}" data-profile="${k}" data-quality="${q}" viewBox="0 0 100 100" aria-hidden="true"><g fill="${c}" fill-opacity=".08" stroke="${c}" stroke-width="${1.5+q*.35}" stroke-linejoin="round" stroke-linecap="round">${patterns[n]||patterns[0]}</g>${q>=3?`<circle cx="50" cy="50" r="47" fill="none" stroke="${c}" stroke-width=".9" stroke-dasharray="2 5"/>`:''}${particles}</svg>`;
     }
-    function v973Scanner(i){if(!i)return '';const c=v973Color(i),q=v973Quality(i),n=v973KindItems('fingerprints').findIndex(x=>x.id===i.id),k=v973Profile(i);const shapes=[`<polygon points="${v973Poly(6,43,30)}" stroke-dasharray="8 3"/>`,`<path d="M8 21L30 8H70L92 21V79L70 92H30L8 79Z"/><path d="M32 13L27 3 42 8 50 1 58 8 73 3 68 13Z" fill="${c}"/>`,`<ellipse cx="50" cy="50" rx="43" ry="37" transform="rotate(-35 50 50)"/><path d="M9 70Q3 28 35 8Q22 35 9 70M91 30Q97 72 65 92Q78 65 91 30Z"/>`,`<path d="M50 7Q75 -4 77 24Q106 24 87 50Q106 76 77 76Q75 104 50 93Q25 104 23 76Q-6 76 13 50Q-6 24 23 24Q25 -4 50 7Z"/>`,`<path d="M4 32H18V13H32V4H68V13H82V32H96V68H82V87H68V96H32V87H18V68H4Z"/>`,`<polygon points="${v973Poly(3,47,30)}"/><polygon points="${v973Poly(3,47,90)}"/>`,`<path d="M12 78Q0 43 24 12L27 29 50 3 69 29 76 12Q100 43 88 78L50 96Z"/>`,`<path d="M50 5A45 45 0 1 0 50 95Q15 64 33 30Q40 14 50 5Z M72 9Q94 35 89 69"/>`,`<polygon points="${v973Poly(8,47,22.5)}"/><polygon points="${v973Poly(4,43,0)}"/><path d="M26 14L22 3 39 10 50 1 61 10 78 3 74 14Z" fill="${c}"/>`];return `<svg class="v973-art v973-scanner-art" data-design="${esc(i.id||'default')}" data-profile="${k}" data-quality="${q}" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="${c}" stroke-width="${1.5+q*.5}" stroke-linejoin="round">${shapes[n]||shapes[0]}<circle cx="50" cy="50" r="35" stroke-dasharray="${2+n} ${3+q}"/></g>${Array.from({length:4+q*2},(_,j)=>{const [x,y]=v973Polar(42,j*360/(4+q*2)+n*9);return v973Gem(+x.toFixed(1),+y.toFixed(1),c,2+q*.25);}).join('')}</svg>`;}
+    function v973Scanner(i){if(!i)return '';const c=v973Color(i),q=v973Quality(i),n=v973Index(i),k=v973Profile(i);const shapes=[`<polygon points="${v973Poly(6,43,30)}" stroke-dasharray="8 3"/>`,`<path d="M8 21L30 8H70L92 21V79L70 92H30L8 79Z"/><path d="M32 13L27 3 42 8 50 1 58 8 73 3 68 13Z" fill="${c}"/>`,`<ellipse cx="50" cy="50" rx="43" ry="37" transform="rotate(-35 50 50)"/><path d="M9 70Q3 28 35 8Q22 35 9 70M91 30Q97 72 65 92Q78 65 91 30Z"/>`,`<path d="M50 7Q75 -4 77 24Q106 24 87 50Q106 76 77 76Q75 104 50 93Q25 104 23 76Q-6 76 13 50Q-6 24 23 24Q25 -4 50 7Z"/>`,`<path d="M4 32H18V13H32V4H68V13H82V32H96V68H82V87H68V96H32V87H18V68H4Z"/>`,`<polygon points="${v973Poly(3,47,30)}"/><polygon points="${v973Poly(3,47,90)}"/>`,`<path d="M12 78Q0 43 24 12L27 29 50 3 69 29 76 12Q100 43 88 78L50 96Z"/>`,`<path d="M50 5A45 45 0 1 0 50 95Q15 64 33 30Q40 14 50 5Z M72 9Q94 35 89 69"/>`,`<polygon points="${v973Poly(8,47,22.5)}"/><polygon points="${v973Poly(4,43,0)}"/><path d="M26 14L22 3 39 10 50 1 61 10 78 3 74 14Z" fill="${c}"/>`];return `<svg class="v973-art v973-scanner-art" data-design="${esc(i.id||'default')}" data-profile="${k}" data-quality="${q}" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="${c}" stroke-width="${1.5+q*.5}" stroke-linejoin="round">${shapes[n]||shapes[0]}<circle cx="50" cy="50" r="35" stroke-dasharray="${2+n} ${3+q}"/></g>${Array.from({length:4+q*2},(_,j)=>{const [x,y]=v973Polar(42,j*360/(4+q*2)+n*9);return v973Gem(+x.toFixed(1),+y.toFixed(1),c,2+q*.25);}).join('')}</svg>`;}
     function v973Overlay(el,item,kind){if(!el)return;el.classList.toggle('v973-has-'+kind,!!item);const cl='v973-layer-'+kind;let layer=el.querySelector(':scope > .'+cl);if(!item){layer?.remove();return;}if(layer?.dataset.item===item.id)return;if(!layer){layer=document.createElement('span');layer.className='v973-layer '+cl;layer.setAttribute('aria-hidden','true');el.appendChild(layer);}layer.dataset.item=item.id;layer.innerHTML=kind==='frame'?v973Frame(item):kind==='aura'?v973Aura(item):v973Scanner(item);}
     function v973Fingerprint(){return `<svg class="v973-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">`+(document.getElementById('fp-svg-icon')?.innerHTML||'')+'</svg>';}
     function v973Portrait(item){return `<div class="v973-portrait" style="--v973-color:${v973Color(item)}"><div class="v973-photo"></div>${v973Frame(item)}</div>`;}
@@ -1052,7 +1094,7 @@ function renderArchive() {
         el.style.removeProperty('--v7-frame-color');
         const ink=fingerprint?v973Color(fingerprint):'#22d3ee';
         el.style.setProperty('--v976-ink',ink);
-        el.closest('#system-splash-screen,.v976-auth-preview')?.style.setProperty('--gate-ink',ink);
+        el.closest('#system-splash-screen,.v976-auth-preview,.identity-gate-trial')?.style.setProperty('--gate-ink',ink);
         v973Overlay(el,null,'frame');v973Overlay(el,fingerprint,'scanner');
     }
     function v973AuthPreview(){return `<div class="v976-auth-preview"><div class="v976-pad v973-auth-pad" aria-hidden="true">${v973Fingerprint()}<i class="v973-scan"></i></div><small>${esc(t('Fingerprint Awakening · Ukuran asli','Awakening fingerprint · Actual size','覚醒指紋 · 実寸'))}</small></div>`;}
@@ -1077,14 +1119,35 @@ function renderArchive() {
             const key=(weapon?.id||'shadow')+'|'+(weapon?.css||'#67e8f9')+'|'+style;
             if(layer.dataset.v972Key!==key){layer.innerHTML='<g transform="'+pose+'">'+v972SwordArt(weapon,'#67e8f9')+'</g>';layer.removeAttribute('transform');layer.dataset.v972Key=key;}
         }
-        icon.style.setProperty('--v7-aura-color',v973Color(aura));icon.dataset.v7Aura=aura?.id||'';icon.classList.toggle('v7-aura-equipped',!!aura);v973Overlay(icon,aura,'aura');
+        icon.style.setProperty('--v7-aura-color',v973Color(aura));icon.style.setProperty('--identity-glow',v973Color(aura));icon.dataset.v7Aura=aura?.id||'';icon.classList.toggle('v7-aura-equipped',!!aura);v973Overlay(icon,aura,'aura');
     }
     let v973PreviewSerial=0;
     function v973Arena(item,eq){const aura=item?.kind==='auras'?item:getCosmetic(eq.aura),weapon=item?.kind==='weapons'?item:getCosmetic(eq.weapon),boss=ROSTER.find(b=>b.id===gameState.v7Raid?.active?.bossId)||ROSTER[0];const serial='v973trial'+(++v973PreviewSerial);const markup=v973HunterMarkup().replaceAll('v7-hunter-armor',serial+'armor').replaceAll('v7-hunter-cloak',serial+'cloak');return `<div class="v7-battle-arena v973-trial-arena"><div class="v7-replay-stage"><div class="v7-replay-hunter" data-v973-trial>${markup}</div><div class="v7-replay-boss"><img src="bosses/${boss.id}.webp" alt="${esc(boss.name)}"></div><div class="v7-replay-slash slash-one"></div><div class="v7-replay-slash slash-two"></div><div class="v7-replay-slash slash-three"></div><div class="v7-replay-impact">✦</div></div></div><div class="v973-actions">${ATTACKS.map((a,j)=>`<button type="button" class="v7-raid-btn" data-v973-attack="${j}">${esc(attackFxName(weapon?.id,j))}</button>`).join('')}</div>`;}
     function v973Trial(root,item,eq){if(!item)return;root.innerHTML=item.kind==='frames'?`<div class="v978-portrait-trial">${v973Portrait(item)}<small>${esc(t('Foto profil Hunter','Hunter profile portrait','ハンタープロフィール画像'))}</small></div>`:item.kind==='fingerprints'?v973AuthPreview()+`<button type="button" class="v7-raid-btn" data-v973-scan>${esc(t('Coba pemindaian','Try scan','スキャンを試す'))}</button>`:v973Arena(item,eq);v973FillPortrait(root);if(item.kind==='fingerprints'){const preview=root.querySelector('.v976-auth-preview');const fx=document.querySelector('#system-splash-screen>.rpg-gate-fx');if(preview&&fx){preview.classList.add('v976-gate-preview');preview.prepend(fx.cloneNode(true));}v976PaintPreview(root,item);}const icon=root.querySelector('[data-v973-trial]');if(icon)v973PaintHunter(icon,item.kind==='auras'?item:getCosmetic(eq.aura),item.kind==='weapons'?item:getCosmetic(eq.weapon));const previewWeapon=item.kind==='weapons'?item.id:eq.weapon;applyWeaponFx(root.querySelector('.v7-replay-stage'),previewWeapon);root.querySelectorAll('[data-v973-attack]').forEach(btn=>btn.onclick=()=>{const stage=root.querySelector('.v7-replay-stage');stage.classList.remove('v7-replay-active',...ATTACKS.map(a=>a.style));void stage.offsetWidth;stage.classList.add('v7-replay-active',ATTACKS[Number(btn.dataset.v973Attack)].style);});const scan=root.querySelector('[data-v973-scan]');if(scan)scan.onclick=()=>{const el=root.querySelector('.v973-auth-pad,.v973-scanner');if(!el)return;el.classList.remove('v973-scanning');void el.offsetWidth;el.classList.add('v973-scanning');clearTimeout(el._gateScanTimer);el._gateScanTimer=setTimeout(()=>el.classList.remove('v973-scanning'),850);};}
-    function closeCosmeticPreview(){document.getElementById('v7-cosmetic-preview-overlay')?.remove();}
+    function closeCosmeticPreview(){const overlay=document.getElementById('v7-cosmetic-preview-overlay');if(!overlay)return false;overlay._identityCleanup?.();overlay.remove();return true;}
+    function fullscreenFingerprintTrial(item){
+        closeCosmeticPreview();
+        const overlay=document.createElement('div');overlay.id='v7-cosmetic-preview-overlay';overlay.className='identity-gate-trial v976-gate-preview';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',item.name);overlay.setAttribute('translate','no');
+        const splash=document.getElementById('system-splash-screen');
+        const fx=splash?.querySelector('.rpg-gate-fx');if(fx)overlay.appendChild(fx.cloneNode(true));
+        const brand=splash?.querySelector('.launcher-icon-box');if(brand)overlay.appendChild(brand.cloneNode(true));
+        const title=document.createElement('div');title.className='identity-gate-title';title.innerHTML='<small>HUNTER BIOMETRIC GATE</small><h1>SYSTEM RPG</h1><p>by Arya</p>';overlay.appendChild(title);
+        const pad=document.createElement('button');pad.type='button';pad.className='v976-pad v973-auth-pad';pad.setAttribute('aria-label',t('Tahan untuk mencoba','Hold to try','長押しで試着'));pad.innerHTML=v973Fingerprint()+'<i class="v973-scan"></i>';overlay.appendChild(pad);
+        const status=document.createElement('p');status.className='identity-gate-status';overlay.appendChild(status);
+        const desc=document.createElement('small');desc.textContent=t('Pratinjau saja · Tidak mengubah Gold atau koleksi','Preview only · No Gold or collection changes','試着のみ · ゴールドと所持品は変わりません');overlay.appendChild(desc);
+        const close=document.createElement('button');close.type='button';close.className='v7-raid-btn identity-gate-close';close.textContent=t('✕ Tutup','✕ Close','✕ 閉じる');close.onclick=closeCosmeticPreview;overlay.appendChild(close);
+        document.body.appendChild(overlay);overlay.style.setProperty('--gate-ink',v973Color(item));v976PaintPad(pad,item);
+        let timer=null,reset=null,finished=false;
+        const idle=()=>{status.textContent=t('TAHAN FINGERPRINT UNTUK MENCOBA','HOLD FINGERPRINT TO TRY','長押しでスキャンを試す');};idle();
+        function cancel(){if(timer!==null){clearTimeout(timer);timer=null;try{stopFingerprintScanSound();}catch(_){}pad.classList.remove('v973-scanning');idle();}}
+        function start(){if(timer!==null||finished)return;pad.classList.add('v973-scanning');status.textContent=t('MEMINDAI... TAHAN','SCANNING... HOLD','スキャン中…長押し');try{startFingerprintScanSound();}catch(_){}timer=setTimeout(()=>{timer=null;finished=true;pad.classList.remove('v973-scanning');overlay.classList.add('identity-gate-success');status.textContent=t('AWAKENING BERHASIL · PRATINJAU','AWAKENING COMPLETE · PREVIEW','覚醒完了 · 試着');try{stopFingerprintScanSound();playFingerprintUnlockSound();}catch(_){}reset=setTimeout(()=>{finished=false;overlay.classList.remove('identity-gate-success');idle();},1000);},850);}
+        pad.onpointerdown=e=>{e.preventDefault();try{pad.setPointerCapture(e.pointerId);}catch(_){}start();};pad.onpointerup=cancel;pad.onpointercancel=cancel;pad.onlostpointercapture=cancel;pad.oncontextmenu=e=>e.preventDefault();pad.onclick=e=>{if(e.detail===0)start();};
+        const visibility=()=>{if(document.hidden)cancel();};document.addEventListener('visibilitychange',visibility);window.addEventListener('blur',cancel);
+        overlay._identityCleanup=()=>{cancel();clearTimeout(reset);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('blur',cancel);};
+        close.focus();return true;
+    }
     function v973Modal(title,body){closeCosmeticPreview();const overlay=document.createElement('div');overlay.id='v7-cosmetic-preview-overlay';overlay.className='v7-cosmetic-overlay';overlay.innerHTML=`<div class="v7-cosmetic-modal v973-modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="v7-cosmetic-modal-top"><h3>${esc(title)}</h3><button type="button" class="v7-raid-btn" data-v973-close aria-label="${esc(t('Tutup','Close','閉じる'))}">✕</button></div>${body}</div>`;overlay.querySelector('[data-v973-close]').onclick=closeCosmeticPreview;overlay.onclick=e=>{if(e.target===overlay)closeCosmeticPreview();};document.body.appendChild(overlay);overlay.querySelector('[data-v973-close]').focus();return overlay;}
-    function previewCosmetic(id){const item=getCosmetic(id);if(!item)return false;const eq={...gameState.v7Raid?.cosmetics?.equipped};const overlay=v973Modal(item.name,`<p class="v7-muted">${esc(t('COBA GRATIS · Tidak mengubah Gold, inventori, atau damage.','FREE TRY ON · No Gold, inventory or damage changes.','無料試着 · ゴールド・所持品・ダメージは変わりません。'))}</p><div class="v973-trial"></div>`);v973Trial(overlay.querySelector('.v973-trial'),item,eq);return true;}
+    function previewCosmetic(id){const item=getCosmetic(id);if(!item)return false;if(item.kind==='fingerprints')return fullscreenFingerprintTrial(item);const eq={...gameState.v7Raid?.cosmetics?.equipped};const overlay=v973Modal(item.name,`<p class="v7-muted">${esc(t('COBA GRATIS · Tidak mengubah Gold, inventori, atau damage.','FREE TRY ON · No Gold, inventory or damage changes.','無料試着 · ゴールド・所持品・ダメージは変わりません。'))}</p><div class="v973-trial"></div>`);v973Trial(overlay.querySelector('.v973-trial'),item,eq);return true;}
     // Deliberately isolated in-memory simulator: no calls to gameState setters, saveState,
     // Android bridges, backup, reward or actual combat. Discarded on exit/reload.
 
@@ -1099,9 +1162,9 @@ function renderGoldCollection(){
 function renderExchange() {
     const v=state();
     const term=(document.getElementById('shop-search-input')?.value||'').toLocaleLowerCase().trim();
-    const groups=[{kind:'frames',label:t('Frame','Frames','フレーム')},{kind:'auras',label:t('Aura','Auras','オーラ')}];
-    const renderCard=item=>{const owned=v.cosmetics.owned[item.kind].includes(item.id);const equipped=v.cosmetics.equipped[item.kind==='frames'?'frame':'aura']===item.id;const canBuy=!item.challengeOnly&&!owned&&v.raidCrystals>=item.cost;const action=owned?`<button type="button" class="v7-shop-manage" onclick="V7Raid.openAppearance()">${esc(equipped?t('✓ Dipakai','✓ Equipped','装備中'):t('✓ Dimiliki · Atur','✓ Owned · Manage','所持 · 管理'))}</button>`:item.challengeOnly?`<span class="v7-shop-locked">🔒 ${esc(t('Reward Challenge','Challenge reward','チャレンジ報酬'))}</span>`:`<button type="button" class="v7-raid-btn v7-price-btn" onclick="V7Raid.unlock('${item.id}')" ${canBuy?'':'disabled'} aria-label="${esc(t('Beli','Buy','購入'))} ${esc(item.name)}: ${item.cost} ${esc(t('Kristal Raid','Raid Crystals','レイドクリスタル'))}" title="${esc(canBuy?t('Beli kosmetik','Buy cosmetic','購入'):t('Raid Crystals belum cukup','Not enough Raid Crystals','クリスタル不足'))}">💠 ${item.cost}</button>`;return `<div class="system-card v7-exchange-row v7-shop-item">${cosmeticArt(item)}<div class="v7-shop-copy"><b>${esc(item.name)}</b><small>${item.challengeOnly?esc(t('Challenge Clear pertama → klaim hadiah','First Challenge Clear → claim reward','初回チャレンジ達成→報酬を受け取る')):item.kind==='frames'?esc(t('Bingkai foto profil','Profile portrait frame','プロフィールフレーム')):esc(t('Efek Hunter & Shadow Sword','Hunter & Shadow Sword aura','オーラ'))}</small><button type="button" class="v7-shop-preview-btn" data-cosmetic-preview="${item.id}">👁 ${esc(t('Coba Gratis','Try on free','無料試着'))}</button></div><div class="v7-shop-action">${action}</div></div>`;};
-    const body=groups.map(group=>{const items=EXCHANGE.filter(item=>item.kind===group.kind&&(!term||(item.name+' '+item.kind+' '+group.label+' '+(item.kind==='frames'?t('bingkai frame','frame portrait','フレーム'):t('aura','aura','オーラ'))+' '+t('raid kristal kosmetik','raid crystal cosmetic','レイド クリスタル 装飾')).toLocaleLowerCase().includes(term)));if(!items.length)return '';return `<details class="v83-kind-group v874-fold" data-shop-section="raid-${group.kind}"><summary class="v72-shop-category">${esc(group.label)} (${items.length})</summary><div class="v7-shop-list">${items.map(renderCard).join('')}</div></details>`;}).join('');
+    const groups=[{kind:'frames',label:t('Frame','Frames','フレーム')},{kind:'auras',label:t('Aura','Auras','オーラ')},{kind:'weapons',label:t('Pedang','Swords','剣')},{kind:'fingerprints',label:t('Fingerprint','Fingerprint','指紋')}];
+    const renderCard=item=>{const owned=v.cosmetics.owned[item.kind].includes(item.id);const equipped=v.cosmetics.equipped[SLOT_BY_KIND[item.kind]]===item.id;const canBuy=!item.challengeOnly&&!owned&&v.raidCrystals>=item.cost;const action=owned?`<button type="button" class="v7-shop-manage" onclick="V7Raid.openAppearance()">${esc(equipped?t('✓ Dipakai','✓ Equipped','装備中'):t('✓ Dimiliki · Atur','✓ Owned · Manage','所持 · 管理'))}</button>`:item.challengeOnly?`<span class="v7-shop-locked">🔒 ${esc(t('Reward Challenge','Challenge reward','チャレンジ報酬'))}</span>`:`<button type="button" class="v7-raid-btn v7-price-btn" onclick="V7Raid.unlock('${item.id}')" ${canBuy?'':'disabled'} aria-label="${esc(t('Beli','Buy','購入'))} ${esc(item.name)}: ${item.cost} ${esc(t('Kristal Raid','Raid Crystals','レイドクリスタル'))}" title="${esc(canBuy?t('Beli kosmetik','Buy cosmetic','購入'):t('Raid Crystals belum cukup','Not enough Raid Crystals','クリスタル不足'))}">💠 ${item.cost}</button>`;return `<div class="system-card v7-exchange-row v7-shop-item">${cosmeticArt(item)}<div class="v7-shop-copy"><b>${esc(item.name)}</b><small>${item.challengeOnly?esc(t('Challenge Clear pertama → klaim hadiah','First Challenge Clear → claim reward','初回チャレンジ達成→報酬を受け取る')):esc(({frames:t('Bingkai foto profil','Profile portrait frame','プロフィールフレーム'),auras:t('Aura Hunter','Hunter aura','ハンターオーラ'),weapons:t('Skin pedang permanen','Permanent sword skin','永久剣スキン'),fingerprints:t('Skin scanner Awakening','Awakening scanner skin','覚醒スキャナースキン')})[item.kind])}</small><button type="button" class="v7-shop-preview-btn" data-cosmetic-preview="${item.id}">👁 ${esc(t('Coba Gratis','Try on free','無料試着'))}</button></div><div class="v7-shop-action">${action}</div></div>`;};
+    const body=groups.map(group=>{const items=EXCHANGE.filter(item=>item.kind===group.kind&&(!term||(item.name+' '+item.kind+' '+group.label+' '+({frames:t('bingkai frame','frame portrait','フレーム'),auras:t('aura','aura','オーラ'),weapons:t('pedang','sword','剣'),fingerprints:t('sidik jari','fingerprint','指紋')})[item.kind]+' '+t('raid kristal kosmetik','raid crystal cosmetic','レイド クリスタル 装飾')).toLocaleLowerCase().includes(term)));if(!items.length)return '';return `<details class="v83-kind-group v874-fold" data-shop-section="raid-${group.kind}"><summary class="v72-shop-category">${esc(group.label)} (${items.length})</summary><div class="v7-shop-list">${items.map(renderCard).join('')}</div></details>`;}).join('');
     if(!body)return '';
     return `<details class="v7-shop-section v81-shop-fold" data-shop-section="raid"><summary class="v7-shop-heading"><strong>✨ ${esc(t('KOSMETIK RAID','RAID COSMETICS','レイド装飾'))}</strong><span>💠 ${v.raidCrystals}</span></summary><div class="v7-shop-list">${body}</div><p class="v7-appearance-hint">${esc(t('Eksklusif Weekly Boss: Kristal Raid atau hadiah Challenge. Tidak dijual dengan Gold; efek visual saja.','Weekly Boss exclusive: Raid Crystals or Challenge rewards. Not sold for Gold; visual only.','週間ボス限定：レイドクリスタルまたはチャレンジ報酬。ゴールド購入不可。見た目のみ。'))}</p></details>`;
 }
@@ -1122,17 +1185,22 @@ function renderExchange() {
         if(pill)pill.title=t('Kristal Raid · Hadiah Weekly Boss','Raid Crystals · Weekly Boss rewards','レイドクリスタル · 週間ボス報酬');
     }
     document.addEventListener('click',e=>{const btn=e.target.closest?.('[data-cosmetic-preview]');if(btn){e.preventDefault();previewCosmetic(btn.dataset.cosmeticPreview);}});
-    const shopFolds=new Map();let shopWasSearching=false;
+    const shopFolds=new Map();let shopWasSearching=false;let lastShopRender=null;
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('v7-cosmetic-preview-overlay'))closeCosmeticPreview();});
     function renderShopExchange() {
         const goldCollection=document.getElementById('v72-gold-collection');
         const shopExchange=document.getElementById('v7-shop-exchange');
-        const searching=!!document.getElementById('shop-search-input')?.value.trim();
-        if(!shopWasSearching)for(const root of [goldCollection,shopExchange])root?.querySelectorAll('details[data-shop-section]').forEach(d=>shopFolds.set(d.dataset.shopSection,d.open));
-        shopWasSearching=searching;
-        if(goldCollection)goldCollection.innerHTML=renderGoldCollection();
-        if(shopExchange)shopExchange.innerHTML=renderExchange();
-        for(const root of [goldCollection,shopExchange])root?.querySelectorAll('details[data-shop-section]').forEach(d=>d.open=searching||shopFolds.get(d.dataset.shopSection)===true);
+        const term=(document.getElementById('shop-search-input')?.value||'').trim(),searching=!!term;
+        const v=state();
+        const signature=JSON.stringify([t('id','en','ja'),term,goldBalance(),v.raidCrystals,v.cosmetics.owned,v.cosmetics.equipped,GOLD_COLLECTION.map(goldCost)]);
+        if(!lastShopRender||lastShopRender.signature!==signature||lastShopRender.gold!==goldCollection||lastShopRender.raid!==shopExchange){
+            if(!shopWasSearching)for(const root of [goldCollection,shopExchange])root?.querySelectorAll('details[data-shop-section]').forEach(d=>shopFolds.set(d.dataset.shopSection,d.open));
+            shopWasSearching=searching;
+            if(goldCollection)goldCollection.innerHTML=renderGoldCollection();
+            if(shopExchange)shopExchange.innerHTML=renderExchange();
+            for(const root of [goldCollection,shopExchange])root?.querySelectorAll('details[data-shop-section]').forEach(d=>d.open=searching||shopFolds.get(d.dataset.shopSection)===true);
+            lastShopRender={signature,gold:goldCollection,raid:shopExchange};
+        }
         syncStaticLabels();
         renderAppearance();
         const crystalCounter=document.getElementById('header-raid-crystals');

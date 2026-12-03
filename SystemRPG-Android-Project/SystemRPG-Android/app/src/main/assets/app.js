@@ -1394,7 +1394,7 @@ function acknowledgeDailyReport() {
         delete gameState.pendingDailyReport;
         saveState();
     }
-    setTimeout(() => { if (window.V7Motivation) window.V7Motivation.offer(); }, 500);
+    setTimeout(() => { window.systemResumeFirstTutorial?.(); if (window.V7Motivation) window.V7Motivation.offer(); }, 500);
 }
 function checkRealDayRollover() {
     // Calendar-based, idempotent settlement. All data stays local/offline.
@@ -6659,6 +6659,7 @@ window.grimoireBack=()=>{const node=document.getElementById('grimoire-reader-wor
 // Android's native Back bridge calls this synchronously, returning true for handled overlays.
 window.systemReaderBack=()=>{
     if(window.SystemDialog?.back())return true;
+    if(window.V7Raid?.closeCosmeticPreview?.())return true;
     if(window.SanctuaryViewer?.back())return true;
     if(window.V8?.back?.())return true;
     if(window.grimoireBack())return true;
@@ -8866,12 +8867,15 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     let highlightedEl = null;
     let tutorialLaunchScheduled = false;
     let tutorialIsOpen = false;
+    let tutorialCompletedThisSession = false;
 
     function hasCompletedTutorial() {
+        if(tutorialCompletedThisSession)return true;
         try { return localStorage.getItem(window.TUTORIAL_STORAGE_KEY) === 'true'; }
         catch (_e) { return false; }
     }
 
+    window.systemTutorialPending=()=>tutorialIsOpen||!hasCompletedTutorial();
     const tutorialFolds = new Map();
     let restoreTutorialPanel = null;
     function playTutorialSound(type) {
@@ -9883,6 +9887,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         playTutorialSound(playDoneSound ? 'finish' : 'back');
         clearTutorialSpotlight();
         document.body.classList.remove('sysrpg-tutorial-active');
+        tutorialCompletedThisSession=true;
         try { localStorage.setItem(window.TUTORIAL_STORAGE_KEY, 'true'); } catch (_e) {}
         tutorialIsOpen = false;
         const box = document.getElementById('sysrpg-force-tutorial');
@@ -9896,6 +9901,9 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     window.openTutorialModal = function (startIndex = 0) {
         // Only automatic onboarding is once; Settings can replay the guided tour.
         if (tutorialIsOpen) return;
+        const briefing=document.getElementById('v7-motivation-overlay');
+        if(briefing&&!briefing.classList.contains('hidden')&&briefing.style.display!=='none')return;
+        if(gameState?.pendingDailyReport)return;
         if (typeof startIndex !== 'number') startIndex = 0;
         tutorialIsOpen = true;
         tutorialLaunchScheduled = true;
@@ -9987,7 +9995,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
             tutorialLaunchScheduled = true;
             setTimeout(() => {
                 tutorialLaunchScheduled = false;
-                if (!hasCompletedTutorial() && !tutorialIsOpen) window.openTutorialModal(0);
+                if (!hasCompletedTutorial() && !tutorialIsOpen && !gameState?.pendingDailyReport) window.openTutorialModal(0);
             }, 300);
         };
 
@@ -10004,6 +10012,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         }
     }
 
+    window.systemResumeFirstTutorial=checkFirstTimeTutorial;
     document.addEventListener('click', function (e) {
         if (e.target.closest('#sysrpg-force-tutorial')) return;
 
@@ -11200,6 +11209,8 @@ window.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('click',e=>{
         const el=e.target.closest?.('button,summary');
         if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')return;
+        // Fullscreen Awakening trial already plays scan/unlock feedback.
+        if(el.matches('.identity-gate-trial .v976-pad'))return;
         // Academy feedback owns answer/rating audio, avoiding a fallback click over the chime.
         if(el.closest('#v89-academy-panel')&&['answer','match-meaning','kanji-good','kanji-bad','kanji-hard','kanji-easy','learn-answer'].includes(el.dataset.act))return;
         if(!el.closest('#tab-status,#tab-dungeon,#tab-shop,#tab-treasury,.v8-overlay,#v7-cosmetic-preview-overlay,#v7-story-overlay,#v7-claim-overlay,#sysrpg-save-overlay,#v7-motivation-overlay,#v7-quest-manager,#v7-quest-manager-panel,.v7-quest-dialog,.v86-btn,.v86-tx'))return;
