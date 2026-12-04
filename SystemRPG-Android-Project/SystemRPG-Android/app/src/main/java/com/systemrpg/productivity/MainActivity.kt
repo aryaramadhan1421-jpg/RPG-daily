@@ -213,27 +213,7 @@ class MainActivity : ComponentActivity() {
         file?.delete()
     }
 
-    private val translationBusy = java.util.concurrent.atomic.AtomicBoolean(false)
     inner class AndroidBridge {
-        @JavascriptInterface fun grimoireTranslate(id: String, text: String, source: String, target: String): Boolean {
-            if (!id.matches(Regex("[a-zA-Z0-9-]{1,80}")) || text.isBlank() || text.length > 5000 || source !in listOf("en","id","ja") || target !in listOf("en","id","ja") || source == target) return false
-            if (!translationBusy.compareAndSet(false,true)) return false
-            runOnUiThread {
-                fun finish(ok: Boolean, result: String) {
-                    translationBusy.set(false)
-                    if (!isDestroyed && ::webView.isInitialized) webView.evaluateJavascript("window.RPGTranslator?.receive(" + JSONObject.quote(id) + "," + ok + "," + JSONObject.quote(result) + ")", null)
-                }
-                try {
-                    val options = com.google.mlkit.nl.translate.TranslatorOptions.Builder().setSourceLanguage(source).setTargetLanguage(target).build()
-                    val translator = com.google.mlkit.nl.translate.Translation.getClient(options)
-                    translator.downloadModelIfNeeded().addOnSuccessListener {
-                        translator.translate(text).addOnSuccessListener { result -> translator.close(); finish(true,result) }.addOnFailureListener { translator.close(); finish(false,"translate") }
-                    }.addOnFailureListener { translator.close(); finish(false,"model") }
-                } catch (_: Exception) { finish(false,"translate") }
-            }
-            return true
-        }
-
         @JavascriptInterface fun chooseExternalBackup(){runOnUiThread{try{legacyFolderLauncher.launch(null)}catch(_:Exception){android.widget.Toast.makeText(this@MainActivity,"Backup folder unavailable",android.widget.Toast.LENGTH_LONG).show()}}}
         @JavascriptInterface fun disableExternalBackup(){legacyBackup.disable()}
         @JavascriptInterface fun autoBackupEnabled():Boolean=legacyBackup.enabled()

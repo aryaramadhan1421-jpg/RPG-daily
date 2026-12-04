@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-    <link rel="stylesheet" href="style.css?v=academy2">
+    <link rel="stylesheet" href="style.css?v=daily-tour1">
     <style>
         .death-stat-grid {
             display: grid;
@@ -1060,6 +1060,15 @@
                     </div>
 
                     <section id="grimoire-recent" class="v96-section" translate="no" aria-labelledby="grimoire-recent-heading"><strong id="grimoire-recent-heading">PDF Library</strong><div class="immersive-library-filter"><input id="grimoire-search" type="search" placeholder="Search books…" aria-label="Search books"><select id="grimoire-filter" aria-label="Filter books"><option value="all">All books</option><option value="favorite">Favorites</option><option value="finished">Finished</option></select></div><div id="grimoire-recent-list"></div><p id="grimoire-recent-status" role="status"></p></section>
+                    <!-- Saved Bookmarks Shelf -->
+                    <div id="grimoire-bookmarks-bar" class="space-y-1-5">
+                        <div class="flex items-center justify-between" style="font-size: 10px; color: var(--text-muted);">
+                            <span class="font-display uppercase" style="font-weight: 700; color: #fcd34d;">🔖 Bookmark Tersimpan (Per Judul File)</span>
+                            <span id="grimoire-bookmark-count" class="font-display">0 File</span>
+                        </div>
+                        <div id="grimoire-bookmark-list" class="flex gap-1-5" style="overflow-x: auto; padding-bottom: 2px;"></div>
+                    </div>
+
                     <!-- Active PDF Controls & Canvas -->
                     <div id="grimoire-reader-workspace" class="hidden space-y-2-5" role="dialog" aria-modal="true" aria-label="PDF Reader" translate="no">
                         <button type="button" id="grimoire-quick-mark" aria-label="Bookmark" onclick="grimoireToggleMark()">☆</button>
@@ -2037,7 +2046,7 @@
                     <button type="button" onclick="sysrpgOpenLoadCenter()" style="flex:1; min-width:110px; padding:0.7rem 0.4rem; border-radius:0.6rem; border:1px solid #64748b; background:#1e293b; color:#e2e8f0; font-size:12px; font-weight:700;">📂 Load Game</button>
                 </div>
                 <button type="button" onclick="sysrpgExportBackup()" style="width:100%; margin-top:8px; padding:0.6rem; border-radius:0.6rem; border:1px solid #475569; background:#0f172a; color:#cbd5e1; font-size:11px;">📥 Export Backup JSON ke HP</button>
-                <label class="rpg-media-option"><input type="checkbox" id="rpg-backup-media"> <span id="rpg-backup-media-label"></span></label><div id="v91-backup-box" hidden><button type="button" id="v91-backup-enable" onclick="v91ChooseBackup()">Auto Backup · Folder</button><button type="button" id="v91-backup-disable" onclick="v91DisableBackup()">Stop</button><p id="v91-backup-status" role="status"></p></div>
+                <div id="v91-backup-box" hidden><button type="button" id="v91-backup-enable" onclick="v91ChooseBackup()">Auto Backup · Folder</button><button type="button" id="v91-backup-disable" onclick="v91DisableBackup()">Stop</button><p id="v91-backup-status" role="status"></p></div>
                 <input type="file" id="sysrpg-backup-import" accept=".json,application/json" style="display:none" onchange="sysrpgImportBackup(event)">
                 <div style="font-size:10px; color:#94a3b8; line-height:1.5; margin-top:0.5rem;">Save/Load memakai 3 slot lokal. Export JSON ke HP untuk cadangan saat pindah perangkat atau uninstall.</div>
             </div>
@@ -2110,8 +2119,7 @@
     <script src="v84_history.js?v=performance1"></script>
     <script src="v87_treasury.js?v=8.7"></script>
     <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
-    <script src="rpg_backup_media.js?v=1"></script>
-    <script src="app.js?v=academy2"></script>
+    <script src="app.js?v=immersive1"></script>
     <script src="v7_lore.js?v=daily-lore2"></script>
     <script src="v7_raid.js?v=identity1"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
@@ -2123,9 +2131,7 @@
     <script src="v85_journal.js?v=immersive1"></script>
     <script src="v86_treasury.js?v=8.7"></script>
     <script src="v89_kanji.js?v=9.0"></script>
-    <script src="rpg_academy_extra.js?v=1"></script>
-    <script src="v89_academy.js?v=academy2"></script>
-    <script src="rpg_translate.js?v=1"></script>
+    <script src="v89_academy.js?v=9.2"></script>
     <dialog id="v96-dialog" class="v96-dialog" aria-labelledby="v96-dialog-title"><div class="v96-row"><h3 id="v96-dialog-title"></h3><button type="button" class="v96-btn" data-v96="close" id="v96-dialog-close">Tutup</button></div><div id="v96-dialog-body"></div><p id="v96-dialog-status" class="v96-status" role="status"></p></dialog>
     <script src="v96_productivity.js?v=daily-stability2"></script>
 </body>
