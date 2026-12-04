@@ -6249,69 +6249,8 @@ function renderTreasury() {
     if (elInBar) elInBar.style.width = `${inPct}%`;
     if (elOutBar) elOutBar.style.width = `${outPct}%`;
 
-    // Reset filter jika kategori yang dipilih sudah tidak ada di periode ini
-    if (selectedTreasuryCategoryFilter && !catTotals[selectedTreasuryCategoryFilter]) {
-        selectedTreasuryCategoryFilter = null;
-    }
-
-    const catBox = document.getElementById('tr-category-breakdown');
-    if (catBox) {
-        const entries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
-        if (entries.length === 0) {
-            catBox.innerHTML = `<p style="font-size: 11px; color: #64748b;">${escapeHtml(tTreasury('Belum ada pengeluaran pada periode ini.'))}</p>`;
-        } else {
-            const pieChartHtml = buildTreasuryPieChartSVG(entries, totalOut);
-            const hintHtml = `<p style="font-size: 10px; color: #94a3b8; margin-bottom: 6px;">💡 Ketuk kategori / irisan grafik di bawah untuk melihat riwayat transaksi kategori tersebut:</p>`;
-            const listHtml = entries.map(([cat, amt], idx) => {
-                const pct = totalOut > 0 ? Math.round((amt / totalOut) * 100) : 0;
-                const color = TREASURY_PIE_COLORS[idx % TREASURY_PIE_COLORS.length];
-                const isSelected = selectedTreasuryCategoryFilter === cat;
-                const safeCat = cat.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                const txCount = filtered.filter(t => t.type !== 'income' && t.category === cat).length;
-
-                return `
-                    <div onclick="toggleTreasuryCategoryFilter('${safeCat}')"
-                        style="cursor: pointer; background: ${isSelected ? 'rgba(6,182,212,0.16)' : 'rgba(15,23,42,0.75)'}; border: 1px solid ${isSelected ? '#22d3ee' : '#1e293b'}; border-radius: 0.55rem; padding: 0.45rem 0.6rem; transition: all 0.2s;">
-                        <div class="flex justify-between items-center" style="font-size: 11px; margin-bottom: 4px;">
-                            <span style="color: ${isSelected ? '#67e8f9' : '#e2e8f0'}; font-weight: 700; display: flex; align-items: center; gap: 5px;">
-                                <span style="width: 8px; height: 8px; border-radius: 9999px; background: ${color}; display: inline-block;"></span>
-                                ${escapeHtml(tTreasury(cat))}
-                                <span style="font-size: 9px; color: #94a3b8; font-weight: 500;">(${txCount}x)</span>
-                            </span>
-                            <span class="font-display" style="color: ${color}; font-weight: 700;">${formatRupiah(amt)} (${pct}%)</span>
-                        </div>
-                        <div class="progress-track-sm">
-                            <div class="progress-fill" style="width: ${pct}%; background: ${color};"></div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            catBox.innerHTML = pieChartHtml + hintHtml + listHtml;
-        }
-    }
-
-    const txListEl = document.getElementById('tr-transaction-list');
-    if (txListEl) {
-        const displayedTx = selectedTreasuryCategoryFilter
-            ? filtered.filter(tx => tx.type !== 'income' && tx.category === selectedTreasuryCategoryFilter)
-            : filtered;
-
-        const filterBannerHtml = selectedTreasuryCategoryFilter ? `
-            <div class="flex items-center justify-between gap-2" style="background: rgba(6,182,212,0.14); border: 1px solid rgba(34,211,238,0.45); border-radius: 0.6rem; padding: 0.45rem 0.65rem; margin-bottom: 0.45rem;">
-                <div style="font-size: 11px; color: #67e8f9; font-weight: 700;">
-                    🔍 Filter: ${escapeHtml(tTreasury(selectedTreasuryCategoryFilter))} • Total ${formatRupiah(catTotals[selectedTreasuryCategoryFilter] || 0)}
-                </div>
-                <button type="button" onclick="toggleTreasuryCategoryFilter(null)" class="font-display"
-                    style="font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 0.4rem; background: rgba(15,23,42,0.9); color: #cbd5e1; border: 1px solid #334155; cursor: pointer;">
-                    ✕ Semua
-                </button>
-            </div>
-        ` : '';
-
-        if(window.V86Treasury) V86Treasury.renderList(txListEl, displayedTx, filterBannerHtml);
-
-    }
+    if(window.RPGUnified) window.RPGUnified.finance(filtered,currency);
+    else if(window.V86Treasury) V86Treasury.renderList(document.getElementById('tr-transaction-list'),filtered,'');
     renderTreasuryAutoInsights(tr.transactions, currency);
 }
 
@@ -6339,13 +6278,14 @@ function renderTreasuryAutoInsights(allTransactions, currency) {
         return;
     }
     const row = (label,value) => `<div class="treasury-auto-row"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`;
+    const sameMonth=treasuryPeriodMode==='monthly'&&(document.getElementById('tr-filter-month')?.value||thisMonth)===thisMonth;
     el.innerHTML = `<div class="treasury-auto-rows">` +
         row(treasuryUi('thisMonth'),thisMonth) +
-        row(treasuryUi('cashflow'),cur.length ? V87Treasury.money(income-spending,currency) : treasuryUi('noCurrentMonth')) +
+        (sameMonth?'':row(treasuryUi('cashflow'),cur.length ? V87Treasury.money(income-spending,currency) : treasuryUi('noCurrentMonth'))) +
         row(treasuryUi('baseline'),prev.length ? V87Treasury.money(pastSpending,currency) : treasuryUi('noCategory')) +
         row(v6Text('Jumlah transaksi bulan ini','Transactions this month','今月の取引件数'),String(cur.length)) +
         (cur.length&&comparable>0n?row(v6Text('Pengeluaran vs periode sama bulan lalu','Expenses vs same period last month','先月同期間との支出比較'),`${Number((currentToDate-comparable)*1000n/comparable)/10}%`):'') +
-        row(treasuryUi('top'),winner ? `${tTreasury(winner[0])} (${V87Treasury.money(winner[1],currency)})` : treasuryUi('noCategory')) +
+        (sameMonth?'':row(treasuryUi('top'),winner ? `${tTreasury(winner[0])} (${V87Treasury.money(winner[1],currency)})` : treasuryUi('noCategory'))) +
         `</div><p class="treasury-auto-note">${escapeHtml(treasuryUi('note'))}</p>`;
 }
 // ==========================================
@@ -6731,6 +6671,7 @@ window.grimoireBack=()=>{const node=document.getElementById('grimoire-reader-wor
 // Android's native Back bridge calls this synchronously, returning true for handled overlays.
 window.systemReaderBack=()=>{
     if(window.SystemDialog?.back())return true;
+    if(window.RPGUnified?.back())return true;
     if(window.HabitAnalytics?.back())return true;
     if(window.V7Raid?.closeCosmeticPreview?.())return true;
     if(window.SanctuaryViewer?.back())return true;
@@ -9011,6 +8952,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         }
     }
     function revealTutorialTarget(el) {
+        const habitGroup=el.closest("[id^=unified-habit-]:not(#unified-habit-tabs)");
+        if(habitGroup&&["unified-habit-habit","unified-habit-history","unified-habit-weekly"].includes(habitGroup.id))window.RPGUnified?.habitView(habitGroup.id.slice("unified-habit-".length));
         for (let parent=el.parentElement; parent; parent=parent.parentElement) {
             if(parent.tagName==='DETAILS' && !parent.open) {
                 if(!tutorialFolds.has(parent))tutorialFolds.set(parent,parent.open);
@@ -11169,7 +11112,7 @@ window.addEventListener('DOMContentLoaded', () => {
 (function () {
  'use strict';
  const FORMAT='system-rpg-v6-backup', MAIN='system_rpg_productivity_offline_v2';
- const EXTRA=['system_rpg_flashcards_v1','sysrpg_tutorial_v2','system_rpg_lang','sysrpg_zoom_key','sysrpg_ffam_key','system_rpg_v6_journal','system_rpg_v85_journal_drafts','system_rpg_v6_journal_rewards','system_rpg_v6_library','system_rpg_v6_read_rewards'];
+ const EXTRA=['system_rpg_notes_v1','system_rpg_flashcards_v1','sysrpg_tutorial_v2','system_rpg_lang','sysrpg_zoom_key','sysrpg_ffam_key','system_rpg_v6_journal','system_rpg_v85_journal_drafts','system_rpg_v6_journal_rewards','system_rpg_v6_library','system_rpg_v6_read_rewards'];
  const SLOT_PREFIX='system_rpg_manual_save_slot_v2_';
  let manualBackupBusy=false;
  const MAX_BACKUP_BYTES=100*1024*1024;
@@ -11190,7 +11133,7 @@ window.addEventListener('DOMContentLoaded', () => {
    if(typeof saveState==='function'&&saveState()!==true)throw Error('Save failed; export cancelled.');
    const raw=V84History.read(MAIN);
    if(!raw||!valid(JSON.parse(raw))) throw Error('Progres tidak valid; backup tidak dibuat.');
-   const backupState=JSON.parse(raw);delete backupState.v88Dungeon;const storage={[MAIN]:JSON.stringify(backupState)};EXTRA.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)storage[k]=v;});
+   const backupState=JSON.parse(raw);delete backupState.v88Dungeon;const storage={[MAIN]:JSON.stringify(backupState)};EXTRA.forEach(k=>{const v=localStorage.getItem(k);if(v!==null){if(k==='system_rpg_notes_v1')window.RPGUnified.validateNotes(JSON.parse(v));storage[k]=v;}});
    return {format:FORMAT,version:1,createdAt:new Date().toISOString(),storage};
  }
  function parseBackup(obj){
@@ -11198,6 +11141,7 @@ window.addEventListener('DOMContentLoaded', () => {
    const raw=obj.storage[MAIN];if(typeof raw!=='string')throw Error('Backup tidak berisi progres.');
    const state=JSON.parse(raw);if(!valid(state)||!V84History.validRaw(raw))throw Error(v6Text('Struktur Quest, Hunter, atau arsip tidak valid.','Invalid Quest, Hunter, or archive data.','クエスト、ハンター、または記録データが無効です。'));
    for(const k of EXTRA)if(Object.hasOwn(obj.storage,k)&&typeof obj.storage[k]!=='string')throw Error('Data tambahan rusak: '+k);
+   if(Object.hasOwn(obj.storage,'system_rpg_notes_v1'))window.RPGUnified.validateNotes(JSON.parse(obj.storage.system_rpg_notes_v1));
    if(Object.hasOwn(obj,'journalMedia')&&(!obj.journalMedia||typeof obj.journalMedia!=='object'||Array.isArray(obj.journalMedia)))throw Error('Invalid journal media');
    if(Object.hasOwn(obj,'grimoireMedia'))grimoireBackupValidate(obj.grimoireMedia);
    return {raw,state};
@@ -11275,7 +11219,7 @@ window.addEventListener('DOMContentLoaded', () => {
  });};
  let autoTimer=null,autoRunning=false,autoAgain=false,autoForce=false,autoPhotoSignature=null,autoPhotoCache=null;
  window.v91AutoBackup=function(raw,force=false){if(!window.AndroidBridge?.autoBackupEnabled?.())return;autoForce=autoForce||force;if(autoRunning){autoAgain=true;return;}if(autoTimer!==null){if(!force)return;clearTimeout(autoTimer);}autoTimer=setTimeout(runAutoBackup,force?0:1500);};
- async function runAutoBackup(){autoTimer=null;const bridge=window.AndroidBridge;if(!bridge?.autoBackupEnabled?.())return;autoRunning=true;const force=autoForce;autoForce=false;try{const raw=V84History.read(MAIN);if(!raw||!V84History.validRaw(raw))return;const state=JSON.parse(raw);if(!valid(state))return;delete state.v88Dungeon;const storage={[MAIN]:JSON.stringify(state)};EXTRA.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)storage[k]=v;});const grimoireMedia=await grimoireCaptureBackup(false);const stable=JSON.stringify({storage,grimoireMedia});if(!force&&stable===window.v91LastBackup)return;const ids=window.V85Journal.backupPhotoIds(storage),sig=JSON.stringify([...ids].sort());if(sig!==autoPhotoSignature||!autoPhotoCache){autoPhotoCache=await window.V85Journal.backupPhotos(storage);autoPhotoSignature=sig;}const payload=JSON.stringify({format:FORMAT,version:1,createdAt:new Date().toISOString(),storage,journalMedia:autoPhotoCache,grimoireMedia});if(new Blob([payload]).size>MAX_BACKUP_BYTES)throw Error('Backup exceeds 100 MB');if(!bridge.autoBackupEnabled?.())return;if(!bridge.queueExternalBackup(payload,force))throw Error('Backup queue rejected');window.v91LastBackup=stable;window.v91PhotoBackupError='';}catch(e){window.v91PhotoBackupError=v6Text('Backup foto gagal. Periksa ruang dan akses folder.','Photo backup failed. Check storage and folder access.','写真のバックアップに失敗しました。空き容量とフォルダ権限を確認してください。');console.warn('Auto backup:',e);window.v91LastBackup=null;}finally{autoRunning=false;if(autoAgain||autoForce){autoAgain=false;window.v91AutoBackup(null,autoForce);}window.v91RefreshControls();}}
+ async function runAutoBackup(){autoTimer=null;const bridge=window.AndroidBridge;if(!bridge?.autoBackupEnabled?.())return;autoRunning=true;const force=autoForce;autoForce=false;try{const raw=V84History.read(MAIN);if(!raw||!V84History.validRaw(raw))return;const state=JSON.parse(raw);if(!valid(state))return;delete state.v88Dungeon;const storage={[MAIN]:JSON.stringify(state)};EXTRA.forEach(k=>{const v=localStorage.getItem(k);if(v!==null){if(k==='system_rpg_notes_v1')window.RPGUnified.validateNotes(JSON.parse(v));storage[k]=v;}});const grimoireMedia=await grimoireCaptureBackup(false);const stable=JSON.stringify({storage,grimoireMedia});if(!force&&stable===window.v91LastBackup)return;const ids=window.V85Journal.backupPhotoIds(storage),sig=JSON.stringify([...ids].sort());if(sig!==autoPhotoSignature||!autoPhotoCache){autoPhotoCache=await window.V85Journal.backupPhotos(storage);autoPhotoSignature=sig;}const payload=JSON.stringify({format:FORMAT,version:1,createdAt:new Date().toISOString(),storage,journalMedia:autoPhotoCache,grimoireMedia});if(new Blob([payload]).size>MAX_BACKUP_BYTES)throw Error('Backup exceeds 100 MB');if(!bridge.autoBackupEnabled?.())return;if(!bridge.queueExternalBackup(payload,force))throw Error('Backup queue rejected');window.v91LastBackup=stable;window.v91PhotoBackupError='';}catch(e){window.v91PhotoBackupError=v6Text('Backup foto gagal. Periksa ruang dan akses folder.','Photo backup failed. Check storage and folder access.','写真のバックアップに失敗しました。空き容量とフォルダ権限を確認してください。');console.warn('Auto backup:',e);window.v91LastBackup=null;}finally{autoRunning=false;if(autoAgain||autoForce){autoAgain=false;window.v91AutoBackup(null,autoForce);}window.v91RefreshControls();}}
  window.v91ChooseBackup=async function(){SoundFX.playClick();if(!await SystemDialog.ask(v6Text('Folder cadangan menyimpan Journal dan Treasury tanpa enkripsi. Pilih folder privat milikmu. Lanjut?','Backups include unencrypted Journal and Treasury. Choose a private folder. Continue?','バックアップには暗号化されていない日記・家計が含まれます。個人用フォルダを選びますか？')))return;window.AndroidBridge?.chooseExternalBackup?.();};
  window.v91DisableBackup=function(){window.AndroidBridge?.disableExternalBackup?.();window.v91RefreshControls();};
  window.v91RefreshControls=function(){const pdfLabel=document.getElementById('sysrpg-backup-pdf-label'),pdfNote=document.getElementById('sysrpg-backup-pdf-note');if(pdfLabel)pdfLabel.textContent=v6Text('Sertakan file PDF asli','Include original PDF files','元のPDFファイルを含める');if(pdfNote)pdfNote.textContent=v6Text('Progres, bookmark dan data buku selalu ikut. Opsi PDF asli hanya untuk ekspor manual. Maks. JSON 100 MB.','Reading progress, bookmarks and book data are always included. Original PDFs are optional for manual export only. JSON max. 100 MB.','読書進捗・しおり・本の情報は常に保存されます。元のPDFは手動出力時のみ選択できます。JSONは最大100 MB。');const b=document.getElementById('v91-backup-box'),bridge=window.AndroidBridge;if(b){b.hidden=!bridge?.chooseExternalBackup;if(!b.hidden){document.getElementById('v91-backup-enable').textContent=v6Text('Pilih folder backup otomatis','Choose automatic backup folder','自動バックアップ先を選択');document.getElementById('v91-backup-disable').textContent=v6Text('Nonaktifkan','Disable','無効にする');document.getElementById('v91-backup-status').textContent=window.v91PhotoBackupError||bridge.externalBackupStatus?.()||v6Text('Belum aktif','Not enabled','未設定');}}
