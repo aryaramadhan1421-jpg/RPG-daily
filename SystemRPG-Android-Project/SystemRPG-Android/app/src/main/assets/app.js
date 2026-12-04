@@ -2397,10 +2397,7 @@ function takeDamage(amount, suppressDeathModal = false, deferPersistence = false
         // Death never lowers the Hunter's level or rank: only current-level XP progress is reduced.
         gameState.player.gold = Math.max(0, prevGold - lostGold);
         gameState.player.xp = Math.max(0, prevXp - lostXp);
-        if (deathCount7d >= 3 && prevStreak > 0) {
-            gameState.player.streak = Math.max(0, prevStreak - 1);
-            if (gameState.player.streak === 0) gameState.lastStreakDate = null;
-        }
+        // Death penalties affect Gold and XP only; the daily evaluation owns streak changes.
 
         const maxHp = Math.max(1, Number(gameState.player.maxHp) || 100);
         gameState.player.hp = Math.max(1, Math.round(maxHp * 0.30));
@@ -2408,7 +2405,7 @@ function takeDamage(amount, suppressDeathModal = false, deferPersistence = false
         if (!penaltyWasActive) assignPenaltyQuestOnDeath();
 
         const penaltyHealAmt = Math.max(20, Math.round(maxHp * 0.25));
-        const streakLost = deathCount7d >= 3 ? Math.min(1, prevStreak) : 0;
+        const streakLost = 0;
         deathReport = {
             repeatKnockout: false,
             deathCount7d,
@@ -5337,7 +5334,7 @@ const HUNTER_HEALTH_GUIDE = {
             ]],
             ['☠️ Jika HP Mencapai Nol', [
                 'HP 0 menyebabkan YOU DIED. Dalam 7 hari: kematian pertama mengurangi 10% Gold dan 0% XP; kedua 20% Gold dan 5% XP; ketiga dan seterusnya 30% Gold dan 10% XP. Maksimum Gold hilang masing-masing 500, 1.000 dan 1.500 G.',
-                'Pada kematian ketiga atau berikutnya dalam 7 hari, streak berkurang 1 jika ada. Level dan Rank tidak turun.',
+                'Kematian tidak mengurangi streak atau menghabiskan Shield. Level dan Rank tidak turun. Streak tetap mengikuti evaluasi harian.',
                 'Hunter bangkit otomatis dengan 30% Max HP (minimal 1 HP). Penalty Quest: selesaikan 2 Daily Quest untuk pemulihan sekitar 25% Max HP (minimal 20 HP) dan +15 Gold.'
             ]]
         ]
@@ -5365,7 +5362,7 @@ const HUNTER_HEALTH_GUIDE = {
             ]],
             ['☠️ When HP Reaches Zero', [
                 'At 0 HP, YOU DIED triggers. Deaths within 7 days: first loses 10% Gold and 0% XP; second 20% Gold and 5% XP; third+ 30% Gold and 10% XP. Gold loss is capped at 500, 1,000 and 1,500 G respectively.',
-                'On the third or later death within 7 days, lose 1 streak day if any. Level and Rank remain unchanged.',
+                'Death does not reduce streak or consume a Shield. Level and Rank remain unchanged. Daily streak evaluation still applies.',
                 'Revive automatically with 30% Max HP (minimum 1 HP). The Penalty Quest requires 2 Daily Quests to earn roughly 25% Max HP healing (at least 20 HP) and +15 Gold.'
             ]]
         ]
@@ -5393,7 +5390,7 @@ const HUNTER_HEALTH_GUIDE = {
             ]],
             ['☠️ HPが0になると', [
                 'HPが0になるとYOU DIEDが発生します。7日間の死亡回数：1回目はゴールド10%、XP0%；2回目はゴールド20%、XP5%；3回目以降はゴールド30%、XP10%を失います。ゴールド損失の上限は順に500、1,000、1,500 Gです。',
-                '7日以内の3回目以降はストリークが1日減少します。レベルとランクは下がりません。',
+                '死亡によってストリークやシールドは減りません。レベルとランクも下がりません。ストリークは日次評価に従います。',
                 '最大HPの30%（最低1 HP）で自動復活します。ペナルティクエストでデイリークエスト2件を完了すると、最大HPの約25%（最低20 HP）と15ゴールドを獲得します。'
             ]]
         ]
@@ -6584,6 +6581,74 @@ async function grimoireFileKey(bytes) {
     // Unique fallback: never confuse two different PDFs with the same filename.
     return 'local-'+Date.now()+'-'+Math.random().toString(36).slice(2);
 }
+// Unified Settings backup: PDF metadata and optional cached PDF bytes. No library reset.
+const grimoireBackupLimit=100*1024*1024;
+function grimoireBackupMeta(b){
+    return {key:b.key,name:b.name,page:b.page||1,totalPages:b.totalPages||1,
+        marks:Array.isArray(b.marks)?[...new Set(b.marks)]:[],favorite:!!b.favorite,finished:!!b.finished,
+        updatedAt:b.updatedAt||0,size:b.size||0,cover:b.cover||'',legacyBookmarkChecked:!!b.legacyBookmarkChecked};
+}
+function grimoireBackupValidate(x){
+    if(!x||x.version!==1||!Array.isArray(x.books)||!Array.isArray(x.files))throw Error('Invalid PDF backup');
+    const keys=new Set(),fileKeys=new Set();let bytes=0;
+    for(const b of x.books){
+        if(!b||typeof b.key!=='string'||!b.key||b.key.length>256||keys.has(b.key)||typeof b.name!=='string'||!b.name||
+           !Number.isInteger(b.totalPages)||b.totalPages<1||!Number.isInteger(b.page)||b.page<1||b.page>b.totalPages||
+           !Array.isArray(b.marks)||b.marks.some(n=>!Number.isInteger(n)||n<1||n>b.totalPages)||
+           !Number.isFinite(b.updatedAt)||b.updatedAt<0||!Number.isSafeInteger(b.size)||b.size<0||
+           typeof b.cover!=='string'||(b.cover&&!/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(b.cover)))throw Error('Invalid PDF metadata');
+        keys.add(b.key);
+    }
+    for(const f of x.files){
+        if(!f||!keys.has(f.key)||fileKeys.has(f.key)||typeof f.data!=='string'||!f.data.length||f.data.length%4||!/^[A-Za-z0-9+/]+={0,2}$/.test(f.data))throw Error('Invalid PDF file backup');
+        fileKeys.add(f.key);bytes+=f.data.length;if(bytes>grimoireBackupLimit)throw Error('PDF backup exceeds 100 MB');
+    }
+}
+async function grimoireCaptureBackup(includeFiles=false, maxBytes=grimoireBackupLimit){
+    const snapshot=await grimoireTransaction(includeFiles?['books','files']:['books'],'readonly',(tx,set)=>{
+        const req=tx.objectStore('books').getAll();req.onsuccess=()=>{
+            const books=req.result.map(grimoireBackupMeta),blobs=[];set({books,blobs});
+            if(includeFiles)for(const b of books){const f=tx.objectStore('files').get(b.key);f.onsuccess=()=>{if(f.result){b.size=f.result.size;blobs.push({key:b.key,blob:f.result});}};}
+        };
+    });
+    const out={version:1,books:snapshot.books,files:[]};
+    let estimate=new Blob([JSON.stringify(out)]).size;
+    const T=grimoireT;
+    if(estimate>maxBytes)throw Error(T('Metadata PDF melebihi batas backup.','PDF metadata exceeds backup limit.','PDF情報がバックアップ上限を超えています。'));
+    for(const {key,blob} of snapshot.blobs){
+        if(!(blob instanceof Blob))throw Error('Invalid cached PDF');
+        estimate+=Math.ceil(blob.size/3)*4+key.length+50;
+        if(estimate>maxBytes)throw Error(T('Backup terlalu besar. Nonaktifkan opsi file PDF asli, lalu ekspor ulang.','Backup too large. Uncheck original PDF files and export again.','バックアップが大きすぎます。元のPDFを含める設定を解除して再度書き出してください。'));
+        const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(r.error);r.readAsDataURL(blob);});
+        out.files.push({key,data});
+    }
+    grimoireBackupValidate(out);return out;
+}
+async function grimoireRestoreBackup(x){
+    grimoireBackupValidate(x);
+    const files=new Map(),oldBooks=new Map(),oldFiles=new Map();
+    for(const f of x.files){
+        const bytes=Uint8Array.from(atob(f.data),c=>c.charCodeAt(0));
+        const book=x.books.find(b=>b.key===f.key);
+        if(bytes.length!==book.size||!new TextDecoder().decode(bytes.subarray(0,1024)).includes('%PDF-'))throw Error('Invalid PDF bytes');
+        if(/^[a-f0-9]{64}$/.test(f.key)&&window.crypto?.subtle&&await grimoireFileKey(bytes)!==f.key)throw Error('PDF checksum mismatch');
+        files.set(f.key,new Blob([bytes],{type:'application/pdf'}));
+    }
+    // All reader writes are atomic within IndexedDB; return a compensating operation
+    // if the separate game-state write subsequently fails.
+    await grimoireTransaction(['books','files'],'readwrite',tx=>{
+        const b=tx.objectStore('books'),f=tx.objectStore('files');
+        for(const meta of x.books){
+            const r=b.get(meta.key);r.onsuccess=()=>{oldBooks.set(meta.key,r.result);b.put({...r.result,...grimoireBackupMeta(meta)});};
+            if(files.has(meta.key)){const q=f.get(meta.key);q.onsuccess=()=>{oldFiles.set(meta.key,q.result);f.put(files.get(meta.key),meta.key);};}
+        }
+    });
+    return ()=>grimoireTransaction(['books','files'],'readwrite',tx=>{
+        const b=tx.objectStore('books'),f=tx.objectStore('files');
+        for(const [k,v] of oldBooks)v===undefined?b.delete(k):b.put(v);
+        for(const [k,v] of oldFiles)v===undefined?f.delete(k):f.put(v,k);
+    });
+}
 let grimoireActiveMeta=null,grimoireFilter='all',grimoireSearch='',grimoireCoverBusy=false;
 async function grimoireCover(doc){let c;try{const pg=await doc.getPage(1),v=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(180/v.width,240/v.height)});c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;return c.toDataURL('image/webp',.78);}catch(_){return '';}finally{if(c)c.width=c.height=1;}}
 function grimoireUpdateMeta(key,patch){return grimoireTransaction(['books'],'readwrite',tx=>{const store=tx.objectStore('books'),req=store.get(key);req.onsuccess=()=>{if(req.result)store.put({...req.result,...patch});};});}
@@ -6625,9 +6690,10 @@ async function openGrimoireRecent(key){
 // Multi-file import keeps only one live PDF document in memory. Additional PDFs enter the history.
 async function cacheGrimoireFile(file){
     const engine=await ensureGrimoireEngine(),bytes=await file.arrayBuffer(),key=await grimoireFileKey(bytes);
-    if(await grimoireRead('books',key))return;
+    const previous=await grimoireRead('books',key);
+    if(previous&&await grimoireRead('files',key))return;
     const task=engine.getDocument(grimoireDocumentOptions(bytes));let doc;
-    try{doc=await task.promise;await grimoireSaveBook({key,name:file.name,page:1,totalPages:doc.numPages,updatedAt:Date.now(),size:file.size,cover:await grimoireCover(doc)},file);}
+    try{doc=await task.promise;await grimoireSaveBook({...previous,key,name:file.name,page:Math.min(doc.numPages,Math.max(1,previous?.page||1)),totalPages:doc.numPages,updatedAt:Date.now(),size:file.size,cover:previous?.cover||await grimoireCover(doc)},file);}
     finally{try{if(doc)await doc.destroy();else await task.destroy();}catch(_){} }
 }
 let grimoireLastRenderedPage=1,grimoireClosing=false,grimoireBodyOverflow=null;
@@ -6690,8 +6756,15 @@ async function loadGrimoireFile(file,name,key,meta){
     grimoireCopyAllowed=true;
     try{const permissions=await doc.getPermissions();if(Array.isArray(permissions))grimoireCopyAllowed=permissions.includes(engine.PermissionFlag?.COPY??16);}catch(_){grimoireCopyAllowed=false;}
     const box=document.getElementById('grimoire-viewport');box.scrollTop=0;box.scrollLeft=0;
-    const saved=meta||ensureGrimoireBookmarks()[name];
-    grimoireActiveMeta={...(meta||{}),key,name,totalPages:doc.numPages,marks:Array.isArray(meta?.marks)?meta.marks: (ensureGrimoireBookmarks()[name]?.page?[ensureGrimoireBookmarks()[name].page]:[])};
+    const legacy=Object.hasOwn(ensureGrimoireBookmarks(),name)?ensureGrimoireBookmarks()[name]:null;
+    const validLegacy=legacy&&legacy.totalPages===doc.numPages&&Number.isInteger(legacy.page)&&legacy.page>=1&&legacy.page<=doc.numPages;
+    const saved=meta||(validLegacy?legacy:null);
+    const marks=Array.isArray(meta?.marks)?meta.marks.filter(n=>Number.isInteger(n)&&n>=1&&n<=doc.numPages):[];
+    if(!meta?.legacyBookmarkChecked&&!Array.isArray(meta?.marks)&&validLegacy){
+        // Old bookmarks have only a title and page count. Do not guess between known duplicate titles.
+        try{const books=await grimoireRead('books');if(!books.some(b=>b.key!==key&&b.name===name&&b.totalPages===doc.numPages))marks.push(legacy.page);}catch(_){}
+    }
+    grimoireActiveMeta={...(meta||{}),key,name,totalPages:doc.numPages,marks:[...new Set(marks)],legacyBookmarkChecked:true};
     grimoireCurrentPage=(saved&&Number.isInteger(saved.page)&&saved.page>=1&&saved.page<=doc.numPages)?saved.page:1;
     document.getElementById('grimoire-empty-hint').classList.add('hidden');
     openGrimoireWorkspace();
@@ -11089,10 +11162,11 @@ window.addEventListener('DOMContentLoaded', () => {
  const SLOT_PREFIX='system_rpg_manual_save_slot_v2_';
  let manualBackupBusy=false;
  const MAX_BACKUP_BYTES=100*1024*1024;
- async function completeBackup(){
+ async function completeBackup(includePdfFiles=false){
    const obj=readBackup();
    if(!window.V85Journal?.backupPhotos)throw Error(v6Text('Modul foto belum siap. Coba lagi.','Photo module not ready. Try again.','写真モジュールの準備ができていません。'));
    obj.journalMedia=await window.V85Journal.backupPhotos(obj.storage);
+   obj.grimoireMedia=await grimoireCaptureBackup(includePdfFiles,MAX_BACKUP_BYTES-new Blob([JSON.stringify(obj)]).size);
    const raw=JSON.stringify(obj);
    if(new Blob([raw]).size>MAX_BACKUP_BYTES)throw Error(v6Text('Cadangan melebihi 100 MB. Ekspor foto per bulan dari Kenangan.','Backup exceeds 100 MB. Export photos by month from Memories.','100 MBを超えています。思い出から月ごとに書き出してください。'));
    return {obj,raw};
@@ -11114,6 +11188,7 @@ window.addEventListener('DOMContentLoaded', () => {
    const state=JSON.parse(raw);if(!valid(state)||!V84History.validRaw(raw))throw Error(v6Text('Struktur Quest, Hunter, atau arsip tidak valid.','Invalid Quest, Hunter, or archive data.','クエスト、ハンター、または記録データが無効です。'));
    for(const k of EXTRA)if(Object.hasOwn(obj.storage,k)&&typeof obj.storage[k]!=='string')throw Error('Data tambahan rusak: '+k);
    if(Object.hasOwn(obj,'journalMedia')&&(!obj.journalMedia||typeof obj.journalMedia!=='object'||Array.isArray(obj.journalMedia)))throw Error('Invalid journal media');
+   if(Object.hasOwn(obj,'grimoireMedia'))grimoireBackupValidate(obj.grimoireMedia);
    return {raw,state};
  }
  function modal(title,render){
@@ -11137,15 +11212,16 @@ window.addEventListener('DOMContentLoaded', () => {
    if(isDungeonRunning||gameState.v88Dungeon){notice('DUNGEON',v6Text('Selesaikan atau batalkan Dungeon sebelum Load.','Finish or cancel Dungeon before loading.','ロード前にダンジョンを完了または中止してください。'));return;}
    let checked;try{checked=parseBackup(obj);}catch(e){notice('LOAD GAGAL',e.message);return;}
    const name=String(checked.state.player.name||'Hunter').slice(0,50);
-   confirmScreen('KONFIRMASI LOAD GAME',`Hunter: ${name} · ${checked.state.quests.length} Quest. Progres aktif akan diganti dengan backup ${new Date(obj.createdAt).toLocaleString('id-ID')}. ${Object.hasOwn(obj,'journalMedia')?'':v6Text('Cadangan lama ini tidak menyertakan file foto.','This older backup does not include photo files.','このバックアップには写真ファイルが含まれていません。')}`,async()=>{
+   confirmScreen('KONFIRMASI LOAD GAME',`Hunter: ${name} · ${checked.state.quests.length} Quest. Progres aktif akan diganti dengan backup ${new Date(obj.createdAt).toLocaleString('id-ID')}. ${Object.hasOwn(obj,'journalMedia')?'':v6Text('Cadangan lama ini tidak menyertakan file foto.','This older backup does not include photo files.','このバックアップには写真ファイルが含まれていません。')} ${Object.hasOwn(obj,'grimoireMedia')?v6Text('Data PDF yang cocok dipulihkan; buku lain tetap ada. Buka ulang PDF asli jika file belum tersedia.','Matching PDF data will be restored; other books remain. Reopen original PDFs if files are missing.','一致するPDF情報を復元します。他の本は残ります。ファイルがない場合は元のPDFを開き直してください。'):''}`,async()=>{
      if(isDungeonRunning||gameState.v88Dungeon){notice('DUNGEON',v6Text('Selesaikan Dungeon dahulu.','Finish Dungeon first.','先にダンジョンを完了してください。'));return;}
      if(manualBackupBusy)return;manualBackupBusy=true;
-     const keys=EXTRA;const old={};
+     const keys=EXTRA;const old={};let undoReader=null;
      try{
        if(Object.hasOwn(obj,'journalMedia')){
          if(!window.V85Journal?.restorePhotos)throw Error('Photo module not ready');
          await window.V85Journal.restorePhotos(obj.storage,obj.journalMedia);
        }
+       if(Object.hasOwn(obj,'grimoireMedia'))undoReader=await grimoireRestoreBackup(obj.grimoireMedia);
        if(isDungeonRunning||gameState.v88Dungeon)throw Error('Dungeon is running');
        keys.forEach(k=>old[k]=localStorage.getItem(k));
        EXTRA.forEach(k=>{if(Object.hasOwn(obj.storage,k))localStorage.setItem(k,obj.storage[k]);});
@@ -11153,7 +11229,7 @@ window.addEventListener('DOMContentLoaded', () => {
        if(mode==='local'){try{window.AndroidBridge?.saveAutoBackup?.(checked.raw);}catch(_){} }
        // Reload immediately: no timer may overwrite the restored state with the old in-memory game.
        window.location.reload();
-     }catch(e){keys.forEach(k=>{if(!Object.hasOwn(old,k))return;try{if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k]);}catch(_){}});notice('LOAD GAGAL','Penyimpanan tidak berhasil: '+e.message);}finally{manualBackupBusy=false;}
+     }catch(e){keys.forEach(k=>{if(!Object.hasOwn(old,k))return;try{if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k]);}catch(_){}});let rollbackError='';if(undoReader)try{await undoReader();}catch(err){rollbackError=' / PDF rollback: '+err.message;}notice('LOAD GAGAL','Penyimpanan tidak berhasil: '+e.message+rollbackError);}finally{manualBackupBusy=false;}
    });
  }
  function deleteSlotCopy(n){
@@ -11179,7 +11255,7 @@ window.addEventListener('DOMContentLoaded', () => {
          try{deleteSlotCopy(n);window.sysrpgOpenSaveCenter(v6Text('Slot berhasil dikosongkan: ','Slot cleared: ','スロットを削除しました：')+n);}catch(e){notice(v6Text('HAPUS GAGAL','DELETE FAILED','削除失敗'),e.message);}
        });});del.classList.add('v871-danger');del.style.textAlign='center';del.setAttribute('aria-label',v6Text('Hapus Slot ','Delete Slot ','スロット削除 ')+n);}
    }
-   line(b,v6Text('Save Slot dan ekspor JSON manual menyertakan foto jurnal. Backup otomatis juga menyertakan foto jika folder diaktifkan. Slot lokal hilang jika data aplikasi dibersihkan.','Save slots and manual JSON exports include journal photos. Automatic backups also include photos when a folder is enabled. Local slots are lost if app data is cleared.','保存スロットと手動JSONには日記の写真が含まれます。自動バックアップもフォルダを設定すれば写真を含みます。アプリデータを消去するとスロットも消えます。'));
+   line(b,v6Text('Save Slot, ekspor JSON, dan backup otomatis menyertakan foto jurnal serta metadata PDF. File PDF asli opsional pada ekspor manual. Slot lokal hilang jika data aplikasi dibersihkan.','Save slots, JSON exports and automatic backups include journal photos and PDF metadata. Original PDFs are optional for manual export. Local slots are lost if app data is cleared.','保存スロット、JSON、自動バックアップには日記の写真とPDF情報が含まれます。元のPDFは手動出力で選択できます。アプリデータを消去するとスロットも消えます。'));
  });};
  window.sysrpgOpenLoadCenter=function(){modal('📂 HUNTER LOAD GAME',(b)=>{
    line(b,'Pilih slot yang ingin dipulihkan. Tidak perlu mencari file di Drive.');
@@ -11188,10 +11264,10 @@ window.addEventListener('DOMContentLoaded', () => {
  });};
  let autoTimer=null,autoRunning=false,autoAgain=false,autoForce=false,autoPhotoSignature=null,autoPhotoCache=null;
  window.v91AutoBackup=function(raw,force=false){if(!window.AndroidBridge?.autoBackupEnabled?.())return;autoForce=autoForce||force;if(autoRunning){autoAgain=true;return;}if(autoTimer!==null){if(!force)return;clearTimeout(autoTimer);}autoTimer=setTimeout(runAutoBackup,force?0:1500);};
- async function runAutoBackup(){autoTimer=null;const bridge=window.AndroidBridge;if(!bridge?.autoBackupEnabled?.())return;autoRunning=true;const force=autoForce;autoForce=false;try{const raw=V84History.read(MAIN);if(!raw||!V84History.validRaw(raw))return;const state=JSON.parse(raw);if(!valid(state))return;delete state.v88Dungeon;const storage={[MAIN]:JSON.stringify(state)};EXTRA.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)storage[k]=v;});const stable=JSON.stringify(storage);if(!force&&stable===window.v91LastBackup)return;const ids=window.V85Journal.backupPhotoIds(storage),sig=JSON.stringify([...ids].sort());if(sig!==autoPhotoSignature||!autoPhotoCache){autoPhotoCache=await window.V85Journal.backupPhotos(storage);autoPhotoSignature=sig;}const payload=JSON.stringify({format:FORMAT,version:1,createdAt:new Date().toISOString(),storage,journalMedia:autoPhotoCache});if(new Blob([payload]).size>MAX_BACKUP_BYTES)throw Error('Backup exceeds 100 MB');if(!bridge.autoBackupEnabled?.())return;if(!bridge.queueExternalBackup(payload,force))throw Error('Backup queue rejected');window.v91LastBackup=stable;window.v91PhotoBackupError='';}catch(e){window.v91PhotoBackupError=v6Text('Backup foto gagal. Periksa ruang dan akses folder.','Photo backup failed. Check storage and folder access.','写真のバックアップに失敗しました。空き容量とフォルダ権限を確認してください。');console.warn('Auto backup:',e);window.v91LastBackup=null;}finally{autoRunning=false;if(autoAgain||autoForce){autoAgain=false;window.v91AutoBackup(null,autoForce);}window.v91RefreshControls();}}
+ async function runAutoBackup(){autoTimer=null;const bridge=window.AndroidBridge;if(!bridge?.autoBackupEnabled?.())return;autoRunning=true;const force=autoForce;autoForce=false;try{const raw=V84History.read(MAIN);if(!raw||!V84History.validRaw(raw))return;const state=JSON.parse(raw);if(!valid(state))return;delete state.v88Dungeon;const storage={[MAIN]:JSON.stringify(state)};EXTRA.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)storage[k]=v;});const grimoireMedia=await grimoireCaptureBackup(false);const stable=JSON.stringify({storage,grimoireMedia});if(!force&&stable===window.v91LastBackup)return;const ids=window.V85Journal.backupPhotoIds(storage),sig=JSON.stringify([...ids].sort());if(sig!==autoPhotoSignature||!autoPhotoCache){autoPhotoCache=await window.V85Journal.backupPhotos(storage);autoPhotoSignature=sig;}const payload=JSON.stringify({format:FORMAT,version:1,createdAt:new Date().toISOString(),storage,journalMedia:autoPhotoCache,grimoireMedia});if(new Blob([payload]).size>MAX_BACKUP_BYTES)throw Error('Backup exceeds 100 MB');if(!bridge.autoBackupEnabled?.())return;if(!bridge.queueExternalBackup(payload,force))throw Error('Backup queue rejected');window.v91LastBackup=stable;window.v91PhotoBackupError='';}catch(e){window.v91PhotoBackupError=v6Text('Backup foto gagal. Periksa ruang dan akses folder.','Photo backup failed. Check storage and folder access.','写真のバックアップに失敗しました。空き容量とフォルダ権限を確認してください。');console.warn('Auto backup:',e);window.v91LastBackup=null;}finally{autoRunning=false;if(autoAgain||autoForce){autoAgain=false;window.v91AutoBackup(null,autoForce);}window.v91RefreshControls();}}
  window.v91ChooseBackup=async function(){SoundFX.playClick();if(!await SystemDialog.ask(v6Text('Folder cadangan menyimpan Journal dan Treasury tanpa enkripsi. Pilih folder privat milikmu. Lanjut?','Backups include unencrypted Journal and Treasury. Choose a private folder. Continue?','バックアップには暗号化されていない日記・家計が含まれます。個人用フォルダを選びますか？')))return;window.AndroidBridge?.chooseExternalBackup?.();};
  window.v91DisableBackup=function(){window.AndroidBridge?.disableExternalBackup?.();window.v91RefreshControls();};
- window.v91RefreshControls=function(){const b=document.getElementById('v91-backup-box'),bridge=window.AndroidBridge;if(b){b.hidden=!bridge?.chooseExternalBackup;if(!b.hidden){document.getElementById('v91-backup-enable').textContent=v6Text('Pilih folder backup otomatis','Choose automatic backup folder','自動バックアップ先を選択');document.getElementById('v91-backup-disable').textContent=v6Text('Nonaktifkan','Disable','無効にする');document.getElementById('v91-backup-status').textContent=window.v91PhotoBackupError||bridge.externalBackupStatus?.()||v6Text('Belum aktif','Not enabled','未設定');}}
+ window.v91RefreshControls=function(){const pdfLabel=document.getElementById('sysrpg-backup-pdf-label'),pdfNote=document.getElementById('sysrpg-backup-pdf-note');if(pdfLabel)pdfLabel.textContent=v6Text('Sertakan file PDF asli','Include original PDF files','元のPDFファイルを含める');if(pdfNote)pdfNote.textContent=v6Text('Progres, bookmark dan data buku selalu ikut. Opsi PDF asli hanya untuk ekspor manual. Maks. JSON 100 MB.','Reading progress, bookmarks and book data are always included. Original PDFs are optional for manual export only. JSON max. 100 MB.','読書進捗・しおり・本の情報は常に保存されます。元のPDFは手動出力時のみ選択できます。JSONは最大100 MB。');const b=document.getElementById('v91-backup-box'),bridge=window.AndroidBridge;if(b){b.hidden=!bridge?.chooseExternalBackup;if(!b.hidden){document.getElementById('v91-backup-enable').textContent=v6Text('Pilih folder backup otomatis','Choose automatic backup folder','自動バックアップ先を選択');document.getElementById('v91-backup-disable').textContent=v6Text('Nonaktifkan','Disable','無効にする');document.getElementById('v91-backup-status').textContent=window.v91PhotoBackupError||bridge.externalBackupStatus?.()||v6Text('Belum aktif','Not enabled','未設定');}}
  const label=document.getElementById('v91-timer-label');if(label)label.textContent=v6Text('Sleep Timer','Sleep Timer','スリープタイマー');const sel=document.getElementById('v91-timer');if(sel){const n=v91LofiLimit();if(![...sel.options].some(o=>o.value===String(n))){const o=new Option(`${n/60} min`,String(n));o.dataset.custom='1';sel.querySelector('[data-custom]')?.remove();sel.add(o);}if(sel.value!=='custom')sel.value=String(n);}
  const fade=document.getElementById('v94-fade');if(fade)fade.checked=v94FadeEnabled();};
  window.v91BackupSelected=function(){window.v91LastBackup=null;autoPhotoSignature=null;autoPhotoCache=null;try{window.v91AutoBackup(V84History.read(MAIN),true);}catch(_){}window.v91RefreshControls();};
@@ -11199,7 +11275,7 @@ window.addEventListener('DOMContentLoaded', () => {
  setTimeout(v91BackupTick,1000);setInterval(v91BackupTick,30000);window.addEventListener('system-language-changed',window.v91RefreshControls);document.addEventListener('visibilitychange',()=>{if(!document.hidden)v91BackupTick();});
  window.sysrpgExportBackup=async function(){
    if(manualBackupBusy)return;manualBackupBusy=true;
-   try{const {raw:json}=await completeBackup(),filename='SYSTEM_RPG_Backup_'+new Date().toISOString().slice(0,10)+'.json';
+   try{const {raw:json}=await completeBackup(document.getElementById('sysrpg-backup-pdf-files')?.checked===true),filename='SYSTEM_RPG_Backup_'+new Date().toISOString().slice(0,10)+'.json';
      if(window.AndroidBridge?.exportV84Backup){if(window.AndroidBridge.exportV84Backup(json,filename,v6UiLang())!==true)throw Error(v6Text('Ekspor tidak dapat dimulai.','Export could not start.','エクスポートを開始できません。'));notice(v6Text('EXPORT DIMULAI','EXPORT STARTED','エクスポート開始'),v6Text('Pilih lokasi penyimpanan JSON. Hasil akan dikonfirmasi oleh Android.','Choose where to save the JSON. Android will confirm the result.','JSONの保存先を選択してください。結果はAndroidで通知されます。'));return;}
      const blob=new Blob([json],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
      notice('EXPORT DIMULAI','Permintaan penyimpanan JSON sudah dikirim. Periksa folder Download atau lokasi yang dipilih; ekspor belum dapat dipastikan berhasil dari dalam WebView.');

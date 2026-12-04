@@ -1060,15 +1060,6 @@
                     </div>
 
                     <section id="grimoire-recent" class="v96-section" translate="no" aria-labelledby="grimoire-recent-heading"><strong id="grimoire-recent-heading">PDF Library</strong><div class="immersive-library-filter"><input id="grimoire-search" type="search" placeholder="Search books…" aria-label="Search books"><select id="grimoire-filter" aria-label="Filter books"><option value="all">All books</option><option value="favorite">Favorites</option><option value="finished">Finished</option></select></div><div id="grimoire-recent-list"></div><p id="grimoire-recent-status" role="status"></p></section>
-                    <!-- Saved Bookmarks Shelf -->
-                    <div id="grimoire-bookmarks-bar" class="space-y-1-5">
-                        <div class="flex items-center justify-between" style="font-size: 10px; color: var(--text-muted);">
-                            <span class="font-display uppercase" style="font-weight: 700; color: #fcd34d;">🔖 Bookmark Tersimpan (Per Judul File)</span>
-                            <span id="grimoire-bookmark-count" class="font-display">0 File</span>
-                        </div>
-                        <div id="grimoire-bookmark-list" class="flex gap-1-5" style="overflow-x: auto; padding-bottom: 2px;"></div>
-                    </div>
-
                     <!-- Active PDF Controls & Canvas -->
                     <div id="grimoire-reader-workspace" class="hidden space-y-2-5" role="dialog" aria-modal="true" aria-label="PDF Reader" translate="no">
                         <button type="button" id="grimoire-quick-mark" aria-label="Bookmark" onclick="grimoireToggleMark()">☆</button>
@@ -2046,6 +2037,8 @@
                     <button type="button" onclick="sysrpgOpenLoadCenter()" style="flex:1; min-width:110px; padding:0.7rem 0.4rem; border-radius:0.6rem; border:1px solid #64748b; background:#1e293b; color:#e2e8f0; font-size:12px; font-weight:700;">📂 Load Game</button>
                 </div>
                 <button type="button" onclick="sysrpgExportBackup()" style="width:100%; margin-top:8px; padding:0.6rem; border-radius:0.6rem; border:1px solid #475569; background:#0f172a; color:#cbd5e1; font-size:11px;">📥 Export Backup JSON ke HP</button>
+                <label translate="no" style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--text-muted);"><input type="checkbox" id="sysrpg-backup-pdf-files" checked onchange="SoundFX.playClick()"><span id="sysrpg-backup-pdf-label">Sertakan file PDF asli</span></label>
+                <p id="sysrpg-backup-pdf-note" translate="no" style="font-size:10px;color:var(--text-muted);line-height:1.5;">Progres, bookmark dan data buku selalu ikut. Opsi PDF asli hanya untuk ekspor manual. Maks. JSON 100 MB.</p>
                 <div id="v91-backup-box" hidden><button type="button" id="v91-backup-enable" onclick="v91ChooseBackup()">Auto Backup · Folder</button><button type="button" id="v91-backup-disable" onclick="v91DisableBackup()">Stop</button><p id="v91-backup-status" role="status"></p></div>
                 <input type="file" id="sysrpg-backup-import" accept=".json,application/json" style="display:none" onchange="sysrpgImportBackup(event)">
                 <div style="font-size:10px; color:#94a3b8; line-height:1.5; margin-top:0.5rem;">Save/Load memakai 3 slot lokal. Export JSON ke HP untuk cadangan saat pindah perangkat atau uninstall.</div>
