@@ -1506,7 +1506,7 @@ body.sysrpg-tutorial-active main::after {
 .v8-report-chart{display:flex;align-items:stretch;height:112px;gap:2px;padding-bottom:20px;margin-bottom:8px;min-width:0}.v8-report-chart>div{min-height:0}.v8-report-chart small{font-size:8px;line-height:15px;white-space:nowrap;overflow:visible}.v8-report-chart:has(>div:nth-child(13))>div:not(:nth-child(5n+1)):not(:last-child)>small{visibility:hidden}
 #v8-music{padding:6px 0 0;min-width:0}#v8-music>details>summary{font-family:var(--app-display-font);font-size:.78rem;min-height:38px;align-content:center}#v8-music .v83-fold{margin-top:8px}#v8-music .v83-fold>summary{color:#c4b5fd;font-size:.75rem}#v8-music .v83-check{display:flex;align-items:center;gap:8px}#v8-music .v8-row button{min-height:40px}
 /* Legacy controls remain available if IndexedDB fails. */
-.rpg-music-picker:has(~#v8-music.v83-music-ready){display:none}div:has(> #lofi-toggle-btn):has(~#v8-music.v83-music-ready)>button:not(#lofi-toggle-btn){display:none}
+.rpg-music-picker:has(~#v8-music.v83-music-ready){display:none}div:not(.lofi-main-controls):has(> #lofi-toggle-btn):has(~#v8-music.v83-music-ready)>button:not(#lofi-toggle-btn){display:none}
 .v81-sanctuary-dialog .v81-room-wrap{min-width:0;isolation:isolate}.v81-sanctuary-dialog .v8-room{animation:none!important;transition:none!important;display:block;aspect-ratio:900/560}
 @media(max-width:360px){.v83-report-metrics{gap:6px}.v83-report-metrics .v8-metric{padding:8px}.v8-report-chart small{font-size:7px}}
 
