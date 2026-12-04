@@ -104,7 +104,7 @@
     <link rel="stylesheet" href="v973_cosmetics.css?v=9.7.8">
     <link rel="stylesheet" href="system_dialog_viewer.css?v=performance1">
     <link rel="stylesheet" href="rpg_habit_analytics.css?v=1">
-<link rel="stylesheet" href="rpg_unified.css?v=writing1">
+<link rel="stylesheet" href="rpg_unified.css?v=interaction1">
 </head>
 <body>
     <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
@@ -1061,7 +1061,7 @@
                     <!-- Active PDF Controls & Canvas -->
                     <div id="grimoire-reader-workspace" class="hidden space-y-2-5" role="dialog" aria-modal="true" aria-label="PDF Reader" translate="no">
                         <button type="button" id="grimoire-quick-mark" aria-label="Bookmark" onclick="grimoireToggleMark()">☆</button>
-                        <div id="grimoire-toolbar" translate="no"><div class="immersive-title"><button type="button" id="grimoire-close-reader" onclick="closeGrimoireReader()">Close ×</button><strong id="grimoire-file-title"></strong></div><div class="immersive-navigation"><button onclick="changeGrimoirePage(-1)">‹</button><form onsubmit="event.preventDefault();jumpGrimoirePage()"><label id="grimoire-jump-label" for="grimoire-page-number">Page</label> <input id="grimoire-page-number" type="number" min="1" max="1" value="1" inputmode="numeric"><span id="grimoire-page-total">/ 1</span><button id="grimoire-page-go">Go</button></form><button onclick="changeGrimoirePage(1)">›</button></div><input id="grimoire-slider" type="range" min="1" max="1" value="1" aria-label="Page" oninput="document.getElementById('grimoire-page-number').value=this.value" onchange="jumpGrimoirePage()"><div class="immersive-navigation"><button onclick="zoomGrimoire(-.2)">−</button><button id="grimoire-fit-page" onclick="grimoireFit('page')">Fit Page</button><button id="grimoire-fit-width" onclick="grimoireFit('width')">Fit Width</button><button onclick="zoomGrimoire(.2)">+</button><span id="grimoire-zoom-label">100%</span></div><select id="grimoire-marks" aria-label="Bookmarks" onchange="if(this.value){document.getElementById('grimoire-page-number').value=this.value;jumpGrimoirePage();}"></select><p id="grimoire-text-hint" role="status"></p></div>
+                        <div id="grimoire-toolbar" translate="no"><div class="immersive-title"><button type="button" id="grimoire-close-reader" onclick="grimoireShowControls(false)">Close menu ×</button><strong id="grimoire-file-title"></strong></div><div class="immersive-navigation"><button onclick="changeGrimoirePage(-1)">‹</button><form onsubmit="event.preventDefault();jumpGrimoirePage()"><label id="grimoire-jump-label" for="grimoire-page-number">Page</label> <input id="grimoire-page-number" type="number" min="1" max="1" value="1" inputmode="numeric"><span id="grimoire-page-total">/ 1</span><button id="grimoire-page-go">Go</button></form><button onclick="changeGrimoirePage(1)">›</button></div><input id="grimoire-slider" type="range" min="1" max="1" value="1" aria-label="Page" oninput="document.getElementById('grimoire-page-number').value=this.value" onchange="jumpGrimoirePage()"><div class="immersive-navigation"><button onclick="zoomGrimoire(-.2)">−</button><button id="grimoire-fit-page" onclick="grimoireFit('page')">Fit Page</button><button id="grimoire-fit-width" onclick="grimoireFit('width')">Fit Width</button><button onclick="zoomGrimoire(.2)">+</button><span id="grimoire-zoom-label">100%</span></div><select id="grimoire-marks" aria-label="Bookmarks" onchange="if(this.value){document.getElementById('grimoire-page-number').value=this.value;jumpGrimoirePage();}"></select><p id="grimoire-text-hint" role="status"></p><button type="button" id="grimoire-exit-reader" onclick="closeGrimoireReader()">Exit PDF Reader</button></div>
                         <p id="grimoire-reader-status" role="status"></p>
                         <div id="grimoire-viewport" class="pdf-viewport-box">
                             <div id="grimoire-page-stage">
@@ -2110,25 +2110,25 @@
     <script src="v8_core.js?v=8.9"></script>
     <script src="v7_quality.js?v=performance1"></script>
     <script src="v84_history.js?v=performance1"></script>
-    <script src="v87_treasury.js?v=writing1"></script>
+    <script src="v87_treasury.js?v=interaction1"></script>
     <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
-    <script src="app.js?v=writing1"></script>
+    <script src="app.js?v=interaction1"></script>
     <script src="v7_lore.js?v=daily-lore2"></script>
     <script src="v7_raid.js?v=identity1"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
     <script src="v7_motivation.js?v=identity1"></script>
     <script src="v7_growth.js?v=daily-balance1"></script>
     <script src="v8_room.js?v=performance1"></script>
-    <script src="v8_ui.js?v=refine1"></script>
+    <script src="v8_ui.js?v=interaction1"></script>
 
-    <script src="rpg_writing.js?v=writing1"></script>
-    <script src="v85_journal.js?v=writing1"></script>
-    <script src="v86_treasury.js?v=refine1"></script>
+    <script src="rpg_writing.js?v=interaction1"></script>
+    <script src="v85_journal.js?v=interaction1"></script>
+    <script src="v86_treasury.js?v=interaction1"></script>
     <script src="v89_kanji.js?v=9.0"></script>
     <script src="v89_academy.js?v=9.2"></script>
     <dialog id="v96-dialog" class="v96-dialog" aria-labelledby="v96-dialog-title"><div class="v96-row"><h3 id="v96-dialog-title"></h3><button type="button" class="v96-btn" data-v96="close" id="v96-dialog-close">Tutup</button></div><div id="v96-dialog-body"></div><p id="v96-dialog-status" class="v96-status" role="status"></p></dialog>
     <script src="v96_productivity.js?v=refine1"></script>
     <script src="rpg_habit_analytics.js?v=1"></script>
-<script src="rpg_unified.js?v=writing1"></script>
+<script src="rpg_unified.js?v=interaction1"></script>
 </body>
 </html>

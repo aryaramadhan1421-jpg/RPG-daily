@@ -4199,7 +4199,7 @@ function renderShop() {
                            <span style="font-size: 9px; text-transform: uppercase; opacity: 0.85;">${v6Text('Beli','Buy','購入')}</span>`
                     }
                 </button>
-                ${isFixedSurvivalItem(item.id)?`<span class="v7-fixed-lock" title="${v6Text('Harga dasar dan efek item tetap','Fixed base price and effect','基本価格と効果は固定です')}">🔒</span>`:`<button onclick="openEditShopModal('${item.id}')" style="color: #94a3b8; padding: 4px;" title="${v6Text('Edit Item','Edit Item','アイテムを編集')}">
+                ${isFixedSurvivalItem(item.id)?'':`<button onclick="openEditShopModal('${item.id}')" style="color: #94a3b8; padding: 4px;" title="${v6Text('Edit Item','Edit Item','アイテムを編集')}">
                     <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 </button>`}
                 ${!isFixedSurvivalItem(item.id) && !['s2','s4'].includes(item.id) ? `
@@ -6322,7 +6322,7 @@ function grimoireTextHint(state=grimoireTextState){
     grimoireTextState=state;
     const hint=document.getElementById('grimoire-text-hint'),gesture=document.getElementById('grimoire-gesture-hint');
     if(gesture)gesture.textContent=grimoireT('Geser kiri/kanan saat Fit untuk ganti halaman. Cubit untuk zoom.','Swipe left/right at Fit to turn pages. Pinch to zoom.','幅に合わせた表示で左右にスワイプするとページ移動。ピンチで拡大・縮小。');
-    const close=document.getElementById('grimoire-close-reader');if(close)close.textContent=grimoireT('Tutup ×','Close ×','閉じる ×');
+    const close=document.getElementById('grimoire-close-reader');if(close)close.textContent=grimoireT('Tutup menu ×','Close menu ×','メニューを閉じる ×');const exit=document.getElementById('grimoire-exit-reader');if(exit)exit.textContent=grimoireT('Keluar dari PDF Reader','Exit PDF Reader','PDFリーダーを終了');
     const more=document.getElementById('grimoire-more-pdfs');if(more)more.textContent=grimoireT('Pilih PDF','Choose PDFs','PDFを選択');
     const select=document.getElementById('grimoire-reader-books');if(select?.options[0])select.options[0].textContent=grimoireT('Riwayat PDF','PDF history','PDF履歴');
     const jump=document.getElementById('grimoire-jump-label');if(jump)jump.textContent=grimoireT('Hal','Page','ページ');
@@ -6667,10 +6667,13 @@ async function closeGrimoireReader(){
     finally{try{await doc?.destroy();}catch(_){}const canvas=document.getElementById('grimoire-pdf-canvas');canvas.width=1;canvas.height=1;grimoireClosing=false;grimoireOpenBusy=false;document.getElementById('grimoire-empty-hint')?.classList.remove('hidden');await renderGrimoireRecent();}
     return true;
 }
-window.grimoireBack=()=>{const node=document.getElementById('grimoire-reader-workspace');if(!node||node.classList.contains('hidden'))return false;const sel=getSelection();if(sel&&!sel.isCollapsed&&document.getElementById('grimoire-text-layer')?.contains(sel.anchorNode)){grimoireClearSelection();return true;}void closeGrimoireReader();return true;};
+window.grimoireBack=()=>{const node=document.getElementById('grimoire-reader-workspace');if(!node||node.classList.contains('hidden'))return false;const sel=getSelection();if(sel&&!sel.isCollapsed&&document.getElementById('grimoire-text-layer')?.contains(sel.anchorNode)){grimoireClearSelection();return true;}if(node.classList.contains('immersive-controls')){grimoireShowControls(false);return true;}void closeGrimoireReader();return true;};
 // Android's native Back bridge calls this synchronously, returning true for handled overlays.
 window.systemReaderBack=()=>{
     if(window.SystemDialog?.back())return true;
+    if(window.RPGWriting?.back?.())return true;
+    if(window.RPGUnified?.colorBack?.())return true;
+    const treasuryDialog=document.getElementById('v86-dialog');if(treasuryDialog?.open){treasuryDialog.close();return true;}
     if(window.RPGUnified?.back())return true;
     if(window.HabitAnalytics?.back())return true;
     if(window.V7Raid?.closeCosmeticPreview?.())return true;
@@ -6987,6 +6990,7 @@ let lofiPlaybackEpoch = 0;
 let lofiPendingPlay = false;
 let lofiLocalName = "";
 let lofiBeatInterval = null;
+let lofiNextBeat = 0;
 let lofiCountdownInterval = null;
 function v91LofiLimit(){try{const n=Number(localStorage.getItem('system_rpg_v91_lofi_limit')??3600);return Number.isInteger(n)&&n>=0&&n<=86400&&(n%60===0)?n:3600;}catch(_){return 3600;}}
 function v91LofiReset(){return v91LofiLimit()||Infinity;}
@@ -7145,7 +7149,7 @@ function stopLofiVinylTexture() {
     }
 }
 
-function playLofiChordAndBeat() {
+function playLofiChordAndBeat(at) {
     if (!lofiCtx || !lofiMasterGain || !lofiIsPlaying) return;
     const stepInBar = lofiStep % 8;
     const barIdx = Math.floor(lofiStep / 8) % ANIME_LOFI_PROGRESSION.length;
@@ -7153,7 +7157,7 @@ function playLofiChordAndBeat() {
 
     // Tambahkan sedikit micro-swing pada ketukan ganjil agar terasa manusiawi
     const swingDelay = (stepInBar % 2 === 1) ? 0.025 : 0;
-    const now = lofiCtx.currentTime + swingDelay;
+    const now = (Number.isFinite(at)?at:lofiCtx.currentTime) + swingDelay;
 
     // 1. RHODES ELECTRIC PIANO CHORDS (Awal bar + strum lembut di tengah bar)
     if (stepInBar === 0 || stepInBar === 4) {
@@ -7348,7 +7352,7 @@ function stopAnimeLofi1Hour() {
     clearInterval(lofiBeatInterval);
     clearInterval(lofiCountdownInterval);
     stopLofiVinylTexture();
-    if(lofiMasterGain && lofiCtx) {try{lofiMasterGain.gain.cancelScheduledValues(lofiCtx.currentTime);lofiMasterGain.gain.setValueAtTime(0,lofiCtx.currentTime);}catch(_e){}}
+    if(lofiCtx){const ctx=lofiCtx;try{lofiMasterGain?.gain.cancelScheduledValues(ctx.currentTime);lofiMasterGain?.gain.setValueAtTime(0,ctx.currentTime);}catch(_){}lofiCtx=null;lofiMasterGain=null;try{ctx.close().catch(()=>{});}catch(_){}}
 
     const localAudio = document.getElementById('lofi-local-audio-player');
     if (localAudio) localAudio.pause();
@@ -7419,10 +7423,11 @@ function toggleAnimeLofi1Hour() {
 
         startLofiVinylTexture();
         lofiStep = 0;
-        playLofiChordAndBeat();
+        lofiNextBeat=lofiCtx.currentTime+.04;
         clearInterval(lofiBeatInterval);
-        lofiBeatInterval = setInterval(playLofiChordAndBeat, 380);
-        if (status) status.textContent = v6Text('Sedang memutar: Midnight Tokyo Lofi (Offline)','Playing: Midnight Tokyo Lofi (Offline)','再生中：Midnight Tokyo Lofi（オフライン）');
+        const schedule=()=>{if(!lofiCtx||!lofiIsPlaying||lofiCtx.state!=='running')return;const now=lofiCtx.currentTime;if(lofiNextBeat<now-.38)lofiNextBeat=now+.03;let count=0;while(lofiNextBeat<now+.18&&count++<4){playLofiChordAndBeat(lofiNextBeat);lofiNextBeat+=.38;}};
+        schedule();lofiBeatInterval=setInterval(schedule,50);
+        if (status) status.textContent = v6Text('Sedang memutar: Classic Synth (Offline)','Playing: Classic Synth (Offline)','再生中：Classic Synth（オフライン）');
     }
 
     syncCompactLofiUi();
@@ -11112,7 +11117,7 @@ window.addEventListener('DOMContentLoaded', () => {
 (function () {
  'use strict';
  const FORMAT='system-rpg-v6-backup', MAIN='system_rpg_productivity_offline_v2';
- const EXTRA=['system_rpg_notes_v1','system_rpg_flashcards_v1','sysrpg_tutorial_v2','system_rpg_lang','sysrpg_zoom_key','sysrpg_ffam_key','system_rpg_v6_journal','system_rpg_v85_journal_drafts','system_rpg_v6_journal_rewards','system_rpg_v6_library','system_rpg_v6_read_rewards'];
+ const EXTRA=['system_rpg_writing_appearance_v1','system_rpg_notes_v1','system_rpg_flashcards_v1','sysrpg_tutorial_v2','system_rpg_lang','sysrpg_zoom_key','sysrpg_ffam_key','system_rpg_v6_journal','system_rpg_v85_journal_drafts','system_rpg_v6_journal_rewards','system_rpg_v6_library','system_rpg_v6_read_rewards'];
  const SLOT_PREFIX='system_rpg_manual_save_slot_v2_';
  let manualBackupBusy=false;
  const MAX_BACKUP_BYTES=100*1024*1024;
@@ -11254,7 +11259,7 @@ window.addEventListener('DOMContentLoaded', () => {
         if(el.matches('.identity-gate-trial .v976-pad'))return;
         // Academy feedback owns answer/rating audio, avoiding a fallback click over the chime.
         if(el.closest('#v89-academy-panel')&&['answer','match-meaning','kanji-good','kanji-bad','kanji-hard','kanji-easy','learn-answer'].includes(el.dataset.act))return;
-        if(!el.closest('#v6-overlay,#unified-notes,#grimoire-reader-workspace,#tab-status,#tab-dungeon,#tab-shop,#tab-treasury,.v8-overlay,#v7-cosmetic-preview-overlay,#v7-story-overlay,#v7-claim-overlay,#sysrpg-save-overlay,#v7-motivation-overlay,#v7-quest-manager,#v7-quest-manager-panel,.v7-quest-dialog,.v86-btn,.v86-tx'))return;
+        if(!el.closest('.polish-appearance,.polish-color-dialog,#v86-dialog,#v6-overlay,#unified-notes,#grimoire-reader-workspace,#tab-status,#tab-dungeon,#tab-shop,#tab-treasury,.v8-overlay,#v7-cosmetic-preview-overlay,#v7-story-overlay,#v7-claim-overlay,#sysrpg-save-overlay,#v7-motivation-overlay,#v7-quest-manager,#v7-quest-manager-panel,.v7-quest-dialog,.v86-btn,.v86-tx'))return;
         const before=clicks;
         setTimeout(()=>{if(clicks===before)SoundFX.playClick();},0);
     },true);
