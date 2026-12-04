@@ -787,7 +787,7 @@ class MainActivity : ComponentActivity() {
                 left = insets.left,
                 top = insets.top,
                 right = insets.right,
-                bottom = insets.bottom
+                bottom = maxOf(insets.bottom, windowInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
             )
             WindowInsetsCompat.CONSUMED
         }

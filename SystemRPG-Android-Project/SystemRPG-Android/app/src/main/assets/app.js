@@ -10991,7 +10991,7 @@ const V6 = (() => {
   if(closeBtn){closeBtn.hidden=!articleId;closeBtn.setAttribute('aria-label',ui('Tutup Library','Close Library','ライブラリーを閉じる'));closeBtn.title=closeBtn.getAttribute('aria-label');}
  }
  function saveArticleDraft(){return !articleId||!articleSave||articleSave();}
- function back(){const overlay=document.getElementById('v6-overlay');if(!overlay||overlay.classList.contains('hidden'))return false;if(articleId){if(saveArticleDraft()){renderLibrary();archiveScrollTop();}return true;}close();return true;}
+ function back(){const overlay=document.getElementById('v6-overlay');if(!overlay||overlay.classList.contains('hidden'))return false;if(articleId){if(saveArticleDraft()){renderLibrary();archiveScrollTop();}return true;}if(window.V85Journal?.back?.())return true;close();return true;}
  function show(title){updateReaderHeader();document.getElementById('v6-heading').textContent=title;document.getElementById('v6-overlay').classList.remove('hidden');document.body.style.overflow='hidden';updateV6ArchiveHud();if(!window.V85Journal?.isActive())setTimeout(localizeOverlay,0);document.getElementById('v6-overlay').scrollTop=0;}
  function close(approved=false){if(!saveArticleDraft())return false;if(window.V85Journal?.isActive()){if(!V85Journal.close())return false;}else if(journalDate && journalDirty && !approved){const day=journalDate;confirmDiscard().then(ok=>{if(ok&&journalDate===day&&!window.V85Journal?.isActive())close(true);});return false;} journalDate=null;articleId=null;articleSave=null;updateReaderHeader();document.getElementById('v6-overlay').classList.add('hidden');document.body.style.overflow='';return true;}
  const moods=[['Very Happy','🤩'],['Happy','😊'],['Neutral','😐'],['Sad','😔'],['Stressed','😣']];
