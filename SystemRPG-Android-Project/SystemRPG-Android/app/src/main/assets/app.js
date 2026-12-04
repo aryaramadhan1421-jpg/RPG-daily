@@ -7018,7 +7018,8 @@ const RPG_LOFI_LIBRARY = Object.freeze({
     'neon-station':'neon-station.ogg', 'quiet-library':'quiet-library.ogg',
     'midnight-rain':'midnight-rain.ogg', 'lantern-street':'lantern-street.ogg',
     'snowfall-dream':'snowfall-dream.ogg', 'dawn-over-campus':'dawn-over-campus.ogg',
-    'spring-original':'spring-original.ogg', 'spring-lantern-walk':'spring-lantern-walk.ogg'
+    'spring-original':'spring-original.ogg', 'spring-lantern-walk':'spring-lantern-walk.ogg',
+    synth:'classic-synth.ogg', 'afterglow-cafe':'afterglow-cafe.ogg', 'silent-horizon':'silent-horizon.ogg', 'starlit-train':'starlit-train.ogg'
 });
 function getCurrentLofiTrackLabel() {
     if (window.V8?.currentTrackLabel) return window.V8.currentTrackLabel();
@@ -7050,8 +7051,6 @@ function selectRpgLofiTrack(value) {
     if (Object.hasOwn(RPG_LOFI_LIBRARY,rpgLofiTrack)) {
         if (audio) {audio.src = RPG_LOFI_LIBRARY[rpgLofiTrack];audio.load();}
         lofiUseLocalFile = true;
-    } else if (rpgLofiTrack === 'synth') {
-        lofiUseLocalFile = false;
     } else {
         lofiUseLocalFile = !!(audio && audio.src && audio.src.startsWith('blob:'));
         if (!lofiUseLocalFile) { document.getElementById('lofi-local-mp3')?.click(); return; }
@@ -7062,7 +7061,7 @@ function selectRpgLofiTrack(value) {
 
 
 function cycleRpgLofiTrack(direction) {
-    const tracks = [...Object.keys(RPG_LOFI_LIBRARY), 'synth'];
+    const tracks = Object.keys(RPG_LOFI_LIBRARY);
     const i = tracks.indexOf(rpgLofiTrack);
     const next = tracks[(Math.max(0, i) + (direction < 0 ? tracks.length - 1 : 1)) % tracks.length];
     selectRpgLofiTrack(next);
@@ -7397,7 +7396,7 @@ function toggleAnimeLofi1Hour() {
             const fail=()=>{if(epoch!==lofiPlaybackEpoch||!lofiIsPlaying)return;stopAnimeLofi1Hour();if(status)status.textContent=v6Text('Audio gagal diputar. Tekan Putar atau pilih lagu lain.','Playback failed. Press Play or choose another track.','再生できません。再生ボタンまたは別の曲を選択してください。');};
             try {
                 if(localAudio.ended||(Number.isFinite(localAudio.duration)&&localAudio.duration>0&&localAudio.currentTime>=localAudio.duration-.04))localAudio.currentTime=0;
-                Promise.resolve(localAudio.play()).then(()=>{if(epoch!==lofiPlaybackEpoch||!lofiIsPlaying)return;lofiPendingPlay=false;if(status)status.textContent=`♪ ${getCurrentLofiTrackLabel()} • ${v6Text('Memutar','Playing','再生中')}`;}).catch(fail);
+                Promise.resolve(localAudio.play()).then(()=>{if(epoch!==lofiPlaybackEpoch||!lofiIsPlaying)return;lofiPendingPlay=false;if(status)status.textContent=v6Text('Sedang diputar','Playing','再生中');}).catch(fail);
             } catch(_e){fail();}
             syncCompactLofiUi();
         }
@@ -9152,11 +9151,11 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "submode": "focus",
       "targets": [
         "#lofi-toggle-btn",
-        "#rpg-lofi-track"
+        "#lofi-open-library"
       ],
       "icon": "🎧",
       "title": "Anime Lo-Fi & Focus",
-      "desc": "Pilih soundtrack offline atau Classic Synth di Dungeon untuk menemani sesi fokus. Semua musik dapat dimainkan tanpa internet.",
+      "desc": "Pilih soundtrack dari Koleksi Musik di Dungeon untuk menemani sesi fokus. Semua musik bawaan dapat dimainkan tanpa internet.",
       "tip": "Pilih lagu yang paling nyaman untuk belajar."
     },
     {
@@ -9434,11 +9433,11 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "submode": "focus",
       "targets": [
         "#lofi-toggle-btn",
-        "#rpg-lofi-track"
+        "#lofi-open-library"
       ],
       "icon": "🎧",
       "title": "Anime Lo-Fi & Focus",
-      "desc": "Choose offline soundtracks or Classic Synth in Dungeon while focusing. No internet connection is required.",
+      "desc": "Choose a soundtrack from the Dungeon music library while focusing. Built-in tracks play offline.",
       "tip": "Find a comfortable soundtrack for your sessions."
     },
     {
@@ -9716,11 +9715,11 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "submode": "focus",
       "targets": [
         "#lofi-toggle-btn",
-        "#rpg-lofi-track"
+        "#lofi-open-library"
       ],
       "icon": "🎧",
       "title": "アニメLo-Fiと集中モード",
-      "desc": "ダンジョンでオフライン楽曲やClassic Synthを選び、集中時間を楽しめます。通信は不要です。",
+      "desc": "ダンジョンの音楽ライブラリから曲を選び、集中時間を楽しめます。標準楽曲はオフラインで再生できます。",
       "tip": "集中しやすい曲を選びましょう。"
     },
     {

@@ -104,7 +104,7 @@
     <link rel="stylesheet" href="v973_cosmetics.css?v=9.7.8">
     <link rel="stylesheet" href="system_dialog_viewer.css?v=performance1">
     <link rel="stylesheet" href="rpg_habit_analytics.css?v=1">
-<link rel="stylesheet" href="rpg_unified.css?v=interaction1">
+<link rel="stylesheet" href="rpg_unified.css?v=lofi2">
 </head>
 <body>
     <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
@@ -997,7 +997,7 @@
                                 <span style="font-size: 1.125rem; line-height: 1; flex-shrink: 0;">🎧</span>
                                 <div class="min-w-0">
                                     <div class="font-display" style="font-size: 0.75rem; font-weight: 700; color: #d8b4fe; line-height: 1.25;">ANIME LOFI RADIO</div>
-                                    <div id="lofi-status-text" style="font-size: 11px; color: #94a3b8; margin-top: 2px; line-height: 1.3;">Siap menemani fokus Dungeon • Offline Synth</div>
+                                    <div id="lofi-status-text" style="font-size: 11px; color: #94a3b8; margin-top: 2px; line-height: 1.3;">Siap menemani fokus Dungeon</div>
                                 </div>
                             </div>
                             <span id="lofi-timer-display" class="font-display shrink-0" style="font-size: 0.75rem; font-weight: 700; padding: 4px 8px; border-radius: 0.5rem; background: rgba(59, 7, 100, 0.85); border: 1px solid rgba(168, 85, 247, 0.45); color: #e9d5ff;">
@@ -1028,7 +1028,7 @@
                                 style="flex: 1; accent-color: #a855f7; height: 6px; background: #334155; border-radius: 9999px; cursor: pointer;">
                             <span id="lofi-volume-label" class="font-display shrink-0" style="font-size: 11px; color: #d8b4fe; font-weight: 700; width: 2.25rem; text-align: right;">45%</span>
                         </div>
-                        <div class="rpg-music-picker v874-legacy-picker" hidden><label for="rpg-lofi-track">🎼 Offline Soundtrack</label><div class="lofi-playlist-controls"><button type="button" onclick="cycleRpgLofiTrack(-1)" aria-label="Previous soundtrack" title="Previous">⏮</button><select id="rpg-lofi-track" onchange="selectRpgLofiTrack(this.value)" aria-label="Choose soundtrack"><option value="moonlit">Moonlit Study</option><option value="night">Night Quest</option><option value="rainy-window">Rainy Window</option><option value="sakura-evening">Sakura Evening</option><option value="neon-station">Neon Station</option><option value="quiet-library">Quiet Library</option><option value="midnight-rain">Midnight Rain</option><option value="lantern-street">Lantern Street</option><option value="snowfall-dream">Snowfall Dream</option><option value="dawn-over-campus">Dawn Over Campus</option><option value="spring-original">Spring Original</option><option value="spring-lantern-walk">Spring Lantern Walk</option><option value="synth">Classic Synth</option><option value="custom">MP3 dari HP</option></select><button type="button" onclick="cycleRpgLofiTrack(1)" aria-label="Next soundtrack" title="Next">⏭</button></div></div>
+                        <div class="rpg-music-picker v874-legacy-picker" hidden><label for="rpg-lofi-track">🎼 Offline Soundtrack</label><div class="lofi-playlist-controls"><button type="button" onclick="cycleRpgLofiTrack(-1)" aria-label="Previous soundtrack" title="Previous">⏮</button><select id="rpg-lofi-track" onchange="selectRpgLofiTrack(this.value)" aria-label="Choose soundtrack"><option value="moonlit">Moonlit Study</option><option value="night">Night Quest</option><option value="rainy-window">Rainy Window</option><option value="sakura-evening">Sakura Evening</option><option value="neon-station">Neon Station</option><option value="quiet-library">Quiet Library</option><option value="midnight-rain">Midnight Rain</option><option value="lantern-street">Lantern Street</option><option value="snowfall-dream">Snowfall Dream</option><option value="dawn-over-campus">Dawn Over Campus</option><option value="spring-original">Spring Original</option><option value="spring-lantern-walk">Spring Lantern Walk</option><option value="synth">Classic Synth</option><option value="afterglow-cafe">Afterglow Café</option><option value="silent-horizon">Silent Horizon</option><option value="starlit-train">Starlit Train</option><option value="custom">MP3 dari HP</option></select><button type="button" onclick="cycleRpgLofiTrack(1)" aria-label="Next soundtrack" title="Next">⏭</button></div></div>
                         <div class="v94-timer-controls"><label class="v91-music-timer"><span id="v91-timer-label">Sleep Timer</span><select id="v91-timer" onchange="v91SetMusicTimer(this.value)"><option value="900">15 min</option><option value="1800">30 min</option><option value="2700">45 min</option><option value="3600" selected>1 h</option><option value="7200">2 h</option><option value="10800">3 h</option><option value="0">∞</option><option value="custom" id="v94-custom-opt">Durasi custom</option></select></label><div class="v94-inline"><input id="v94-custom-min" type="number" min="1" max="1440" step="1" placeholder="1–1440 min" aria-label="Minutes" hidden><button id="v94-custom-apply" hidden onclick="v94ApplyCustom()">Terapkan</button></div><label class="v94-inline"><input id="v94-fade" type="checkbox" onchange="v94SetFade(this.checked)"><span id="v94-fade-text">Fade-out 15 detik</span></label></div>
                         <div id="v874-lofi-quick" class="v874-lofi-quick"></div>
                             <button type="button" id="lofi-import-mp3" onclick="document.getElementById('lofi-local-mp3').click()"
@@ -2112,16 +2112,16 @@
     <script src="v84_history.js?v=performance1"></script>
     <script src="v87_treasury.js?v=interaction1"></script>
     <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
-    <script src="app.js?v=interaction1"></script>
+    <script src="app.js?v=lofi2"></script>
     <script src="v7_lore.js?v=daily-lore2"></script>
     <script src="v7_raid.js?v=identity1"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
     <script src="v7_motivation.js?v=identity1"></script>
     <script src="v7_growth.js?v=daily-balance1"></script>
     <script src="v8_room.js?v=performance1"></script>
-    <script src="v8_ui.js?v=interaction1"></script>
+    <script src="v8_ui.js?v=lofi2"></script>
 
-    <script src="rpg_writing.js?v=interaction1"></script>
+    <script src="rpg_writing.js?v=lofi2"></script>
     <script src="v85_journal.js?v=interaction1"></script>
     <script src="v86_treasury.js?v=interaction1"></script>
     <script src="v89_kanji.js?v=9.0"></script>
