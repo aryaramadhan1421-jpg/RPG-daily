@@ -11254,7 +11254,7 @@ window.addEventListener('DOMContentLoaded', () => {
         if(el.matches('.identity-gate-trial .v976-pad'))return;
         // Academy feedback owns answer/rating audio, avoiding a fallback click over the chime.
         if(el.closest('#v89-academy-panel')&&['answer','match-meaning','kanji-good','kanji-bad','kanji-hard','kanji-easy','learn-answer'].includes(el.dataset.act))return;
-        if(!el.closest('#grimoire-reader-workspace,#tab-status,#tab-dungeon,#tab-shop,#tab-treasury,.v8-overlay,#v7-cosmetic-preview-overlay,#v7-story-overlay,#v7-claim-overlay,#sysrpg-save-overlay,#v7-motivation-overlay,#v7-quest-manager,#v7-quest-manager-panel,.v7-quest-dialog,.v86-btn,.v86-tx'))return;
+        if(!el.closest('#v6-overlay,#unified-notes,#grimoire-reader-workspace,#tab-status,#tab-dungeon,#tab-shop,#tab-treasury,.v8-overlay,#v7-cosmetic-preview-overlay,#v7-story-overlay,#v7-claim-overlay,#sysrpg-save-overlay,#v7-motivation-overlay,#v7-quest-manager,#v7-quest-manager-panel,.v7-quest-dialog,.v86-btn,.v86-tx'))return;
         const before=clicks;
         setTimeout(()=>{if(clicks===before)SoundFX.playClick();},0);
     },true);
