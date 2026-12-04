@@ -3548,7 +3548,7 @@ function renderQuests(questOnly=false) {
                     <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
                 </button>
                 <div class="min-w-0 flex-1">
-                    <div onclick="toggleQuest('${q.id}')" style="cursor: pointer;">
+                    <div ${q.category==='Daily Quest'?'':`onclick="toggleQuest('${q.id}')" style="cursor: pointer;"`}>
                         <div class="flex flex-wrap items-center gap-1" style="margin-bottom: 4px;">
                             <span class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; ${catStyles[q.category] || ''}">${q.category}</span>
                             <span class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(30,41,59,0.85); color: #cbd5e1; border: 1px solid #334155;">${slotIcons[slot] || slot}</span>
@@ -3575,6 +3575,16 @@ function renderQuests(questOnly=false) {
                 </button>
             </div>
         `;
+        if(q.category==='Daily Quest'){
+            const title=card.querySelector('p');
+            if(title){
+                title.classList.add('ha-quest-title');title.setAttribute('role','button');title.tabIndex=0;
+                title.setAttribute('title',v6Text('Lihat statistik habit','View habit statistics','習慣統計を表示'));
+                const openHabit=e=>{e.preventDefault();e.stopPropagation();if(Date.now()<questSort.suppressUntil||questSort.active)return;SoundFX.playClick();window.HabitAnalytics?.open(String(q.id));};
+                title.addEventListener('click',openHabit);
+                title.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openHabit(e);});
+            }
+        }
         container.appendChild(card);
     });
     if (window.V7Quality && window.V7Quality.decorateQuestCards) window.V7Quality.decorateQuestCards();
@@ -6721,6 +6731,7 @@ window.grimoireBack=()=>{const node=document.getElementById('grimoire-reader-wor
 // Android's native Back bridge calls this synchronously, returning true for handled overlays.
 window.systemReaderBack=()=>{
     if(window.SystemDialog?.back())return true;
+    if(window.HabitAnalytics?.back())return true;
     if(window.V7Raid?.closeCosmeticPreview?.())return true;
     if(window.SanctuaryViewer?.back())return true;
     if(window.V8?.back?.())return true;
