@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#07090e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SYSTEM RPG">
+    <title>SYSTEM // Awakening Productivity RPG</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon-512.png">
+    <link rel="apple-touch-icon" href="icon-512.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+
+    <link rel="stylesheet" href="style.css?v=daily-tour1">
+    <style>
+        .death-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.55rem;
+            margin-top: 0.9rem;
+            text-align: left;
+        }
+        .death-stat-card {
+            min-width: 0;
+            padding: 0.65rem 0.7rem;
+            border-radius: 0.75rem;
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            display: grid;
+            grid-template-columns: auto 1fr;
+            column-gap: 0.45rem;
+            align-items: center;
+        }
+        .death-stat-icon {
+            grid-row: span 2;
+            font-size: 1.1rem;
+        }
+        .death-stat-label {
+            font-size: 0.58rem;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            font-weight: 800;
+        }
+        .death-stat-card strong {
+            font-size: 0.78rem;
+            color: #f8fafc;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+        .death-hint {
+            margin-top: 0.8rem;
+            padding: 0.65rem 0.75rem;
+            border-radius: 0.7rem;
+            background: rgba(127, 29, 29, 0.2);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            color: #fca5a5;
+            font-size: 0.65rem;
+            line-height: 1.45;
+            font-weight: 700;
+        }
+        @media (max-width: 360px) {
+            .death-stat-grid {
+                gap: 0.35rem;
+            }
+            .death-stat-card {
+                padding: 0.55rem;
+            }
+            .death-stat-card strong {
+                font-size: 0.7rem;
+            }
+        }
+        .death-cinematic-overlay {
+            position: fixed; inset: 0; z-index: 10050; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; background: radial-gradient(ellipse at center, rgba(70, 8, 18, .88), rgba(2, 3, 8, .98) 68%);
+            opacity: 0; animation: deathSceneIn .35s ease-out forwards; pointer-events: none;
+        }
+        .death-cinematic-vignette {
+            position: absolute; inset: -20%; background: radial-gradient(ellipse, transparent 15%, rgba(0,0,0,.92) 72%);
+            animation: deathPulse 1.2s ease-in-out infinite alternate;
+        }
+        .death-cinematic-content { position: relative; z-index: 1; width: min(92vw, 520px); padding: 1.5rem; text-align: center; }
+        .death-cinematic-kicker { color: #fca5a5; font: 800 .65rem Orbitron, sans-serif; letter-spacing: .22em; opacity: 0; animation: deathTextIn .45s .15s forwards; }
+        .death-cinematic-main { margin: .7rem 0; color: #fff; font: 900 clamp(2.8rem, 13vw, 5.5rem) Orbitron, sans-serif; letter-spacing: .08em; text-shadow: 0 0 12px #ef4444, 0 0 38px rgba(220,38,38,.8); opacity: 0; transform: scale(1.35); animation: deathTitleSlam .65s .35s cubic-bezier(.2,.8,.2,1) forwards; }
+        .death-cinematic-sub { color: #fda4af; font: 700 .65rem Rajdhani, sans-serif; letter-spacing: .18em; opacity: 0; animation: deathTextIn .4s .8s forwards; }
+        .death-cinematic-resurrect { margin-top: 1.5rem; color: #67e8f9; font: 800 .78rem Orbitron, sans-serif; letter-spacing: .12em; opacity: 0; text-shadow: 0 0 18px rgba(34,211,238,.85); }
+        .death-cinematic-overlay.is-resurrecting { background: radial-gradient(ellipse at center, rgba(8, 75, 100, .82), rgba(2, 3, 8, .98) 72%); transition: background .5s ease; }
+        .death-cinematic-overlay.is-resurrecting .death-cinematic-main { color: #a5f3fc; text-shadow: 0 0 15px #06b6d4, 0 0 42px rgba(6,182,212,.85); }
+        .death-cinematic-overlay.is-resurrecting .death-cinematic-resurrect { animation: deathTextIn .55s ease forwards; }
+        .death-cinematic-overlay.is-fading { opacity: 0; transition: opacity .35s ease; }
+        @keyframes deathSceneIn { to { opacity: 1; } }
+        @keyframes deathPulse { from { transform: scale(1); opacity: .65; } to { transform: scale(1.08); opacity: 1; } }
+        @keyframes deathTextIn { to { opacity: 1; } }
+        @keyframes deathTitleSlam { 60% { opacity: 1; transform: scale(.94); } 100% { opacity: 1; transform: scale(1); } }
+        @media (prefers-reduced-motion: reduce) { .death-cinematic-overlay *, .death-cinematic-overlay { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+    </style>
+    <link rel="stylesheet" href="v941_theme.css?v=9.4.1">
+    <link rel="stylesheet" href="v96_productivity.css?v=9.7">
+    <link rel="stylesheet" href="v97_refinement.css?v=immersive1">
+    <link rel="stylesheet" href="v973_cosmetics.css?v=9.7.8">
+    <link rel="stylesheet" href="system_dialog_viewer.css?v=performance1">
+</head>
+<body>
+    <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
+    <div id="system-splash-screen">
+        <div class="rpg-gate-fx" aria-hidden="true"><div class="gate-grid"></div><div class="gate-ring"></div><div class="gate-corners"></div><i class="gate-particle" style="--x:15%;--y:21%;--delay:-0s"></i><i class="gate-particle" style="--x:82%;--y:22%;--delay:-1s"></i><i class="gate-particle" style="--x:10%;--y:50%;--delay:-2s"></i><i class="gate-particle" style="--x:89%;--y:53%;--delay:-3s"></i><i class="gate-particle" style="--x:23%;--y:75%;--delay:-4s"></i><i class="gate-particle" style="--x:78%;--y:78%;--delay:-0s"></i><i class="gate-particle" style="--x:36%;--y:14%;--delay:-1s"></i><i class="gate-particle" style="--x:63%;--y:86%;--delay:-2s"></i></div>
+        <!-- Adaptive App Launcher Icon -->
+        <div class="launcher-icon-box">
+            <img src="system-rpg-logo.png" alt="SYSTEM RPG" class="splash-brand-logo">
+        </div>
+
+        <p class="font-display" style="font-size: 10px; letter-spacing: 0.24em; color: #38bdf8; text-transform: uppercase; font-weight: 700;">
+            HUNTER BIOMETRIC GATE
+        </p>
+        <h1 class="font-display" style="font-size: 1.85rem; font-weight: 800; color: #ffffff; letter-spacing: 0.1em; margin-top: 0.3rem; text-shadow: 0 0 18px rgba(0, 240, 255, 0.55);">
+            SYSTEM RPG
+        </h1>
+        <p class="font-display" style="font-size: 0.85rem; font-weight: 700; color: #fcd34d; letter-spacing: 0.08em; margin-top: 0.25rem;">
+            by Arya
+        </p>
+
+        <!-- Interactive Fingerprint Scanner Button -->
+        <button type="button" id="btn-fingerprint-auth" class="fingerprint-pad v976-pad" onpointerdown="startFingerprintHold(event)" onpointerup="cancelFingerprintHold()" onpointercancel="cancelFingerprintHold()" onlostpointercapture="cancelFingerprintHold()" oncontextmenu="return false;" aria-label="Tahan Sidik Jari untuk Masuk">
+            <div class="fingerprint-scan-line" id="fp-scan-line"></div>
+            <svg id="fp-svg-icon" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/>
+                <path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/>
+                <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+                <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+                <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
+                <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+                <path d="M2 16h.01"/>
+                <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+                <path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/>
+            </svg>
+        </button>
+
+        <p id="fp-status-text" class="font-display" style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #67e8f9; margin-top: 0.95rem; text-transform: uppercase;">
+            [ TAP FINGERPRINT UNTUK AWAKENING ]
+        </p>
+        <p id="fp-sub-text" style="font-size: 10px; color: #64748b; margin-top: 0.3rem;">
+            Autentikasi Hunter diperlukan sebelum masuk ke Sistem
+        </p>
+    </div>
+
+    <!-- Floating Notifications Container -->
+    <div id="floating-container" style="position: fixed; top: 4.2rem; left: 50%; transform: translateX(-50%); z-index: 60; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; width: 100%; max-width: 21rem;"></div>
+
+    <!-- Top Header -->
+    <header class="hunter-hud">
+        <div class="flex items-center gap-2 hunter-hud-brand">
+            <div style="width: 0.5rem; height: 1.5rem; background: var(--cyan-400); border-radius: 3px;" class="shadow-neon-blue"></div>
+            <div>
+                <h1 class="font-display" style="font-weight: 800; font-size: 1.125rem; letter-spacing: 0.08em; color: var(--cyan-400); line-height: 1;">SYSTEM</h1>
+                <p style="font-size: 9px; color: var(--text-muted); letter-spacing: 0.14em; text-transform: uppercase; margin-top: 2px;">Hunter Interface</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1-5 hunter-hud-stats">
+            <!-- Gold Pill -->
+            <div class="pill-gold">
+                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>
+                <span id="header-gold" class="font-display" style="font-weight: 700; font-size: 0.75rem; color: #fcd34d;">0</span>
+            </div>
+
+
+            <div id="v7-crystal-pill" class="pill-gold v89-crystal" title="Raid Crystals"><span aria-hidden="true">💠</span><span id="header-raid-crystals" class="font-display">0</span></div>
+            <!-- Streak & Shield Pill -->
+            <div class="pill-streak" title="Daily Streak & Streak Freeze (Maks 2)">
+                <svg class="icon animate-fire" width="14" height="14" viewBox="0 0 24 24" fill="#f97316" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                <span id="header-streak" class="font-display" style="font-weight: 700; font-size: 0.75rem; color: #fb923c;">0</span>
+                <span id="header-shield-wrap" class="hidden flex items-center" style="margin-left: 3px; padding-left: 4px; border-left: 1px solid rgba(56,189,248,0.35); color: #38bdf8; font-size: 11px; font-weight: 700;" title="Streak Freeze Aktif (Maks 2)">
+                    🛡️<span id="header-shields" class="font-display" style="margin-left: 1px;">0</span>
+                </span>
+            </div>
+
+        </div>
+
+        <div class="flex items-center hunter-hud-controls">
+            <!-- Audio Toggle Button -->
+            <button type="button" id="btn-audio-toggle" onclick="toggleAudio()" style="padding: 0.4rem; border-radius: 0.5rem; background: var(--bg-slate-900); border: 1px solid #334155; color: var(--cyan-400);" title="Toggle Suara HUD">
+                <span id="icon-audio-wrap"></span>
+            </button>
+
+            <!-- Font Settings Button -->
+            <button type="button" id="btn-font-settings" onclick="openFontSettingsModal()" style="padding: 0.4rem; border-radius: 0.5rem; background: var(--bg-slate-900); border: 1px solid #334155; color: var(--cyan-400); font-weight: 700; font-size: 0.8rem;" title="Pengaturan Font & Panduan">⚙️</button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="space-y-4">
+
+        <!-- ==================== TAB 1: STATUS ==================== -->
+        <section id="tab-status" class="tab-content space-y-4">
+            <!-- System Oracle / Motivational Quotes Banner -->
+            <div class="system-card" style="padding: 0.875rem; border-color: rgba(168,85,247,0.4); background: linear-gradient(135deg, rgba(15,19,31,0.96), rgba(30,20,50,0.92));">
+                <div class="flex items-center justify-between gap-2" style="margin-bottom: 0.4rem;">
+                    <div class="flex items-center gap-1-5">
+                        <span class="font-display" style="font-size: 10px; font-weight: 800; letter-spacing: 0.1em; color: #d8b4fe; background: rgba(168,85,247,0.2); border: 1px solid rgba(168,85,247,0.45); padding: 2px 7px; border-radius: 4px; text-transform: uppercase;">
+                            ✦ SYSTEM ORACLE
+                        </span>
+                        <span id="oracle-context-tag" class="font-display" style="font-size: 10px; font-weight: 700; color: var(--cyan-400);">
+                            DAILY DOCTRINE
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="openAddQuoteModal()" style="padding: 3px 6px; border-radius: 0.4rem; background: rgba(34,211,238,0.12); color: #67e8f9; border: 1px solid rgba(34,211,238,0.3); font-size: 10px; font-weight: 700;" title="Tambah Kutipan Pribadi">
+                            + Kutipan
+                        </button>
+                        <button type="button" onclick="nextOracleQuote()" style="padding: 4px 6px; border-radius: 0.4rem; background: var(--bg-slate-900); color: #cbd5e1; border: 1px solid #334155;" title="Ganti Kutipan Lain">
+                            <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <p id="oracle-quote-text" style="font-size: 0.8125rem; font-style: italic; color: #f1f5f9; line-height: 1.45;">
+                    "Kamu tidak naik ke level tujuanmu. Kamu jatuh ke level sistemmu."
+                </p>
+                <div class="flex items-center justify-between gap-2" style="margin-top: 0.5rem;">
+                    <span id="oracle-quote-author" class="font-display" style="font-size: 11px; font-weight: 700; color: #fcd34d;">
+                        — James Clear
+                    </span>
+                    <button type="button" id="btn-claim-oracle" onclick="claimDailyOracle()" class="font-display" style="font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 9999px; background: linear-gradient(to right, rgba(6,182,212,0.25), rgba(168,85,247,0.25)); color: #67e8f9; border: 1px solid rgba(34,211,238,0.5);">
+                        ✨ Terima Petuah (+5 XP / +5 G)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Player Identity Card -->
+            <div class="system-card">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="openAvatarModal()" id="player-portrait-btn" style="position: relative; width: 3.75rem; height: 3.75rem; border-radius: 0.85rem; background: linear-gradient(135deg, rgba(6,182,212,0.22), rgba(147,51,234,0.25)); border: 1.5px solid rgba(34,211,238,0.65); display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; padding: 0;" class="shadow-neon-blue shrink-0" title="Klik untuk ganti Avatar / Foto Hunter" aria-label="Klik untuk ganti Avatar / Foto Hunter">
+                            <div id="player-portrait-render" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                                <svg class="icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+                            </div>
+                        </button>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-1-5">
+                                <button type="button" onclick="openRankRoadmapModal()" id="player-rank-badge" class="font-display" style="font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; cursor: pointer;" title="Klik untuk melihat Roadmap semua Rank">
+                                    E-RANK • NOVICE
+                                </button>
+                                <button type="button" onclick="openRankRoadmapModal()" class="font-display" style="font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(30,41,59,0.85); color: #94a3b8; border: 1px solid #334155;" title="Lihat Semua Tingkatan Rank">
+                                    🏆 Rank
+                                </button>
+                                <span id="xp-multiplier-badge" class="hidden font-display" style="font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; background: rgba(249,115,22,0.2); color: #fdba74; border: 1px solid rgba(249,115,22,0.4);">
+                                    1.0x XP
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2" style="margin-top: 4px;">
+                                <h2 id="player-name-display" class="font-display" style="font-weight: 700; font-size: 1.25rem; color: #fff;">Sung Jin-Woo</h2>
+                                <button type="button" onclick="openEditNameModal()" style="color: var(--text-muted); padding: 4px;" title="Edit Nama">
+                                    <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                </button>
+                            </div>
+                            <p style="font-size: 0.75rem; color: var(--text-muted);">Job: <span id="player-job-display" style="color: #67e8f9; font-weight: 600;">Shadow Monarch</span></p>
+                        </div>
+                    </div>
+
+                    <div class="text-right">
+                        <span style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; display: block;">Level</span>
+                        <span id="player-level" class="font-display" style="font-weight: 800; font-size: 1.875rem; color: var(--cyan-400); text-shadow: 0 0 10px rgba(0,240,255,0.5);">1</span>
+                    </div>
+                </div>
+
+                <!-- Active Title Selector -->
+                <div style="margin-top: 0.75rem; padding-top: 0.625rem; border-top: 1px solid rgba(30,41,59,0.85);" class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1-5 min-w-0" style="font-size: 0.75rem;">
+                        <svg class="icon shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+                        <span style="color: var(--text-muted);">Title:</span>
+                        <span id="active-title-name" class="font-display truncate" style="font-weight: 700; color: #fcd34d;">Shadow Candidate</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="cycleActiveTitle()" class="font-display" style="font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 4px 8px; border-radius: 0.5rem; background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45);" title="Langsung ganti ke gelar berikutnya yang sudah terbuka">
+                            Ganti Title (<span id="unlocked-titles-count">1</span>/<span id="total-titles-count">14</span>)
+                        </button>
+                        <button type="button" onclick="openTitlesModal()" style="padding: 4px 6px; border-radius: 0.5rem; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid #334155;" title="Lihat Daftar & Syarat Semua Title">
+                            <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- HP & XP Bars -->
+                <div style="margin-top: 1rem;" class="space-y-3">
+                    <div>
+                        <div class="flex justify-between items-center" style="font-size: 0.75rem; margin-bottom: 4px;">
+                            <span class="font-display flex items-center gap-1-5" style="font-weight: 600; color: var(--rose-400);">
+                                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="#f43f5e" stroke="#f43f5e" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                                HP (Vitality)
+                                <span id="hp-condition-badge" class="font-display" style="font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4);">PRIMA (+10%)</span>
+                            </span>
+                            <span id="hp-text" class="font-display" style="font-weight: 700; color: #cbd5e1;">100 / 100</span>
+                        </div>
+                        <div class="progress-track">
+                            <div id="hp-bar" class="progress-fill" style="width: 100%; background: linear-gradient(to right, #e11d48, #fb7185);"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between" style="font-size: 0.75rem; margin-bottom: 4px;">
+                            <span class="font-display flex items-center gap-1" style="font-weight: 600; color: var(--cyan-400);">
+                                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                EXP Progress
+                            </span>
+                            <span id="xp-text" class="font-display" style="font-weight: 700; color: #cbd5e1;">0 / 100 XP</span>
+                        </div>
+                        <div class="progress-track">
+                            <div id="xp-bar" class="progress-fill" style="width: 0%; background: linear-gradient(to right, #06b6d4, #a855f7);"></div>
+                        </div>
+                    </div>
+
+                    <!-- Rank Promotion Progress Bar -->
+                    <div onclick="openRankRoadmapModal()" style="cursor: pointer; background: rgba(2,6,23,0.65); border: 1px solid rgba(51,65,85,0.75); border-radius: 0.65rem; padding: 0.5rem 0.65rem;" title="Klik untuk melihat Roadmap & Syarat Naik Rank">
+                        <div class="flex justify-between items-center" style="font-size: 11px; margin-bottom: 4px;">
+                            <span id="rank-next-label" class="font-display" style="font-weight: 700; color: #d8b4fe;">
+                                4 Level lagi menuju D-RANK • AWAKENED
+                            </span>
+                            <span id="rank-target-lvl" class="font-display" style="font-size: 10px; font-weight: 700; color: var(--cyan-400);">
+                                Lv.1 / Lv.5
+                            </span>
+                        </div>
+                        <div class="progress-track-sm" style="background: #0f172a; border: 1px solid #1e293b;">
+                            <div id="rank-progress-bar" class="progress-fill" style="width: 10%; background: linear-gradient(to right, #a855f7, #fbbf24);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- 4 Core RPG Stats -->
+            <div class="system-card space-y-3">
+                <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                    <h3 class="font-display flex items-center gap-1-5" style="font-weight: 700; font-size: 0.875rem; text-transform: uppercase; color: var(--cyan-400);">
+                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        Status Atribut
+                    </h3>
+                    <span id="stat-scale-badge" class="font-display" style="font-size: 10px; font-weight: 700; color: #67e8f9; background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.3); padding: 2px 7px; border-radius: 4px;">Skala Tier: 100</span>
+                </div>
+
+                <!-- Analytics & Radar Chart SVG (All-Time vs Last 7 Days) -->
+                <div class="space-y-2-5" style="padding: 0.65rem; background: rgba(2,6,23,0.72); border-radius: 0.75rem; border: 1px solid rgba(34,211,238,0.25);">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="radar-mode-subtitle" class="font-display" style="font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">Distribusi Atribut Hunter</span>
+                        <div class="flex items-center gap-1" style="background: rgba(15,23,42,0.95); padding: 2px; border-radius: 0.5rem; border: 1px solid #334155;">
+                            <button type="button" id="radar-toggle-all" onclick="setRadarChartMode('ALL')" class="font-display" style="font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 0.4rem; background: rgba(6,182,212,0.25); color: #67e8f9; border: 1px solid rgba(34,211,238,0.5);">All-Time</button>
+                            <button type="button" id="radar-toggle-7d" onclick="setRadarChartMode('7D')" class="font-display" style="font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 0.4rem; background: transparent; color: #94a3b8; border: 1px solid transparent;">Last 7 Days</button>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-center items-center" style="width: 100%; overflow: hidden;">
+                        <svg id="stats-radar-svg" viewBox="0 0 240 185" style="width: 100%; max-width: 250px; height: auto; display: block;">
+                            <defs>
+                                <filter id="radarNeonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feGaussianBlur stdDeviation="3.2" result="blur" />
+                                    <feMerge>
+                                        <feMergeNode in="blur" />
+                                        <feMergeNode in="SourceGraphic" />
+                                    </feMerge>
+                                </filter>
+                            </defs>
+                            <polygon points="120,30 182,92 120,154 58,92" fill="none" stroke="#1e293b" stroke-width="1.2" />
+                            <polygon points="120,51 161,92 120,133 79,92" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="2,2" />
+                            <polygon points="120,71 141,92 120,113 99,92" fill="none" stroke="#1e293b" stroke-width="1" />
+                            <line x1="120" y1="30" x2="120" y2="154" stroke="#1e293b" stroke-width="1" />
+                            <line x1="58" y1="92" x2="182" y2="92" stroke="#1e293b" stroke-width="1" />
+                            <polygon id="radar-data-poly" points="120,62 150,92 120,122 90,92" fill="rgba(0, 240, 255, 0.24)" stroke="#00f0ff" stroke-width="2.2" filter="url(#radarNeonGlow)" />
+                            <circle id="node-STR" cx="120" cy="62" r="3.5" fill="#fb7185" filter="url(#radarNeonGlow)" />
+                            <circle id="node-INT" cx="150" cy="92" r="3.5" fill="#22d3ee" filter="url(#radarNeonGlow)" />
+                            <circle id="node-WIS" cx="120" cy="122" r="3.5" fill="#c084fc" filter="url(#radarNeonGlow)" />
+                            <circle id="node-CHR" cx="90" cy="92" r="3.5" fill="#fbbf24" filter="url(#radarNeonGlow)" />
+                            <text id="radar-lbl-STR" x="120" y="18" text-anchor="middle" fill="#fb7185" font-weight="700" font-size="10.5">STR</text>
+                            <text id="radar-lbl-INT" x="190" y="96" text-anchor="start" fill="#22d3ee" font-weight="700" font-size="10.5">INT</text>
+                            <text id="radar-lbl-WIS" x="120" y="173" text-anchor="middle" fill="#c084fc" font-weight="700" font-size="10.5">WIS</text>
+                            <text id="radar-lbl-CHR" x="50" y="96" text-anchor="end" fill="#fbbf24" font-weight="700" font-size="10.5">CHR</text>
+                        </svg>
+                    </div>
+
+                    <!-- 3 Key Analytics Metrics -->
+                    <div class="grid grid-cols-3 gap-1-5" style="padding-top: 2px;">
+                        <div style="background: rgba(15,23,42,0.85); border: 1px solid rgba(251,146,60,0.35); border-radius: 0.6rem; padding: 0.45rem 0.35rem; text-align: center;">
+                            <span style="display: block; font-size: 9px; color: #94a3b8; text-transform: uppercase;">🔥 Longest Streak</span>
+                            <span id="metric-longest-streak" class="font-display" style="font-size: 0.875rem; font-weight: 800; color: #fb923c;">0 Hari</span>
+                        </div>
+                        <div style="background: rgba(15,23,42,0.85); border: 1px solid rgba(168,85,247,0.35); border-radius: 0.6rem; padding: 0.45rem 0.35rem; text-align: center;">
+                            <span style="display: block; font-size: 9px; color: #94a3b8; text-transform: uppercase;">⏳ Dungeon Focus</span>
+                            <span id="metric-dungeon-hours" class="font-display" style="font-size: 0.875rem; font-weight: 800; color: #d8b4fe;">0.0 Jam</span>
+                        </div>
+                        <div style="background: rgba(15,23,42,0.85); border: 1px solid rgba(52,211,153,0.35); border-radius: 0.6rem; padding: 0.45rem 0.35rem; text-align: center;">
+                            <span style="display: block; font-size: 9px; color: #94a3b8; text-transform: uppercase;">📈 Rate Minggu Ini</span>
+                            <span id="metric-weekly-rate" class="font-display" style="font-size: 0.875rem; font-weight: 800; color: #34d399;">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="progression-balance-status" style="font-size:10px;color:#94a3b8;margin:6px 2px 2px;" aria-live="polite"></p>
+                <div class="grid grid-cols-1 gap-3" style="padding-top: 4px;">
+                    <!-- STR -->
+                    <div class="stat-box">
+                        <div class="flex justify-between items-center" style="margin-bottom: 6px;">
+                            <div class="flex items-center gap-2">
+                                <span class="stat-badge" data-v941-stat="STR" style="background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.35); color: var(--rose-400);">STR</span>
+                                <div>
+                                    <p style="font-size: 0.75rem; font-weight: 600; color: #e2e8f0;">Strength</p>
+                                    <p id="perk-STR-text" style="font-size: 10px; color: #fda4af;">Pasif: +0 Max HP (Fisik & Vitality)</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span id="stat-STR-val" class="font-display" style="font-weight: 700; font-size: 1rem; color: var(--rose-400); display: block;">Lv.1</span>
+                                <span id="stat-STR-xp" class="font-display" style="font-size: 10px; color: var(--text-muted);">0 / 100 XP</span>
+                            </div>
+                        </div>
+                        <div class="progress-track-sm">
+                            <div id="stat-STR-bar" class="progress-fill" style="width: 0%; background: var(--rose-500);"></div>
+                        </div>
+                    </div>
+
+                    <!-- INT -->
+                    <div class="stat-box">
+                        <div class="flex justify-between items-center" style="margin-bottom: 6px;">
+                            <div class="flex items-center gap-2">
+                                <span class="stat-badge" data-v941-stat="INT" style="background: rgba(6,182,212,0.15); border: 1px solid rgba(6,182,212,0.35); color: var(--cyan-400);">INT</span>
+                                <div>
+                                    <p style="font-size: 0.75rem; font-weight: 600; color: #e2e8f0;">Intelligence</p>
+                                    <p id="perk-INT-text" style="font-size: 10px; color: #67e8f9;">Pasif: +0% XP (Belajar & Fokus)</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span id="stat-INT-val" class="font-display" style="font-weight: 700; font-size: 1rem; color: var(--cyan-400); display: block;">Lv.1</span>
+                                <span id="stat-INT-xp" class="font-display" style="font-size: 10px; color: var(--text-muted);">0 / 100 XP</span>
+                            </div>
+                        </div>
+                        <div class="progress-track-sm">
+                            <div id="stat-INT-bar" class="progress-fill" style="width: 0%; background: var(--cyan-400);"></div>
+                        </div>
+                    </div>
+
+                    <!-- WIS -->
+                    <div class="stat-box">
+                        <div class="flex justify-between items-center" style="margin-bottom: 6px;">
+                            <div class="flex items-center gap-2">
+                                <span class="stat-badge" data-v941-stat="WIS" style="background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.35); color: var(--purple-400);">WIS</span>
+                                <div>
+                                    <p style="font-size: 0.75rem; font-weight: 600; color: #e2e8f0;">Wisdom</p>
+                                    <p id="perk-WIS-text" style="font-size: 10px; color: #d8b4fe;">Pasif: -0% Damage Penalti (Mindfulness)</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span id="stat-WIS-val" class="font-display" style="font-weight: 700; font-size: 1rem; color: var(--purple-400); display: block;">Lv.1</span>
+                                <span id="stat-WIS-xp" class="font-display" style="font-size: 10px; color: var(--text-muted);">0 / 100 XP</span>
+                            </div>
+                        </div>
+                        <div class="progress-track-sm">
+                            <div id="stat-WIS-bar" class="progress-fill" style="width: 0%; background: #a855f7;"></div>
+                        </div>
+                    </div>
+
+                    <!-- CHR -->
+                    <div class="stat-box">
+                        <div class="flex justify-between items-center" style="margin-bottom: 6px;">
+                            <div class="flex items-center gap-2">
+                                <span class="stat-badge" data-v941-stat="CHR" style="background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.35); color: var(--amber-400);">CHR</span>
+                                <div>
+                                    <p style="font-size: 0.75rem; font-weight: 600; color: #e2e8f0;">Charisma</p>
+                                    <p id="perk-CHR-text" style="font-size: 10px; color: #fcd34d;">Pasif: Diskon Shop 0% (Relasi & Sosial)</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span id="stat-CHR-val" class="font-display" style="font-weight: 700; font-size: 1rem; color: var(--amber-400); display: block;">Lv.1</span>
+                                <span id="stat-CHR-xp" class="font-display" style="font-size: 10px; color: var(--text-muted);">0 / 100 XP</span>
+                            </div>
+                        </div>
+                        <div class="progress-track-sm">
+                            <div id="stat-CHR-bar" class="progress-fill" style="width: 0%; background: var(--amber-400);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Read-only progression and achievement gallery; no duplicate economy. -->
+            <section class="system-card v7-growth" id="v7-growth-section" aria-label="Hunter Growth">
+                <button type="button" id="v7-growth-toggle" class="v7-growth-toggle" onclick="V7Growth.toggle()" aria-expanded="false" aria-controls="v7-growth-details">Hunter Growth <span>▾</span></button>
+                <div id="v7-growth-details" hidden>
+                    <div id="rpg98-growth-dashboard"></div>
+                    <div id="v7-growth-milestones"></div>
+                    <div id="v7-growth-achievements"></div>
+                </div>
+            </section>
+
+<details class="v96-section" id="v96-habit"><summary>Habit Tracker Bulanan</summary><div id="v96-habit-content" class="v96-content"></div><p class="v96-status" id="v96-habit-status" role="status"></p></details>
+            <details class="system-card v82-status-group" id="v82-archive">
+                <summary class="font-display" id="v82-archive-label">Arsip Hunter</summary>
+            <!-- V7: read-only weekly analytics and archived Hunter Chronicle -->
+            <section class="v8-section" id="v8-status"></section>
+            <section class="v7cj" id="v7cj" aria-label="Hunter Chronicle and Weekly Insights">
+                <div class="v7cj-tabs" role="group" aria-label="Weekly History">
+                    <button type="button" id="v7cj-tab-insights" aria-expanded="false" aria-controls="v7cj-panel" onclick="V7Chronicle.toggle('insights')">📊 Insight Mingguan</button>
+                    <button type="button" id="v7cj-tab-chronicle" aria-expanded="false" aria-controls="v7cj-panel" onclick="V7Chronicle.toggle('chronicle')">📜 Hunter Chronicle</button>
+                </div>
+                <div id="v7cj-panel" class="v7cj-panel" hidden>
+                <div class="v7cj-week-nav">
+                    <button type="button" id="v7cj-prev" onclick="V7Chronicle.shiftWeek(1)" aria-label="Previous week">‹</button>
+                    <strong id="v7cj-week">—</strong>
+                    <button type="button" id="v7cj-next" onclick="V7Chronicle.shiftWeek(-1)" aria-label="Next week">›</button>
+                </div>
+                <div id="v7cj-body" aria-live="polite"></div>
+                </div>
+            </section>
+
+            </details>
+
+            <!-- Habit Tracker & Riwayat Progres -->
+
+            <div class="system-card space-y-3">
+                <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                    <h3 class="font-display flex items-center gap-1-5" style="font-weight: 700; font-size: 0.875rem; text-transform: uppercase; color: var(--cyan-400);">
+                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+                        Habit Tracker & Riwayat
+                    </h3>
+                    <span id="total-completed-badge" class="font-display" style="font-size: 11px; font-weight: 700; color: var(--emerald-400); background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); padding: 2px 8px; border-radius: 9999px;">0 Selesai</span>
+                </div>
+
+                <!-- Date Picker & Active Date Banner -->
+                <div style="background: rgba(2,6,23,0.85); border: 1px solid var(--bg-slate-800); border-radius: 0.75rem; padding: 0.625rem;" class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <svg class="icon shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <div class="min-w-0">
+                            <span style="font-size: 10px; color: var(--text-muted); display: block; text-transform: uppercase;">Tanggal Riwayat</span>
+                            <span id="active-date-label" class="font-display truncate" style="font-size: 0.75rem; font-weight: 700; color: #fff; display: block;">-</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1-5 shrink-0">
+                        <input type="date" id="custom-date-picker" onchange="handleDateChange(this.value)" style="background: var(--bg-slate-900); border: 1px solid #334155; border-radius: 0.5rem; padding: 4px 6px; font-size: 0.75rem; color: #67e8f9; outline: none;">
+                        <button type="button" onclick="resetToTodayDate()" class="font-display" style="background: var(--bg-slate-800); font-size: 10px; font-weight: 700; color: #cbd5e1; padding: 6px 8px; border-radius: 0.5rem; border: 1px solid #334155;" title="Kembali ke Hari Ini">
+                            Hari Ini
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 14-Day Habit Heatmap Grid -->
+                <div>
+                    <div class="flex justify-between items-center" style="font-size: 11px; color: var(--text-muted); margin-bottom: 0.5rem;">
+                        <span>Klik kotak tanggal untuk cek riwayat</span>
+                        <span class="flex items-center gap-1" style="font-size: 10px;">
+                            0
+                            <span style="width: 10px; height: 10px; border-radius: 2px; background: var(--bg-slate-900); border: 1px solid var(--bg-slate-800); display: inline-block;"></span>
+                            <span style="width: 10px; height: 10px; border-radius: 2px; background: #164e63; border: 1px solid #0e7490; display: inline-block;"></span>
+                            <span style="width: 10px; height: 10px; border-radius: 2px; background: #06b6d4; display: inline-block;"></span>
+                            <span style="width: 10px; height: 10px; border-radius: 2px; background: #34d399; display: inline-block;"></span>
+                            4+
+                        </span>
+                    </div>
+                    <div id="habit-heatmap" class="grid grid-cols-7 gap-1-5"></div>
+                </div>
+
+
+                <!-- Per-Day Activity Log -->
+                <div style="padding-top: 0.5rem; border-top: 1px solid rgba(30,41,59,0.85);">
+                    <div class="flex items-center justify-between" style="margin-bottom: 0.5rem;">
+                        <p id="history-log-title" class="font-display" style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #67e8f9;">Log Aktivitas Tanggal Ini</p>
+                        <button type="button" id="btn-toggle-all-logs" onclick="toggleShowAllLogs()" style="font-size: 10px; color: var(--text-muted); text-decoration: underline;">
+                            Lihat Semua
+                        </button>
+                    </div>
+                    <div id="history-log-list" class="scroll-box space-y-1-5"></div>
+                </div>
+            </div>
+
+            <div class="v97-personal">            <div class="system-card v6-entry v6-entry-spotlight" id="v6-journal-entry">
+                <div class="v6-entry-copy">
+                    <span class="v6-entry-badge">📓 Daily Reflection</span>
+                    <strong>Hunter Journal</strong>
+                    <p>Mood · Reflection · Tomorrow's Goal · Memory Archive</p>
+                </div>
+                <div class="v6-entry-actions">
+                    <button type="button" onclick="V6.openJournal()">Buka Journal →</button>
+                </div>
+            </div>
+
+            <section class="system-card v8-section" id="v82-sanctuary-entry"></section>
+</div>
+            <details class="system-card v82-status-group" id="v82-settings">
+                <summary class="font-display" id="v82-settings-label">Pengaturan System</summary>
+            <!-- System Simulation & Reset Controls -->
+            <div class="system-card space-y-3" style="border-color: rgba(245, 158, 11, 0.25);">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-display flex items-center gap-1-5" style="font-weight: 700; font-size: 0.75rem; text-transform: uppercase; color: #cbd5e1;">
+                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
+                        Kontrol Sistem & Evaluasi Harian
+                    </h3>
+                </div>
+                <div style="background: rgba(2,6,23,0.75); border: 1px solid #334155; border-radius: 0.65rem; padding: 0.55rem 0.65rem;" class="flex items-center justify-between gap-2">
+                    <div>
+                        <span class="font-display" style="font-size: 11px; font-weight: 700; color: #67e8f9; display: block;">🎯 Target Minimal Streak Harian</span>
+                        <span style="font-size: 10px; color: var(--text-muted);">Atur persentase minimal Daily Quest selesai</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <input type="number" id="input-streak-threshold" min="10" max="100" step="5" value="80"
+                            onchange="updateStreakThreshold(this.value)"
+                            class="input-cyber font-display text-center"
+                            style="width: 4.25rem; padding: 0.35rem; font-size: 0.8rem; font-weight: 800; color: #34d399;">
+                        <span class="font-display" style="font-size: 0.8rem; font-weight: 700; color: #34d399;">%</span>
+                    </div>
+                </div>
+                <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.5;">
+                    <span id="v6-auto-day-description">Pergantian hari dan evaluasi streak berjalan otomatis mengikuti kalender HP. Target harian dikunci sampai besok. Target aman minimal <span id="eval-threshold-label" style="color: #67e8f9; font-weight: 700;">80% Daily Quest</span> selesai. Jika kurang dari target tersebut, HP berkurang &amp; Streak reset (kecuali ada Shield)!</span>
+                </p>
+                <div class="flex gap-2">
+                    <div class="v6-auto-day-note">🌅 <strong id="v6-auto-day-title">AUTO DAY ACTIVE</strong><span id="v6-auto-day-subtext">Quest direset otomatis saat tanggal berubah. Laporan harian tersimpan di History; jurnal tetap opsional.</span></div>
+                    <button type="button" onclick="openResetModal()" style="background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid #334155; padding: 0.625rem; border-radius: 0.75rem;" title="Reset Data Demo">
+                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Reminder Notifikasi HP & Backup Data -->
+            <div class="system-card space-y-3" style="border-color: rgba(34, 211, 238, 0.3);">
+                <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                    <h3 class="font-display flex items-center gap-1-5" style="font-weight: 700; font-size: 0.75rem; text-transform: uppercase; color: var(--cyan-400);">
+                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        Reminder Notifikasi Layar HP
+                    </h3>
+                    <span id="notif-status-badge" class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 9999px; background: rgba(100,116,139,0.2); color: #94a3b8; border: 1px solid #475569;">
+                        NONAKTIF
+                    </span>
+                </div>
+                <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.45;">
+                    Munculkan notifikasi pop-up di layar atas HP jika masih ada Daily Quest yang belum dikerjakan atau lupa buka SYSTEM RPG.
+                </p>
+
+                <div class="reminder-time-grid" id="reminder-time-grid">
+                    <div><label for="rem-time-pagi" data-rem-label="Pagi">🌄 Subuh</label><input type="time" id="rem-time-pagi" value="04:00" onchange="saveReminders()" class="input-cyber font-display"></div>
+                    <div><label for="rem-time-siang" data-rem-label="Siang">☀️ Siang</label><input type="time" id="rem-time-siang" value="12:00" onchange="saveReminders()" class="input-cyber font-display"></div>
+                    <div><label for="rem-time-sore" data-rem-label="Sore">🌤️ Sore</label><input type="time" id="rem-time-sore" value="15:30" onchange="saveReminders()" class="input-cyber font-display"></div>
+                    <div><label for="rem-time-petang" data-rem-label="Petang">🌇 Petang</label><input type="time" id="rem-time-petang" value="18:00" onchange="saveReminders()" class="input-cyber font-display"></div>
+                    <div><label for="rem-time-malam" data-rem-label="Malam">🌙 Malam</label><input type="time" id="rem-time-malam" value="20:00" onchange="saveReminders()" class="input-cyber font-display"></div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button type="button" id="btn-toggle-notif" onclick="togglePushReminder()" class="flex-1 font-display flex items-center justify-center gap-1-5" style="background: rgba(6,182,212,0.18); color: #67e8f9; border: 1px solid rgba(6,182,212,0.45); font-weight: 700; font-size: 0.75rem; padding: 0.55rem 0.65rem; border-radius: 0.75rem;">
+                        🔔 Aktifkan Notifikasi
+                    </button>
+                    <button type="button" onclick="sendTestSystemNotification()" class="font-display" style="background: var(--bg-slate-900); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); font-weight: 700; font-size: 0.75rem; padding: 0.55rem 0.75rem; border-radius: 0.75rem;" title="Kirim contoh notifikasi ke layar atas HP sekarang">
+                        Tes Pop-up
+                    </button>
+                </div>
+            </div>
+
+            <div class="system-card v6-entry" id="hunter-survival-guide-entry">
+                <div><strong>❤️ HUNTER SURVIVAL GUIDE</strong><p data-health-i18n="summary">Aturan HP, penalti, Shield, kematian dan respawn</p></div>
+                <button type="button" onclick="openHunterHealthGuide()" data-health-i18n="open">Baca Panduan →</button>
+            </div>
+            </details>
+        </section>
+
+        <!-- ==================== TAB 2: QUESTS ==================== -->
+        <section id="tab-quests" class="tab-content hidden space-y-4">
+            <div class="flex items-center justify-between gap-2 v7-quest-board-header">
+                <div>
+                    <h2 class="font-display" style="font-weight: 700; font-size: 1.25rem; color: #fff;">QUEST BOARD</h2>
+                    <p style="font-size: 0.75rem; color: var(--text-muted);">Centang misi selesai (klik ulang untuk batalkan/undo)</p>
+                </div>
+                <div class="flex items-center gap-1-5 shrink-0 v7-quest-board-actions">
+                    <div id="v7-quest-manager" class="v7-quest-manager"></div>
+                    <button type="button" onclick="restoreDefaultHabits()" class="font-display flex items-center gap-1" style="background: var(--bg-slate-900); color: #67e8f9; border: 1px solid rgba(6,182,212,0.4); font-weight: 700; font-size: 0.75rem; padding: 0.5rem 0.625rem; border-radius: 0.75rem;" title="Muat Ulang Paket Default Daily Habit">
+                        <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                        Preset Habit
+                    </button>
+                    <button type="button" onclick="toggleQuestForm()" class="font-display shadow-neon-blue flex items-center gap-1" style="background: var(--cyan-500); color: #020617; font-weight: 700; font-size: 0.75rem; padding: 0.5rem 0.75rem; border-radius: 0.75rem;">
+                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Quest Baru
+                    </button>
+                </div>
+            </div>
+
+            <!-- Safe bulk editor: hidden until Kelola is pressed. -->
+            <div id="v7-quest-manager-panel" class="v7-quest-manager-panel" hidden></div>
+
+            <!-- Penalty Zone Banner (Muncul otomatis saat Penalty Quest aktif) -->
+            <div id="penalty-quest-banner"></div>
+
+            <!-- Daily Combo Momentum Badge -->
+            <div id="daily-combo-badge" class="hidden" style="padding: 0.45rem 0.75rem; border-radius: 0.65rem; background: rgba(168,85,247,0.14); border: 1px solid rgba(192,132,252,0.45); display: none; align-items: center; justify-content: space-between; font-size: 11px;">
+                <span class="font-display" style="font-weight: 800; color: #e9d5ff;">MOMENTUM HARIAN</span>
+                <span id="daily-combo-label" class="font-display" style="font-weight: 800; color: #fcd34d;">-</span>
+            </div>
+
+            <!-- Daily Quest Progress Summary Bar -->
+            <div class="system-card" style="padding: 0.75rem; border-radius: 0.75rem;">
+                <div class="flex justify-between" style="font-size: 0.75rem; margin-bottom: 4px;">
+                    <span id="daily-target-header" class="font-display" style="font-weight: 700; color: #67e8f9; text-transform: uppercase;">Daily Habit (Target Streak)</span>
+                    <span id="daily-progress-text" class="font-display" style="font-weight: 700; color: #fff;">0 / 0 (0%)</span>
+                </div>
+                <div class="progress-track" style="height: 0.5rem;">
+                    <div id="daily-progress-bar" class="progress-fill" style="width: 0%; background: linear-gradient(to right, #22d3ee, #34d399);"></div>
+                </div>
+            </div>
+
+            <!-- Add Quest Form -->
+            <form id="quest-form" onsubmit="handleAddQuest(event)" class="hidden system-card space-y-3 modal-enter" style="border-color: rgba(34,211,238,0.45);">
+                <div class="flex justify-between items-center" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                    <span class="font-display" style="font-weight: 700; font-size: 0.875rem; color: var(--cyan-400); text-transform: uppercase;" data-i18n="form_new_quest_title">Buat Misi Baru</span>
+                    <button type="button" onclick="toggleQuestForm()" style="color: var(--text-muted);">
+                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+
+                <div>
+                    <label style="display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;" data-i18n="lbl_quest_name">Nama Misi / Tugas</label>
+                    <input type="text" id="q-title" required placeholder="Contoh: Push-up 30x atau Baca Buku 20 Hal" class="input-cyber">
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label style="display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;">Kategori</label>
+                        <select id="q-category" class="input-cyber" style="font-size: 0.75rem; padding: 0.5rem 0.4rem;">
+                            <option value="Daily Quest">Daily Quest</option>
+                            <option value="Main Quest">Main Quest</option>
+                            <option value="Boss Fight">Boss Fight</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;">Waktu</label>
+                        <select id="q-timeslot" class="input-cyber" style="font-size: 0.75rem; padding: 0.5rem 0.4rem;">
+                            <option value="Pagi">🌅 Pagi</option>
+                            <option value="Siang">☀️ Siang</option>
+                            <option value="Sore">🌇 Sore</option>
+                            <option value="Malam">🌙 Malam</option>
+                            <option value="Fleksibel">⚡ Fleksibel</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;">Atribut</label>
+                        <select id="q-stat" class="input-cyber" style="font-size: 0.75rem; padding: 0.5rem 0.4rem;">
+                            <option value="STR">STR</option>
+                            <option value="INT">INT</option>
+                            <option value="WIS">WIS</option>
+                            <option value="CHR">CHR</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Jadwal Hari Aktif (Active Days) -->
+                <div style="background: rgba(2,6,23,0.65); border: 1px solid #334155; border-radius: 0.75rem; padding: 0.6rem;" class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label data-i18n="lbl_schedule_days" style="font-size: 0.75rem; color: #67e8f9; font-weight: 700;">Jadwal Hari Aktif</label>
+                        <div class="flex gap-1">
+                            <button type="button" onclick="applyDayPreset('add', [0,1,2,3,4,5,6])" data-i18n="preset_all_days" style="font-size: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(6,182,212,0.18); color: #67e8f9; border: 1px solid rgba(6,182,212,0.4);">Semua</button>
+                            <button type="button" onclick="applyDayPreset('add', [1,2,3,4,5])" data-i18n="preset_weekday" style="font-size: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.4);">Weekday</button>
+                            <button type="button" onclick="applyDayPreset('add', [0,6])" data-i18n="preset_weekend" style="font-size: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(251,191,36,0.18); color: #fcd34d; border: 1px solid rgba(251,191,36,0.4);">Weekend</button>
+                        </div>
+                    </div>
+                    <div id="add-q-days" class="grid grid-cols-7 gap-1">
+                        <button type="button" data-day="1" onclick="toggleDayChip(this)" class="day-chip active">Sen</button>
+                        <button type="button" data-day="2" onclick="toggleDayChip(this)" class="day-chip active">Sel</button>
+                        <button type="button" data-day="3" onclick="toggleDayChip(this)" class="day-chip active">Rab</button>
+                        <button type="button" data-day="4" onclick="toggleDayChip(this)" class="day-chip active">Kam</button>
+                        <button type="button" data-day="5" onclick="toggleDayChip(this)" class="day-chip active">Jum</button>
+                        <button type="button" data-day="6" onclick="toggleDayChip(this)" class="day-chip active">Sab</button>
+                        <button type="button" data-day="0" onclick="toggleDayChip(this)" class="day-chip active">Min</button>
+                    </div>
+                </div>
+
+                <!-- Tipe Misi: Ceklis vs Count / Hitungan -->
+                <div style="background: rgba(2,6,23,0.65); border: 1px solid #334155; border-radius: 0.75rem; padding: 0.6rem;" class="space-y-2">
+                    <div>
+                        <label style="display: block; font-size: 0.75rem; color: #67e8f9; font-weight: 700; margin-bottom: 4px;">Tipe Progres Misi</label>
+                        <select id="q-tracking-type" onchange="toggleQuestCountInputs('add')" class="input-cyber" style="font-size: 0.75rem;">
+                            <option value="check">☑️ Ceklis Biasa (Sekali Selesai)</option>
+                            <option value="count">🔢 Count / Hitungan (Contoh: 20 Hal, 8 Gelas)</option>
+                        </select>
+                    </div>
+                    <div id="q-count-fields" class="hidden grid grid-cols-3 gap-1-5">
+                        <div>
+                            <label style="display: block; font-size: 10px; color: #cbd5e1; margin-bottom: 3px;">Target Angka</label>
+                            <input type="number" id="q-target-count" value="10" min="2" max="10000" class="input-cyber font-display" style="font-size: 0.75rem; padding: 0.4rem;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 10px; color: #cbd5e1; margin-bottom: 3px;">Satuan</label>
+                            <input type="text" id="q-unit" placeholder="hal / gelas / x" value="kali" maxlength="12" class="input-cyber" style="font-size: 0.75rem; padding: 0.4rem;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 10px; color: #cbd5e1; margin-bottom: 3px;">Step (+)</label>
+                            <input type="number" id="q-step-count" value="1" min="1" max="1000" class="input-cyber font-display" style="font-size: 0.75rem; padding: 0.4rem;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2-5">
+                    <div>
+                        <label style="display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;">Hadiah XP</label>
+                        <input type="number" id="q-xp" value="30" min="5" max="500" required class="input-cyber font-display" style="color: #67e8f9; font-weight: 700;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;">Hadiah Gold</label>
+                        <input type="number" id="q-gold" value="25" min="5" max="1000" required class="input-cyber font-display" style="color: #fcd34d; font-weight: 700;">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full font-display shadow-neon-blue" style="background: linear-gradient(to right, #06b6d4, #9333ea); color: #fff; font-weight: 700; padding: 0.625rem; border-radius: 0.75rem;">
+                    TAMBAHKAN KE QUEST BOARD
+                </button>
+            </form>
+
+            <!-- Search Bar Quest -->
+            <div style="position: relative;">
+                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="quest-search-input" oninput="handleQuestSearch(this.value)" placeholder="Cari misi atau habit (misal: Shalat, Volingo, Plank)..." class="input-cyber" style="padding-left: 2.1rem; padding-right: 2rem; font-size: 0.75rem;">
+                <button type="button" id="btn-clear-quest-search" onclick="clearQuestSearch()" class="hidden" style="position: absolute; right: 0.65rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.75rem;">✕</button>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="grid grid-cols-4 gap-1-5" style="padding-bottom: 2px;">
+                <button type="button" onclick="setQuestFilter('ALL')" id="filter-ALL" class="quest-filter-btn font-display" style="padding: 6px 4px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: rgba(6,182,212,0.2); color: #67e8f9; border: 1px solid rgba(6,182,212,0.4);">Semua</button>
+                <button type="button" onclick="setQuestFilter('Daily Quest')" id="filter-Daily Quest" class="quest-filter-btn font-display" style="padding: 6px 4px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);">Daily</button>
+                <button type="button" onclick="setQuestFilter('Main Quest')" id="filter-Main Quest" class="quest-filter-btn font-display" style="padding: 6px 4px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);">Main</button>
+                <button type="button" onclick="setQuestFilter('Boss Fight')" id="filter-Boss Fight" class="quest-filter-btn font-display" style="padding: 6px 4px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);">Boss</button>
+            </div>
+
+            <!-- Time-of-Day Sub-tabs (Pagi / Siang / Sore / Malam) -->
+            <div class="flex gap-1-5" style="overflow-x: auto; padding-bottom: 2px;">
+                <button type="button" onclick="setTimeSlotFilter('ALL')" id="time-filter-ALL" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: rgba(168,85,247,0.22); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.5); white-space: nowrap;" data-i18n="time_all">🕒 Semua Waktu</button>
+                <button type="button" onclick="setTimeSlotFilter('Pagi')" id="time-filter-Pagi" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" data-i18n="time_morning">🌅 Pagi</button>
+                <button type="button" onclick="setTimeSlotFilter('Siang')" id="time-filter-Siang" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" data-i18n="time_afternoon">☀️ Siang</button>
+                <button type="button" onclick="setTimeSlotFilter('Sore')" id="time-filter-Sore" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" data-i18n="time_evening">🌇 Sore</button>
+                <button type="button" onclick="setTimeSlotFilter('Malam')" id="time-filter-Malam" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" data-i18n="time_night">🌙 Malam</button>
+            </div>
+
+            <!-- Completion Status Filter Tabs (Semua | Aktif | Selesai) -->
+            <div class="grid grid-cols-3 gap-1-5" style="padding-bottom: 2px;">
+                <button type="button" onclick="setQuestStatusFilter('ALL')" id="status-filter-ALL" class="status-filter-btn font-display" style="padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.45);">Semua</button>
+                <button type="button" onclick="setQuestStatusFilter('ACTIVE')" id="status-filter-ACTIVE" class="status-filter-btn font-display" style="padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);" data-i18n="status_active">Aktif (Belum)</button>
+                <button type="button" onclick="setQuestStatusFilter('DONE')" id="status-filter-DONE" class="status-filter-btn font-display" style="padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);" data-i18n="status_done">Selesai</button>
+            </div>
+
+            <!-- Schedule Day Mode Toggle (Hari Ini vs Semua Jadwal) -->
+            <div class="grid grid-cols-2 gap-1-5" style="padding-bottom: 2px;">
+                <button type="button" onclick="setQuestDayFilter('TODAY')" id="day-filter-TODAY" data-i18n="filter_day_today" class="day-filter-btn font-display" style="padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: rgba(251,191,36,0.2); color: #fcd34d; border: 1px solid rgba(251,191,36,0.45);">📅 Jadwal Hari Ini</button>
+                <button type="button" onclick="setQuestDayFilter('ALL')" id="day-filter-ALL" data-i18n="filter_day_all" class="day-filter-btn font-display" style="padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);">🗓️ Semua Jadwal</button>
+            </div>
+
+            <!-- Quest List Container -->
+<details class="v96-section" id="v96-planner"><summary>⚑ Main Quest Planner & Prioritas</summary><div id="v96-planner-content" class="v96-content"></div><p class="v96-status" id="v96-planner-status" role="status"></p></details>
+            <div id="quest-list" class="space-y-2-5"></div>
+        </section>
+
+        <!-- ==================== TAB 3: DUNGEON (FOCUS TIMER) ==================== -->
+        <section id="tab-dungeon" class="tab-content hidden space-y-4">
+            <!-- SUB-TAB MODE SWITCHER DI DALAM TAB DUNGEON -->
+            <div class="system-card" style="padding: 0.45rem; border-color: rgba(34,211,238,0.35);">
+                <div class="grid grid-cols-3 gap-1-5">
+                    <button type="button" id="dungeon-subtab-focus" onclick="switchDungeonSubMode('focus')"
+                        class="font-display"
+                        style="padding: 0.55rem 0.5rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: rgba(168,85,247,0.24); color: #e9d5ff; border: 1px solid rgba(168,85,247,0.55);">
+                        ⚔️ <span data-fc-i18n="subtab_focus">Focus Raid & Grimoire</span>
+                    </button>
+                    <button type="button" id="dungeon-subtab-flashcard" onclick="switchDungeonSubMode('flashcard')"
+                        class="font-display"
+                        style="padding: 0.55rem 0.5rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);">
+                        🎓 <span data-fc-i18n="subtab_flashcard">Hunter Academy</span>
+                    </button>
+                    <button type="button" id="dungeon-subtab-weekly" onclick="switchDungeonSubMode('weekly')"
+                        class="font-display"
+                        style="padding: 0.55rem 0.25rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);">
+                        🐉 <span id="v7-weekly-boss-tab-label">Weekly Boss</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="dungeon-mode-weekly" class="hidden space-y-3">
+                <div id="v7-raid-content" aria-live="polite"></div>
+            </div>
+
+            <!-- WRAPPER KONTEN FOCUS RAID & GRIMOIRE -->
+            <div id="dungeon-mode-focus" class="space-y-4">
+<details class="v96-section" id="v96-shadow"><summary>Shadow Conquest</summary><div id="v96-shadow-content" class="v96-content"></div><p class="v96-status" id="v96-shadow-status" role="status"></p></details>
+                <div class="system-card text-center" style="padding: 1.25rem; border-color: rgba(168,85,247,0.35);">
+                    <div class="flex items-center justify-center gap-2" style="margin-bottom: 0.75rem;">
+                        <span class="font-display" style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px; background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.35); color: #d8b4fe; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">
+                            <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/></svg>
+                            Instant Dungeon Gate
+                        </span>
+                        <span id="wakelock-status-badge" class="hidden font-display" style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 9999px; background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.4); color: #34d399; font-size: 10px; font-weight: 700; text-transform: uppercase;">
+                            <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            SCREEN ON
+                        </span>
+                    </div>
+
+                    <h2 class="font-display" style="font-weight: 700; font-size: 1.5rem; color: #fff;">DEEP FOCUS RAID</h2>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; max-width: 20rem; margin-left: auto; margin-right: auto; line-height: 1.5;">
+                        Masuki gerbang fokus. Layar otomatis tetap menyala & jangan menyerah sebelum waktu habis untuk klaim <span style="color: #67e8f9;">+INT</span>, <span style="color: #67e8f9;">XP</span>, dan <span style="color: #fcd34d;">Gold</span>!
+                    </p>
+
+                    <!-- Mode Selector + Custom Minutes -->
+                    <div id="dungeon-mode-selector" class="space-y-2" style="margin-top: 1rem;">
+                        <div class="flex flex-wrap justify-center gap-1-5">
+                            <button type="button" onclick="selectDungeonDuration(600, 45, 35, '10m')" id="mode-10m" class="font-display" style="padding: 6px 10px; border-radius: 0.75rem; font-size: 0.75rem; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid #334155;">
+                                10m (Rank-E)
+                            </button>
+                            <button type="button" onclick="selectDungeonDuration(1500, 100, 80, '25m')" id="mode-25m" class="font-display" style="padding: 6px 10px; border-radius: 0.75rem; font-size: 0.75rem; font-weight: 700; background: rgba(168,85,247,0.2); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.5);">
+                                25m (Rank-C)
+                            </button>
+                            <button type="button" onclick="selectDungeonDuration(2700, 190, 150, '45m')" id="mode-45m" class="font-display" style="padding: 6px 10px; border-radius: 0.75rem; font-size: 0.75rem; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid #334155;">
+                                45m (Rank-B)
+                            </button>
+                            <button type="button" onclick="selectDungeonDuration(3600, 260, 210, '60m')" id="mode-60m" class="font-display" style="padding: 6px 10px; border-radius: 0.75rem; font-size: 0.75rem; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid #334155;">
+                                60m (Rank-A)
+                            </button>
+                        </div>
+
+                        <!-- Custom Minutes Input -->
+                        <div class="flex items-center justify-center gap-2" style="font-size: 0.75rem;">
+                            <input type="number" id="custom-dungeon-mins" min="1" max="180" placeholder="Custom menit (1-180)" class="input-cyber font-display" style="max-width: 10.5rem; padding: 0.375rem 0.625rem; font-size: 0.75rem; text-align: center;">
+                            <button type="button" onclick="applyCustomDungeonDuration()" class="font-display" style="padding: 0.375rem 0.75rem; border-radius: 0.625rem; background: rgba(6,182,212,0.18); color: #67e8f9; border: 1px solid rgba(6,182,212,0.45); font-weight: 700; font-size: 0.75rem;">
+                                Set Waktu
+                            </button>
+                        </div>
+
+                        <!-- Link Optional Quest -->
+                        <div class="text-left" style="background: rgba(2,6,23,0.65); border: 1px solid var(--bg-slate-800); border-radius: 0.75rem; padding: 0.5rem;">
+                            <label style="display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: #67e8f9; margin-bottom: 4px;">
+                                🎯 Tautkan Quest Fokus (Opsional — Auto-Selesai saat Clear)
+                            </label>
+                            <select id="dungeon-linked-quest" class="input-cyber" style="font-size: 0.75rem; padding: 0.4rem 0.5rem;">
+                                <option value="">-- Fokus Umum (+INT saja) --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Offline Ambient Sound Selector (Web Audio API) -->
+                    <div style="margin-top: 0.75rem; background: rgba(2,6,23,0.75); border: 1px solid var(--bg-slate-800); border-radius: 0.75rem; padding: 0.5rem;">
+                        <div class="flex items-center justify-between" style="font-size: 10px; color: var(--text-muted); margin-bottom: 0.375rem; padding: 0 2px;">
+                            <span class="font-display uppercase" style="font-weight: 700; color: #c084fc;">Ambient Fokus</span>
+                            <span id="ambient-active-label" style="color: var(--cyan-400); font-weight: 600;">Mode: Hening</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1-5">
+                            <button type="button" onclick="setDungeonAmbient('none')" id="amb-none" class="font-display" style="padding: 6px 4px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: rgba(34,211,238,0.2); color: #67e8f9; border: 1px solid rgba(34,211,238,0.5);">
+                                🔇 Hening
+                            </button>
+                            <button type="button" onclick="setDungeonAmbient('synth')" id="amb-synth" class="font-display" style="padding: 6px 4px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid #334155;">
+                                🌌 Dark Synth
+                            </button>
+                            <button type="button" onclick="setDungeonAmbient('rain')" id="amb-rain" class="font-display" style="padding: 6px 4px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid #334155;">
+                                🌧️ Suara Hujan
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Circular Timer Display -->
+                    <div style="margin: 1.25rem auto; position: relative; width: 12rem; height: 12rem; display: flex; align-items: center; justify-content: center;">
+                        <svg style="width: 100%; height: 100%; transform: rotate(-90deg);" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="44" stroke="#1e293b" stroke-width="6" fill="transparent" />
+                            <circle id="dungeon-progress-ring" cx="50" cy="50" r="44" stroke="#9d4edd" stroke-width="6" fill="transparent"
+                                stroke-dasharray="276.46" stroke-dashoffset="0" stroke-linecap="round" style="transition: stroke-dashoffset 0.3s ease;" />
+                        </svg>
+                        <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                            <span id="dungeon-timer-text" class="font-display" style="font-weight: 800; font-size: 2.25rem; color: #fff;">25:00</span>
+                            <span id="dungeon-status-label" class="font-display" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--purple-400); margin-top: 4px;">GATE READY</span>
+                        </div>
+                    </div>
+
+                    <!-- Potential Rewards Preview -->
+                    <div style="background: rgba(2,6,23,0.85); border: 1px solid var(--bg-slate-800); border-radius: 0.75rem; padding: 0.75rem; margin-bottom: 1rem;" class="flex justify-around items-center">
+                        <div class="text-center">
+                            <span style="font-size: 10px; color: var(--text-muted); display: block; text-transform: uppercase;">Reward XP</span>
+                            <span id="dungeon-reward-xp" class="font-display" style="font-weight: 700; font-size: 0.875rem; color: var(--cyan-400);">+100 XP</span>
+                        </div>
+                        <div style="height: 1.5rem; width: 1px; background: var(--bg-slate-800);"></div>
+                        <div class="text-center">
+                            <span style="font-size: 10px; color: var(--text-muted); display: block; text-transform: uppercase;">Reward Gold</span>
+                            <span id="dungeon-reward-gold" class="font-display" style="font-weight: 700; font-size: 0.875rem; color: var(--amber-400);">+80 Gold</span>
+                        </div>
+                        <div style="height: 1.5rem; width: 1px; background: var(--bg-slate-800);"></div>
+                        <div class="text-center">
+                            <span style="font-size: 10px; color: var(--text-muted); display: block; text-transform: uppercase;">Stat Bonus</span>
+                            <span class="font-display" style="font-weight: 700; font-size: 0.875rem; color: var(--purple-400);">+30 INT XP</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div id="dungeon-controls" class="flex gap-2">
+                        <button type="button" id="btn-start-dungeon" onclick="startDungeon()" class="w-full font-display shadow-neon-purple flex items-center justify-center gap-2" style="background: linear-gradient(to right, #9333ea, #0891b2); color: #fff; font-weight: 700; padding: 0.75rem; border-radius: 0.75rem;">
+                            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            MASUKI DUNGEON
+                        </button>
+                        <button type="button" id="btn-abort-dungeon" onclick="abortDungeon()" class="hidden w-full font-display flex items-center justify-center gap-2" style="background: rgba(136,19,55,0.75); color: #fda4af; border: 1px solid rgba(244,63,94,0.45); font-weight: 700; padding: 0.75rem; border-radius: 0.75rem;">
+                            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><path d="M8 20v2h8v-2"/><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M16 20a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20"/></svg>
+                            MENYERAH (-10 HP)
+                        </button>
+                    </div>
+                </div>
+
+                    <!-- ANIME LOFI 1-HOUR STUDY RADIO (DUNGEON) -->
+                    <div style="width: 100%; display: block; margin-top: 0.5rem; margin-bottom: 0.5rem; padding: 0.875rem; border-radius: 0.75rem; border: 1px solid rgba(168, 85, 247, 0.45); background: rgba(15, 23, 42, 0.88); box-shadow: inset 0 0 16px rgba(168, 85, 247, 0.08);">
+                        <div class="flex items-center justify-between gap-2" style="margin-bottom: 0.625rem;">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span style="font-size: 1.125rem; line-height: 1; flex-shrink: 0;">🎧</span>
+                                <div class="min-w-0">
+                                    <div class="font-display" style="font-size: 0.75rem; font-weight: 700; color: #d8b4fe; line-height: 1.25;">ANIME LOFI RADIO</div>
+                                    <div id="lofi-status-text" style="font-size: 11px; color: #94a3b8; margin-top: 2px; line-height: 1.3;">Siap menemani fokus Dungeon • Offline Synth</div>
+                                </div>
+                            </div>
+                            <span id="lofi-timer-display" class="font-display shrink-0" style="font-size: 0.75rem; font-weight: 700; padding: 4px 8px; border-radius: 0.5rem; background: rgba(59, 7, 100, 0.85); border: 1px solid rgba(168, 85, 247, 0.45); color: #e9d5ff;">
+                                60:00
+                            </span>
+                        </div>
+                        <section id="v92-audio-prep" class="v92-audio-prep" hidden aria-label="Audio preparation"><strong id="v92-prep-title"></strong><div id="v92-prep-name"></div><progress id="v92-prep-progress" max="1" value="0"></progress><small id="v92-prep-detail" role="status" aria-live="off"></small><button type="button" id="v92-prep-cancel"></button></section>
+
+                        <div class="flex items-center gap-2" style="margin-bottom: 0.625rem;">
+                            <button type="button" id="lofi-toggle-btn" onclick="toggleAnimeLofi1Hour()"
+                                class="flex-1 font-display"
+                                style="padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: linear-gradient(to right, #9333ea, #4f46e5); color: #ffffff; font-size: 0.75rem; font-weight: 700; box-shadow: 0 2px 10px rgba(147, 51, 234, 0.35);">
+                                ▶ Putar Anime Lofi
+                            </button>
+                            <input type="file" id="lofi-local-mp3" accept="audio/*" onchange="loadLocalLofiMp3(event)" class="hidden">
+                        </div>
+
+                        <div class="lofi-transport-bar">
+                            <button type="button" class="lofi-transport-btn" data-lofi-nav="-1" onclick="cycleRpgLofiTrack(-1)" aria-label="Previous track">⏮ Prev</button>
+                            <div class="lofi-now-playing" id="lofi-current-track-display">Moonlit Study</div>
+                            <button type="button" class="lofi-transport-btn" data-lofi-nav="1" onclick="cycleRpgLofiTrack(1)" aria-label="Next track">Next ⏭</button>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <span style="font-size: 11px; color: #94a3b8; flex-shrink: 0;">Vol:</span>
+                            <input type="range" id="lofi-volume-slider" min="0" max="100" value="45"
+                                oninput="updateLofiVolume(this.value)"
+                                style="flex: 1; accent-color: #a855f7; height: 6px; background: #334155; border-radius: 9999px; cursor: pointer;">
+                            <span id="lofi-volume-label" class="font-display shrink-0" style="font-size: 11px; color: #d8b4fe; font-weight: 700; width: 2.25rem; text-align: right;">45%</span>
+                        </div>
+                        <div class="rpg-music-picker v874-legacy-picker" hidden><label for="rpg-lofi-track">🎼 Offline Soundtrack</label><div class="lofi-playlist-controls"><button type="button" onclick="cycleRpgLofiTrack(-1)" aria-label="Previous soundtrack" title="Previous">⏮</button><select id="rpg-lofi-track" onchange="selectRpgLofiTrack(this.value)" aria-label="Choose soundtrack"><option value="moonlit">Moonlit Study</option><option value="night">Night Quest</option><option value="rainy-window">Rainy Window</option><option value="sakura-evening">Sakura Evening</option><option value="neon-station">Neon Station</option><option value="quiet-library">Quiet Library</option><option value="midnight-rain">Midnight Rain</option><option value="lantern-street">Lantern Street</option><option value="snowfall-dream">Snowfall Dream</option><option value="dawn-over-campus">Dawn Over Campus</option><option value="spring-original">Spring Original</option><option value="spring-lantern-walk">Spring Lantern Walk</option><option value="synth">Classic Synth</option><option value="custom">MP3 dari HP</option></select><button type="button" onclick="cycleRpgLofiTrack(1)" aria-label="Next soundtrack" title="Next">⏭</button></div></div>
+                        <div class="v94-timer-controls"><label class="v91-music-timer"><span id="v91-timer-label">Sleep Timer</span><select id="v91-timer" onchange="v91SetMusicTimer(this.value)"><option value="900">15 min</option><option value="1800">30 min</option><option value="2700">45 min</option><option value="3600" selected>1 h</option><option value="7200">2 h</option><option value="10800">3 h</option><option value="0">∞</option><option value="custom" id="v94-custom-opt">Durasi custom</option></select></label><div class="v94-inline"><input id="v94-custom-min" type="number" min="1" max="1440" step="1" placeholder="1–1440 min" aria-label="Minutes" hidden><button id="v94-custom-apply" hidden onclick="v94ApplyCustom()">Terapkan</button></div><label class="v94-inline"><input id="v94-fade" type="checkbox" onchange="v94SetFade(this.checked)"><span id="v94-fade-text">Fade-out 15 detik</span></label></div>
+                        <div id="v874-lofi-quick" class="v874-lofi-quick"></div>
+                            <button type="button" id="lofi-import-mp3" onclick="document.getElementById('lofi-local-mp3').click()"
+                                class="shrink-0"
+                                style="padding: 0.5rem 0.65rem; border-radius: 0.5rem; background: #1e293b; border: 1px solid #475569; color: #e2e8f0; font-size: 0.75rem; font-weight: 600;"
+                                title="Pilih MP3 Lofi dari Penyimpanan HP">
+                                ＋ Impor Musik MP3
+                            </button>
+                        <section class="v8-section" id="v8-music"></section>
+                        <audio id="lofi-local-audio-player" loop class="hidden"></audio>
+                    </div>
+
+                <!-- ANCIENT GRIMOIRE READER (PDF READER WHILE RAIDING) -->
+                <div class="system-card space-y-3" style="border-color: rgba(192, 132, 252, 0.45);">
+                    <div class="flex items-center justify-between gap-2" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                        <div class="flex items-center gap-1-5">
+                            <span style="font-size: 1rem;">📖</span>
+                            <div>
+                                <h3 class="font-display" style="font-weight: 700; font-size: 0.875rem; text-transform: uppercase; color: #d8b4fe;">ANCIENT GRIMOIRE READER</h3>
+                                <p style="font-size: 10px; color: var(--text-muted);">Baca PDF materi belajar/buku sambil Dungeon Raid berjalan</p>
+                            </div>
+                        </div>
+                        <label for="grimoire-pdf-input" class="font-display shadow-neon-purple" style="cursor: pointer; background: rgba(168,85,247,0.22); color: #e9d5ff; border: 1px solid rgba(192,132,252,0.5); font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 0.65rem; white-space: nowrap;">
+                            📂 Buka PDF
+                        </label>
+                        <input type="file" id="grimoire-pdf-input" accept="application/pdf,.pdf" multiple onchange="handleGrimoirePdfUpload(event)" class="hidden">
+                    </div>
+
+                    <section id="grimoire-recent" class="v96-section" translate="no" aria-labelledby="grimoire-recent-heading"><strong id="grimoire-recent-heading">PDF Library</strong><div class="immersive-library-filter"><input id="grimoire-search" type="search" placeholder="Search books…" aria-label="Search books"><select id="grimoire-filter" aria-label="Filter books"><option value="all">All books</option><option value="favorite">Favorites</option><option value="finished">Finished</option></select></div><div id="grimoire-recent-list"></div><p id="grimoire-recent-status" role="status"></p></section>
+                    <!-- Active PDF Controls & Canvas -->
+                    <div id="grimoire-reader-workspace" class="hidden space-y-2-5" role="dialog" aria-modal="true" aria-label="PDF Reader" translate="no">
+                        <button type="button" id="grimoire-quick-mark" aria-label="Bookmark" onclick="grimoireToggleMark()">☆</button>
+                        <div id="grimoire-toolbar" translate="no"><div class="immersive-title"><button type="button" id="grimoire-close-reader" onclick="closeGrimoireReader()">Close ×</button><strong id="grimoire-file-title"></strong></div><div class="immersive-navigation"><button onclick="changeGrimoirePage(-1)">‹</button><form onsubmit="event.preventDefault();jumpGrimoirePage()"><label id="grimoire-jump-label" for="grimoire-page-number">Page</label> <input id="grimoire-page-number" type="number" min="1" max="1" value="1" inputmode="numeric"><span id="grimoire-page-total">/ 1</span><button id="grimoire-page-go">Go</button></form><button onclick="changeGrimoirePage(1)">›</button></div><input id="grimoire-slider" type="range" min="1" max="1" value="1" aria-label="Page" oninput="document.getElementById('grimoire-page-number').value=this.value" onchange="jumpGrimoirePage()"><div class="immersive-navigation"><button onclick="zoomGrimoire(-.2)">−</button><button id="grimoire-fit-page" onclick="grimoireFit('page')">Fit Page</button><button id="grimoire-fit-width" onclick="grimoireFit('width')">Fit Width</button><button onclick="zoomGrimoire(.2)">+</button><span id="grimoire-zoom-label">100%</span></div><select id="grimoire-marks" aria-label="Bookmarks" onchange="if(this.value){document.getElementById('grimoire-page-number').value=this.value;jumpGrimoirePage();}"></select><p id="grimoire-text-hint" role="status"></p></div>
+                        <p id="grimoire-reader-status" role="status"></p>
+                        <div id="grimoire-viewport" class="pdf-viewport-box">
+                            <div id="grimoire-page-stage">
+                                <div id="grimoire-page-surface">
+                                    <canvas id="grimoire-pdf-canvas"></canvas>
+                                    <div id="grimoire-text-layer" class="grimoire-text-layer" translate="no"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button id="grimoire-counter" type="button" onclick="grimoireShowControls(!document.getElementById('grimoire-reader-workspace').classList.contains('immersive-controls'))">1 / 1</button>
+                    </div>
+
+                    <div id="grimoire-empty-hint" style="background: rgba(2,6,23,0.65); border: 1px dashed #334155; border-radius: 0.75rem; padding: 0.85rem; text-align: center; font-size: 11px; color: var(--text-muted);">Pilih file .PDF dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir disimpan otomatis untuk PDF dalam riwayat bacaan.</div>
+                </div>
+        <div class="system-card v6-entry" id="v6-library-entry"><div><strong>📚 KNOWLEDGE LIBRARY</strong><p>The Hunter's Knowledge Archive · Artikel & Catatan</p></div><button type="button" onclick="V6.openLibrary()">Buka Library →</button></div>
+            </div>
+
+            <!-- KONTEN FLASHCARD STUDY MODE -->
+            <div id="dungeon-mode-flashcard" class="hidden space-y-3">
+                <section class="system-card v89-academy-nav" id="v89-academy-nav"></section>
+                <div id="v89-study" class="space-y-3">
+                <!-- Header & Deck Switcher -->
+                <div class="system-card space-y-3" style="border-color: rgba(34,211,238,0.45);">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <span class="font-display" style="font-size: 10px; font-weight: 800; color: #22d3ee; letter-spacing: 0.08em;">DUNGEON MEMORY TRIAL</span>
+                            <h2 class="font-display" style="font-size: 1.15rem; font-weight: 800; color: #fff;" data-fc-i18n="fc_title">FLASHCARD ARENA</h2>
+                        </div>
+                        <div class="flex items-center gap-1-5">
+                            <button type="button" onclick="openFlashcardModal('add')" class="font-display shadow-neon-blue"
+                                style="background: var(--cyan-500); color: #020617; font-size: 11px; font-weight: 800; padding: 0.45rem 0.7rem; border-radius: 0.65rem;">
+                                + <span data-fc-i18n="fc_btn_add">Kartu Baru</span>
+                            </button>
+                            <button type="button" onclick="confirmResetFlashcards()" class="font-display"
+                                style="background: rgba(244,63,94,0.14); color: #fda4af; border: 1px solid rgba(244,63,94,0.4); font-size: 11px; font-weight: 700; padding: 0.45rem 0.6rem; border-radius: 0.65rem;"
+                                title="Reset Progres Deck">
+                                ↺
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Deck Language Selector -->
+                    <div class="grid grid-cols-2 gap-1-5">
+                        <button type="button" id="fc-deck-en" onclick="setFlashcardDeck('en')" class="font-display"
+                            style="padding: 0.55rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: rgba(6,182,212,0.22); color: #67e8f9; border: 1px solid rgba(34,211,238,0.55);">
+                            🇬🇧 English (<span id="fc-count-en">500</span>)
+                        </button>
+                        <button type="button" id="fc-deck-jp" onclick="setFlashcardDeck('jp')" class="font-display"
+                            style="padding: 0.55rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid #334155;">
+                            🇯🇵 Japanese (<span id="fc-count-jp">500</span>)
+                        </button>
+                    </div>
+
+                    <!-- Search & Filter -->
+                    <div class="flex gap-1-5">
+                        <input type="text" id="fc-search-input" oninput="handleFlashcardFilterChange()"
+                            placeholder="Cari kata, romaji, atau arti..."
+                            class="input-cyber" style="font-size: 12px; padding: 0.45rem 0.65rem;">
+                        <select id="fc-status-filter" onchange="handleFlashcardFilterChange()" class="input-cyber" style="max-width: 8.5rem; font-size: 11px; padding: 0.45rem 0.5rem;">
+                            <option value="ALL" data-fc-i18n="fc_filter_all">Semua Kartu</option>
+                            <option value="QUEUE" data-fc-i18n="fc_filter_queue">Antrean Sesi</option>
+                            <option value="MASTERED" data-fc-i18n="fc_filter_mastered">Sudah Ingat</option>
+                            <option value="REVIEW" data-fc-i18n="fc_filter_review">Perlu Diulang</option>
+                            <option value="CUSTOM" data-fc-i18n="fc_filter_custom">Kartu Custom</option>
+                        </select>
+                    </div>
+
+                    <div class="fc-practice-actions"><button type="button" onclick="restartFlashcardSessionQueue(false)" data-fc-i18n="fc_btn_restart_session">Muat Review Jatuh Tempo</button><button type="button" onclick="restartFlashcardSessionQueue(true)" data-fc-i18n="fc_free_practice">Latihan Bebas (Acak)</button></div>
+                    <p class="fc-due-info" data-fc-i18n="fc_due_info">Kartu yang sudah dijadwalkan muncul lagi saat waktunya tiba.</p>
+
+                    <!-- Session Queue & Mastery Metrics -->
+                    <div class="fc-stats-bar">
+                        <div class="fc-stat-pill">
+                            <span class="fc-stat-lbl" data-fc-i18n="fc_stat_queue">Sisa Antrean</span>
+                            <strong id="fc-queue-remaining" class="font-display" style="color: #22d3ee;">0</strong>
+                        </div>
+                        <div class="fc-stat-pill">
+                            <span class="fc-stat-lbl" data-fc-i18n="fc_stat_mastered">Dikuasai</span>
+                            <strong id="fc-mastered-total" class="font-display" style="color: #34d399;">0 / 500</strong>
+                        </div>
+                        <div class="fc-stat-pill">
+                            <span class="fc-stat-lbl" data-fc-i18n="fc_stat_repeats">Pengulangan</span>
+                            <strong id="fc-repeat-counter" class="font-display" style="color: #fbbf24;">0x</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Flashcard Stage -->
+                <div id="fc-stage-container" class="space-y-3">
+                    <div id="fc-card-wrapper" class="fc-scene" onclick="flipFlashcard()">
+                        <div id="fc-card-inner" class="fc-card">
+                            <!-- FRONT FACE -->
+                            <div class="fc-face fc-front system-card">
+                                <div class="flex items-center justify-between w-full">
+                                    <div class="flex items-center gap-1-5">
+                                        <span id="fc-card-number" class="fc-badge-num font-display">#1</span>
+                                        <span id="fc-card-status-badge" class="fc-badge-status font-display">BARU</span>
+                                        <span id="fc-card-repeat-badge" class="hidden fc-badge-repeat font-display">Ulang 1x</span>
+                                    </div>
+                                    <button type="button" onclick="event.stopPropagation(); openFlashcardModal('edit')"
+                                        class="font-display fc-edit-btn" title="Edit Kartu">
+                                        ✏️ <span data-fc-i18n="fc_btn_edit">Edit</span>
+                                    </button>
+                                </div>
+
+                                <div class="fc-main-word-box">
+                                    <p id="fc-front-word" class="fc-word-text">abandon</p>
+                                    <p id="fc-front-romaji" class="fc-romaji-text hidden">watashi</p>
+                                </div>
+
+                                <p class="fc-tap-hint" data-fc-i18n="fc_tap_hint">Ketuk kartu untuk melihat arti</p>
+                            </div>
+
+                            <!-- BACK FACE -->
+                            <div class="fc-face fc-back system-card">
+                                <div class="flex items-center justify-between w-full">
+                                    <span id="fc-back-word-mini" class="font-display" style="font-size: 11px; font-weight: 700; color: #67e8f9;">abandon</span>
+                                    <button type="button" onclick="event.stopPropagation(); openFlashcardModal('edit')"
+                                        class="font-display fc-edit-btn">
+                                        ✏️ <span data-fc-i18n="fc_btn_edit">Edit</span>
+                                    </button>
+                                </div>
+
+                                <div class="fc-main-word-box">
+                                    <span class="font-display" style="font-size: 10px; color: #c084fc; letter-spacing: 0.08em;" data-fc-i18n="fc_meaning_lbl">ARTI (BAHASA INDONESIA)</span>
+                                    <p id="fc-back-meaning" class="fc-meaning-text">meninggalkan / mengabaikan</p>
+                                    <p id="fc-back-romaji" class="fc-romaji-text hidden"></p>
+                                </div>
+
+                                <p class="fc-tap-hint" data-fc-i18n="fc_rate_hint">Pilih tingkat ingatan di bawah</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spaced repetition ratings, from shortest to longest interval. -->
+                    <div class="fc-rating-grid">
+                        <button type="button" onclick="rateCurrentFlashcard('dont_remember')" class="fc-rate-btn fc-btn-dont font-display"><span>❔</span><span data-fc-i18n="fc_rate_dont">Tidak Tahu</span><small data-fc-i18n="fc_rate_dont_sub">10 menit</small></button>
+                        <button type="button" onclick="rateCurrentFlashcard('forgot')" class="fc-rate-btn fc-btn-forgot font-display"><span>💀</span><span data-fc-i18n="fc_rate_forgot">Lupa</span><small data-fc-i18n="fc_rate_forgot_sub">1 hari</small></button>
+                        <button type="button" onclick="rateCurrentFlashcard('remember')" class="fc-rate-btn fc-btn-remember font-display"><span>⚡</span><span data-fc-i18n="fc_rate_remember">Ingat</span><small data-fc-i18n="fc_rate_remember_sub">3 hari+</small></button>
+                        <button type="button" onclick="rateCurrentFlashcard('easy')" class="fc-rate-btn fc-btn-easy font-display"><span>🌟</span><span data-fc-i18n="fc_rate_easy">Mudah</span><small data-fc-i18n="fc_rate_easy_sub">7 hari+</small></button>
+                    </div>
+                    <p id="fc-next-due" class="fc-next-due" aria-live="polite"></p>
+                </div>
+
+                <!-- Empty / Session Complete State -->
+                <div id="fc-empty-state" class="hidden system-card text-center space-y-3" style="padding: 1.5rem 1rem; border-color: rgba(16,185,129,0.45);">
+                    <div style="font-size: 2.25rem;">🏆</div>
+                    <h3 id="fc-empty-title" class="font-display" style="font-size: 1rem; font-weight: 800; color: #34d399;">SEMUA KARTU DI ANTREAN SELESAI!</h3>
+                    <p id="fc-empty-desc" style="font-size: 12px; color: var(--text-muted); line-height: 1.5;">
+                        Kamu telah menguasai seluruh kartu pada filter/antrean sesi ini.
+                    </p>
+                    <button type="button" onclick="restartFlashcardSessionQueue()" class="font-display shadow-neon-blue"
+                        style="background: var(--cyan-500); color: #020617; font-size: 12px; font-weight: 800; padding: 0.6rem 1.1rem; border-radius: 0.75rem;">
+                        🔁 <span data-fc-i18n="fc_btn_restart_session">Mulai Ulang Sesi Latihan</span>
+                    </button>
+                    <button type="button" onclick="restartFlashcardSessionQueue(true)" class="fc-free-empty-btn" data-fc-i18n="fc_free_practice">Latihan Bebas (Acak)</button>
+                </div>
+                </div>
+                <section id="v89-academy-panel" class="system-card v89-academy" hidden></section>
+            </div>
+
+        </section>
+
+        <!-- ==================== TAB 4: SHOP ==================== -->
+        <section id="tab-shop" class="tab-content hidden space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="font-display" style="font-weight: 700; font-size: 1.25rem; color: #fff;">SYSTEM SHOP</h2>
+                    <p style="font-size: 0.75rem; color: var(--text-muted);">Tukarkan Gold dengan Potion atau Reward Dunia Nyata</p>
+                </div>
+                <div class="flex items-center gap-1-5 shrink-0">
+                    <button type="button" onclick="scrollToRedeemHistory()" class="font-display flex items-center gap-1" style="background: var(--bg-slate-900); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); font-weight: 700; font-size: 0.75rem; padding: 0.5rem 0.625rem; border-radius: 0.75rem;" title="Lihat Riwayat Redeem Shop">
+                        <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        Riwayat (<span id="header-redeem-count">0</span>)
+                    </button>
+                    <button type="button" onclick="toggleShopForm()" class="font-display shadow-neon-gold flex items-center gap-1" style="background: var(--amber-500); color: #020617; font-weight: 700; font-size: 0.75rem; padding: 0.5rem 0.75rem; border-radius: 0.75rem;">
+                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Item Baru
+                    </button>
+                </div>
+            </div>
+
+            <!-- Add Custom Reward Form -->
+            <form id="shop-form" onsubmit="handleAddShopItem(event)" class="hidden system-card space-y-3 modal-enter" style="border-color: rgba(251,191,36,0.45);">
+                <div class="flex justify-between items-center" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                    <span class="font-display" style="font-weight: 700; font-size: 0.875rem; color: var(--amber-400); text-transform: uppercase;">Tambah Reward Kustom</span>
+                    <button type="button" onclick="toggleShopForm()" style="color: var(--text-muted);">
+                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+
+                <div>
+                    <label style="display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;">Nama Item / Reward</label>
+                    <input type="text" id="s-title" required placeholder="Contoh: Nonton 1 Episode Anime / Beli Kopi" class="input-cyber">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2-5">
+                    <div>
+                        <label style="display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;">Harga (Gold)</label>
+                        <input type="number" id="s-cost" value="150" min="10" max="10000" required class="input-cyber font-display" style="color: #fcd34d; font-weight: 700;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;">Efek Item</label>
+                        <select id="s-type" class="input-cyber" style="font-size: 0.75rem;">
+                            <option value="reward">Real-Life Reward</option>
+
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full font-display shadow-neon-gold" style="background: linear-gradient(to right, #f59e0b, #f97316); color: #020617; font-weight: 700; padding: 0.625rem; border-radius: 0.75rem;">
+                    SIMPAN KE SHOP
+                </button>
+            </form>
+
+            <!-- Search Bar Shop -->
+            <div style="position: relative;">
+                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="shop-search-input" oninput="handleShopSearch(this.value)" placeholder="Cari reward atau item di Shop..." class="input-cyber" style="padding-left: 2.1rem; padding-right: 2rem; font-size: 0.75rem;">
+                <button type="button" id="btn-clear-shop-search" onclick="clearShopSearch()" class="hidden" style="position: absolute; right: 0.65rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.75rem;">✕</button>
+            </div>
+
+            <!-- Shop Items Container -->
+            <div id="shop-list" class="space-y-2-5"></div>
+
+            <div id="v72-gold-collection" aria-label="Hunter Gold Collection"></div>
+            <!-- Raid Cosmetics use the same Shop catalog visual language as Gold items. -->
+            <div id="v7-shop-exchange" aria-label="Raid Cosmetics items"></div>
+
+            <!-- V7 Cosmetics manager: Shop-owned view; equipment remains in v7Raid save. -->
+            <details id="v7-appearance-details" class="system-card v7-hunter-appearance-panel v7-appearance-details">
+                <summary class="v7-appearance-heading" aria-controls="v7-hunter-appearance">
+                    <div>
+                        <h3 id="v7-appearance-heading" class="font-display">✨ PENAMPILAN HUNTER</h3>
+                        <p id="v7-appearance-subtitle">Atur Frame, Aura, Pedang, dan Fingerprint</p>
+                    </div>
+                    <span class="v7-appearance-label" id="v7-appearance-label">KOLEKSI ▾</span>
+                </summary>
+                <div id="v7-hunter-appearance" aria-live="polite"></div>
+            </details>
+
+            <!-- Section Divider 2: Armory / Relics & Passive Buffs (3 Active Slots) -->
+            <div class="system-card space-y-3" style="border-color: rgba(34,211,238,0.45); background: linear-gradient(135deg, rgba(15,19,31,0.96), rgba(14,35,58,0.92));">
+                <div class="flex items-center justify-between gap-2" style="border-bottom: 1px solid rgba(34,211,238,0.25); padding-bottom: 0.5rem;">
+                    <div>
+                        <h3 class="font-display" style="font-size: 0.875rem; font-weight: 800; color: #67e8f9; text-transform: uppercase;" id="rpg98-equip-heading">⚔️ HUNTER EQUIPMENT</h3>
+                        <p id="rpg98-equip-hint" style="font-size: 10px; color: #94a3b8;">Beli sekali, miliki selamanya. Maks. 3 slot aktif.</p>
+                    </div>
+                    <span id="armory-equipped-count" class="font-display shrink-0" style="font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 9999px; background: rgba(6,182,212,0.18); color: #22d3ee; border: 1px solid rgba(34,211,238,0.45);">0 / 3 Slot</span>
+                </div>
+
+                <!-- 3 Active Equipment Slots -->
+                <div class="grid grid-cols-3 gap-2" id="armory-active-slots">
+                    <!-- Populated by renderArmory() -->
+                </div>
+
+                <!-- Active Passive Buffs Summary Strip -->
+                <div id="armory-passive-summary" style="font-size: 10px; color: #cbd5e1; background: rgba(2,6,23,0.65); border: 1px solid rgba(51,65,85,0.75); border-radius: 0.55rem; padding: 0.45rem 0.6rem;">
+                    Belum ada Relic terpasang. Pasang Relic di bawah untuk mengaktifkan efek pasif!
+                </div>
+
+                <!-- Relic Catalog List -->
+                <details class="v81-shop-fold"><summary class="v7-shop-heading font-display" id="v81-relic-catalog-title">Katalog Equipment</summary><div id="armory-relic-list" class="space-y-2"></div></details>
+            </div>
+
+            <!-- Mystery Chest Gacha Banner -->
+            <div class="system-card space-y-2-5 shadow-neon-purple" style="border-color: rgba(168,85,247,0.55); background: linear-gradient(135deg, rgba(15,19,31,0.96), rgba(46,16,101,0.75));">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2-5 min-w-0">
+                        <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: rgba(168,85,247,0.2); border: 1px solid rgba(192,132,252,0.55); display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0;">
+                            🎁
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1-5">
+                                <h4 class="font-display truncate" style="font-size: 0.875rem; font-weight: 800; color: #e9d5ff;">MYSTERY SYSTEM CHEST</h4>
+                                <span class="font-display" style="font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 4px; background: rgba(251,191,36,0.2); color: #fcd34d; border: 1px solid rgba(251,191,36,0.45);">GACHA</span>
+                            </div>
+                            <p style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Uji keberuntungan: XP, HP, Streak Shield, atau Jackpot Gold!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: rgba(2,6,23,0.65); border: 1px solid rgba(168,85,247,0.28); border-radius: 0.65rem; padding: 0.45rem 0.6rem; font-size: 10px; color: #94a3b8; line-height: 1.45;">
+                    <span style="color: #94a3b8; font-weight: 700;">Common (50%):</span> XP / Cashback G / HP •
+                    <span style="color: #38bdf8; font-weight: 700;">Rare (30%):</span> Bonus XP / +210 G / +50% HP •
+                    <span style="color: #c084fc; font-weight: 700;">Epic (15%):</span> Shield / All Stats / +300 G •
+                    <span style="color: #fbbf24; font-weight: 700;">Legendary (5%):</span> Jackpot hingga 500 G + Full HP!
+                </div>
+
+                <button type="button" id="btn-open-gacha" onclick="openMysteryGacha()" class="w-full font-display flex items-center justify-center gap-2 shadow-neon-purple" style="background: linear-gradient(to right, #9333ea, #06b6d4); color: #fff; font-weight: 800; font-size: 0.8125rem; padding: 0.65rem; border-radius: 0.75rem;">
+                    <span>🎲 BUKA PETI MISTERI (150 GOLD)</span>
+                </button>
+            </div>
+
+            <!-- Riwayat Redeem / Penukaran Reward -->
+            <div id="redeem-history-card" class="system-card space-y-3" style="border-color: rgba(245, 158, 11, 0.28); margin-top: 1rem;">
+                <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                    <h3 class="font-display flex items-center gap-1-5" style="font-weight: 700; font-size: 0.875rem; text-transform: uppercase; color: var(--amber-400);">
+                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                        Riwayat Redeem
+                    </h3>
+                    <div class="flex items-center gap-2">
+                        <span id="redeem-count-badge" class="font-display" style="font-size: 11px; font-weight: 700; color: #fcd34d; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); padding: 2px 8px; border-radius: 9999px;">0x Klaim</span>
+                        <button type="button" id="btn-clear-redeem" onclick="clearRedeemHistory()" class="hidden" style="font-size: 10px; color: var(--text-muted); text-decoration: underline;" title="Bersihkan semua riwayat redeem">
+                            Hapus Semua
+                        </button>
+                    </div>
+                </div>
+                <div id="redeem-history-list" class="scroll-box space-y-1-5"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: TREASURY (KEUANGAN + KALKULATOR + ANALITIK) ==================== -->
+        <section id="tab-treasury" class="tab-content hidden space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="font-display" style="font-weight: 700; font-size: 1.25rem; color: #fff;">TREASURY VAULT</h2>
+                    <p style="font-size: 0.75rem; color: var(--text-muted);">Catat arus kas & kalkulator jajan (+10 XP & +10 WIS XP, maks 3x/hari)</p>
+                </div>
+                <span id="treasury-rpg-quota-badge" class="font-display shrink-0" style="font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 9999px; background: rgba(168,85,247,0.2); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.45);">
+                    Bonus RPG: 0/3 Hari Ini
+                </span>
+            </div>
+
+            <!-- Interactive Calculator Card -->
+            <div class="system-card space-y-2-5" style="border-color: rgba(34, 211, 238, 0.38);">
+                <div class="flex items-center justify-between">
+                    <span class="font-display" style="font-size: 11px; font-weight: 700; color: var(--cyan-400); text-transform: uppercase;">🧮 Kalkulator Jajan & Belanja</span>
+                    <button type="button" onclick="calcClear()" class="font-display" style="font-size: 10px; font-weight: 700; color: #fda4af; background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.35); padding: 2px 8px; border-radius: 4px;">
+                        AC / Reset
+                    </button>
+                </div>
+
+                <div style="background: rgba(2,6,23,0.92); border: 1px solid #334155; border-radius: 0.75rem; padding: 0.6rem 0.75rem; text-align: right;">
+                    <div id="calc-expression" class="font-display truncate" style="font-size: 11px; color: var(--text-muted); min-height: 1rem;">0</div>
+                    <div id="calc-display" class="font-display truncate" style="font-size: 1.5rem; font-weight: 800; color: #67e8f9; margin-top: 2px;">0</div>
+                </div>
+
+                <div class="grid grid-cols-4 gap-1-5 font-display">
+                    <button type="button" onclick="calcInput('7')" class="calc-btn">7</button>
+                    <button type="button" onclick="calcInput('8')" class="calc-btn">8</button>
+                    <button type="button" onclick="calcInput('9')" class="calc-btn">9</button>
+                    <button type="button" onclick="calcInput('/')" class="calc-btn calc-op">÷</button>
+
+                    <button type="button" onclick="calcInput('4')" class="calc-btn">4</button>
+                    <button type="button" onclick="calcInput('5')" class="calc-btn">5</button>
+                    <button type="button" onclick="calcInput('6')" class="calc-btn">6</button>
+                    <button type="button" onclick="calcInput('*')" class="calc-btn calc-op">×</button>
+
+                    <button type="button" onclick="calcInput('1')" class="calc-btn">1</button>
+                    <button type="button" onclick="calcInput('2')" class="calc-btn">2</button>
+                    <button type="button" onclick="calcInput('3')" class="calc-btn">3</button>
+                    <button type="button" onclick="calcInput('-')" class="calc-btn calc-op">-</button>
+
+                    <button type="button" onclick="calcInput('0')" class="calc-btn">0</button>
+                    <button type="button" onclick="calcInput('000')" class="calc-btn">000</button>
+                    <button type="button" onclick="calcBackspace()" class="calc-btn" style="color: #fcd34d;">⌫</button>
+                    <button type="button" onclick="calcInput('+')" class="calc-btn calc-op">+</button>
+                </div>
+
+                <div class="v86-tools"><button type="button" class="v86-btn" onclick="calcInput('.')" aria-label="Decimal">,</button><span id="v87-calc-state" class="v86-note"></span></div>
+                <div class="grid grid-cols-3 gap-1-5">
+                    <button type="button" onclick="calcEquals()" class="font-display" style="background: rgba(30,41,59,0.95); border: 1px solid #475569; color: #fff; font-weight: 800; font-size: 1rem; padding: 0.6rem; border-radius: 0.65rem;">
+                        =
+                    </button>
+                    <button type="button" id="v87-apply" onclick="applyCalcToNominal()" disabled class="font-display shadow-neon-blue" style="grid-column: span 2; background: linear-gradient(to right, #06b6d4, #10b981); color: #020617; font-weight: 800; font-size: 0.75rem; padding: 0.6rem; border-radius: 0.65rem;">
+                        ✓ PAKAI NOMINAL
+                    </button>
+                </div>
+            </div>
+
+            <details class="system-card v87-compact" id="v87-calc-history"><summary id="v87-calc-history-title">Riwayat perhitungan</summary><div id="v87-calc-history-body"></div></details>
+            <!-- Record Cashflow Transaction Form -->
+            <form onsubmit="handleAddTreasuryTx(event)" class="system-card space-y-3" style="border-color: rgba(251, 191, 36, 0.35);">
+                <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.45rem;">
+                    <span class="font-display" style="font-size: 0.8125rem; font-weight: 700; color: var(--amber-400); text-transform: uppercase;">💸 Catat Transaksi Keuangan</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Jenis Arus Kas</label>
+                        <select id="tx-type" onchange="updateTreasuryCategoryOptions()" class="input-cyber" style="font-size: 0.75rem;">
+                            <option value="expense">📤 Pengeluaran (-)</option>
+                            <option value="income">📥 Pemasukan (+)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Tanggal</label>
+                        <input type="date" id="tx-date" required class="input-cyber" style="font-size: 0.75rem; padding: 0.45rem 0.5rem;">
+                    </div>
+                </div>
+
+                <div class="v871-tx-fields">
+                    <div>
+                        <label id="tx-amount-label" for="tx-amount" style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Nominal</label>
+                        <div class="treasury-amount-pair">
+                            <input type="text" id="tx-amount" inputmode="decimal" autocomplete="off" required placeholder="1.250.000" oninput="handleTreasuryAmountInput(this, event)" class="input-cyber font-display" style="color: #fcd34d; font-weight: 700; min-width: 0;">
+                            <select id="tx-currency" aria-label="Mata uang" onchange="setTreasuryCurrency(this.value)" class="input-cyber" style="font-size:0.72rem; min-width:0;">
+                                <option value="IDR">IDR</option><option value="USD">USD</option><option value="JPY">JPY</option><option value="AUD">AUD</option><option value="SGD">SGD</option>
+                            </select>
+                        </div>
+                        <span id="tx-currency-label" class="treasury-currency-assist">Mata Uang</span><small id="v87-number-hint" class="v86-note" style="display:block;margin-top:4px">Titik = ribuan</small>
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Kategori</label>
+                        <select id="tx-category" class="input-cyber" style="font-size: 0.75rem;"></select>
+                    </div>
+                </div>
+
+                <div>
+                    <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;" id="v87-note-label">Catatan / Keterangan (opsional)</label>
+                    <input type="text" id="tx-note" maxlength="500" placeholder="Contoh: Makan siang ayam geprek / Gaji bulanan" class="input-cyber" style="font-size: 0.75rem;">
+                </div>
+
+                <div id="v87-suggestions" class="v86-tools"></div><details class="v87-compact" id="v87-quick"><summary id="v87-quick-title">Transaksi favorit</summary><div id="v87-quick-body"></div></details><button type="submit" id="v87-submit" class="w-full font-display shadow-neon-gold" style="background: linear-gradient(to right, #f59e0b, #f97316); color: #020617; font-weight: 800; font-size: 0.8125rem; padding: 0.65rem; border-radius: 0.75rem;">
+                    SIMPAN TRANSAKSI (+10 XP & +10 WIS)
+                </button><button type="button" id="v87-undo" class="v86-btn hidden" onclick="V87Treasury.undo()">Undo transaksi terakhir</button>
+            </form>
+
+            <!-- Cashflow Analytics Dashboard -->
+            <div class="system-card space-y-3">
+                <p id="tr-currency-note" class="treasury-currency-note">Ringkasan untuk IDR · Tidak ada konversi otomatis</p>
+                <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                    <h3 class="font-display" style="font-weight: 700; font-size: 0.875rem; text-transform: uppercase; color: var(--cyan-400);">📊 Dashboard Arus Kas</h3>
+                </div>
+
+                <!-- Period Mode Tabs -->
+                <div class="grid grid-cols-3 gap-1-5">
+                    <button type="button" onclick="setTreasuryPeriodMode('daily')" id="tr-mode-daily" class="font-display" style="padding: 6px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: rgba(6,182,212,0.2); color: #67e8f9; border: 1px solid rgba(6,182,212,0.45);">Harian</button>
+                    <button type="button" onclick="setTreasuryPeriodMode('monthly')" id="tr-mode-monthly" class="font-display" style="padding: 6px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);">Bulanan</button>
+                    <button type="button" onclick="setTreasuryPeriodMode('yearly')" id="tr-mode-yearly" class="font-display" style="padding: 6px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);">Tahunan</button>
+                </div>
+
+                <div class="v86-tools"><button type="button" class="v86-btn" id="tr-mode-range" onclick="setTreasuryPeriodMode('range')">Rentang</button><button type="button" class="v86-btn" id="tr-mode-all" onclick="setTreasuryPeriodMode('all')">Semua</button></div><div id="v87-range" class="v87-range hidden"><input type="date" class="input-cyber" id="v87-from" onchange="renderTreasury()" aria-label="Start date"><input type="date" class="input-cyber" id="v87-to" onchange="renderTreasury()" aria-label="End date"><span id="v87-range-error" class="v86-note"></span></div>
+                <!-- Dynamic Filter Control -->
+                <div class="flex items-center justify-between gap-2" style="background: rgba(2,6,23,0.75); border: 1px solid var(--bg-slate-800); border-radius: 0.65rem; padding: 0.5rem 0.65rem;">
+                    <span id="tr-filter-label" style="font-size: 11px; color: var(--text-muted);">Filter Tanggal:</span>
+                    <input type="date" id="tr-filter-date" onchange="renderTreasury()" class="input-cyber font-display" style="max-width: 11rem; font-size: 0.75rem; padding: 0.35rem 0.5rem;">
+                    <input type="month" id="tr-filter-month" onchange="renderTreasury()" class="hidden input-cyber font-display" style="max-width: 11rem; font-size: 0.75rem; padding: 0.35rem 0.5rem;">
+                    <select id="tr-filter-year" onchange="renderTreasury()" class="hidden input-cyber font-display" style="max-width: 8rem; font-size: 0.75rem; padding: 0.35rem 0.5rem;"></select>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-3 gap-1-5 text-center">
+                    <div style="background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); border-radius: 0.65rem; padding: 0.55rem 0.35rem;">
+                        <span style="font-size: 10px; color: #6ee7b7; display: block;">Pemasukan</span>
+                        <span id="tr-total-income" class="font-display" style="font-size: 0.75rem; font-weight: 800; color: #34d399;">Rp 0</span>
+                    </div>
+                    <div style="background: rgba(244,63,94,0.12); border: 1px solid rgba(244,63,94,0.35); border-radius: 0.65rem; padding: 0.55rem 0.35rem;">
+                        <span style="font-size: 10px; color: #fda4af; display: block;">Pengeluaran</span>
+                        <span id="tr-total-expense" class="font-display" style="font-size: 0.75rem; font-weight: 800; color: #fb7185;">Rp 0</span>
+                    </div>
+                    <div style="background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.35); border-radius: 0.65rem; padding: 0.55rem 0.35rem;">
+                        <span style="font-size: 10px; color: #67e8f9; display: block;">Selisih Bersih</span>
+                        <span id="tr-net-balance" class="font-display" style="font-size: 0.75rem; font-weight: 800; color: #22d3ee;">Rp 0</span>
+                    </div>
+                </div>
+
+                <!-- Income vs Expense Ratio Bar -->
+                <div class="space-y-1">
+                    <div class="flex justify-between" style="font-size: 11px;">
+                        <span style="color: #34d399; font-weight: 700;">Rasio Masuk: <span id="tr-ratio-in-pct">50%</span></span>
+                        <span style="color: #fb7185; font-weight: 700;">Keluar: <span id="tr-ratio-out-pct">50%</span></span>
+                    </div>
+                    <div style="width: 100%; height: 0.6rem; background: #1e293b; border-radius: 9999px; overflow: hidden; display: flex;">
+                        <div id="tr-ratio-in-bar" style="width: 50%; height: 100%; background: #10b981; transition: width 0.4s ease;"></div>
+                        <div id="tr-ratio-out-bar" style="width: 50%; height: 100%; background: #f43f5e; transition: width 0.4s ease;"></div>
+                    </div>
+                </div>
+
+                <!-- Expense Breakdown by Category -->
+                <div style="padding-top: 0.4rem; border-top: 1px solid rgba(30,41,59,0.85);">
+                    <p class="font-display" style="font-size: 11px; font-weight: 700; color: #fcd34d; text-transform: uppercase; margin-bottom: 0.4rem;">Rincian Pengeluaran per Kategori</p>
+                    <div id="tr-category-breakdown" class="space-y-1-5"></div>
+                </div>
+
+                <!-- Transaction List -->
+                <div style="padding-top: 0.4rem; border-top: 1px solid rgba(30,41,59,0.85);">
+                    <p class="font-display" style="font-size: 11px; font-weight: 700; color: #67e8f9; text-transform: uppercase; margin-bottom: 0.4rem;">Daftar Transaksi Periode Ini</p>
+                    <div id="tr-transaction-list" class="scroll-box space-y-1-5"></div>
+                </div>
+            </div>
+            <!-- Read-only insights: no extra budget or savings form. -->
+            <details class="system-card treasury-auto-panel" id="tr-auto-insights">
+                <summary class="treasury-auto-summary">
+                    <span id="tr-auto-insights-title">📊 Ringkasan Keuangan Otomatis</span>
+                    <span id="tr-auto-insights-hint">Dihitung dari transaksi, tanpa pengisian manual</span>
+                </summary>
+                <div id="tr-auto-insights-body" class="treasury-auto-body"></div>
+            </details>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav>
+        <div class="nav-inner">
+            <button type="button" onclick="switchTab('status')" id="nav-status" class="nav-btn active">
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span class="font-display" style="font-size: 10px; font-weight: 700; text-transform: uppercase;">Status</span>
+            </button>
+            <button type="button" onclick="switchTab('quests')" id="nav-quests" class="nav-btn">
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/></svg>
+                <span class="font-display" style="font-size: 10px; font-weight: 700; text-transform: uppercase;">Quests</span>
+                <span id="nav-quest-badge" class="hidden shadow-neon-blue" style="position: absolute; top: 8px; right: 24px; width: 8px; height: 8px; border-radius: 9999px; background: var(--cyan-400);"></span>
+            </button>
+            <button type="button" onclick="switchTab('dungeon')" id="nav-dungeon" class="nav-btn">
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1 3 2.5 3.5 3.5 4.5A5 5 0 0 1 17 10a5 5 0 1 1-10 0c0-.3 0-.6.1-.9a2 2 0 1 0 3.3-2C8 4.5 11 2 12 2Z"/><path d="m5 22 14-4"/><path d="m5 18 14 4"/></svg>
+                <span class="font-display" style="font-size: 10px; font-weight: 700; text-transform: uppercase;">Dungeon</span>
+            </button>
+            <button type="button" onclick="switchTab('shop')" id="nav-shop" class="nav-btn">
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                <span class="font-display" style="font-size: 10px; font-weight: 700; text-transform: uppercase;">Shop</span>
+            </button>
+            <button type="button" onclick="switchTab('treasury')" id="nav-treasury" class="nav-btn">
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><circle cx="17" cy="14" r="1.5"/></svg>
+                <span class="font-display" style="font-size: 10px; font-weight: 700; text-transform: uppercase;">Treasury</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Mystery Chest Gacha Result Modal -->
+    <div id="modal-gacha" class="hidden modal-backdrop">
+        <div id="gacha-modal-card" class="system-card max-w-xs w-full text-center modal-enter" style="border-color: #c084fc; padding: 1.5rem;">
+            <p id="gacha-rarity-badge" class="font-display" style="display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; padding: 3px 10px; border-radius: 9999px; background: rgba(168,85,247,0.2); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.5);">
+                SYSTEM GACHA • 150G
+            </p>
+            <div id="gacha-chest-icon" style="font-size: 3.5rem; margin: 0.85rem 0 0.5rem 0; line-height: 1;">
+                📦
+            </div>
+            <h3 id="gacha-reward-title" class="font-display" style="font-weight: 800; font-size: 1.25rem; color: #fff;">
+                Membuka Peti...
+            </h3>
+            <p id="gacha-reward-desc" style="font-size: 0.75rem; color: #cbd5e1; margin-top: 0.4rem; line-height: 1.45;">
+                Sistem sedang mengacak hadiah keberuntunganmu...
+            </p>
+            <button type="button" id="btn-close-gacha" onclick="closeModal('modal-gacha')" class="hidden w-full font-display" style="margin-top: 1.25rem; background: linear-gradient(to right, #9333ea, #06b6d4); color: #fff; font-weight: 700; padding: 0.625rem; border-radius: 0.75rem;">
+                KLAIM HADIAH
+            </button>
+        </div>
+    </div>
+
+    <!-- Level Up Celebration Modal -->
+    <div id="modal-levelup" class="hidden modal-backdrop">
+        <div class="system-card max-w-xs w-full text-center shadow-neon-blue modal-enter" style="border-color: var(--cyan-400); padding: 1.5rem;">
+            <div style="width: 4rem; height: 4rem; margin: 0 auto 0.75rem auto; border-radius: 9999px; background: rgba(6,182,212,0.2); border: 2px solid var(--cyan-400); display: flex; align-items: center; justify-content: center;" class="shadow-neon-blue">
+                <svg class="icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.5"><polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/></svg>
+            </div>
+            <p class="font-display" style="font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; color: var(--cyan-400); text-transform: uppercase;">SYSTEM NOTIFICATION</p>
+            <h3 class="font-display" style="font-weight: 800; font-size: 1.875rem; color: #fff; margin-top: 4px;">LEVEL UP!</h3>
+            <p style="font-size: 0.875rem; color: #cbd5e1; margin-top: 0.5rem;">
+                Selamat! Kamu telah mencapai <span id="levelup-new-lvl" style="font-weight: 700; color: var(--cyan-400);">Level 2</span>.
+            </p>
+            <div style="background: rgba(15,23,42,0.9); border: 1px solid #334155; border-radius: 0.75rem; padding: 0.75rem; margin-top: 1rem; font-size: 0.75rem; text-align: left;" class="space-y-1">
+                <p id="levelup-hp-recovery" style="color: var(--emerald-400);" aria-live="polite"></p>
+                <p style="color: #d8b4fe;">★ Rank: <span id="levelup-new-rank" style="font-weight: 700;">Novice</span></p>
+            </div>
+            <div id="v7-growth-level-summary" class="v7-growth-level-summary" aria-live="polite"></div>
+            <button type="button" onclick="closeModal('modal-levelup')" class="w-full font-display" style="margin-top: 1.25rem; background: var(--cyan-500); color: #020617; font-weight: 700; padding: 0.625rem; border-radius: 0.75rem;">
+                TERIMA KEKUATAN
+            </button>
+        </div>
+    </div>
+
+    <!-- System Alert / RPG Death Report Modal -->
+    <div id="modal-system-msg" class="hidden modal-backdrop">
+        <div id="sys-msg-card" class="system-card max-w-sm w-full text-center modal-enter" style="border-color:#475569;padding:1.25rem;max-height:88vh;overflow-y:auto;">
+            <div id="sys-msg-icon" style="width:3.5rem;height:3.5rem;margin:0 auto .75rem;border-radius:1rem;background:rgba(6,182,212,.18);border:1px solid var(--cyan-400);display:flex;align-items:center;justify-content:center;font-size:1.65rem;box-shadow:0 0 22px rgba(239,68,68,.12);">ⓘ</div>
+            <div style="font-size:.58rem;font-weight:900;letter-spacing:.22em;color:#f87171;margin-bottom:.3rem;">SYSTEM PENALTY REPORT</div>
+            <h3 id="sys-msg-title" class="font-display" style="font-weight:900;font-size:1.45rem;color:#fff;letter-spacing:.06em;">LAPORAN HARIAN</h3>
+            <p id="sys-msg-body" style="font-size:.73rem;color:#cbd5e1;margin-top:.55rem;line-height:1.55;"></p>
+            <div id="sys-msg-details" class="death-stat-grid hidden"></div>
+            <div id="sys-msg-hint" class="death-hint"></div>
+            <button type="button" onclick="closeModal('modal-system-msg')" class="w-full font-display" style="margin-top:1rem;background:linear-gradient(90deg,#7f1d1d,#b91c1c);color:#fff;font-weight:900;padding:.7rem;border-radius:.75rem;border:1px solid rgba(248,113,113,.55);letter-spacing:.08em;">UNDERSTOOD</button>
+        </div>
+    </div>
+
+    <!-- Avatar / Hunter Portrait Customization Modal -->
+    <div id="modal-avatar-picker" class="hidden modal-backdrop">
+        <div class="system-card max-w-sm w-full modal-enter space-y-3" style="border-color: rgba(34,211,238,0.55); padding: 1.25rem; max-height: 88vh; overflow-y: auto;">
+            <div class="flex justify-between items-center" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                <div>
+                    <h3 class="font-display" style="font-weight: 800; font-size: 1rem; color: var(--cyan-400);">HUNTER PORTRAIT</h3>
+                    <p style="font-size: 11px; color: var(--text-muted);">Pilih 6 Avatar Cyber-Fantasy atau unggah foto dari galeri HP</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-avatar-picker')" style="color: var(--text-muted); padding: 4px;">✕</button>
+            </div>
+
+            <!-- 6 Cyber-Fantasy SVG Avatars Grid -->
+            <div id="avatar-preset-grid" class="grid grid-cols-3 gap-2"></div>
+
+            <!-- Upload Custom Photo from Gallery -->
+            <div style="background: rgba(2,6,23,0.72); border: 1px dashed rgba(34,211,238,0.45); border-radius: 0.75rem; padding: 0.75rem; text-align: center;" class="space-y-2">
+                <p style="font-size: 11px; color: #cbd5e1; font-weight: 600;">📷 Foto Pribadi / Galeri HP</p>
+                <p style="font-size: 10px; color: #94a3b8;">Otomatis dikompres (160×160px) agar ringan di localStorage</p>
+                <input type="file" id="avatar-upload-input" accept="image/*" onchange="handleAvatarFileUpload(event)" class="hidden">
+                <button type="button" onclick="document.getElementById('avatar-upload-input').click()" class="w-full font-display" style="padding: 0.5rem; border-radius: 0.6rem; background: linear-gradient(to right, rgba(6,182,212,0.25), rgba(168,85,247,0.25)); color: #67e8f9; border: 1px solid rgba(34,211,238,0.5); font-size: 11px; font-weight: 700;">
+                    📁 Pilih Foto dari Galeri
+                </button>
+            </div>
+
+            <button type="button" onclick="closeModal('modal-avatar-picker')" class="w-full font-display" style="background: var(--bg-slate-800); color: #fff; font-weight: 700; padding: 0.55rem; border-radius: 0.75rem; font-size: 0.8rem;">
+                SELESAI
+            </button>
+        </div>
+    </div>
+
+    <!-- Edit Character Name & Job Modal -->
+    <div id="modal-edit-name" class="hidden modal-backdrop">
+        <div class="system-card max-w-xs w-full modal-enter space-y-2-5" style="border-color: rgba(34,211,238,0.5); padding: 1.25rem;">
+            <h3 class="font-display" style="font-weight: 700; font-size: 1.05rem; color: var(--cyan-400);">PROFIL HUNTER</h3>
+            <div>
+                <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Nama Hunter</label>
+                <input type="text" id="input-player-name" maxlength="22" class="input-cyber">
+            </div>
+            <div>
+                <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Job / Class Hunter</label>
+                <input type="text" id="input-player-job" maxlength="24" placeholder="Contoh: Shadow Monarch" class="input-cyber">
+            </div>
+            <div class="flex gap-2" style="padding-top: 4px;">
+                <button type="button" onclick="closeModal('modal-edit-name')" class="flex-1 font-display" style="background: var(--bg-slate-800); color: #cbd5e1; font-weight: 700; padding: 0.5rem; border-radius: 0.75rem; font-size: 0.875rem;">Batal</button>
+                <button type="button" onclick="savePlayerName()" class="flex-1 font-display" style="background: var(--cyan-500); color: #020617; font-weight: 700; padding: 0.5rem; border-radius: 0.75rem; font-size: 0.875rem;">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Reset Modal -->
+    <div id="modal-reset" class="hidden modal-backdrop">
+        <div class="system-card max-w-xs w-full text-center modal-enter" style="border-color: rgba(244,63,94,0.5); padding: 1.25rem;">
+            <svg class="icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2" style="margin: 0 auto 0.5rem auto;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <h3 class="font-display" style="font-weight: 700; font-size: 1.125rem; color: #fff;">RESET DATA SISTEM?</h3>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; margin-bottom: 0.75rem;">Semua progres, Level, EXP, Rank, Gold, Streak, Title, dan Achievement akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.</p>
+            <label for="reset-confirm-input" style="display:block; text-align:left; font-size:11px; color:#cbd5e1; margin-bottom:4px;">Ketik <strong style="color:#fda4af;">RESET</strong> untuk mengaktifkan reset:</label>
+            <input id="reset-confirm-input" type="text" autocomplete="off" autocapitalize="characters" placeholder="Ketik RESET" class="input-cyber" style="margin-bottom: 0.9rem; text-align:center; letter-spacing:0.15em; text-transform:uppercase;">
+            <div class="flex gap-2">
+                <button type="button" onclick="closeModal('modal-reset')" class="flex-1 font-display" style="background: var(--bg-slate-800); color: #cbd5e1; font-weight: 700; padding: 0.5rem; border-radius: 0.75rem; font-size: 0.875rem;">Batal</button>
+                <button type="button" onclick="confirmResetData()" class="flex-1 font-display" style="background: #e11d48; color: #fff; font-weight: 700; padding: 0.5rem; border-radius: 0.75rem; font-size: 0.875rem;">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Quest Modal -->
+    <div id="modal-edit-quest" class="hidden modal-backdrop">
+        <form onsubmit="saveEditedQuest(event)" class="system-card max-w-xs w-full modal-enter space-y-3" style="border-color: rgba(34,211,238,0.55); padding: 1.25rem;">
+            <div class="flex justify-between items-center" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                <h3 class="font-display" style="font-weight: 700; font-size: 1rem; color: var(--cyan-400);">EDIT QUEST</h3>
+                <button type="button" onclick="closeModal('modal-edit-quest')" style="color: var(--text-muted);">✕</button>
+            </div>
+            <input type="hidden" id="edit-q-id">
+            <div>
+                <label style="display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;">Nama Misi</label>
+                <input type="text" id="edit-q-title" required class="input-cyber">
+            </div>
+            <div class="grid grid-cols-3 gap-1-5">
+                <div>
+                    <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Kategori</label>
+                    <select id="edit-q-category" class="input-cyber" style="font-size: 11px; padding: 0.45rem 0.35rem;">
+                        <option value="Daily Quest">Daily</option>
+                        <option value="Main Quest">Main</option>
+                        <option value="Boss Fight">Boss</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Waktu</label>
+                    <select id="edit-q-timeslot" class="input-cyber" style="font-size: 11px; padding: 0.45rem 0.35rem;">
+                        <option value="Pagi">Pagi</option>
+                        <option value="Siang">Siang</option>
+                        <option value="Sore">Sore</option>
+                        <option value="Malam">Malam</option>
+                        <option value="Fleksibel">Fleksibel</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Atribut</label>
+                    <select id="edit-q-stat" class="input-cyber" style="font-size: 11px; padding: 0.45rem 0.35rem;">
+                        <option value="STR">STR</option>
+                        <option value="INT">INT</option>
+                        <option value="WIS">WIS</option>
+                        <option value="CHR">CHR</option>
+                    </select>
+                </div>
+            </div>
+            <!-- Jadwal Hari Aktif (Edit Quest) -->
+            <div style="background: rgba(2,6,23,0.65); border: 1px solid #334155; border-radius: 0.65rem; padding: 0.5rem;" class="space-y-1-5">
+                <div class="flex justify-between items-center">
+                    <label data-i18n="lbl_schedule_days" style="font-size: 11px; color: #67e8f9; font-weight: 700;">Jadwal Hari Aktif</label>
+                    <div class="flex gap-1">
+                        <button type="button" onclick="applyDayPreset('edit', [0,1,2,3,4,5,6])" data-i18n="preset_all_days" style="font-size: 9px; padding: 2px 5px; border-radius: 4px; background: rgba(6,182,212,0.18); color: #67e8f9; border: 1px solid rgba(6,182,212,0.4);">Semua</button>
+                        <button type="button" onclick="applyDayPreset('edit', [1,2,3,4,5])" data-i18n="preset_weekday" style="font-size: 9px; padding: 2px 5px; border-radius: 4px; background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.4);">Weekday</button>
+                        <button type="button" onclick="applyDayPreset('edit', [0,6])" data-i18n="preset_weekend" style="font-size: 9px; padding: 2px 5px; border-radius: 4px; background: rgba(251,191,36,0.18); color: #fcd34d; border: 1px solid rgba(251,191,36,0.4);">Weekend</button>
+                    </div>
+                </div>
+                <div id="edit-q-days" class="grid grid-cols-7 gap-1">
+                    <button type="button" data-day="1" onclick="toggleDayChip(this)" class="day-chip active">Sen</button>
+                    <button type="button" data-day="2" onclick="toggleDayChip(this)" class="day-chip active">Sel</button>
+                    <button type="button" data-day="3" onclick="toggleDayChip(this)" class="day-chip active">Rab</button>
+                    <button type="button" data-day="4" onclick="toggleDayChip(this)" class="day-chip active">Kam</button>
+                    <button type="button" data-day="5" onclick="toggleDayChip(this)" class="day-chip active">Jum</button>
+                    <button type="button" data-day="6" onclick="toggleDayChip(this)" class="day-chip active">Sab</button>
+                    <button type="button" data-day="0" onclick="toggleDayChip(this)" class="day-chip active">Min</button>
+                </div>
+            </div>
+
+            <div style="background: rgba(2,6,23,0.65); border: 1px solid #334155; border-radius: 0.65rem; padding: 0.5rem;" class="space-y-2">
+                <div>
+                    <label style="display: block; font-size: 11px; color: #67e8f9; font-weight: 700; margin-bottom: 3px;">Tipe Progres</label>
+                    <select id="edit-q-tracking-type" onchange="toggleQuestCountInputs('edit')" class="input-cyber" style="font-size: 11px; padding: 0.4rem;">
+                        <option value="check">☑️ Ceklis Biasa</option>
+                        <option value="count">🔢 Count / Hitungan</option>
+                    </select>
+                </div>
+                <div id="edit-q-count-fields" class="hidden grid grid-cols-3 gap-1-5">
+                    <div>
+                        <label style="display: block; font-size: 10px; color: #cbd5e1; margin-bottom: 2px;">Target</label>
+                        <input type="number" id="edit-q-target-count" min="2" max="10000" value="10" class="input-cyber font-display" style="font-size: 11px; padding: 0.35rem;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 10px; color: #cbd5e1; margin-bottom: 2px;">Satuan</label>
+                        <input type="text" id="edit-q-unit" maxlength="12" value="kali" class="input-cyber" style="font-size: 11px; padding: 0.35rem;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 10px; color: #cbd5e1; margin-bottom: 2px;">Step (+)</label>
+                        <input type="number" id="edit-q-step-count" min="1" max="1000" value="1" class="input-cyber font-display" style="font-size: 11px; padding: 0.35rem;">
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">XP</label>
+                    <input type="number" id="edit-q-xp" min="5" max="1000" required class="input-cyber font-display" style="color: #67e8f9; font-weight: 700;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Gold</label>
+                    <input type="number" id="edit-q-gold" min="5" max="2000" required class="input-cyber font-display" style="color: #fcd34d; font-weight: 700;">
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button type="button" onclick="closeModal('modal-edit-quest')" class="flex-1 font-display" style="background: var(--bg-slate-800); color: #cbd5e1; font-weight: 700; padding: 0.5rem; border-radius: 0.75rem; font-size: 0.875rem;">Batal</button>
+                <button type="submit" class="flex-1 font-display" style="background: var(--cyan-500); color: #020617; font-weight: 700; padding: 0.5rem; border-radius: 0.75rem; font-size: 0.875rem;">Simpan</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Edit Shop Item Modal -->
+    <div id="modal-edit-shop" class="hidden modal-backdrop">
+        <form onsubmit="saveEditedShopItem(event)" class="system-card max-w-xs w-full modal-enter space-y-3" style="border-color: rgba(251,191,36,0.55); padding: 1.25rem;">
+            <div class="flex justify-between items-center" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                <h3 class="font-display" style="font-weight: 700; font-size: 1rem; color: var(--amber-400);">EDIT ITEM SHOP</h3>
+                <button type="button" onclick="closeModal('modal-edit-shop')" style="color: var(--text-muted);">✕</button>
+            </div>
+            <input type="hidden" id="edit-s-id">
+            <div>
+                <label style="display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;">Nama Item / Reward</label>
+                <input type="text" id="edit-s-title" required class="input-cyber">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Harga (Gold)</label>
+                    <input type="number" id="edit-s-cost" min="10" max="20000" required class="input-cyber font-display" style="color: #fcd34d; font-weight: 700;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Tipe Item</label>
+                    <select id="edit-s-type" class="input-cyber" style="font-size: 0.75rem;">
+                        <option value="reward">Reward</option>
+                        <option value="potion">Minor Potion (+25% Max HP)</option>
+                        <option value="elixir">Elixir (+100% Max HP)</option>
+                        <option value="shield">Streak Shield</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Deskripsi Singkat</label>
+                <input type="text" id="edit-s-desc" class="input-cyber" style="font-size: 0.75rem;">
+            </div>
+            <div class="flex gap-2">
+                <button type="button" onclick="closeModal('modal-edit-shop')" class="flex-1 font-display" style="background: var(--bg-slate-800); color: #cbd5e1; font-weight: 700; padding: 0.5rem; border-radius: 0.75rem; font-size: 0.875rem;">Batal</button>
+                <button type="submit" class="flex-1 font-display" style="background: var(--amber-500); color: #020617; font-weight: 700; padding: 0.5rem; border-radius: 0.75rem; font-size: 0.875rem;">Simpan</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Add Custom Quote Modal -->
+    <div id="modal-add-quote" class="hidden modal-backdrop">
+        <form onsubmit="handleAddCustomQuote(event)" class="system-card max-w-xs w-full modal-enter space-y-3" style="border-color: rgba(168,85,247,0.55); padding: 1.25rem;">
+            <div class="flex justify-between items-center" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                <h3 class="font-display" style="font-weight: 700; font-size: 1rem; color: #d8b4fe;">TAMBAH KUTIPAN ORACLE</h3>
+                <button type="button" onclick="closeModal('modal-add-quote')" style="color: var(--text-muted);">✕</button>
+            </div>
+            <div>
+                <label style="display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;">Isi Kata Motivasi / Prinsip</label>
+                <input type="text" id="custom-quote-text" required placeholder="Contoh: Disiplin adalah jembatan antara tujuan dan pencapaian." class="input-cyber">
+            </div>
+            <div>
+                <label style="display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;">Nama Tokoh / Sumber</label>
+                <input type="text" id="custom-quote-author" required placeholder="Contoh: Jim Rohn / Atomic Habits" class="input-cyber">
+            </div>
+            <div class="flex gap-2">
+                <button type="button" onclick="closeModal('modal-add-quote')" class="flex-1 font-display" style="background: var(--bg-slate-800); color: #cbd5e1; font-weight: 700; padding: 0.5rem; border-radius: 0.75rem; font-size: 0.875rem;">Batal</button>
+                <button type="submit" class="flex-1 font-display" style="background: #9333ea; color: #fff; font-weight: 700; padding: 0.5rem; border-radius: 0.75rem; font-size: 0.875rem;">Simpan</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Titles & Achievements Modal -->
+    <div id="modal-titles" class="hidden modal-backdrop">
+        <div class="system-card max-w-sm w-full modal-enter space-y-3" style="border-color: rgba(245,158,11,0.5); padding: 1.25rem;">
+            <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                <h3 class="font-display flex items-center gap-1-5" style="font-weight: 700; font-size: 1.125rem; color: var(--amber-400);">
+                    <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+                    GELAR & ACHIEVEMENT
+                </h3>
+                <button type="button" onclick="closeModal('modal-titles')" style="color: var(--text-muted);">
+                    <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <p style="font-size: 0.75rem; color: var(--text-muted);">Pilih gelar aktif untuk mendapatkan bonus pasif permanen:</p>
+            <div id="titles-list" class="space-y-2" style="max-height: 16rem; overflow-y: auto; padding-right: 4px;"></div>
+        </div>
+    </div>
+
+    <!-- Rank Roadmap Modal -->
+    <div id="modal-rank-roadmap" class="hidden modal-backdrop">
+        <div class="system-card max-w-sm w-full modal-enter space-y-3" style="border-color: rgba(168,85,247,0.55); padding: 1.25rem;">
+            <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                <h3 class="font-display flex items-center gap-1-5" style="font-weight: 700; font-size: 1.125rem; color: #d8b4fe;">
+                    <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    HUNTER RANK ROADMAP
+                </h3>
+                <button type="button" onclick="closeModal('modal-rank-roadmap')" style="color: var(--text-muted);">
+                    <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.45;">
+                Naikkan Level Hunter & Rata-rata Atribut untuk membuka tingkatan Rank baru dan mendapatkan <span style="color: #fcd34d; font-weight: 600;">Bonus Multiplier Pasif</span> otomatis:
+            </p>
+            <div id="rank-roadmap-list" class="space-y-2" style="max-height: 18rem; overflow-y: auto; padding-right: 4px;"></div>
+            <button type="button" onclick="closeModal('modal-rank-roadmap')" class="w-full font-display" style="background: var(--bg-slate-800); color: #fff; font-weight: 700; padding: 0.55rem; border-radius: 0.75rem; border: 1px solid #475569; font-size: 0.875rem;">
+                TUTUP ROADMAP
+            </button>
+        </div>
+    </div>
+
+    <!-- Daily Awakening Journal Modal -->
+    <div id="modal-daily-journal" class="hidden modal-backdrop">
+        <div class="system-card max-w-xs w-full modal-enter space-y-3" style="border-color: rgba(168,85,247,0.6); padding: 1.25rem;">
+            <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                <h3 class="font-display" style="font-weight: 700; font-size: 1rem; color: #d8b4fe;">📜 AWAKENING JOURNAL</h3>
+                <button type="button" onclick="closeModal('modal-daily-journal')" style="color: var(--text-muted);">✕</button>
+            </div>
+            <p style="font-size: 0.75rem; color: #cbd5e1; line-height: 1.45;">
+                Isi refleksi singkat sebelum menutup hari untuk mendapatkan bonus <span style="color: #c084fc; font-weight: 700;">+15 WIS XP</span> (opsional):
+            </p>
+            <div>
+                <label style="display: block; font-size: 11px; color: #67e8f9; margin-bottom: 3px;">1. Hal yang disyukuri / pencapaian hari ini:</label>
+                <input type="text" id="journal-gratitude" placeholder="Contoh: Berhasil selesaikan olahraga & belajar Jepang" class="input-cyber" style="font-size: 0.75rem;">
+            </div>
+            <div>
+                <label style="display: block; font-size: 11px; color: #fcd34d; margin-bottom: 3px;">2. Fokus evaluasi untuk besok:</label>
+                <input type="text" id="journal-improve" placeholder="Contoh: Tidur lebih awal sebelum jam 22:30" class="input-cyber" style="font-size: 0.75rem;">
+            </div>
+            <div class="flex gap-2">
+                <button type="button" onclick="confirmJournalAndAdvance(false)" class="flex-1 font-display" style="background: var(--bg-slate-800); color: #cbd5e1; font-weight: 700; padding: 0.55rem; border-radius: 0.75rem; font-size: 0.75rem;">
+                    Lewati & Lanjut
+                </button>
+                <button type="button" onclick="confirmJournalAndAdvance(true)" class="flex-1 font-display shadow-neon-purple" style="background: linear-gradient(to right, #9333ea, #06b6d4); color: #fff; font-weight: 700; padding: 0.55rem; border-radius: 0.75rem; font-size: 0.75rem;">
+                    Simpan (+15 WIS)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PENGATURAN FONT -->
+    <div id="font-settings-modal" class="hidden modal-backdrop" style="z-index: 70;">
+        <div class="system-card w-full modal-enter space-y-3 v941-settings" style="border-color: rgba(6, 182, 212, 0.6); padding: 1.25rem; background: #0f172a;">
+            <div class="flex items-center justify-between gap-2" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.625rem;">
+                <h3 class="font-display flex items-center gap-1-5" style="font-size: 0.875rem; font-weight: 700; color: var(--cyan-400);">
+                    <span>⚙️</span>
+                    <span id="v941-settings-title">PENGATURAN SYSTEM</span>
+                </h3>
+                <button type="button" onclick="closeFontSettingsModal()"
+                    class="font-display"
+                    style="background: var(--bg-slate-800); color: #cbd5e1; border: 1px solid #334155; border-radius: 0.5rem; padding: 0.3rem 0.65rem; font-size: 0.75rem; font-weight: 700;">
+                    <span id="v941-close-label">✕ Tutup</span>
+                </button>
+            </div>
+
+<details class="v941-setting-group"><summary><span>🎨</span><span id="v94-theme-title">Tampilan & Tema</span><small id="v941-current"></small></summary><div class="v941-setting-content">
+<label class="v941-mode-row"><span id="v94-mode-label">Mode tampilan</span><select id="v94-mode" onchange="v941ChooseMode(this.value)"><option value="dark" id="v94-dark">Gelap</option><option value="light" id="v94-light">Terang</option></select></label>
+<div class="v941-theme-list"><button type="button" data-theme-choice="cyber" onclick="v941Choose('cyber')" class="v941-theme-choice v974-theme-choice"><span class="v941-theme-name">Cyber Awakening</span><span class="v941-tick" aria-hidden="true">✓</span></button><button type="button" data-theme-choice="solar" onclick="v941Choose('solar')" class="v941-theme-choice v974-theme-choice"><span class="v941-theme-name">Solar Ascension</span><span class="v941-tick" aria-hidden="true">✓</span></button><button type="button" data-theme-choice="crimson" onclick="v941Choose('crimson')" class="v941-theme-choice v974-theme-choice"><span class="v941-theme-name">Crimson Slayer</span><span class="v941-tick" aria-hidden="true">✓</span></button><button type="button" data-theme-choice="cursed" onclick="v941Choose('cursed')" class="v941-theme-choice v974-theme-choice"><span class="v941-theme-name">Cursed Realm</span><span class="v941-tick" aria-hidden="true">✓</span></button><button type="button" data-theme-choice="emerald" onclick="v941Choose('emerald')" class="v941-theme-choice v974-theme-choice"><span class="v941-theme-name">Emerald Guardian</span><span class="v941-tick" aria-hidden="true">✓</span></button><button type="button" data-theme-choice="monarch" onclick="v941Choose('monarch')" class="v941-theme-choice v974-theme-choice"><span class="v941-theme-name">Golden Monarch</span><span class="v941-tick" aria-hidden="true">✓</span></button><button type="button" data-theme-choice="cobalt" onclick="v941Choose('cobalt')" class="v941-theme-choice v974-theme-choice"><span class="v941-theme-name">Cobalt</span><span class="v941-tick" aria-hidden="true">✓</span></button></div><div class="v941-preview" id="v941-preview" data-theme="cyber" data-mode="dark" data-v941-preview><div class="v941-preview-header"><strong>SYSTEM RPG</strong><small id="v941-preview-label">PRATINJAU</small></div><div class="v941-preview-status"><b>D-RANK · LV. 24</b><div class="v941-preview-bar"><i></i></div></div><div class="v941-preview-quests"><div data-hunter-stat="STR">⚔ STR</div><div data-hunter-stat="INT">✦ INT</div><div data-hunter-stat="WIS">📖 WIS</div><div data-hunter-stat="CHR">◆ CHR</div></div></div>
+<div class="v941-apply-row"><button type="button" id="v941-cancel" onclick="v941ResetPreview(true)">Batal</button><button type="button" id="v941-apply" onclick="v941Commit()">Terapkan tema</button></div><p id="v941-theme-note" role="status" aria-live="polite"></p></div></details>
+            <div>
+                <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.45rem; font-weight: 600;">Ukuran Teks Aplikasi</label>
+                <div class="grid grid-cols-3 gap-1-5">
+                    <button type="button" onclick="setAppFontScale('small')" id="font-scale-small"
+                        class="font-scale-btn font-display"
+                        style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #334155; background: #020617; font-size: 11px; font-weight: 700; color: #cbd5e1;">
+                        Kecil (85%)
+                    </button>
+                    <button type="button" onclick="setAppFontScale('normal')" id="font-scale-normal"
+                        class="font-scale-btn font-display"
+                        style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #06b6d4; background: #083344; font-size: 11px; font-weight: 700; color: #67e8f9;">
+                        Normal (100%)
+                    </button>
+                    <button type="button" onclick="setAppFontScale('large')" id="font-scale-large"
+                        class="font-scale-btn font-display"
+                        style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #334155; background: #020617; font-size: 11px; font-weight: 700; color: #cbd5e1;">
+                        Besar (115%)
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.45rem; font-weight: 600;">Gaya Huruf Judul (RPG Style)</label>
+                <div class="grid grid-cols-3 gap-1-5">
+                    <button type="button" onclick="setAppFontFamily('cyber')" id="font-fam-cyber"
+                        class="font-fam-btn font-display"
+                        style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #06b6d4; background: #083344; font-size: 11px; font-weight: 700; color: #67e8f9;">
+                        Cyber RPG
+                    </button>
+                    <button type="button" onclick="setAppFontFamily('clean')" id="font-fam-clean"
+                        class="font-fam-btn font-display"
+                        style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #334155; background: #020617; font-size: 11px; font-weight: 700; color: #cbd5e1;">
+                        Clean UI
+                    </button>
+                    <button type="button" onclick="setAppFontFamily('tactical')" id="font-fam-tactical"
+                        class="font-fam-btn font-display"
+                        style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #334155; background: #020617; font-size: 11px; font-weight: 700; color: #cbd5e1;">
+                        Tegas
+                    </button>
+                </div>
+            </div>
+
+
+            <div style="border-top: 1px solid var(--bg-slate-800); padding-top: 0.75rem;">
+                <label id="lbl-lang-setting" style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.45rem; font-weight: 600;">
+                    🌐 Bahasa Antarmuka (Language)
+                </label>
+                <div class="grid grid-cols-3 gap-1-5">
+                    <button type="button" onclick="setAppLanguage('id')" id="lang-btn-id"
+                        class="app-lang-btn font-display"
+                        style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #06b6d4; background: #083344; font-size: 11px; font-weight: 700; color: #67e8f9;">
+                        🇮🇩 Indo
+                    </button>
+                    <button type="button" onclick="setAppLanguage('en')" id="lang-btn-en"
+                        class="app-lang-btn font-display"
+                        style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #334155; background: #020617; font-size: 11px; font-weight: 700; color: #cbd5e1;">
+                        🇬🇧 English
+                    </button>
+                    <button type="button" onclick="setAppLanguage('ja')" id="lang-btn-ja"
+                        class="app-lang-btn font-display"
+                        style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #334155; background: #020617; font-size: 11px; font-weight: 700; color: #cbd5e1;">
+                        🇯🇵 日本語
+                    </button>
+                </div>
+            </div>
+
+
+            <div style="margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid #1e293b;">
+                <button type="button" onclick="if (typeof closeFontSettingsModal === 'function') { closeFontSettingsModal(); } else { const fm = document.getElementById('font-settings-modal'); if (fm) fm.classList.add('hidden'); } if (typeof openTutorialModal === 'function') { openTutorialModal(0); }"
+                    style="width: 100%; padding: 0.65rem; border-radius: 0.6rem; border: 1px solid rgba(34, 211, 238, 0.5); background: rgba(8, 51, 68, 0.65); color: #67e8f9; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; position: relative; z-index: 20;">
+                    📖 BANTUAN & PANDUAN HUNTER (TUTORIAL)
+                </button>
+            </div>
+
+            <div id="sysrpg-backup-settings" style="margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid #1e293b;">
+                <div style="font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 0.55rem;">🛡️ DATA PROTECTION · BACKUP & RESTORE</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" onclick="sysrpgOpenSaveCenter()" style="flex:1; min-width:110px; padding:0.7rem 0.4rem; border-radius:0.6rem; border:1px solid #0891b2; background:#083344; color:#a5f3fc; font-size:12px; font-weight:700;">💾 Save Game</button>
+                    <button type="button" onclick="sysrpgOpenLoadCenter()" style="flex:1; min-width:110px; padding:0.7rem 0.4rem; border-radius:0.6rem; border:1px solid #64748b; background:#1e293b; color:#e2e8f0; font-size:12px; font-weight:700;">📂 Load Game</button>
+                </div>
+                <button type="button" onclick="sysrpgExportBackup()" style="width:100%; margin-top:8px; padding:0.6rem; border-radius:0.6rem; border:1px solid #475569; background:#0f172a; color:#cbd5e1; font-size:11px;">📥 Export Backup JSON ke HP</button>
+                <label translate="no" style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--text-muted);"><input type="checkbox" id="sysrpg-backup-pdf-files" checked onchange="SoundFX.playClick()"><span id="sysrpg-backup-pdf-label">Sertakan file PDF asli</span></label>
+                <p id="sysrpg-backup-pdf-note" translate="no" style="font-size:10px;color:var(--text-muted);line-height:1.5;">Progres, bookmark dan data buku selalu ikut. Opsi PDF asli hanya untuk ekspor manual. Maks. JSON 100 MB.</p>
+                <div id="v91-backup-box" hidden><button type="button" id="v91-backup-enable" onclick="v91ChooseBackup()">Auto Backup · Folder</button><button type="button" id="v91-backup-disable" onclick="v91DisableBackup()">Stop</button><p id="v91-backup-status" role="status"></p></div>
+                <input type="file" id="sysrpg-backup-import" accept=".json,application/json" style="display:none" onchange="sysrpgImportBackup(event)">
+                <div style="font-size:10px; color:#94a3b8; line-height:1.5; margin-top:0.5rem;">Save/Load memakai 3 slot lokal. Export JSON ke HP untuk cadangan saat pindah perangkat atau uninstall.</div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal Tambah / Edit Flashcard -->
+    <div id="modal-flashcard-editor" class="hidden modal-backdrop" style="z-index: 75;">
+        <form onsubmit="saveFlashcardForm(event)" class="system-card max-w-xs w-full modal-enter space-y-3" style="border-color: rgba(34,211,238,0.6); padding: 1.25rem;">
+            <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                <h3 id="fc-modal-title" class="font-display" style="font-weight: 700; font-size: 0.95rem; color: #22d3ee;">🃏 TAMBAH FLASHCARD</h3>
+                <button type="button" onclick="closeModal('modal-flashcard-editor')" style="color: var(--text-muted);">✕</button>
+            </div>
+
+            <input type="hidden" id="fc-edit-id">
+            <input type="hidden" id="fc-edit-mode" value="add">
+
+            <div>
+                <label style="display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px;" data-fc-i18n="fc_form_lang">Deck Bahasa</label>
+                <select id="fc-form-lang" onchange="toggleFlashcardRomajiField()" class="input-cyber" style="font-size: 12px;">
+                    <option value="en">🇬🇧 English (Bahasa Inggris)</option>
+                    <option value="jp">🇯🇵 Japanese (Bahasa Jepang)</option>
+                </select>
+            </div>
+
+            <div>
+                <label id="fc-form-word-label" style="display: block; font-size: 11px; color: #67e8f9; margin-bottom: 4px;" data-fc-i18n="fc_form_word">Kata / Frasa</label>
+                <input type="text" id="fc-form-word" required placeholder="Contoh: accomplish / 食べる" class="input-cyber" style="font-size: 13px;">
+            </div>
+
+            <div id="fc-form-romaji-group" class="hidden">
+                <label style="display: block; font-size: 11px; color: #c084fc; margin-bottom: 4px;" data-fc-i18n="fc_form_romaji">Romaji (Wajib untuk Bahasa Jepang)</label>
+                <input type="text" id="fc-form-romaji" placeholder="Contoh: taberu" class="input-cyber" style="font-size: 13px;">
+            </div>
+
+            <div>
+                <label style="display: block; font-size: 11px; color: #fcd34d; margin-bottom: 4px;" data-fc-i18n="fc_form_meaning">Arti (Bahasa Indonesia)</label>
+                <input type="text" id="fc-form-meaning" required placeholder="Contoh: menyelesaikan / makan" class="input-cyber" style="font-size: 13px;">
+            </div>
+
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeModal('modal-flashcard-editor')" class="flex-1 font-display"
+                    style="background: var(--bg-slate-800); color: #cbd5e1; font-weight: 700; padding: 0.55rem; border-radius: 0.75rem; font-size: 12px;">
+                    <span data-fc-i18n="fc_btn_cancel">Batal</span>
+                </button>
+                <button type="submit" class="flex-1 font-display shadow-neon-blue"
+                    style="background: var(--cyan-500); color: #020617; font-weight: 800; padding: 0.55rem; border-radius: 0.75rem; font-size: 12px;">
+                    <span data-fc-i18n="fc_btn_save">Simpan Kartu</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+<div id="v6-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Hunter Archive"><div class="v6-panel"><header class="v6-panel-header"><button type="button" id="v6-header-back" onclick="V6.back()" aria-label="Kembali">← Kembali</button><button type="button" id="v6-header-close" onclick="V6.close()" hidden aria-label="Tutup Library">×</button><strong id="v6-heading">HUNTER ARCHIVE</strong><div id="v6-mini-hud" class="v6-mini-hud" aria-label="SYSTEM RPG HUD">
+<span title="Gold">🪙 <b id="v6-archive-gold">0</b></span>
+<span title="Streak">🔥 <b id="v6-archive-streak">0</b></span>
+<span id="v6-archive-shield" class="hidden" title="Streak Freeze">🛡️ <b id="v6-archive-shields">0</b></span>
+<button type="button" id="v6-archive-audio" onclick="toggleV6ArchiveAudio()" aria-label="Sound">🔊</button>
+<button type="button" id="v6-archive-settings" onclick="openV6ArchiveSettings()" aria-label="Settings">⚙️</button>
+</div></header><div id="v6-body"></div></div></div>
+    <div id="hunter-health-guide-modal" class="hidden hunter-guide-backdrop" role="dialog" aria-modal="true" aria-labelledby="hunter-health-guide-heading">
+        <div class="hunter-guide-card"><div class="hunter-guide-top"><strong id="hunter-health-guide-heading">HUNTER SURVIVAL GUIDE</strong><button type="button" onclick="closeHunterHealthGuide()" aria-label="Close guide">✕</button></div><div id="hunter-health-guide-content"></div><button type="button" onclick="closeHunterHealthGuide()" id="hunter-health-close">Tutup</button></div>
+    </div>
+    <!-- Safe bulk-quest scheduling must load BEFORE app.js runs day rollover. -->
+    <script src="system_dialog_viewer.js?v=performance1"></script>
+    <script src="v8_core.js?v=8.9"></script>
+    <script src="v7_quality.js?v=performance1"></script>
+    <script src="v84_history.js?v=performance1"></script>
+    <script src="v87_treasury.js?v=8.7"></script>
+    <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
+    <script src="app.js?v=immersive1"></script>
+    <script src="v7_lore.js?v=daily-lore2"></script>
+    <script src="v7_raid.js?v=identity1"></script>
+    <script src="v7_chronicle.js?v=9.0"></script>
+    <script src="v7_motivation.js?v=identity1"></script>
+    <script src="v7_growth.js?v=daily-balance1"></script>
+    <script src="v8_room.js?v=performance1"></script>
+    <script src="v8_ui.js?v=performance1"></script>
+
+    <script src="v85_journal.js?v=immersive1"></script>
+    <script src="v86_treasury.js?v=8.7"></script>
+    <script src="v89_kanji.js?v=9.0"></script>
+    <script src="v89_academy.js?v=9.2"></script>
+    <dialog id="v96-dialog" class="v96-dialog" aria-labelledby="v96-dialog-title"><div class="v96-row"><h3 id="v96-dialog-title"></h3><button type="button" class="v96-btn" data-v96="close" id="v96-dialog-close">Tutup</button></div><div id="v96-dialog-body"></div><p id="v96-dialog-status" class="v96-status" role="status"></p></dialog>
+    <script src="v96_productivity.js?v=daily-stability2"></script>
+</body>
+</html>
