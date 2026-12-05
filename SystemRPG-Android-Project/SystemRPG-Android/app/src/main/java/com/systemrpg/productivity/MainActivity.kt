@@ -694,7 +694,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        FocusNotification.activityResumed = true
         refreshNotificationSchedules()
     }
 
@@ -714,7 +713,6 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onPause() {
-        FocusNotification.activityResumed = false
         academyTts?.stop()
         stopFingerprintScanHaptic()
         super.onPause()

@@ -39,8 +39,7 @@ class BackgroundBridge(private val context: Context) {
 
 object FocusNotification {
     private const val ID=88201
-    private const val COMPLETION_ID=88202
-    @Volatile var activityResumed = false
+    private const val LEGACY_COMPLETION_ID=88202
     private const val CHANNEL="rpg_focus_timer_v88"
     private const val CLEAR="rpg_focus_clear_v88"
     private fun prefs(c:Context)=c.getSharedPreferences("rpg_focus_v88",Context.MODE_PRIVATE)
@@ -58,7 +57,7 @@ object FocusNotification {
         val p=prefs(c); if(p.getString("completed","")==id)return true
         if(!p.edit().putString("id",id).putLong("end",end).putString("lang",lang).putBoolean("silent",s.optBoolean("silent",false)).commit())return false
         schedule(c,end)
-        manager(c).cancel(COMPLETION_ID)
+        manager(c).cancel(LEGACY_COMPLETION_ID)
         return showTimer(c,end,lang)
     }
     private fun schedule(c:Context,end:Long) {
@@ -79,8 +78,7 @@ object FocusNotification {
             .setContentTitle("SYSTEM RPG · Deep Focus Raid")
             .setContentText(text(lang,"Selesai pukul $finishTime","Ends at $finishTime","終了時刻 $finishTime"))
             .setWhen(end).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(launch(c))
-        // Older platforms keep a fixed end time. The system never shows a negative countdown.
-        if(Build.VERSION.SDK_INT>=26)b.setUsesChronometer(true).setChronometerCountDown(true).setTimeoutAfter(remaining)
+        // Keep the timer card until the alarm replaces it. Show a fixed end time to avoid negative countdowns.
         return try { manager(c).notify(ID,b.build()); Build.VERSION.SDK_INT<24||manager(c).areNotificationsEnabled() }
         catch(_:SecurityException) { false }
     }
@@ -130,8 +128,8 @@ object FocusNotification {
         val notificationManager=manager(c)
         val outcome=when {
             !cleared -> "cancelled"
-            (foreground || !quiet && activityResumed) && !silent -> "foreground"
-            foreground || !quiet && activityResumed -> "silent"
+            foreground && !silent -> "foreground"
+            foreground -> "silent"
             Build.VERSION.SDK_INT>=24 && !notificationManager.areNotificationsEnabled() -> "unavailable"
             else -> "notification"
         }
@@ -146,10 +144,10 @@ object FocusNotification {
         val b=builder(c,if(notificationSilent)SILENT_CLEAR else CLEAR).setSmallIcon(R.drawable.ic_launcher)
             .setContentTitle("DUNGEON CLEAR!")
             .setContentText(text(lang,"Waktu fokus selesai. Buka SYSTEM RPG untuk memproses reward.","Focus timer finished. Open SYSTEM RPG to process rewards.","集中時間終了。アプリを開いて報酬を処理してください。"))
-            .setAutoCancel(true).setOnlyAlertOnce(true).setContentIntent(launch(c))
+            .setAutoCancel(true).setContentIntent(launch(c))
         if(Build.VERSION.SDK_INT<26&&!notificationSilent)b.setDefaults(Notification.DEFAULT_SOUND)
         return try {
-            notificationManager.notify(COMPLETION_ID,b.build())
+            notificationManager.notify(ID,b.build())
             if(outcome=="notification") "posted" else outcome
         } catch(_:SecurityException) {
             if(outcome=="notification") "unavailable" else outcome
