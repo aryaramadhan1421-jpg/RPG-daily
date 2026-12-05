@@ -50,6 +50,8 @@ import java.util.Locale
 class MainActivity : ComponentActivity() {
 
     private lateinit var webView: WebView
+    private var lastNotificationAccess: Boolean? = null
+    private var lastExactAlarmAccess: Boolean? = null
     private val CHANNEL_ID = "system_rpg_channel"
 
     private var academyTts: TextToSpeech? = null
@@ -314,16 +316,37 @@ class MainActivity : ComponentActivity() {
         }
 
         @JavascriptInterface
-        fun requestNotificationPermission() {
-            runOnUiThread {
-                askNotificationPermissionIfNeeded()
+        fun requestNotificationPermission(): Boolean {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+            val history = getSharedPreferences("SystemRpgNotificationPermission", Context.MODE_PRIVATE)
+            synchronized(history) {
+                if (history.getBoolean("requested", false)) return false
+                if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) ==
+                    PackageManager.PERMISSION_GRANTED ||
+                    ActivityCompat.shouldShowRequestPermissionRationale(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS)) {
+                    history.edit().putBoolean("requested", true).apply()
+                    return false
+                }
+                if (!history.edit().putBoolean("requested", true).commit()) return false
             }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) {
+                    history.edit().remove("requested").apply()
+                    return@runOnUiThread
+                }
+                try {
+                    ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
+                } catch (_: Exception) {
+                    history.edit().remove("requested").apply()
+                    notifyWebPermissionResult()
+                }
+            }
+            return true
         }
 
         @JavascriptInterface
         fun showNotification(title: String, body: String) {
             runOnUiThread {
-                askNotificationPermissionIfNeeded()
                 fireTopScreenNotification(title, body)
             }
         }
@@ -634,21 +657,44 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun askNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED
-            ) {
-                ActivityCompat.requestPermissions(
-                    this,
-                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                    101
-                )
-            }
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != 101) return
+        if (grantResults.isEmpty()) {
+            getSharedPreferences("SystemRpgNotificationPermission", Context.MODE_PRIVATE)
+                .edit().remove("requested").apply()
         }
+        refreshNotificationSchedules()
+        notifyWebPermissionResult()
+    }
+
+    private fun notifyWebPermissionResult() {
+        if (::webView.isInitialized) webView.evaluateJavascript("window.onSystemNotificationPermissionResult?.()", null)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        FocusNotification.activityResumed = true
+        refreshNotificationSchedules()
+    }
+
+    private fun refreshNotificationSchedules() {
+        val alertAccess = if (Build.VERSION.SDK_INT >= 24) {
+            getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() == true
+        } else true
+        val exactAccess = if (Build.VERSION.SDK_INT >= 31) {
+            getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() == true
+        } else true
+        val recoveredAccess = alertAccess && (lastNotificationAccess != true || lastExactAlarmAccess != true && exactAccess)
+        lastNotificationAccess = alertAccess
+        lastExactAlarmAccess = exactAccess
+        if (!recoveredAccess) return
+        scheduleExactAlarmsFromPrefs(this)
+        try { FocusNotification.recover(this) } catch (_: Exception) { }
     }
 
     override fun onPause() {
+        FocusNotification.activityResumed = false
         academyTts?.stop()
         stopFingerprintScanHaptic()
         super.onPause()
@@ -707,7 +753,6 @@ class MainActivity : ComponentActivity() {
         try { initAcademyTts() } catch (_: Exception) { academyVoices = emptyMap() }
 
         createHighPriorityNotificationChannel()
-        askNotificationPermissionIfNeeded()
         scheduleMidnightWidgetReset(this)
 
         val container = FrameLayout(this).apply {
@@ -739,7 +784,9 @@ class MainActivity : ComponentActivity() {
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
-                    if (intent?.action == SystemQuestWidget.ACTION_OPEN && url == "file:///android_asset/index.html") openQuestWidgetPage()
+                    if (url != "file:///android_asset/index.html") return
+                    view?.evaluateJavascript("window.requestFirstNotificationPermission?.()", null)
+                    if (intent?.action == SystemQuestWidget.ACTION_OPEN) openQuestWidgetPage()
                 }
             }
 
