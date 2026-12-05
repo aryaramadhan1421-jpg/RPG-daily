@@ -74,7 +74,7 @@ class SystemQuestWidget : AppWidgetProvider() {
             val fg=Color.parseColor(if(light) "#172554" else "#E2E8F0")
             val accent=if(light) Color.parseColor("#075985") else WidgetHistory.accent(theme)
             views.setInt(R.id.q96_root,"setBackgroundColor",Color.parseColor(if(light) "#F1F5F9" else "#0F172A"))
-            views.setTextViewText(R.id.q96_title,tr("QUEST HARI INI","TODAY'S QUEST","今日のクエスト")); views.setTextColor(R.id.q96_title,accent)
+            views.setTextViewText(R.id.q96_title,tr("QUEST","QUEST","クエスト")); views.setTextColor(R.id.q96_title,accent)
             val fallback=when(slot){"Pagi"->tr("Pagi","Morning","朝");"Siang"->tr("Siang","Midday","昼");"Sore"->tr("Sore","Afternoon","午後");"Malam"->tr("Malam","Night","夜");else->tr("Semua","All","すべて")}
             views.setTextViewText(R.id.q96_filter,(list?.optString("label")?.takeIf{it.isNotBlank()}?:fallback)+" ▾");views.setTextColor(R.id.q96_filter,fg)
             views.setTextViewText(R.id.q96_count,if(current) "$done/$total" else "—");views.setTextColor(R.id.q96_count,fg)

@@ -8,13 +8,19 @@
     android:gravity="center_vertical"
     android:background="@drawable/widget_bg_cyber">
 
-    <!-- Baris 1: Rank & Level + Streak -->
+    <!-- Rank and level -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginEnd="6dp"
+            android:src="@drawable/ic_launcher"
+            android:contentDescription="@null" />
         <TextView
             android:id="@+id/mini_rank"
             android:layout_width="0dp"
@@ -23,7 +29,7 @@
             android:text="D-RANK"
             android:textColor="#22D3EE"
             android:textStyle="bold"
-            android:textSize="16sp"
+            android:textSize="14sp"
             android:maxLines="1"
             android:ellipsize="end" />
 
@@ -31,7 +37,7 @@
             android:id="@+id/mini_level"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Lv.18"
+            android:text="Lv.12"
             android:textColor="#FB923C"
             android:textStyle="bold"
             android:textSize="13sp" />
@@ -43,7 +49,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="HP 112/130"
+        android:text="HP 76/90"
         android:textColor="#FCA5A5"
         android:textStyle="bold"
         android:textSize="11sp" />
@@ -55,7 +61,7 @@
         android:layout_height="7dp"
         android:layout_marginTop="3dp"
         android:max="100"
-        android:progress="86"
+        android:progress="84"
         android:progressDrawable="@drawable/hp_progress_bar" />
 
     <!-- Baris 3: Daily Quest Label & Bar -->
@@ -64,7 +70,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="DAILY 85%"
+        android:text="DAILY 57%"
         android:textColor="#22D3EE"
         android:textStyle="bold"
         android:textSize="11sp" />
@@ -76,7 +82,7 @@
         android:layout_height="7dp"
         android:layout_marginTop="3dp"
         android:max="100"
-        android:progress="85"
+        android:progress="57"
         android:progressDrawable="@drawable/daily_progress_bar" />
 
 </LinearLayout>

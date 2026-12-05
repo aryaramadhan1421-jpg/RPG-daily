@@ -35,6 +35,8 @@
 /* Stability: one vertical scroll for sanctuary; original room renderer untouched. */
 .ref-sanctuary>.ref-decoration{max-height:none;overflow:visible}.ref-sanctuary .ref-decor-grid,.ref-sanctuary>.ref-decoration .ref-decor-grid{max-height:none;overflow:visible}.ref-sanctuary .v81-room-wrap{position:static!important}.ref-sanctuary .v8-dialog-body{min-height:0;overflow:auto}.ref-sanctuary{overflow:hidden}.ref-sanctuary .ref-decoration{max-height:none;overflow:visible}.ref-sanctuary .ref-decor-grid{max-height:none!important;overflow:visible!important}.unified-note-header .writing-icon:first-child{font-size:.85rem;white-space:nowrap}
 
-#rpg-stability-guide { position:fixed; z-index:2147483000; inset:auto 12px max(76px, calc(env(safe-area-inset-bottom) + 62px)); margin-inline:auto; max-width:420px; padding:12px; color:var(--text-primary,#fff); background:var(--bg-main,#0f172a); border:1px solid var(--cyan-400,#38bdf8); border-radius:12px; box-shadow:0 8px 30px #0009; }
-#rpg-stability-guide > button { margin:4px; min-height:44px; }
-.rpg-guide-target { outline:3px solid var(--cyan-400,#38bdf8) !important; outline-offset:3px; box-shadow:0 0 0 6px #38bdf840 !important; }
+
+#v7-bulk-toggle.v871-danger { color:#fda4af!important; border-color:#9f394a!important; }
+:root[data-mode="light"] #v7-bulk-toggle.v871-danger { color:#b91c1c!important; border-color:#b91c1c!important; }
+
+button[data-shop-insufficient] { opacity:.58!important; box-shadow:none!important; filter:none!important; cursor:not-allowed; }

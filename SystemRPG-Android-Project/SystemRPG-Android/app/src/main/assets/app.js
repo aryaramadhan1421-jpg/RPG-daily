@@ -44,6 +44,7 @@ const SoundFX = {
 
     triggerHaptic(type) {
         try {
+            if(localStorage.getItem("system_rpg_haptic_enabled")==="false")return;
             if (window.AndroidBridge && typeof window.AndroidBridge.hapticFeedback === 'function') {
                 window.AndroidBridge.hapticFeedback(type);
                 return;
@@ -290,8 +291,8 @@ const SoundFX = {
         osc.stop(now + 0.31);
     },
 
-    playDamage() {
-        this.triggerHaptic('damage');
+    playDamage(shortFeedback = false) {
+        this.triggerHaptic(shortFeedback?'tap':'damage');
         if (this.muted) return;
         this.init();
         const now = this.ctx.currentTime;
@@ -456,6 +457,7 @@ function updateAudioIcon() {
 
 function toggleAudio() {
     SoundFX.muted = !SoundFX.muted;
+    if(gameState.v88Dungeon)window.AndroidBackground?.setDungeonSilent?.(gameState.v88Dungeon.id,!!gameState.dungeonSilent||SoundFX.muted);
     updateAudioIcon();
     if (SoundFX.muted) {
         SoundFX.stopAmbient();
@@ -672,11 +674,10 @@ const CYBER_AVATARS_CATALOG = [
 ];
 
 const DEFAULT_STATE = {
-    uiTheme: 'cobalt', questOrderMode: 'time',
+    uiTheme: 'cobalt',
     reminders: {enabled:true, times:{}, lastFired:{}},
-    starterPending: true,
     player: {
-        name: 'Hunter',
+        name: 'Sung Jin-Woo',
         job: 'Shadow Monarch',
         level: 1,
         xp: 0,
@@ -1083,6 +1084,7 @@ function recordActivityHistory(title, type, stat, xp, gold, questId = null, bala
     // No automatic expiry. Older months are archived transactionally on save.
 }
 
+let freshProfileTutorial = false;
 let gameState = loadState();
 
 // ==========================================
@@ -1205,6 +1207,7 @@ function handleAddCustomQuote(e) {
 let currentQuestFilter = 'ALL';
 let currentTimeSlotFilter = 'ALL';
 let currentQuestStatusFilter = 'ALL';
+let mainArchiveOpen = false;
 let questSearchQuery = '';
 let shopSearchQuery = '';
 let showAllHistoryLogs = false;
@@ -1344,6 +1347,7 @@ function loadState() {
                 parsed.shopRebalancedV2 = true;
             }
             V84History.archive(parsed, realToday);
+            freshProfileTutorial=parsed.firstTutorialPendingRC3===true;
             return parsed;
         }
     } catch (e) {
@@ -1351,7 +1355,9 @@ function loadState() {
         console.error('Gagal memuat state:', e);
     }
     const fresh = initDemoHistory(JSON.parse(JSON.stringify(DEFAULT_STATE)));
-    if (!V84History.isBlocked()) fresh.quests = []; else delete fresh.starterPending;
+    freshProfileTutorial = !V84History.isBlocked();
+    if(freshProfileTutorial)fresh.firstTutorialPendingRC3=true;
+    if(freshProfileTutorial)fresh.quests.push({id:'starter_journal',starterKey:'journal',title:'Evening Journaling',category:'Daily Quest',timeSlot:'Malam',stat:'WIS',xp:20,gold:15,trackingType:'check',activeDays:[0,1,2,3,4,5,6],completed:false});
     return fresh;
 }
 
@@ -1399,7 +1405,7 @@ function acknowledgeDailyReport() {
         delete gameState.pendingDailyReport;
         saveState();
     }
-    setTimeout(() => { window.RPGStability?.start(); window.systemResumeFirstTutorial?.(); if (window.V7Motivation) window.V7Motivation.offer(); }, 500);
+    setTimeout(() => { window.systemResumeFirstTutorial?.(); if (window.V7Motivation) window.V7Motivation.offer(); }, 500);
 }
 function checkRealDayRollover() {
     // Calendar-based, idempotent settlement. All data stays local/offline.
@@ -3179,6 +3185,7 @@ function saveEditedQuest(e) {
         q.deadline = document.getElementById('edit-q-deadline')?.value || null;
         if (q.v96Plan) q.v96Plan.deadline = q.deadline || '';
     }
+    if(window.RPGStability?.writePlan('edit-q',q)===false){gameState=JSON.parse(beforeEdit);return;}
     q.timeSlot = document.getElementById('edit-q-timeslot').value;
     q.stat = document.getElementById('edit-q-stat').value;
     q.xp = Math.max(5, parseInt(document.getElementById('edit-q-xp').value, 10) || q.xp);
@@ -3208,9 +3215,10 @@ function saveEditedQuest(e) {
 
 // Quest ordering is stored in the existing gameState.quests array.
 // Reordering changes positions only; XP, rewards, and completion remain untouched.
-function questOrderVisibleIds() {
-    return Array.from(document.querySelectorAll('#quest-list [data-quest-order-id]'))
-        .map(el => el.dataset.questOrderId);
+function questOrderVisibleIds(group) {
+    return [...document.querySelectorAll('#quest-list [data-quest-order-id]')]
+        .filter(card=>card.dataset.questSortGroup===group)
+        .map(card=>card.dataset.questOrderId);
 }
 function moveQuestInOrder(fromId, toId) {
     if (!fromId || !toId || fromId === toId) return;
@@ -3235,6 +3243,7 @@ function reorderQuestsWithoutMixingCompletion(snapshot, originalIds, orderedIds)
         byId.set(String(quest.id), quest);
     }
     const visible = new Set(originalIds);
+    if(new Set(originalIds.map(id=>byId.get(id)).filter(Boolean).map(questSortGroup)).size>1)return null;
     if (visible.size !== originalIds.length || new Set(orderedIds).size !== orderedIds.length ||
         originalIds.some(id => !byId.has(id)) || orderedIds.some(id => !visible.has(id))) return null;
 
@@ -3265,7 +3274,6 @@ function questSortClearTimer() {
     questSort.timer = null;
 }
 function questSortStart(event) {
-    if(gameState.questOrderMode!=='manual')return;
     if (window.V7Quality && window.V7Quality.isManaging()) return;
     if (event.button !== undefined && event.button !== 0) return;
     if (questSort.active || questSort.timer) return;
@@ -3274,7 +3282,7 @@ function questSortStart(event) {
     if (!card || !card.closest('#quest-list')) return;
     questSort.pointerId = event.pointerId;
     questSort.card = card;
-    questSort.origin = questOrderVisibleIds();
+    questSort.origin = questOrderVisibleIds(card.dataset.questSortGroup);
     questSort.startX = questSort.x = event.clientX;
     questSort.startY = questSort.y = event.clientY;
     questSort.moved = false;
@@ -3308,7 +3316,7 @@ function questSortReposition() {
     if (!questSort.active || !questSort.card) return;
     const container = document.getElementById('quest-list');
     if (!container) return;
-    const siblings = [...container.querySelectorAll('[data-quest-order-id]')].filter(el => el!==questSort.card);
+    const siblings = [...container.querySelectorAll('[data-quest-order-id]')].filter(el => el!==questSort.card && el.dataset.questSortGroup===questSort.card.dataset.questSortGroup);
     for (const sibling of siblings) {
         const rect=sibling.getBoundingClientRect();
         const midpoint=rect.top+rect.height/2;
@@ -3317,7 +3325,7 @@ function questSortReposition() {
             return;
         }
     }
-    if (siblings.length && container.lastElementChild!==questSort.card) container.appendChild(questSort.card);
+    if(siblings.length && siblings.at(-1).nextElementSibling!==questSort.card) siblings.at(-1).after(questSort.card);
 }
 function questSortAutoScroll() {
     if (!questSort.active) return;
@@ -3339,7 +3347,9 @@ function questSortAutoScroll() {
 function questSortFinish(event) {
     if (event.pointerId!==questSort.pointerId) return;
     if (!questSort.active) { questSortAbort(false); return; }
-    const ordered=questOrderVisibleIds();
+    const drop=document.elementFromPoint(event.clientX,event.clientY)?.closest('#quest-list [data-quest-order-id]');
+    if(drop&&drop.dataset.questSortGroup!==questSort.card?.dataset.questSortGroup){questSortAbort(true);renderQuests();return;}
+    const ordered=questOrderVisibleIds(questSort.card?.dataset.questSortGroup);
     const original=questSort.origin || [];
     const changed=ordered.length===original.length && ordered.some((id,i)=>id!==original[i]);
     questSort.suppressUntil=Date.now()+500;
@@ -3348,7 +3358,6 @@ function questSortFinish(event) {
     // The visual completed-at-bottom partition is temporary; drag reordering
     // must never burn that partition into the permanently saved manual order.
     const snapshot = gameState.quests.slice();
-    const previousMode=gameState.questOrderMode;
     const reordered = reorderQuestsWithoutMixingCompletion(snapshot, original, ordered);
     if (!reordered) {
         console.warn('Quest reorder cancelled: mixed completion groups or invalid quest IDs');
@@ -3357,10 +3366,9 @@ function questSortFinish(event) {
     }
     try { localStorage.setItem('system_rpg_pre_reorder_backup_v1', JSON.stringify(gameState)); } catch (_) {}
     gameState.quests = reordered;
-    if(currentTimeSlotFilter==='ALL')gameState.questOrderMode='manual';
     if (saveState() !== true) {
         // Do not pretend a rearrangement was saved if localStorage is unavailable.
-        gameState.quests = snapshot;gameState.questOrderMode=previousMode;
+        gameState.quests = snapshot;
         console.warn('Quest reorder rolled back: save failed');
     }
     renderQuests();
@@ -3401,12 +3409,14 @@ document.addEventListener('click',event=>{
     }
 },true);
 
-function orderQuestsForDisplay(quests, timeFilter, mode='manual') {
-    const slotOrder = {Pagi:0, Siang:1, Sore:2, Malam:3, Fleksibel:4};
+function questSortGroup(q){return String(!!q.completed)+':'+inferQuestTimeSlot(q);}
+
+function orderQuestsForDisplay(quests) {
+    const slotOrder = {Pagi:0, Siang:1, Sore:2, Petang:3, Malam:4, Fleksibel:5};
     return quests.map((quest,originalIndex)=>({quest,originalIndex})).sort((a,b)=>{
         // All Times must stay chronological even if a morning habit is done.
-        if (a.quest.completed !== b.quest.completed) return a.quest.completed ? 1 : -1;
-        if (timeFilter === 'ALL' && mode==='time') {
+        if (!!a.quest.completed !== !!b.quest.completed) return a.quest.completed ? 1 : -1;
+        {
             const as = slotOrder[inferQuestTimeSlot(a.quest)] ?? 5;
             const bs = slotOrder[inferQuestTimeSlot(b.quest)] ?? 5;
             if (as !== bs) return as-bs;
@@ -3415,12 +3425,7 @@ function orderQuestsForDisplay(quests, timeFilter, mode='manual') {
     }).map(entry=>entry.quest);
 }
 
-function v94QuestOrder(mode){
-    if(!['manual','time'].includes(mode))return;
-    const old=gameState.questOrderMode;gameState.questOrderMode=mode;
-    if(saveState()!==true)gameState.questOrderMode=old;
-    SoundFX.playClick();renderQuests();
-}
+
 function isDefaultHabitTitle(q){
     if(!q||q.category!=='Daily Quest')return false;
     const preset=DEFAULT_DAILY_HABITS.find(item=>item.title===q.title);
@@ -3430,7 +3435,6 @@ function isLocalizedQuestTitle(q){
     return isDefaultHabitTitle(q)||(q.id==='q_main_1'&&q.title==='Selesaikan Modul Utama Proyek / Target Mingguan')||(q.id==='q_boss_1'&&q.title==='Presentasi Penting / Taklukkan Tantangan Terberat Minggu Ini');
 }
 function renderQuests(questOnly=false) {
-    const sort=document.getElementById('v94-quest-sort');if(sort)sort.value=gameState.questOrderMode==='manual'?'manual':'time';
     const container = document.getElementById('quest-list');
     container.innerHTML = '';
 
@@ -3470,23 +3474,39 @@ function renderQuests(questOnly=false) {
     if (incompleteDaily) navBadge.classList.remove('hidden');
     else navBadge.classList.add('hidden');
 
+    document.getElementById('main-quest-archive')?.remove();
+    let archiveList;
+    const showMainArchive=currentQuestFilter==='Main Quest' && !window.V7Quality?.isManaging();
+    if(showMainArchive){
+        const archive=document.createElement('details');
+        archive.className='system-card';
+        archive.open=mainArchiveOpen;
+        archive.ontoggle=()=>{if(archive.isConnected)mainArchiveOpen=archive.open;};
+        const heading=document.createElement('summary');
+        heading.textContent=v6Text('Arsip Main Quest','Main Quest Archive','メインクエストの記録');
+        archiveList=document.createElement('div');
+        archiveList.className='space-y-2-5';
+        archive.append(heading,archiveList);
+        container.after(archive);
+        archive.id='main-quest-archive';
+    }
     const matchingQuests = gameState.quests.filter(q => {
         const matchCat = currentQuestFilter === 'ALL' || q.category === currentQuestFilter;
         const slot = inferQuestTimeSlot(q);
         const matchTime = currentTimeSlotFilter === 'ALL' || slot === currentTimeSlotFilter;
         const matchStatus = (currentQuestStatusFilter === 'ALL' && !q.archivedAt) ||
             (currentQuestStatusFilter === 'ACTIVE' && !q.completed) ||
-            (currentQuestStatusFilter === 'DONE' && q.completed && !q.archivedAt) ||
-            (currentQuestStatusFilter === 'ARCHIVE' && !!q.archivedAt);
+            (currentQuestStatusFilter === 'DONE' && q.completed && !q.archivedAt);
         const matchSearch = !questSearchQuery || q.title.toLowerCase().includes(questSearchQuery) || (isDefaultHabitTitle(q)&&typeof window.t==='function'&&window.t(q.title).toLowerCase().includes(questSearchQuery));
         const matchDay = currentQuestDayFilter === 'ALL' || isQuestActiveOnDate(q, getCurrentGameDateKey());
-        return matchStatus && matchSearch && (currentQuestStatusFilter === 'ARCHIVE' || (matchCat && matchTime && matchDay));
+        return matchSearch && (q.archivedAt ? !!archiveList && q.category==='Main Quest' : matchStatus && matchCat && matchTime && matchDay);
     });
     // Display-only sorting: status first (completed temporarily below), then
     // chronological time slots when All Times is selected. Within a slot the
     // stored manual/preset order is the tie-breaker. NEVER mutate gameState.quests.
-    const filtered = orderQuestsForDisplay(matchingQuests, currentTimeSlotFilter, gameState.questOrderMode || 'time');
+    const filtered = orderQuestsForDisplay(matchingQuests);
 
+    if(archiveList&&!filtered.some(q=>q.archivedAt))archiveList.textContent=v6Text('Arsip kosong.','Archive is empty.','記録はありません。');
     if (filtered.length === 0) {
         container.innerHTML = `
             <div class="system-card text-center space-y-2" style="padding: 1.5rem; color: var(--text-muted); font-size: 0.75rem;">
@@ -3533,7 +3553,8 @@ function renderQuests(questOnly=false) {
         const slot = inferQuestTimeSlot(q);
         const card = document.createElement('div');
         card.className = 'system-card flex items-center justify-between gap-2';
-        card.dataset.questOrderId = String(q.id);
+        if(!q.archivedAt)card.dataset.questOrderId = String(q.id);
+        card.dataset.questSortGroup=questSortGroup(q);
         card.classList.toggle('rpg981-offday',offDay);
         card.dataset.hunterStat = ['STR','INT','WIS','CHR'].includes(q.stat)?q.stat:'INT';
         card.addEventListener('pointerdown', questSortStart, {passive:true});
@@ -3544,6 +3565,8 @@ function renderQuests(questOnly=false) {
             ? 'background: rgba(16,185,129,0.22); border: 1px solid #10b981; color: #34d399;' 
             : 'border: 1px solid var(--quest-color); color: transparent;';
 
+        const priority = q.category==='Main Quest' ? window.V96?.priorityLabel(q) : '';
+        const steps = q.category==='Main Quest' && Array.isArray(q.v96Plan?.steps) ? q.v96Plan.steps : [];
         const counterControlsHtml = isCount ? `
             <div style="margin-top: 8px; background: rgba(2,6,23,0.72); border: 1px solid rgba(34,211,238,0.3); border-radius: 0.65rem; padding: 0.45rem 0.6rem;">
                 <div class="flex items-center justify-between gap-2" style="margin-bottom: 5px;">
@@ -3579,6 +3602,8 @@ function renderQuests(questOnly=false) {
                         <p ${isLocalizedQuestTitle(q)?'':'data-user-quest-title translate="no"'} class="${isDone ? 'line-through' : ''}" style="font-size: 0.875rem; font-weight: 500; color: ${isDone ? '#94a3b8' : '#f1f5f9'}; line-height: 1.35;">${escapeHtml(window.RPGStability?.questTitle(q)||q.title)}</p>${q.repeatType==='once'?`<small>${v6Text('Sekali','One-time','一回限り')}${q.deadline?' · '+escapeHtml(q.deadline)+(q.deadline<getCurrentGameDateKey()&&!q.completed?' · '+v6Text('Terlambat','Overdue','期限超過'):''):''}${q.archivedAt?' · '+escapeHtml(q.archivedAt):''}</small>`:q.repeatType==='recurring'?`<small>${v6Text('Berulang','Recurring','繰り返し')}</small>`:''}
                     </div>
                     ${offDay?`<small class="rpg981-offday-label">${v6Text('Tidak dijadwalkan hari ini','Not scheduled today','本日の予定外')}</small>`:''}
+                    ${priority?'<small>'+escapeHtml(priority)+'</small>':''}
+                    ${steps.length?'<small> · '+steps.filter(step=>step.done).length+'/'+steps.length+' '+v6Text('langkah','steps','手順')+'</small>':''}
                     ${counterControlsHtml}
                     ${V8Core.questControls(q)}
                     <div class="flex flex-wrap items-center gap-3 font-display" style="margin-top: 6px; font-size: 11px; font-weight: 700;">
@@ -3606,7 +3631,7 @@ function renderQuests(questOnly=false) {
                 title.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openHabit(e);});
             }
         }
-        container.appendChild(card);
+        (q.archivedAt?archiveList:container).appendChild(card);
     });
     if (window.V7Quality && window.V7Quality.decorateQuestCards) window.V7Quality.decorateQuestCards();
     if(!questOnly){renderArmory();renderRedeemHistory();}
@@ -3635,7 +3660,7 @@ function renderArmory() {
     for(const [k,n] of Object.entries(buffs.statMult))if(n)parts.push(`+${Math.round(n*100)}% ${k} XP`);
     if(summaryEl)summaryEl.textContent=parts.length?T('Efek aktif: ','Active effects: ','有効な効果：')+parts.join(' • '):T('Belum ada equipment aktif.','No active equipment.','装備なし。');
     const rows=ARMORY_RELICS_CATALOG.filter(r=>r.permanent||owned.includes(r.id));
-    listEl.innerHTML=rows.map(r=>{const has=owned.includes(r.id),on=has&&equipped[r.slot]===r.id,cost=getDiscountedShopCost(r.cost);return `<div class="rpg98-equipment-row" data-equipped="${on}"><span class="rpg98-equipment-icon">${r.icon}</span><div><b>${escape(r.name.replace(' (24 Jam)',''))}</b><small>${escape(equipmentSlot(r.slot))} · ${escape(r.permanent?T('Permanen','Permanent','永久'):life(r))}</small><p>${escape(equipmentText(r))}</p></div><button type="button" class="v7-raid-btn" onclick="${has?'toggleEquipRelic':'buyArmoryRelic'}('${r.id}')">${has?(on?T('Lepas','Unequip','外す'):T('Pasang','Equip','装備')):`${cost} G`}</button></div>`;}).join('');
+    listEl.innerHTML=rows.map(r=>{const has=owned.includes(r.id),on=has&&equipped[r.slot]===r.id,cost=getDiscountedShopCost(r.cost);return `<div class="rpg98-equipment-row" data-equipped="${on}"><span class="rpg98-equipment-icon">${r.icon}</span><div><b>${escape(r.name.replace(' (24 Jam)',''))}</b><small>${escape(equipmentSlot(r.slot))} · ${escape(r.permanent?T('Permanen','Permanent','永久'):life(r))}</small><p>${escape(equipmentText(r))}</p></div><button type="button" class="v7-raid-btn" onclick="${has?'toggleEquipRelic':'buyArmoryRelic'}('${r.id}')" ${has?'':window.RPGStability.purchaseAttrs(gameState.player.gold,cost)}>${has?(on?T('Lepas','Unequip','外す'):T('Pasang','Equip','装備')):`${cost} G`}</button></div>`;}).join('');
 }
 function equipmentCommit(mutator){
     const before=JSON.stringify(gameState),hp=gameState.player.hp;
@@ -3646,7 +3671,7 @@ function equipmentCommit(mutator){
 function buyArmoryRelic(relicId) {
     syncArmoryExpirations();const r=ARMORY_RELICS_CATALOG.find(x=>x.id===relicId&&x.permanent);
     if(!r||gameState.armory.owned.includes(r.id))return false;
-    const cost=getDiscountedShopCost(r.cost);if(!Number.isFinite(cost)||cost<0||!Number.isFinite(gameState.player.gold)||gameState.player.gold<cost){SoundFX.playDamage();spawnFloatingReward(v6Text('Gold tidak cukup','Not enough Gold','ゴールド不足'));return false;}
+    const cost=getDiscountedShopCost(r.cost);if(!window.RPGStability.requireBalance(gameState.player.gold,cost))return false;
     if(!equipmentCommit(()=>{gameState.player.gold-=cost;gameState.armory.owned.push(r.id);if(!gameState.armory.equipped[r.slot])gameState.armory.equipped[r.slot]=r.id;recordRedeemHistory(r.name,cost,'equipment',equipmentText(r));}))return false;
     SoundFX.playClick();spawnFloatingReward(v6Text('Dimiliki permanen: ','Permanently owned: ','永久所持：')+r.name);return true;
 }
@@ -3689,7 +3714,10 @@ function toggleQuestForm() {
     const form = document.getElementById('quest-form');
     if (form) {
         form.classList.toggle('hidden');
+        if(form.classList.contains('hidden'))window.RPGStability?.clearJournalSource();
         if (!form.classList.contains('hidden')) {
+            const category=document.getElementById('q-category');
+            if(category && currentQuestFilter==='Main Quest'){category.value='Main Quest';category.dispatchEvent(new Event('change'));}
             const titleInput = document.getElementById('q-title');
             if (titleInput) titleInput.focus();
         }
@@ -3796,6 +3824,7 @@ function handleAddQuest(e) {
         completed: false
     };
 
+    if(window.RPGStability?.writePlan('q',newQuest)===false)return;
     if (trackingType === 'count') {
         newQuest.currentCount = 0;
         newQuest.targetCount = Math.max(2, parseInt(document.getElementById('q-target-count')?.value || '10', 10) || 10);
@@ -3854,8 +3883,9 @@ function questCanChange(q){
 }
 function questCanUndo(q){
     if(!q.completed)return true;
-    if(q.repeatType==='once'&&q.completedAt!==getCurrentGameDateKey()){spawnFloatingReward(v6Text('Undo hanya pada hari penyelesaian.','Undo is available on the completion day only.','取り消しは完了日のみ可能です。'));return false;}
+    if(q.repeatType==='once'&&(!q.lastReward||q.completedAt!==getCurrentGameDateKey())){spawnFloatingReward(v6Text('Undo hanya pada hari penyelesaian.','Undo is available on the completion day only.','取り消しは完了日のみ可能です。'));return false;}
     const slot=inferQuestTimeSlot(q),combo=gameState.history?.slotCombosClaimed?.[`${getCurrentGameDateKey()}_${slot}`];
+    if(q.repeatType==='once'&&(!Number.isFinite(q.lastReward.xp)||!Number.isFinite(q.lastReward.gold)))return false;
     const cost=Math.max(0,Number(q.lastReward?.gold??q.gold)||0)+(q.category==='Daily Quest'&&isQuestActiveOnDate(q,getCurrentGameDateKey())?Math.max(0,Number(combo?.gold)||0):0);
     if(gameState.player.gold<cost){SoundFX.playClick();spawnFloatingReward(v6Text('Gold hadiah sudah digunakan. Gold tidak cukup untuk Undo.','Reward Gold was spent. Not enough Gold to undo.','報酬ゴールドを使用済みです。取り消しに必要なゴールドが不足しています。'));return false;}
     return true;
@@ -4144,8 +4174,10 @@ function renderShop() {
     // Update status & label harga tombol Gacha (150 Gold)
     const gachaBtn = document.getElementById('btn-open-gacha');
     if (gachaBtn) {
-        const canGacha = gameState.player.gold >= 150;
-        gachaBtn.style.opacity = canGacha ? '1' : '0.55';
+        const canGacha = window.RPGStability.affordable(gameState.player.gold,150);
+        gachaBtn.toggleAttribute('data-shop-insufficient',!canGacha);
+        if(canGacha)gachaBtn.removeAttribute('aria-disabled');
+        else gachaBtn.setAttribute('aria-disabled','true');
         if (gachaBtn.innerHTML.includes('100')) {
             gachaBtn.innerHTML = gachaBtn.innerHTML.replace(/100/g, '150');
         }
@@ -4183,7 +4215,7 @@ function renderShop() {
         const currentShields = gameState.player.shields || 0;
         const isShieldMaxed = isShield && currentShields >= MAX_STREAK_SHIELDS;
         const isShieldWeekly = isShield && v97FreezeBought();
-        const canAfford = !isShieldMaxed && !isShieldWeekly && (gameState.player.gold >= finalCost);
+        const canAfford = !isShieldMaxed && !isShieldWeekly && (window.RPGStability.affordable(gameState.player.gold,finalCost));
 
         const iconBoxStyle = isElixir
             ? 'background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.45); color: #34d399;'
@@ -4220,7 +4252,7 @@ function renderShop() {
                 </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-                <button onclick="buyShopItem('${item.id}')" ${isShieldMaxed||isShieldWeekly ? 'disabled' : ''} class="font-display"
+                <button onclick="buyShopItem('${item.id}')" ${isShieldMaxed||isShieldWeekly ? 'disabled' : ''} class="font-display" ${window.RPGStability.purchaseAttrs(gameState.player.gold,finalCost)}
                     style="padding: 0.5rem 0.65rem; border-radius: 0.75rem; font-weight: 700; font-size: 0.75rem; display: flex; flex-direction: column; align-items: center; ${buyBtnStyle}">
                     ${isShieldWeekly?`<span>${v6Text('KUOTA HABIS','QUOTA USED','上限')}</span>`:isShieldMaxed
                         ? `<span>${v6Text('MAKS','MAX','上限')}</span><span style="font-size: 9px; opacity: 0.8;">2 / 2</span>`
@@ -4382,13 +4414,7 @@ function buyShopItem(id) {
     const MAX_STREAK_SHIELDS = 2;
     if(item.type==='shield'&&v97FreezeBought()){SoundFX.playDamage();spawnFloatingReward(v6Text('Kuota Freeze minggu ini habis.','Weekly Freeze quota reached.','今週の購入上限です。'));return;}
     const finalCost = getDiscountedShopCost(item.cost);
-    if (!Number.isFinite(finalCost) || finalCost < 0 || !Number.isFinite(gameState.player.gold) || gameState.player.gold < finalCost) {
-        SoundFX.playDamage();
-        spawnFloatingReward(v6Text(`⚠️ Gold tidak cukup! Butuh ${finalCost} Gold.`,
-            `⚠️ Not enough Gold! Need ${finalCost} Gold.`,
-            `⚠️ ゴールドが足りません！必要：${finalCost}ゴールド`));
-        return;
-    }
+    if (!window.RPGStability.requireBalance(gameState.player.gold,finalCost)) return;
 
     if (item.type === 'shield' && (gameState.player.shields || 0) >= MAX_STREAK_SHIELDS) {
         SoundFX.playDamage();
@@ -4447,7 +4473,7 @@ let mysteryChestBusy=false;
 function openMysteryGacha() {
     const GACHA_COST=150;
     if(mysteryChestBusy||V8Core.batch)return false;
-    if(!Number.isFinite(gameState.player.gold)||gameState.player.gold<GACHA_COST){SoundFX.playDamage();spawnFloatingReward(v6Text('Gold tidak cukup! Butuh 150 Gold.','Not enough Gold! Requires 150 Gold.','ゴールド不足です。150ゴールド必要です。'));return false;}
+    if(!window.RPGStability.requireBalance(gameState.player.gold,GACHA_COST))return false;
     const card=document.getElementById('gacha-modal-card'),badge=document.getElementById('gacha-rarity-badge'),icon=document.getElementById('gacha-chest-icon'),titleEl=document.getElementById('gacha-reward-title'),descEl=document.getElementById('gacha-reward-desc'),closeBtn=document.getElementById('btn-close-gacha'),modal=document.getElementById('modal-gacha');
     if(![card,badge,icon,titleEl,descEl,closeBtn,modal].every(Boolean))return false;
     if(!modal.classList.contains('hidden'))return false;
@@ -4744,7 +4770,15 @@ function startDungeon() {
 // V8.8: deadline and reward metadata travel with the active save.
 let dungeonSettling=false;
 function dungeonNotice(msg){spawnFloatingReward(msg);}
-function nativeDungeonStart(session){try{const ok=window.AndroidBackground?.startDungeon(JSON.stringify({...session,lang:getReminderLang(),silent:!!gameState.dungeonSilent||!!SoundFX.muted}));if(ok===false)dungeonNotice(v6Text('Notifikasi tidak tersedia; timer tetap berjalan.','Notification unavailable; timer still runs.','通知は利用できませんがタイマーは動作します。'));}catch(e){console.warn(e);}}
+function nativeDungeonStart(session){
+    try{
+        const bridge=window.AndroidBackground;
+        const silent=!!gameState.dungeonSilent||!!SoundFX.muted;
+        const ok=bridge?.startDungeon(JSON.stringify({...session,lang:getReminderLang(),silent}));
+        if(ok===false)dungeonNotice(v6Text('Notifikasi tidak tersedia; timer tetap berjalan.','Notification unavailable; timer still runs.','通知は利用できませんがタイマーは動作します。'));
+        else if(!silent&&bridge?.dungeonAlertStatus?.()==='silent')dungeonNotice(v6Text('Bunyi selesai dibisukan di pengaturan notifikasi Android.','Completion sound is muted in Android notification settings.','Androidの通知設定で完了音が消音されています。'));
+    }catch(e){console.warn(e);}
+}
 function nativeDungeonStop(id,cleared){try{window.AndroidBackground?.finishDungeon(id,cleared);}catch(e){console.warn(e);}}
 function dungeonTick(){if(!isDungeonRunning||dungeonSettling)return;dungeonRemainingSec=Math.max(0,Math.ceil((dungeonEndTimeMs-Date.now())/1000));updateDungeonTimerUI();if(dungeonRemainingSec===0&&!document.hidden)completeDungeon();}
 function activateDungeonSession(session,restore=false){
@@ -4758,19 +4792,38 @@ function activateDungeonSession(session,restore=false){
 }
 function beginDungeonSession(){
     if(isDungeonRunning||gameState.v88Dungeon)return;
+    settleDungeonLinkedQuest();
+    if(gameState.v88DungeonLinkedPending){dungeonNotice(v6Text('Progres sesi sebelumnya belum tersimpan.','Previous session progress has not been saved.','前回のセッションの進行状況を保存できていません。'));return;}
     const session={id:'focus-'+Date.now()+'-'+Math.random().toString(36).slice(2),seconds:dungeonTotalSec,xp:dungeonRewardXp,gold:dungeonRewardGold,end:Date.now()+dungeonRemainingSec*1000,day:getCurrentGameDateKey(),questId:document.getElementById('dungeon-linked-quest')?.value||''};
     gameState.v88Dungeon=session;if(saveState()!==true){delete gameState.v88Dungeon;dungeonNotice(v6Text('Sesi tidak tersimpan.','Session could not be saved.','セッションを保存できません。'));return;}activateDungeonSession(session);
 }
-function restoreDungeonSession(){const q=gameState.v88Dungeon;if(!q||isDungeonRunning)return;if(typeof q.id!=='string'||!Number.isInteger(q.seconds)||q.seconds<60||q.seconds>10800||!Number.isFinite(q.end)||!Number.isFinite(q.xp)||!Number.isFinite(q.gold)||q.xp<0||q.gold<0)return;activateDungeonSession(q,true);}
+function settleDungeonLinkedQuest(){
+    const pending=gameState.v88DungeonLinkedPending;
+    if(!pending)return false;
+    const quest=gameState.quests.find(q=>String(q.id)===String(pending.questId));
+    if(!quest||quest.completed||pending.day!==getCurrentGameDateKey()||!questCanChange(quest)){
+        const previous=pending;
+        delete gameState.v88DungeonLinkedPending;
+        if(saveState()!==true)gameState.v88DungeonLinkedPending=previous;
+        return false;
+    }
+    return questMutation(()=>{
+        applyQuestToggle(quest.id);
+        delete gameState.v88DungeonLinkedPending;
+    });
+}
+function restoreDungeonSession(){
+    settleDungeonLinkedQuest();const q=gameState.v88Dungeon;if(!q||isDungeonRunning)return;if(typeof q.id!=='string'||!Number.isInteger(q.seconds)||q.seconds<60||q.seconds>10800||!Number.isFinite(q.end)||!Number.isFinite(q.xp)||!Number.isFinite(q.gold)||q.xp<0||q.gold<0)return;activateDungeonSession(q,true);}
 function completeDungeon(){
     const session=gameState.v88Dungeon;if(!isDungeonRunning||dungeonSettling||!session||Date.now()<session.end)return;
     dungeonSettling=true;clearInterval(dungeonInterval);const snapshot=JSON.stringify(gameState),mins=Math.round(session.seconds/60),intXpGain=Math.max(15,Math.round(session.seconds/50));let committed=false;
     // Session removal, base rewards, counters and activity history commit in the same save.
     try{
-    const result=addRewards(session.xp,session.gold,'INT',intXpGain,true,r=>{delete gameState.v88Dungeon;gameState.player.dungeonClears=(gameState.player.dungeonClears||0)+1;gameState.player.dungeonMinutesTotal=(gameState.player.dungeonMinutesTotal||0)+mins;recordActivityHistory(`Deep Focus Dungeon (${mins} Menit)`,'Dungeon Clear','INT',r.finalXp,r.finalGold);gameState.history.logs[0].focusMinutes=mins;},ok=>{committed=ok;if(!ok)gameState=JSON.parse(snapshot);},null,true);
+    const result=addRewards(session.xp,session.gold,'INT',intXpGain,true,r=>{delete gameState.v88Dungeon;if(session.questId)gameState.v88DungeonLinkedPending={sessionId:session.id,questId:session.questId,day:session.day||getCurrentGameDateKey()};gameState.player.dungeonClears=(gameState.player.dungeonClears||0)+1;gameState.player.dungeonMinutesTotal=(gameState.player.dungeonMinutesTotal||0)+mins;recordActivityHistory(`Deep Focus Dungeon (${mins} Menit)`,'Dungeon Clear','INT',r.finalXp,r.finalGold);gameState.history.logs[0].focusMinutes=mins;},ok=>{committed=ok;if(!ok)gameState=JSON.parse(snapshot);},null,true);
     if(!committed){gameState=JSON.parse(snapshot);dungeonSettling=false;dungeonInterval=setInterval(dungeonTick,5000);return;}
     isDungeonRunning=false;dungeonSettling=false;ScreenWakeManager.disable();SoundFX.stopAmbient();nativeDungeonStop(session.id,true);window.RPGStability.playDungeonCompletion(session.id);document.getElementById('sysrpg-dungeon-confirm-modal')?.remove();isDungeonConfirmOpen=false;
-    let linkedNote='';const targetQ=gameState.quests.find(q=>String(q.id)===String(session.questId)&&!q.completed);if(session.questId&&targetQ&&(!session.day||session.day===getCurrentGameDateKey())){const linkedSaved=toggleQuest(targetQ.id);linkedNote=linkedSaved&&targetQ.completed?'\n🎯 '+targetQ.title:'';}
+    const targetQ=gameState.quests.find(q=>String(q.id)===String(session.questId));
+    const linkedNote=settleDungeonLinkedQuest()&&targetQ?'\n🎯 '+targetQ.title:'';
     renderHistory();resetDungeonUI();showSystemModal('DUNGEON CLEARED!',v6Text(`Fokus ${mins} menit selesai! +${result.finalXp} XP, +${result.finalGold} Gold, +${intXpGain} INT XP.`,`Completed ${mins} minutes! +${result.finalXp} XP, +${result.finalGold} Gold, +${intXpGain} INT XP.`,`${mins}分の集中完了！ +${result.finalXp} XP、+${result.finalGold} Gold、+${intXpGain} INT XP。`)+linkedNote);
     }catch(e){console.error(e);if(!committed){gameState=JSON.parse(snapshot);dungeonSettling=false;dungeonInterval=setInterval(dungeonTick,5000);}else{isDungeonRunning=false;dungeonSettling=false;resetDungeonUI();}}
 }
@@ -5203,7 +5256,6 @@ function confirmResetData() {
     SoundFX.playDamage();
     localStorage.removeItem(STORAGE_KEY);
     gameState = initDemoHistory(JSON.parse(JSON.stringify(DEFAULT_STATE)));
-    delete gameState.starterPending;
     saveState();
     closeModal('modal-reset');
     renderAll();
@@ -5232,8 +5284,6 @@ function switchTab(tabName, silentTutorial = false) {
         activeBtn.style.color = 'var(--v941-a, var(--cyan-400))';
     }
 
-    window.RPGStability?.dismissGuide();
-    if(!silentTutorial)requestAnimationFrame(()=>{if(!document.getElementById(`tab-${tabName}`)?.classList.contains('hidden'))window.RPGStability?.context(tabName);});
     // Reset posisi scroll ke paling atas setiap kali berpindah tab
     window.scrollTo({ top: 0, behavior: 'instant' });
     document.documentElement.scrollTop = 0;
@@ -6453,6 +6503,14 @@ function initGrimoireGestures(){
 
 
 let grimoireEnginePromise=null;
+function grimoireEngineMessage(error){
+    if(error?.message!=='PDF engine unavailable')return '';
+    return grimoireT(
+        'Mesin PDF belum dapat dimuat. Sambungkan ke internet lalu coba lagi.',
+        'The PDF engine could not load. Connect to the internet and retry.',
+        'PDFエンジンを読み込めません。インターネットに接続して再試行してください。'
+    );
+}
 function grimoireDocumentOptions(bytes){
     const resources='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/';
     return {data:bytes,isEvalSupported:false,disableFontFace:false,useSystemFonts:false,cMapUrl:resources+'cmaps/',cMapPacked:true,standardFontDataUrl:resources+'standard_fonts/'};
@@ -6669,7 +6727,7 @@ async function openGrimoireRecent(key){
         const meta=await grimoireRead('books',key),file=await grimoireRead('files',key);
         if(!meta||!file)throw new Error('Missing cached PDF');
         await loadGrimoireFile(file,meta.name,key,meta);
-    }catch(err){console.warn('PDF history:',err);grimoireStatus(grimoireT('PDF tidak dapat dibuka. Coba buka kembali file aslinya.','Could not open PDF. Try opening the original file again.','PDFを開けません。元のファイルを開き直してください。'));}
+    }catch(err){console.warn('PDF history:',err);grimoireStatus(grimoireEngineMessage(err)||grimoireT('PDF tidak dapat dibuka. Coba buka kembali file aslinya.','Could not open PDF. Try opening the original file again.','PDFを開けません。元のファイルを開き直してください。'));}
     finally{grimoireOpenBusy=false;await renderGrimoireRecent();}
 }
 // Multi-file import keeps only one live PDF document in memory. Additional PDFs enter the history.
@@ -6705,7 +6763,6 @@ async function closeGrimoireReader(){
 window.grimoireBack=()=>{const node=document.getElementById('grimoire-reader-workspace');if(!node||node.classList.contains('hidden'))return false;const sel=getSelection();if(sel&&!sel.isCollapsed&&document.getElementById('grimoire-text-layer')?.contains(sel.anchorNode)){grimoireClearSelection();return true;}if(node.classList.contains('immersive-controls')){grimoireShowControls(false);return true;}void closeGrimoireReader();return true;};
 // Android's native Back bridge calls this synchronously, returning true for handled overlays.
 window.systemReaderBack=()=>{
-    if(window.RPGStability?.back())return true;
     if(window.SystemDialog?.back())return true;
     if(window.RPGWriting?.back?.())return true;
     if(window.RPGUnified?.colorBack?.())return true;
@@ -6724,11 +6781,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.systemReader
 async function handleGrimoirePdfUpload(e) {
     const files=Array.from(e.target.files||[]);e.target.value='';if(!files.length||grimoireOpenBusy)return;
     SoundFX.playClick();grimoireOpenBusy=true;grimoirePendingRemove=null;grimoireStatus('');
-    const failed=[];let first=null;
+    const failed=[];let first=null,engineMessage='';
     grimoireStatus(grimoireT('Memuat PDF…','Loading PDFs…','PDFを読み込み中…'));
     try{
-        for(const file of files){try{if(!first){await loadGrimoireFile(file,file.name,null,null);first=file;}else await cacheGrimoireFile(file);}catch(err){console.warn('PDF import:',err);failed.push(file.name);}}
-        if(failed.length)grimoireStatus(grimoireT('Gagal membuka/menyimpan: ','Could not open/save: ','開く・保存できないファイル: ')+failed.join(', '));else if(grimoireRecentKey)grimoireStatus('');
+        for(const file of files){try{if(!first){await loadGrimoireFile(file,file.name,null,null);first=file;}else await cacheGrimoireFile(file);}catch(err){console.warn('PDF import:',err);engineMessage=grimoireEngineMessage(err)||engineMessage;failed.push(file.name);}}
+        if(failed.length)grimoireStatus(engineMessage||grimoireT('Gagal membuka/menyimpan: ','Could not open/save: ','開く・保存できないファイル: ')+failed.join(', '));else if(grimoireRecentKey)grimoireStatus('');
     }finally{grimoireOpenBusy=false;await renderGrimoireRecent();}
 }
 async function loadGrimoireFile(file,name,key,meta){
@@ -8949,7 +9006,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         catch (_e) { return false; }
     }
 
-    window.systemTutorialPending=()=>tutorialIsOpen||!!gameState.starterPending||(!gameState.starterPreset&&!hasCompletedTutorial());
+    window.systemTutorialPending=()=>tutorialIsOpen||(freshProfileTutorial&&!hasCompletedTutorial());
     const tutorialFolds = new Map();
     let restoreTutorialPanel = null;
     function playTutorialSound(type) {
@@ -9964,6 +10021,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         clearTutorialSpotlight();
         document.body.classList.remove('sysrpg-tutorial-active');
         tutorialCompletedThisSession=true;
+        freshProfileTutorial=false;
+        if(gameState.firstTutorialPendingRC3){delete gameState.firstTutorialPendingRC3;saveState();}
         try { localStorage.setItem(window.TUTORIAL_STORAGE_KEY, 'true'); } catch (_e) {}
         tutorialIsOpen = false;
         const box = document.getElementById('sysrpg-force-tutorial');
@@ -10062,7 +10121,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
 
     window.addEventListener('resize',()=>{if(tutorialIsOpen&&highlightedEl?.isConnected)tutorialScrollTo(highlightedEl);});
     function checkFirstTimeTutorial() {
-        if (gameState.starterPending || gameState.starterPreset || hasCompletedTutorial() || tutorialLaunchScheduled || tutorialIsOpen) return;
+        if (!freshProfileTutorial || hasCompletedTutorial() || tutorialLaunchScheduled || tutorialIsOpen) return;
 
         const splash = document.getElementById('system-splash-screen');
         const isSplashVisible = splash && splash.style.display !== 'none' && !splash.classList.contains('hidden');
@@ -10071,7 +10130,10 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
             tutorialLaunchScheduled = true;
             setTimeout(() => {
                 tutorialLaunchScheduled = false;
-                if (!hasCompletedTutorial() && !tutorialIsOpen && !gameState?.pendingDailyReport) window.openTutorialModal(0);
+                if (!hasCompletedTutorial() && !tutorialIsOpen && !gameState?.pendingDailyReport) {
+                    if(document.querySelector('dialog[open],.modal-backdrop:not(.hidden),#v7-motivation-overlay:not(.hidden)'))return;
+                    window.openTutorialModal(0);
+                }
             }, 300);
         };
 
@@ -10401,7 +10463,6 @@ function switchDungeonSubMode(mode, silentTutorial = false) {
         if (btnFocus) btnFocus.style.cssText = 'padding: 0.55rem 0.5rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);';
         renderFlashcardUI();
         window.V89Academy?.refresh();
-        if(!silentTutorial)window.RPGStability?.context('academy');
     } else {
         fcPane.classList.add('hidden');
         focusPane.classList.remove('hidden');

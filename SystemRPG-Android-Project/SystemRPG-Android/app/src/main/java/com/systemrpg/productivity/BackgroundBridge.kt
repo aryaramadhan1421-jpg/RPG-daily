@@ -15,6 +15,13 @@ class BackgroundBridge(private val context: Context) {
     @JavascriptInterface fun startDungeon(raw: String): Boolean = try { FocusNotification.start(app, JSONObject(raw)) } catch (_: Exception) { false }
     @JavascriptInterface fun finishDungeon(id: String, cleared: Boolean): Boolean = try { FocusNotification.finish(app, id, cleared); true } catch (_: Exception) { false }
     @JavascriptInterface fun setDungeonSilent(id: String, silent: Boolean): Boolean = FocusNotification.setSilent(app, id, silent)
+    @JavascriptInterface fun dungeonAlertStatus(): String = try { FocusNotification.alertStatus(app) } catch (_: Exception) { "unavailable" }
+    @JavascriptInterface fun openDungeonAlertSettings() {
+        if (Build.VERSION.SDK_INT >= 26) app.startActivity(Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, app.packageName)
+            .putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, FocusNotification.CLEAR)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
     private fun track(id: String): File { require(id.matches(Regex("p-[A-Za-z0-9-]{1,100}"))); return File(File(app.filesDir, "v88-music").apply { mkdirs() }, id) }
     @JavascriptInterface fun hasTrack(id: String, size: Long): Boolean = try { val f=track(id); f.isFile && size in 1..262144000 && f.length()==size } catch (_: Exception) { false }
     @JavascriptInterface @Synchronized fun writeTrack(id: String, chunk: String, offset: Long, total: Long): Boolean = try {
@@ -36,7 +43,7 @@ class BackgroundBridge(private val context: Context) {
 object FocusNotification {
     private const val ID=88201
     private const val CHANNEL="rpg_focus_timer_v88"
-    private const val CLEAR="rpg_focus_clear_v88"
+    const val CLEAR="rpg_focus_clear_v88"
     private fun prefs(c:Context)=c.getSharedPreferences("rpg_focus_v88",Context.MODE_PRIVATE)
     private fun manager(c:Context)=requireNotNull(c.getSystemService(NotificationManager::class.java))
     private fun alarm(c:Context)=requireNotNull(c.getSystemService(AlarmManager::class.java))
@@ -51,17 +58,80 @@ object FocusNotification {
         require(id.startsWith("focus-")&&id.length<100&&seconds in 60..10800&&end>System.currentTimeMillis()&&end-System.currentTimeMillis()<=10800000)
         val p=prefs(c); if(p.getString("completed","")==id)return true
         if(!p.edit().putString("id",id).putLong("end",end).putString("lang",lang).putBoolean("silent",s.optBoolean("silent",false)).commit())return false
-        channels(c); val a=alarm(c);val pending=pi(c)
-        if(Build.VERSION.SDK_INT<31||a.canScheduleExactAlarms()) { try{a.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,end,pending)}catch(_:SecurityException){a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,end,pending)} }else a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,end,pending)
-        val b=builder(c,CHANNEL).setSmallIcon(R.drawable.ic_launcher).setContentTitle("SYSTEM RPG · Deep Focus Raid").setContentText(text(lang,"Fokus berjalan · buka SYSTEM RPG","Focus in progress · open SYSTEM RPG","集中セッション中・アプリを開く")).setWhen(end).setShowWhen(true).setUsesChronometer(true).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(launch(c))
-        if(Build.VERSION.SDK_INT>=24)b.setChronometerCountDown(true) else b.setUsesChronometer(false)
-        return try{manager(c).notify(ID,b.build());Build.VERSION.SDK_INT<24||manager(c).areNotificationsEnabled()}catch(_:SecurityException){false}
+        schedule(c,end)
+        return showTimer(c,end,lang)
+    }
+    private fun schedule(c:Context,end:Long) {
+        val a=alarm(c)
+        val pending=pi(c)
+        if(Build.VERSION.SDK_INT<31||a.canScheduleExactAlarms()) {
+            try { a.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,end,pending); return }
+            catch(_:SecurityException) { }
+        }
+        a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,end,pending)
+    }
+    private fun showTimer(c:Context,end:Long,lang:String):Boolean {
+        channels(c)
+        val remaining=end-System.currentTimeMillis()
+        if(remaining<=0)return false
+        val finishTime=android.text.format.DateFormat.getTimeFormat(c).format(java.util.Date(end))
+        val b=builder(c,CHANNEL).setSmallIcon(R.drawable.ic_launcher)
+            .setContentTitle("SYSTEM RPG · Deep Focus Raid")
+            .setContentText(text(lang,"Selesai pukul $finishTime","Ends at $finishTime","終了時刻 $finishTime"))
+            .setWhen(end).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(launch(c))
+        // Older platforms keep a fixed end time. The system never shows a negative countdown.
+        if(Build.VERSION.SDK_INT>=26)b.setUsesChronometer(true).setChronometerCountDown(true).setTimeoutAfter(remaining)
+        return try { manager(c).notify(ID,b.build()); Build.VERSION.SDK_INT<24||manager(c).areNotificationsEnabled() }
+        catch(_:SecurityException) { false }
+    }
+    fun alertStatus(c:Context):String {
+        channels(c)
+        val nm=manager(c)
+        if(Build.VERSION.SDK_INT>=24&&!nm.areNotificationsEnabled())return "unavailable"
+        if(Build.VERSION.SDK_INT>=26){
+            val channel=nm.getNotificationChannel(CLEAR)
+            if(channel==null||channel.importance<NotificationManager.IMPORTANCE_DEFAULT||channel.sound==null)return "silent"
+        }
+        return "available"
+    }
+    @Synchronized fun recover(c:Context) {
+        val p=prefs(c)
+        val id=p.getString("id",null)?:return
+        val end=p.getLong("end",0)
+        if(end<=0)return
+        if(end<=System.currentTimeMillis()) finish(c,id,true,quiet=true)
+        else {
+            schedule(c,end)
+            showTimer(c,end,p.getString("lang","id")?:"id")
+        }
     }
     @Synchronized fun setSilent(c: Context, id: String, silent: Boolean): Boolean {
         val p = prefs(c)
         return p.getString("id", null) == id && p.edit().putBoolean("silent", silent).commit()
     }
-    @Synchronized fun due(c:Context){val p=prefs(c);val id=p.getString("id",null)?:return;if(System.currentTimeMillis()<p.getLong("end",0))return;finish(c,id,true)}
-    @Synchronized fun finish(c:Context,id:String,cleared:Boolean){val p=prefs(c);if(p.getString("id",null)!=id)return;val lang=p.getString("lang","id")?:"id";alarm(c).cancel(pi(c));manager(c).cancel(ID);val edit=p.edit().remove("id").remove("end").putString("completed",id);if(!edit.commit())return;if(cleared){channels(c);val silent=p.getBoolean("silent",false);val b=builder(c,if(silent) SILENT_CLEAR else CLEAR).setSmallIcon(R.drawable.ic_launcher).setContentTitle("DUNGEON CLEAR!").setContentText(text(lang,"Waktu fokus selesai. Buka SYSTEM RPG untuk memproses reward.","Focus timer finished. Open SYSTEM RPG to process rewards.","集中時間終了。アプリを開いて報酬を処理してください。")).setAutoCancel(true).setOnlyAlertOnce(true).setContentIntent(launch(c));if(Build.VERSION.SDK_INT<26&&!silent)b.setDefaults(Notification.DEFAULT_SOUND);try{manager(c).notify(ID,b.build())}catch(_:SecurityException){}}}
+    @Synchronized fun due(c:Context) {
+        val p=prefs(c)
+        val id=p.getString("id",null)?:return
+        val end=p.getLong("end",0)
+        if(end>System.currentTimeMillis()){schedule(c,end);return}
+        finish(c,id,true)
+    }
+    @Synchronized fun finish(c:Context,id:String,cleared:Boolean,quiet:Boolean=false) {
+        val p=prefs(c)
+        if(p.getString("id",null)!=id)return
+        val lang=p.getString("lang","id")?:"id"
+        val silent=quiet||p.getBoolean("silent",false)
+        if(!p.edit().remove("id").remove("end").putString("completed",id).commit())return
+        alarm(c).cancel(pi(c))
+        manager(c).cancel(ID)
+        if(!cleared)return
+        channels(c)
+        val b=builder(c,if(silent)SILENT_CLEAR else CLEAR).setSmallIcon(R.drawable.ic_launcher)
+            .setContentTitle("DUNGEON CLEAR!")
+            .setContentText(text(lang,"Waktu fokus selesai. Buka SYSTEM RPG untuk memproses reward.","Focus timer finished. Open SYSTEM RPG to process rewards.","集中時間終了。アプリを開いて報酬を処理してください。"))
+            .setAutoCancel(true).setOnlyAlertOnce(true).setContentIntent(launch(c))
+        if(Build.VERSION.SDK_INT<26&&!silent)b.setDefaults(Notification.DEFAULT_SOUND)
+        try { manager(c).notify(ID,b.build()) } catch(_:SecurityException) { }
+    }
 }
 class FocusAlarmReceiver:BroadcastReceiver(){override fun onReceive(context:Context,intent:Intent){try{FocusNotification.due(context)}catch(_:Exception){}}}

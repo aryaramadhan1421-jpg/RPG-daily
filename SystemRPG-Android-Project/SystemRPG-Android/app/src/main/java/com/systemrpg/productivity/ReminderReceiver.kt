@@ -24,6 +24,7 @@ class ReminderReceiver : BroadcastReceiver() {
         if (action == Intent.ACTION_BOOT_COMPLETED || action == Intent.ACTION_MY_PACKAGE_REPLACED) {
             MainActivity.scheduleExactAlarmsFromPrefs(context)
             MainActivity.scheduleMidnightWidgetReset(context)
+            try { FocusNotification.recover(context) } catch (_: Exception) { }
             return
         }
 
