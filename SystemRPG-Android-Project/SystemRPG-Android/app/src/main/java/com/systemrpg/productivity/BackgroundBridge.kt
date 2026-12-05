@@ -137,16 +137,22 @@ object FocusNotification {
         if(!p.edit().remove("id").remove("end").putString("completed",id).putString("completionOutcome",outcome).commit())return "pending"
         alarm(c).cancel(pi(c))
         notificationManager.cancel(ID)
-        if(outcome!="notification")return outcome
+        if(!cleared || outcome=="unavailable")return outcome
+        if(Build.VERSION.SDK_INT>=24 && !notificationManager.areNotificationsEnabled())return outcome
 
+        val notificationSilent=silent || outcome=="foreground" || outcome=="silent"
         channels(c)
-        val b=builder(c,if(silent)SILENT_CLEAR else CLEAR).setSmallIcon(R.drawable.ic_launcher)
+        val b=builder(c,if(notificationSilent)SILENT_CLEAR else CLEAR).setSmallIcon(R.drawable.ic_launcher)
             .setContentTitle("DUNGEON CLEAR!")
             .setContentText(text(lang,"Waktu fokus selesai. Buka SYSTEM RPG untuk memproses reward.","Focus timer finished. Open SYSTEM RPG to process rewards.","集中時間終了。アプリを開いて報酬を処理してください。"))
             .setAutoCancel(true).setOnlyAlertOnce(true).setContentIntent(launch(c))
-        if(Build.VERSION.SDK_INT<26&&!silent)b.setDefaults(Notification.DEFAULT_SOUND)
-        return try { notificationManager.notify(COMPLETION_ID,b.build()); "posted" }
-        catch(_:SecurityException) { "unavailable" }
+        if(Build.VERSION.SDK_INT<26&&!notificationSilent)b.setDefaults(Notification.DEFAULT_SOUND)
+        return try {
+            notificationManager.notify(COMPLETION_ID,b.build())
+            if(outcome=="notification") "posted" else outcome
+        } catch(_:SecurityException) {
+            if(outcome=="notification") "unavailable" else outcome
+        }
     }
 }
 class FocusAlarmReceiver:BroadcastReceiver(){override fun onReceive(context:Context,intent:Intent){try{FocusNotification.due(context)}catch(_:Exception){}}}

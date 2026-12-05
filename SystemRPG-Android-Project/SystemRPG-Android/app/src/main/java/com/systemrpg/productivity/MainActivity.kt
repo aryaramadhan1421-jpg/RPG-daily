@@ -50,6 +50,8 @@ import java.util.Locale
 class MainActivity : ComponentActivity() {
 
     private lateinit var webView: WebView
+    private var lastNotificationAccess: Boolean? = null
+    private var lastExactAlarmAccess: Boolean? = null
     private val CHANNEL_ID = "system_rpg_channel"
 
     private var academyTts: TextToSpeech? = null
@@ -328,10 +330,14 @@ class MainActivity : ComponentActivity() {
                 if (!history.edit().putBoolean("requested", true).commit()) return false
             }
             runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (isFinishing || isDestroyed) {
+                    history.edit().remove("requested").apply()
+                    return@runOnUiThread
+                }
                 try {
                     ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
                 } catch (_: Exception) {
+                    history.edit().remove("requested").apply()
                     notifyWebPermissionResult()
                 }
             }
@@ -654,9 +660,11 @@ class MainActivity : ComponentActivity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode != 101) return
-        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
-            scheduleExactAlarmsFromPrefs(this)
+        if (grantResults.isEmpty()) {
+            getSharedPreferences("SystemRpgNotificationPermission", Context.MODE_PRIVATE)
+                .edit().remove("requested").apply()
         }
+        refreshNotificationSchedules()
         notifyWebPermissionResult()
     }
 
@@ -667,6 +675,22 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         FocusNotification.activityResumed = true
+        refreshNotificationSchedules()
+    }
+
+    private fun refreshNotificationSchedules() {
+        val alertAccess = if (Build.VERSION.SDK_INT >= 24) {
+            getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() == true
+        } else true
+        val exactAccess = if (Build.VERSION.SDK_INT >= 31) {
+            getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() == true
+        } else true
+        val recoveredAccess = alertAccess && (lastNotificationAccess != true || lastExactAlarmAccess != true && exactAccess)
+        lastNotificationAccess = alertAccess
+        lastExactAlarmAccess = exactAccess
+        if (!recoveredAccess) return
+        scheduleExactAlarmsFromPrefs(this)
+        try { FocusNotification.recover(this) } catch (_: Exception) { }
     }
 
     override fun onPause() {
