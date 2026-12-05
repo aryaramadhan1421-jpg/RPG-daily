@@ -1,6 +1,7 @@
 package com.systemrpg.productivity
 
 import android.Manifest
+import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -19,6 +20,14 @@ class ReminderReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            action == AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED) {
+            if (context.getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() == true) {
+                MainActivity.scheduleExactAlarmsFromPrefs(context)
+                try { FocusNotification.recover(context, fromBoot = false) } catch (_: Exception) { }
+            }
+            return
+        }
 
         // 1. Jika perangkat baru menyala atau aplikasi diperbarui -> jadwalkan ulang semua alarm
         if (action == Intent.ACTION_BOOT_COMPLETED || action == Intent.ACTION_MY_PACKAGE_REPLACED) {
@@ -198,8 +207,11 @@ class ReminderReceiver : BroadcastReceiver() {
             else -> "$prompt $progressBody"
         }
         val safeTitle = if (!fresh || noQuests) listOf("[SYSTEM] Pengingat Hunter", "[SYSTEM] Hunter Reminder", "[SYSTEM] ハンター通知")[langIndex] else title
-        showReminderNotification(context, safeTitle, body)
-        MainActivity.scheduleExactAlarmsFromPrefs(context)
+        try {
+            showReminderNotification(context, safeTitle, body)
+        } finally {
+            MainActivity.scheduleExactAlarmsFromPrefs(context)
+        }
     }
 
     private fun showReminderNotification(context: Context, title: String, body: String) {

@@ -420,6 +420,7 @@ class MainActivity : ComponentActivity() {
                     editor.putString("timesJson", timesObj.toString())
                 }
                 editor.apply()
+                scheduleExactAlarmsFromPrefs(this@MainActivity)
 
                 // Simpan streak, dailyPct, dan target dinamis (dailyTargetPct) ke WidgetPrefs
                 val weekHistory = WidgetHistory.current(widgetPrefs, todayStr)
@@ -433,7 +434,6 @@ class MainActivity : ComponentActivity() {
                     .apply()
 
                 refreshAllAppWidgets(this@MainActivity)
-                scheduleExactAlarmsFromPrefs(this@MainActivity)
             } catch (_: Exception) {
             }
         }
@@ -965,7 +965,7 @@ class MainActivity : ComponentActivity() {
         }
 
         fun scheduleExactAlarmsFromPrefs(context: Context) {
-            scheduleMidnightWidgetReset(context)
+            try { scheduleMidnightWidgetReset(context) } catch (_: Exception) { }
             try {
                 val prefs = context.getSharedPreferences("SystemRpgReminderPrefs", Context.MODE_PRIVATE)
                 if (!prefs.getBoolean("enabled", false)) return
@@ -1011,10 +1011,18 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
-                            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.timeInMillis, pendingIntent)
-                        } else {
-                            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.timeInMillis, pendingIntent)
+                        try {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+                                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.timeInMillis, pendingIntent)
+                            } else {
+                                try {
+                                    alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.timeInMillis, pendingIntent)
+                                } catch (_: SecurityException) {
+                                    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.timeInMillis, pendingIntent)
+                                }
+                            }
+                        } catch (error: Exception) {
+                            android.util.Log.w("SystemRpgReminder", "Unable to schedule $slotName", error)
                         }
                     }
                 }
