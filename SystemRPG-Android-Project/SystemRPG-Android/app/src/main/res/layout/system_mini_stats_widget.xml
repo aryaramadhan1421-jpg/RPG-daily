@@ -23,7 +23,7 @@
             android:text="E-RANK"
             android:textColor="#22D3EE"
             android:textStyle="bold"
-            android:textSize="14sp"
+            android:textSize="16sp"
             android:maxLines="1"
             android:ellipsize="end" />
 
@@ -31,10 +31,10 @@
             android:id="@+id/mini_level"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Lv.1 • 🔥0"
+            android:text="Lv.1"
             android:textColor="#FB923C"
             android:textStyle="bold"
-            android:textSize="11sp" />
+            android:textSize="13sp" />
     </LinearLayout>
 
     <!-- Baris 2: HP Label & Bar -->

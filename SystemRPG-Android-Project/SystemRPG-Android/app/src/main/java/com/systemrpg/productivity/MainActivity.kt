@@ -707,7 +707,6 @@ class MainActivity : ComponentActivity() {
         try { initAcademyTts() } catch (_: Exception) { academyVoices = emptyMap() }
 
         createHighPriorityNotificationChannel()
-        askNotificationPermissionIfNeeded()
         scheduleMidnightWidgetReset(this)
 
         val container = FrameLayout(this).apply {

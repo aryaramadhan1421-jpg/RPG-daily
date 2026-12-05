@@ -28,7 +28,7 @@ function persist(x){try{localStorage.setItem(KEY,JSON.stringify(x));}catch(_){/*
 function dateKey(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`;}
 function pendingCore(){
  if(typeof gameState==='undefined'||!gameState||!gameState.player)return true;
- if(gameState.pendingDailyReport||window.systemTutorialPending?.())return true;
+ if(gameState.starterPending||document.getElementById('rpg-stability-guide')?.open||gameState.pendingDailyReport||window.systemTutorialPending?.())return true;
  const sp=document.getElementById('system-splash-screen');
  if(sp&&sp.style.display!=='none'&&!sp.classList.contains('hidden')&&!sp.classList.contains('is-hidden'))return true;
  const systemModal=document.getElementById('modal-system-msg');

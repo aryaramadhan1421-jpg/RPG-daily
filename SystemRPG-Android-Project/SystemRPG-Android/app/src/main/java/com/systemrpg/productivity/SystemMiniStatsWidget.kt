@@ -58,21 +58,24 @@ class SystemMiniStatsWidget : AppWidgetProvider() {
             }
 
             val views = RemoteViews(context.packageName, R.layout.system_mini_stats_widget)
+            val dayIndex=(java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)+5)%7
+            val noQuests=lastUpdated==todayStr&&WidgetHistory.current(prefs,todayStr).getOrNull(dayIndex)=='4'
+            val lang=context.getSharedPreferences("SystemRpgReminderPrefs",Context.MODE_PRIVATE).getString("language","en")?:"en"
 
             // Rank & Level
             views.setTextViewText(R.id.mini_rank, rank)
             views.setTextColor(R.id.mini_rank, WidgetHistory.accent(prefs))
-            views.setTextViewText(R.id.mini_level, "Lv.$level • 🔥$streak")
+            views.setTextViewText(R.id.mini_level, "Lv.$level")
 
             // HP Bar & Text
             views.setTextViewText(R.id.mini_hp_text, "HP $hp/$maxHp")
             views.setProgressBar(R.id.mini_hp_bar, maxHp, hp.coerceIn(0, maxHp), false)
 
             // Daily Quest Progress Bar & Text
-            views.setTextViewText(R.id.mini_daily_text, "DAILY $dailyPct%")
+            views.setTextViewText(R.id.mini_daily_text, if(noQuests) when(lang){"ja"->"予定なし";"id"->"Tanpa quest";else->"No quests"} else "DAILY $dailyPct%")
             views.setTextColor(
                 R.id.mini_daily_text,
-                if (dailyPct >= 70) Color.parseColor("#4ADE80") else Color.parseColor("#22D3EE")
+                if (!noQuests && dailyPct >= prefs.getInt("dailyTargetPct",80)) Color.parseColor("#4ADE80") else Color.parseColor("#22D3EE")
             )
             views.setProgressBar(R.id.mini_daily_bar, 100, dailyPct, false)
 

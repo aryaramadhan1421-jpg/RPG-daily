@@ -57,6 +57,8 @@ class SystemStreakWidget : AppWidgetProvider() {
             monday.add(java.util.Calendar.DAY_OF_YEAR,-((now.get(java.util.Calendar.DAY_OF_WEEK)+5)%7))
             val dailyPct = if(last==today)prefs.getInt("dailyPct",0) else 0
             val weekHistory = WidgetHistory.current(prefs,today)
+            val todayIndex=(now.get(java.util.Calendar.DAY_OF_WEEK)+5)%7
+            val noQuests=last==today&&weekHistory.getOrNull(todayIndex)=='4'
             
             // Mengambil target dinamis dari SharedPreferences (default 70 jika belum ada)
            // Mengambil target dinamis dari SharedPreferences (default 70 jika belum ada)
@@ -66,12 +68,14 @@ class SystemStreakWidget : AppWidgetProvider() {
 
             val views = RemoteViews(context.packageName, R.layout.system_streak_widget)
 
+            val flame=when { streak>=365->R.drawable.flame_365;streak>=180->R.drawable.flame_180;streak>=90->R.drawable.flame_90;streak>=60->R.drawable.flame_60;streak>=30->R.drawable.flame_30;streak>=14->R.drawable.flame_14;streak>=7->R.drawable.flame_7;streak>0->R.drawable.flame_1;else->R.drawable.flame_0 }
+            views.setImageViewResource(R.id.widget_flame,flame)
             val dayWord = when {
                 lang.startsWith("ja") -> "日連続"
                 streak == 1 -> "DAY"
                 else -> "DAYS"
             }
-            views.setTextViewText(R.id.widget_streak, if (lang.startsWith("ja")) "🔥 $streak$dayWord" else "🔥 $streak $dayWord")
+            views.setTextViewText(R.id.widget_streak, if (lang.startsWith("ja")) "$streak$dayWord" else "$streak $dayWord")
             views.setTextColor(
                 R.id.widget_streak,
                 if (dailyPct >= targetPct) Color.parseColor("#FB923C") else Color.parseColor("#38BDF8")
@@ -80,7 +84,7 @@ class SystemStreakWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_rank_lv, "$rank • Lv.$level")
             views.setTextColor(R.id.widget_rank_lv,WidgetHistory.accent(prefs))
 
-            val statusText = when {
+            val statusText = if(noQuests) when{lang.startsWith("ja")->"予定クエストなし";lang.startsWith("en")->"No scheduled quests";else->"Tidak ada quest terjadwal"} else when {
                 lang.startsWith("en") -> if (dailyPct >= targetPct) {
                     "Daily Quest: $dailyPct% Clear! • Streak Safe"
                 } else {
@@ -127,14 +131,14 @@ class SystemStreakWidget : AppWidgetProvider() {
                 val mark = weekHistory.getOrNull(i) ?: '0'
                 if (mark == '2' || mark == '3' || mark == '4') {
                     views.setInt(dayIconIds[i], "setBackgroundResource", R.drawable.day_circle_pending)
-                    views.setTextViewText(dayIconIds[i], when(mark){ '2' -> "❄"; '3' -> "×"; else -> "–" })
-                    val tint = Color.parseColor(when(mark){ '2' -> "#7DD3FC"; '3' -> "#FB7185"; else -> "#94A3B8" })
+                    views.setTextViewText(dayIconIds[i], when(mark){ '2' -> "❄"; '3' -> "♨"; else -> "–" })
+                    val tint = Color.parseColor(when(mark){ '2' -> "#7DD3FC"; '3' -> "#94A3B8"; else -> "#94A3B8" })
                     views.setTextColor(dayIconIds[i], tint)
                     views.setTextColor(dayLabelIds[i], tint)
                 } else if (mark == '1') {
-                    views.setInt(dayIconIds[i], "setBackgroundResource", R.drawable.day_circle_done)
-                    views.setTextViewText(dayIconIds[i], "✓")
-                    views.setTextColor(dayIconIds[i], Color.parseColor("#0F172A"))
+                    views.setInt(dayIconIds[i], "setBackgroundResource", R.drawable.day_circle_pending)
+                    views.setTextViewText(dayIconIds[i], "🔥")
+                    views.setTextColor(dayIconIds[i], Color.parseColor("#FB923C"))
                     views.setTextColor(dayLabelIds[i], Color.parseColor("#22D3EE"))
                 } else {
                     views.setInt(dayIconIds[i], "setBackgroundResource", R.drawable.day_circle_pending)

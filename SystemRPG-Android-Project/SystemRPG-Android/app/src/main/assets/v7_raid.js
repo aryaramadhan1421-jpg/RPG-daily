@@ -534,6 +534,7 @@ function paintVictory(w,p) {
         return Number.isInteger(value)?String(value):value.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
     }
     function paintBattleHP(w) {
+        if(!w.maxDamage)return hunterSelector()+`<div class="v7-raid-panel"><h3>${esc(t('RAID SIAGA','RAID STANDBY','レイド待機中'))}</h3><p>${esc(t('Buat dan selesaikan Daily Quest untuk memulai.','Create and complete a Daily Quest to begin.','デイリークエストを作成して完了しましょう。'))}</p></div>`;
         const p=battleProgress(w),remaining=p.max-p.displayedDamage;
         const label=document.getElementById('v7-boss-hp-number');
         const track=document.getElementById('v7-boss-hp-track');
@@ -727,15 +728,17 @@ function paintVictory(w,p) {
     }
     function unlock(itemId) {
         const v=state(),item=EXCHANGE.find(x=>x.id===itemId);
-        if(!item||item.challengeOnly||v.cosmetics.owned[item.kind].includes(itemId)||v.raidCrystals<item.cost) return false;
+        if(!item||item.challengeOnly||v.cosmetics.owned[item.kind].includes(itemId))return false;
+        if(!Number.isFinite(v.raidCrystals)||v.raidCrystals<item.cost){spawnFloatingReward(t('Raid Crystal tidak cukup','Not enough Raid Crystals','レイドクリスタル不足'));return false;}
         v.raidCrystals-=item.cost;v.cosmetics.owned[item.kind].push(itemId);
         let committed=false;try{committed=saveState()===true;}catch(e){console.error(e);}
-        if(!committed){v.raidCrystals+=item.cost;v.cosmetics.owned[item.kind]=v.cosmetics.owned[item.kind].filter(id=>id!==itemId);return false;}
-        render();return true;
+        if(!committed){v.raidCrystals+=item.cost;v.cosmetics.owned[item.kind]=v.cosmetics.owned[item.kind].filter(id=>id!==itemId);window.RPGStability.purchaseFailed();return false;}
+        render();spawnFloatingReward(t('Kosmetik dibuka','Cosmetic unlocked','外観を入手しました'));return true;
     }
     function requestGoldPurchase(id){
         const item=GOLD_COLLECTION.find(x=>x.id===id),v=state();
-        if(!item||v.cosmetics.owned[item.kind].includes(id)||!Number.isFinite(goldBalance())||goldBalance()<goldCost(item))return false;
+        if(!item||v.cosmetics.owned[item.kind].includes(id))return false;
+        if(!Number.isFinite(goldBalance())||goldBalance()<goldCost(item)){SoundFX.playClick();spawnFloatingReward(t('Gold tidak cukup','Not enough Gold','ゴールドが不足しています'));return false;}
         const cost=goldCost(item);
         claimDialog(`<span class="v7-claim-tag">HUNTER COLLECTION</span><h3 id="v7-claim-title">${esc(item.name)}</h3>${cosmeticArt(item)}<p>${esc(t('Beli permanen dengan Gold? Tidak menambah Stat atau damage.','Purchase permanently with Gold? No stat or damage bonuses.','ゴールドで永久購入しますか？能力値・ダメージは増えません。'))}</p><p>🪙 ${goldLabel(cost)}</p><button type="button" class="v7-raid-btn" onclick="V7Raid.closeClaimDialog()">${esc(t('Batal','Cancel','キャンセル'))}</button><button type="button" class="v7-raid-btn v7-claim-btn" onclick="V7Raid.buyGold('${id}',${cost})">${esc(t('Beli','Buy','購入'))}</button>`);
         return true;
@@ -744,7 +747,7 @@ function paintVictory(w,p) {
         const item=GOLD_COLLECTION.find(x=>x.id===id),v=state();
         if(!item||v.cosmetics.owned[item.kind].includes(id))return false;
         const cost=goldCost(item),balance=goldBalance();
-        if(!Number.isSafeInteger(cost)||cost<=0||!Number.isFinite(balance)||balance<cost||cost!==quotedCost){closeClaimDialog();renderShopExchange();return false;}
+        if(!Number.isSafeInteger(cost)||cost<=0||!Number.isFinite(balance)||balance<cost||cost!==quotedCost){closeClaimDialog();renderShopExchange();spawnFloatingReward(balance<cost?t('Gold tidak cukup','Not enough Gold','ゴールドが不足しています'):t('Harga berubah. Coba lagi.','Price changed. Try again.','価格が変更されました。再試行してください。'));return false;}
         const previousGold=gameState.player.gold,previousOwned=v.cosmetics.owned[item.kind].slice(),previousHistory=Array.isArray(gameState.redeemHistory)?gameState.redeemHistory.slice():gameState.redeemHistory;
         gameState.player.gold=balance-cost;v.cosmetics.owned[item.kind].push(id);
         if(typeof recordRedeemHistory==='function')recordRedeemHistory(item.name,cost,'cosmetic','Hunter Collection');
@@ -1010,9 +1013,9 @@ function renderAppearance() {
 function renderArchive() {
     const v=state(),rows=Object.values(v.archive).sort((a,b)=>b.week.localeCompare(a.week));
     const w=v.active, b=w&&ROSTER.find(x=>x.id===w.bossId);
-    const live=w&&b&&!v.archive[w.week]?`<div class="v81-raid-current"><img src="bosses/${esc(b.id)}.webp" alt=""><div><small>${esc(t('Minggu berjalan','Current week','今週'))} · ${esc(w.week)}</small><strong>${esc(b.name)}</strong><p>${esc(normalCleared(w)?(modeCleared(w)?'Challenge Clear':'Normal Clear'):t('Dalam pertarungan','In progress','進行中'))} · ${Math.round(w.damage*100)/100}/${w.challengeTarget} DMG</p><p>${esc(w.rewardClaimed?(normalPaid(w)&&modeCleared(w)?t('Tambahan 4 Kristal menunggu klaim','4 bonus Crystals ready to claim','追加4クリスタル受取可能'):t('Hadiah diklaim','Reward claimed','報酬受取済み')):t('Hadiah melalui panel Boss','Claim rewards in Boss panel','報酬はボス画面で受取'))}</p><button type="button" class="v7-raid-btn" onclick="V7Raid.openBossStory('${b.id}')">📖 ${esc(t('Baca kisah','Read story','物語を読む'))}</button></div></div>`:'';
+    const live=w&&b&&!v.archive[w.week]?`<div class="v81-raid-current"><img src="bosses/${esc(b.id)}.webp" alt=""><div><small>${esc(t('Minggu berjalan','Current week','今週'))} · ${esc(w.week)}</small><strong>${esc(b.name)}</strong><p>${esc(!w.maxDamage?t('Siaga','Standby','待機中'):normalCleared(w)?(modeCleared(w)?'Challenge Clear':'Normal Clear'):t('Dalam pertarungan','In progress','進行中'))} · ${Math.round(w.damage*100)/100}/${w.challengeTarget} DMG</p><p>${esc(w.rewardClaimed?(normalPaid(w)&&modeCleared(w)?t('Tambahan 4 Kristal menunggu klaim','4 bonus Crystals ready to claim','追加4クリスタル受取可能'):t('Hadiah diklaim','Reward claimed','報酬受取済み')):t('Hadiah melalui panel Boss','Claim rewards in Boss panel','報酬はボス画面で受取'))}</p><button type="button" class="v7-raid-btn" onclick="V7Raid.openBossStory('${b.id}')">📖 ${esc(t('Baca kisah','Read story','物語を読む'))}</button></div></div>`:'';
     const summary=rows.map(r=>{const boss=ROSTER.find(b=>b.id===r.bossId);
-        const status=r.challenge?t('✦ CHALLENGE CLEAR','✦ CHALLENGE CLEAR','✦ チャレンジ達成'):
+        const status=r.maxDamage===0?t('Tidak berpartisipasi','Not participated','未参加'):r.challenge?t('✦ CHALLENGE CLEAR','✦ CHALLENGE CLEAR','✦ チャレンジ達成'):
             r.won?t('⚔ NORMAL CLEAR','⚔ NORMAL CLEAR','⚔ 通常クリア'):
             t('— BELUM SELESAI','— INCOMPLETE','— 未達成');
         return `<div class="v7-archive-row v7-archive-reward-row">
@@ -1155,7 +1158,7 @@ function renderGoldCollection(){
     const v=state(),term=(document.getElementById('shop-search-input')?.value||'').toLocaleLowerCase().trim();
     const keywords={weapons:t('pedang senjata','sword weapon','剣 武器'),frames:t('frame bingkai','frame portrait','フレーム'),fingerprints:t('fingerprint sidik jari scanner','fingerprint scanner','指紋 スキャナー'),auras:t('aura','aura','オーラ')};
     const sections=[{id:'armory',kinds:['weapons'],label:t('HUNTER ARMORY','HUNTER ARMORY','ハンター武器庫'),groupLabels:{weapons:t('Skin Pedang','Sword Skins','剣スキン')}},{id:'luxury',kinds:['frames','fingerprints','auras'],label:t('LUXURY COLLECTION','LUXURY COLLECTION','高級コレクション'),groupLabels:{frames:t('Frame','Frames','フレーム'),fingerprints:t('Fingerprint','Fingerprints','指紋'),auras:t('Aura','Auras','オーラ')}}];
-    const renderCard=item=>{const owned=v.cosmetics.owned[item.kind].includes(item.id),equipped=v.cosmetics.equipped[SLOT_BY_KIND[item.kind]]===item.id,cost=goldCost(item),canBuy=Number.isFinite(goldBalance())&&goldBalance()>=cost;const kindLabel={weapons:t('Skin pedang permanen','Permanent sword skin','永久武器スキン'),frames:t('Bingkai foto profil','Profile portrait frame','プロフィールフレーム'),auras:t('Aura permanen','Permanent aura','永久オーラ'),fingerprints:t('Skin scanner Awakening','Awakening scanner skin','覚醒スキャナースキン')}[item.kind];return `<div class="system-card v7-exchange-row v7-shop-item v72-gold-item">${cosmeticArt(item)}<div class="v7-shop-copy"><b>${esc(item.name)}</b><small>${esc(kindLabel)}</small><button type="button" class="v7-shop-preview-btn" data-cosmetic-preview="${item.id}">👁 ${esc(t('Coba Gratis','Try on free','無料試着'))}</button></div><div class="v7-shop-action">${owned?`<button type="button" class="v7-shop-manage" onclick="V7Raid.openAppearance()">${esc(equipped?t('✓ Dipakai','✓ Equipped','装備中'):t('✓ Dimiliki · Atur','✓ Owned · Manage','所持 · 管理'))}</button>`:`<button type="button" class="v7-raid-btn v7-price-btn v72-gold-price" onclick="V7Raid.requestGoldPurchase('${item.id}')" ${canBuy?'':'disabled'}>🪙 ${goldLabel(cost)}${cost<item.cost?`<del>${goldLabel(item.cost)}</del>`:''}</button>`}</div></div>`;};
+    const renderCard=item=>{const owned=v.cosmetics.owned[item.kind].includes(item.id),equipped=v.cosmetics.equipped[SLOT_BY_KIND[item.kind]]===item.id,cost=goldCost(item),canBuy=Number.isFinite(goldBalance())&&goldBalance()>=cost;const kindLabel={weapons:t('Skin pedang permanen','Permanent sword skin','永久武器スキン'),frames:t('Bingkai foto profil','Profile portrait frame','プロフィールフレーム'),auras:t('Aura permanen','Permanent aura','永久オーラ'),fingerprints:t('Skin scanner Awakening','Awakening scanner skin','覚醒スキャナースキン')}[item.kind];return `<div class="system-card v7-exchange-row v7-shop-item v72-gold-item">${cosmeticArt(item)}<div class="v7-shop-copy"><b>${esc(item.name)}</b><small>${esc(kindLabel)}</small><button type="button" class="v7-shop-preview-btn" data-cosmetic-preview="${item.id}">👁 ${esc(t('Coba Gratis','Try on free','無料試着'))}</button></div><div class="v7-shop-action">${owned?`<button type="button" class="v7-shop-manage" onclick="V7Raid.openAppearance()">${esc(equipped?t('✓ Dipakai','✓ Equipped','装備中'):t('✓ Dimiliki · Atur','✓ Owned · Manage','所持 · 管理'))}</button>`:`<button type="button" class="v7-raid-btn v7-price-btn v72-gold-price" onclick="V7Raid.requestGoldPurchase('${item.id}')">🪙 ${goldLabel(cost)}${cost<item.cost?`<del>${goldLabel(item.cost)}</del>`:''}</button>`}</div></div>`;};
     return sections.map(section=>{const groups=section.kinds.map(kind=>{const items=GOLD_COLLECTION.filter(item=>item.kind===kind&&(!term||(item.name+' '+item.kind+' '+section.label+' '+keywords[item.kind]+' '+t('gold emas kosmetik','gold cosmetic','ゴールド 装飾')).toLocaleLowerCase().includes(term)));if(!items.length)return '';return `<details class="v83-kind-group v874-fold" data-shop-section="${section.id}-${kind}"><summary class="v72-shop-category">${esc(section.groupLabels[kind])} (${items.length})</summary><div class="v7-shop-list">${items.map(renderCard).join('')}</div></details>`;}).join('');return groups?`<details class="v7-shop-section v72-gold-section v81-shop-fold" data-shop-section="${section.id}"><summary class="v7-shop-heading"><strong>${esc(section.label)}</strong><span>🪙 ${goldLabel(goldBalance())}</span></summary><p class="v7-appearance-hint">${esc(t('Dibeli dengan Gold dari quest · Diskon CHR · Permanen, tanpa bonus Stat','Bought with quest Gold · CHR discount · Permanent, cosmetic only','クエストのゴールドで購入 · CHR割引 · 永久・見た目のみ'))}</p><div class="v7-shop-list">${groups}</div></details>`:'';}).join('');
 }
 

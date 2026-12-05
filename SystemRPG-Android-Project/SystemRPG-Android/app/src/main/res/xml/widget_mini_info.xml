@@ -5,6 +5,6 @@
     android:targetCellWidth="2"
     android:targetCellHeight="2"
     android:updatePeriodMillis="1800000"
-    android:initialLayout="@layout/system_mini_stats_widget"
+    android:previewImage="@drawable/widget_preview_mini" android:previewLayout="@layout/preview_mini" android:initialLayout="@layout/system_mini_stats_widget"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen" />

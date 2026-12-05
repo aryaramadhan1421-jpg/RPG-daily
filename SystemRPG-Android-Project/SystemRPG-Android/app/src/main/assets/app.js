@@ -672,8 +672,11 @@ const CYBER_AVATARS_CATALOG = [
 ];
 
 const DEFAULT_STATE = {
+    uiTheme: 'cobalt', questOrderMode: 'time',
+    reminders: {enabled:true, times:{}, lastFired:{}},
+    starterPending: true,
     player: {
-        name: 'Sung Jin-Woo',
+        name: 'Hunter',
         job: 'Shadow Monarch',
         level: 1,
         xp: 0,
@@ -1347,7 +1350,9 @@ function loadState() {
         V84History.protect(e);
         console.error('Gagal memuat state:', e);
     }
-    return initDemoHistory(JSON.parse(JSON.stringify(DEFAULT_STATE)));
+    const fresh = initDemoHistory(JSON.parse(JSON.stringify(DEFAULT_STATE)));
+    if (!V84History.isBlocked()) fresh.quests = []; else delete fresh.starterPending;
+    return fresh;
 }
 
 function evaluateDailyTier(ratio, maxHp) {
@@ -1394,7 +1399,7 @@ function acknowledgeDailyReport() {
         delete gameState.pendingDailyReport;
         saveState();
     }
-    setTimeout(() => { window.systemResumeFirstTutorial?.(); if (window.V7Motivation) window.V7Motivation.offer(); }, 500);
+    setTimeout(() => { window.RPGStability?.start(); window.systemResumeFirstTutorial?.(); if (window.V7Motivation) window.V7Motivation.offer(); }, 500);
 }
 function checkRealDayRollover() {
     // Calendar-based, idempotent settlement. All data stays local/offline.
@@ -1474,7 +1479,7 @@ function checkRealDayRollover() {
     // this same transaction; they never modify rewards, HP or Streak.
     if (window.V7Chronicle) window.V7Chronicle.captureClosedWeeks(today);
     // Reset only after settlement, never before snapshotting yesterday.
-    gameState.quests.forEach(q => { if(q.category === 'Daily Quest') { q.completed=false; if(q.trackingType === 'count') q.currentCount=0; delete q.lastReward; delete q.v8Tier; delete q.v8Partial; } });
+    gameState.quests.forEach(q => { if(q.category === 'Daily Quest' || q.repeatType === 'recurring') { q.completed=false; if(q.trackingType === 'count') q.currentCount=0; delete q.lastReward; delete q.v8Tier; delete q.v8Partial; } });
     gameState.selectedDate = today;
     gameState.lastRealDate = today;
     gameState.lastStreakDate = null;
@@ -2075,7 +2080,7 @@ function getDiscountedShopCost(baseCost) {
     return Math.max(5, Math.round(baseCost * (1 - chrShopDiscount)));
 }
 
-function addRewards(baseXp, baseGold, statType = null, statXpGain = 15, silentFloat = false, recordReward = null, onCommit = null, source = null) {
+function addRewards(baseXp, baseGold, statType = null, statXpGain = 15, silentFloat = false, recordReward = null, onCommit = null, source = null, suppressLevelSound = false) {
     ensureProgressionBalance(gameState.lastRealDate || formatDateKey(new Date()));
     const balance = gameState.progressionBalance;
     const player = gameState.player;
@@ -2171,7 +2176,7 @@ function addRewards(baseXp, baseGold, statType = null, statXpGain = 15, silentFl
         const promoted = rank.title !== prevRankTitle;
         setTimeout(() => {
             if (gameState.player !== player || (onCommit && rewardsSaved !== true)) return;
-            SoundFX.playLevelUp();
+            if(!suppressLevelSound)SoundFX.playLevelUp();
             document.getElementById('levelup-new-lvl').textContent = `Level ${newLevel}`;
             const recoveryLine = document.getElementById('levelup-hp-recovery');
             if (recoveryLine) recoveryLine.textContent = progressionHealText(hpRecovered, rankBonus, eligibleHeal);
@@ -3066,6 +3071,7 @@ function getQuestActiveDays(q) {
 }
 
 function isQuestActiveOnDate(q, dateKey) {
+    if(q?.repeatType==='once')return true;
     const d = dateKey ? parseDateKey(dateKey) : new Date();
     const dayIdx = d.getDay();
     return getQuestActiveDays(q).includes(dayIdx);
@@ -3134,6 +3140,8 @@ function openEditQuestModal(id) {
     document.getElementById('edit-q-id').value = q.id;
     document.getElementById('edit-q-title').value = q.title;
     document.getElementById('edit-q-category').value = q.category;
+    document.getElementById('edit-q-category').disabled=!!q.completed||q.repeatType==='once';
+    window.RPGStability?.editSchedule(q);
     document.getElementById('edit-q-timeslot').value = inferQuestTimeSlot(q);
     document.getElementById('edit-q-stat').value = q.stat;
     document.getElementById('edit-q-xp').value = q.xp;
@@ -3159,8 +3167,18 @@ function saveEditedQuest(e) {
     if (!q) return;
 
     if(q.v8Tier){V8Core.lockNotice();return;}
+    const beforeEdit=JSON.stringify(gameState);
     q.title = document.getElementById('edit-q-title').value.trim() || q.title;
-    q.category = document.getElementById('edit-q-category').value;
+    if (!q.completed) {
+        q.category = document.getElementById('edit-q-category').value;
+        const mode = window.RPGStability?.schedule('edit-q', q.category);
+        if (mode?.repeatType) Object.assign(q, mode);
+        else if (q.category !== 'Main Quest') { delete q.repeatType; delete q.deadline; }
+    }
+    if (q.repeatType === 'once') {
+        q.deadline = document.getElementById('edit-q-deadline')?.value || null;
+        if (q.v96Plan) q.v96Plan.deadline = q.deadline || '';
+    }
     q.timeSlot = document.getElementById('edit-q-timeslot').value;
     q.stat = document.getElementById('edit-q-stat').value;
     q.xp = Math.max(5, parseInt(document.getElementById('edit-q-xp').value, 10) || q.xp);
@@ -3182,8 +3200,8 @@ function saveEditedQuest(e) {
     }
 
     SoundFX.playQuestComplete();
+    if(saveState()!==true){gameState=JSON.parse(beforeEdit);return;}
     closeModal('modal-edit-quest');
-    saveState();
     renderAll();
     spawnFloatingReward('✏️ Quest Berhasil Diperbarui!');
 }
@@ -3247,6 +3265,7 @@ function questSortClearTimer() {
     questSort.timer = null;
 }
 function questSortStart(event) {
+    if(gameState.questOrderMode!=='manual')return;
     if (window.V7Quality && window.V7Quality.isManaging()) return;
     if (event.button !== undefined && event.button !== 0) return;
     if (questSort.active || questSort.timer) return;
@@ -3411,7 +3430,7 @@ function isLocalizedQuestTitle(q){
     return isDefaultHabitTitle(q)||(q.id==='q_main_1'&&q.title==='Selesaikan Modul Utama Proyek / Target Mingguan')||(q.id==='q_boss_1'&&q.title==='Presentasi Penting / Taklukkan Tantangan Terberat Minggu Ini');
 }
 function renderQuests(questOnly=false) {
-    const sort=document.getElementById('v94-quest-sort');if(sort)sort.value=gameState.questOrderMode==='time'?'time':'manual';
+    const sort=document.getElementById('v94-quest-sort');if(sort)sort.value=gameState.questOrderMode==='manual'?'manual':'time';
     const container = document.getElementById('quest-list');
     container.innerHTML = '';
 
@@ -3439,7 +3458,7 @@ function renderQuests(questOnly=false) {
     if (dailyTextEl && dailyBarEl) {
         const pct = totalDailyCount > 0 ? Math.floor((doneDailyCount / totalDailyCount) * 100 + 1e-9) : 0;
         const targetMet = totalDailyCount > 0 && doneDailyCount/totalDailyCount >= getStreakThresholdRatio();
-        dailyTextEl.textContent = `${doneDailyCount} / ${totalDailyCount} (${pct}%)${targetMet ? ' 🔥' : ''}`;
+        dailyTextEl.textContent = totalDailyCount ? `${doneDailyCount} / ${totalDailyCount} (${pct}%)${targetMet ? ' 🔥' : ''}` : v6Text('Tidak ada quest terjadwal','No quests scheduled','予定のクエストなし');
         dailyBarEl.style.width = `${pct}%`;
         dailyBarEl.style.background = targetMet
             ? 'linear-gradient(to right, #34d399, #fbbf24)'
@@ -3455,23 +3474,24 @@ function renderQuests(questOnly=false) {
         const matchCat = currentQuestFilter === 'ALL' || q.category === currentQuestFilter;
         const slot = inferQuestTimeSlot(q);
         const matchTime = currentTimeSlotFilter === 'ALL' || slot === currentTimeSlotFilter;
-        const matchStatus = currentQuestStatusFilter === 'ALL' ||
+        const matchStatus = (currentQuestStatusFilter === 'ALL' && !q.archivedAt) ||
             (currentQuestStatusFilter === 'ACTIVE' && !q.completed) ||
-            (currentQuestStatusFilter === 'DONE' && q.completed);
+            (currentQuestStatusFilter === 'DONE' && q.completed && !q.archivedAt) ||
+            (currentQuestStatusFilter === 'ARCHIVE' && !!q.archivedAt);
         const matchSearch = !questSearchQuery || q.title.toLowerCase().includes(questSearchQuery) || (isDefaultHabitTitle(q)&&typeof window.t==='function'&&window.t(q.title).toLowerCase().includes(questSearchQuery));
         const matchDay = currentQuestDayFilter === 'ALL' || isQuestActiveOnDate(q, getCurrentGameDateKey());
-        return matchCat && matchTime && matchStatus && matchSearch && matchDay;
+        return matchStatus && matchSearch && (currentQuestStatusFilter === 'ARCHIVE' || (matchCat && matchTime && matchDay));
     });
     // Display-only sorting: status first (completed temporarily below), then
     // chronological time slots when All Times is selected. Within a slot the
     // stored manual/preset order is the tie-breaker. NEVER mutate gameState.quests.
-    const filtered = orderQuestsForDisplay(matchingQuests, currentTimeSlotFilter);
+    const filtered = orderQuestsForDisplay(matchingQuests, currentTimeSlotFilter, gameState.questOrderMode || 'time');
 
     if (filtered.length === 0) {
         container.innerHTML = `
             <div class="system-card text-center space-y-2" style="padding: 1.5rem; color: var(--text-muted); font-size: 0.75rem;">
-                <p>Tidak ada misi yang cocok dengan filter / pencarian saat ini.</p>
-                <button onclick="restoreDefaultHabits()" style="color: var(--cyan-400); text-decoration: underline; font-weight: 700;">Muat Paket Default Daily Habit</button>
+                <p>${gameState.quests.length?v6Text('Tidak ada quest yang cocok.','No matching quests.','一致するクエストなし。'):v6Text('Belum ada quest. Buat kebiasaan pertamamu.','No quests yet. Create your first habit.','クエストがありません。最初の習慣を作りましょう。')}</p>
+                <button onclick="toggleQuestForm()" style="color: var(--cyan-400); text-decoration: underline; font-weight: 700;">${v6Text('Buat quest','Create quest','クエストを作成')}</button>
             </div>
         `;
         return;
@@ -3501,7 +3521,8 @@ function renderQuests(questOnly=false) {
 
     filtered.forEach(q => {
         const isDone = q.completed;
-        const offDay=q.category==='Daily Quest'&&!isQuestActiveOnDate(q,getCurrentGameDateKey())&&!isDone;
+        const offDay=(q.category==='Daily Quest'||q.repeatType==='recurring')&&!isQuestActiveOnDate(q,getCurrentGameDateKey())&&!isDone;
+        const archivedLocked=!!q.archivedAt && q.completedAt!==getCurrentGameDateKey();
         const isCount = q.trackingType === 'count' && (q.targetCount || 0) > 1;
         const curCount = isCount ? (q.currentCount || 0) : 0;
         const tgtCount = isCount ? (q.targetCount || 1) : 1;
@@ -3530,9 +3551,9 @@ function renderQuests(questOnly=false) {
                         📊 Progres: ${curCount} / ${tgtCount} ${escapeHtml(unitLabel)} (${countPct}%)
                     </span>
                     <div class="flex items-center gap-1">
-                        <button ${q.v8Tier||offDay?'disabled':''} type="button" onclick="adjustQuestCount('${q.id}', -${stepCount})" style="padding: 2px 8px; border-radius: 0.4rem; background: #1e293b; border: 1px solid #475569; color: #cbd5e1; font-weight: 800; font-size: 11px;" title="Kurangi hitungan">-${stepCount}</button>
-                        <button ${q.v8Tier||offDay?'disabled':''} type="button" onclick="adjustQuestCount('${q.id}', ${stepCount})" style="padding: 2px 9px; border-radius: 0.4rem; background: rgba(6,182,212,0.22); border: 1px solid rgba(34,211,238,0.55); color: #67e8f9; font-weight: 800; font-size: 11px;" title="Tambah hitungan">+${stepCount}</button>
-                        <button ${q.v8Tier||offDay?'disabled':''} type="button" onclick="promptSetQuestCount('${q.id}')" style="padding: 2px 7px; border-radius: 0.4rem; background: rgba(168,85,247,0.2); border: 1px solid rgba(192,132,252,0.45); color: #e9d5ff; font-weight: 700; font-size: 10px;" title="Input angka manual">Set</button>
+                        <button ${q.v8Tier||offDay||archivedLocked?'disabled':''} type="button" onclick="adjustQuestCount('${q.id}', -${stepCount})" style="padding: 2px 8px; border-radius: 0.4rem; background: #1e293b; border: 1px solid #475569; color: #cbd5e1; font-weight: 800; font-size: 11px;" title="Kurangi hitungan">-${stepCount}</button>
+                        <button ${q.v8Tier||offDay||archivedLocked?'disabled':''} type="button" onclick="adjustQuestCount('${q.id}', ${stepCount})" style="padding: 2px 9px; border-radius: 0.4rem; background: rgba(6,182,212,0.22); border: 1px solid rgba(34,211,238,0.55); color: #67e8f9; font-weight: 800; font-size: 11px;" title="Tambah hitungan">+${stepCount}</button>
+                        <button ${q.v8Tier||offDay||archivedLocked?'disabled':''} type="button" onclick="promptSetQuestCount('${q.id}')" style="padding: 2px 7px; border-radius: 0.4rem; background: rgba(168,85,247,0.2); border: 1px solid rgba(192,132,252,0.45); color: #e9d5ff; font-weight: 700; font-size: 10px;" title="Input angka manual">Set</button>
                     </div>
                 </div>
                 <div class="progress-track-sm">
@@ -3543,19 +3564,19 @@ function renderQuests(questOnly=false) {
 
         card.innerHTML = `
             <div class="flex items-start gap-2-5 flex-1 min-w-0">
-                <button ${q.v8Tier||offDay?'disabled aria-disabled="true"':''} onclick="toggleQuest('${q.id}')" title="${isDone ? 'Klik untuk batalkan (Undo)' : 'Centang selesai penuh'}"
+                <button ${q.v8Tier||offDay||archivedLocked?'disabled aria-disabled="true"':''} onclick="toggleQuest('${q.id}')" title="${isDone ? 'Klik untuk batalkan (Undo)' : 'Centang selesai penuh'}"
                     style="margin-top: 2px; width: 1.5rem; height: 1.5rem; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; ${checkBtnStyle}">
                     <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
                 </button>
                 <div class="min-w-0 flex-1">
-                    <div ${q.category==='Daily Quest'?'':`onclick="toggleQuest('${q.id}')" style="cursor: pointer;"`}>
+                    <div ${(q.category==='Daily Quest'||offDay||archivedLocked)?'':`onclick="toggleQuest('${q.id}')" style="cursor: pointer;"`}>
                         <div class="flex flex-wrap items-center gap-1" style="margin-bottom: 4px;">
                             <span class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; ${catStyles[q.category] || ''}">${q.category}</span>
                             <span class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(30,41,59,0.85); color: #cbd5e1; border: 1px solid #334155;">${slotIcons[slot] || slot}</span>
                             <span class="font-display v941-stat-chip" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; ${statStyles[q.stat] || ''}">+${getQuestStatXpGain(q)} ${q.stat} XP</span>
                             ${isCount ? `<span class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.4);">🔢 Hitungan</span>` : ''}
                         </div>
-                        <p ${isLocalizedQuestTitle(q)?'':'data-user-quest-title translate="no"'} class="${isDone ? 'line-through' : ''}" style="font-size: 0.875rem; font-weight: 500; color: ${isDone ? '#94a3b8' : '#f1f5f9'}; line-height: 1.35;">${escapeHtml(q.title)}</p>
+                        <p ${isLocalizedQuestTitle(q)?'':'data-user-quest-title translate="no"'} class="${isDone ? 'line-through' : ''}" style="font-size: 0.875rem; font-weight: 500; color: ${isDone ? '#94a3b8' : '#f1f5f9'}; line-height: 1.35;">${escapeHtml(window.RPGStability?.questTitle(q)||q.title)}</p>${q.repeatType==='once'?`<small>${v6Text('Sekali','One-time','一回限り')}${q.deadline?' · '+escapeHtml(q.deadline)+(q.deadline<getCurrentGameDateKey()&&!q.completed?' · '+v6Text('Terlambat','Overdue','期限超過'):''):''}${q.archivedAt?' · '+escapeHtml(q.archivedAt):''}</small>`:q.repeatType==='recurring'?`<small>${v6Text('Berulang','Recurring','繰り返し')}</small>`:''}
                     </div>
                     ${offDay?`<small class="rpg981-offday-label">${v6Text('Tidak dijadwalkan hari ini','Not scheduled today','本日の予定外')}</small>`:''}
                     ${counterControlsHtml}
@@ -3614,7 +3635,7 @@ function renderArmory() {
     for(const [k,n] of Object.entries(buffs.statMult))if(n)parts.push(`+${Math.round(n*100)}% ${k} XP`);
     if(summaryEl)summaryEl.textContent=parts.length?T('Efek aktif: ','Active effects: ','有効な効果：')+parts.join(' • '):T('Belum ada equipment aktif.','No active equipment.','装備なし。');
     const rows=ARMORY_RELICS_CATALOG.filter(r=>r.permanent||owned.includes(r.id));
-    listEl.innerHTML=rows.map(r=>{const has=owned.includes(r.id),on=has&&equipped[r.slot]===r.id,cost=getDiscountedShopCost(r.cost);return `<div class="rpg98-equipment-row" data-equipped="${on}"><span class="rpg98-equipment-icon">${r.icon}</span><div><b>${escape(r.name.replace(' (24 Jam)',''))}</b><small>${escape(equipmentSlot(r.slot))} · ${escape(r.permanent?T('Permanen','Permanent','永久'):life(r))}</small><p>${escape(equipmentText(r))}</p></div><button type="button" class="v7-raid-btn" onclick="${has?'toggleEquipRelic':'buyArmoryRelic'}('${r.id}')" ${!has&&gameState.player.gold<cost?'disabled':''}>${has?(on?T('Lepas','Unequip','外す'):T('Pasang','Equip','装備')):`${cost} G`}</button></div>`;}).join('');
+    listEl.innerHTML=rows.map(r=>{const has=owned.includes(r.id),on=has&&equipped[r.slot]===r.id,cost=getDiscountedShopCost(r.cost);return `<div class="rpg98-equipment-row" data-equipped="${on}"><span class="rpg98-equipment-icon">${r.icon}</span><div><b>${escape(r.name.replace(' (24 Jam)',''))}</b><small>${escape(equipmentSlot(r.slot))} · ${escape(r.permanent?T('Permanen','Permanent','永久'):life(r))}</small><p>${escape(equipmentText(r))}</p></div><button type="button" class="v7-raid-btn" onclick="${has?'toggleEquipRelic':'buyArmoryRelic'}('${r.id}')">${has?(on?T('Lepas','Unequip','外す'):T('Pasang','Equip','装備')):`${cost} G`}</button></div>`;}).join('');
 }
 function equipmentCommit(mutator){
     const before=JSON.stringify(gameState),hp=gameState.player.hp;
@@ -3625,7 +3646,7 @@ function equipmentCommit(mutator){
 function buyArmoryRelic(relicId) {
     syncArmoryExpirations();const r=ARMORY_RELICS_CATALOG.find(x=>x.id===relicId&&x.permanent);
     if(!r||gameState.armory.owned.includes(r.id))return false;
-    const cost=getDiscountedShopCost(r.cost);if(!Number.isFinite(gameState.player.gold)||gameState.player.gold<cost){SoundFX.playDamage();spawnFloatingReward(v6Text('Gold tidak cukup','Not enough Gold','ゴールド不足'));return false;}
+    const cost=getDiscountedShopCost(r.cost);if(!Number.isFinite(cost)||cost<0||!Number.isFinite(gameState.player.gold)||gameState.player.gold<cost){SoundFX.playDamage();spawnFloatingReward(v6Text('Gold tidak cukup','Not enough Gold','ゴールド不足'));return false;}
     if(!equipmentCommit(()=>{gameState.player.gold-=cost;gameState.armory.owned.push(r.id);if(!gameState.armory.equipped[r.slot])gameState.armory.equipped[r.slot]=r.id;recordRedeemHistory(r.name,cost,'equipment',equipmentText(r));}))return false;
     SoundFX.playClick();spawnFloatingReward(v6Text('Dimiliki permanen: ','Permanently owned: ','永久所持：')+r.name);return true;
 }
@@ -3757,8 +3778,8 @@ function handleAddQuest(e) {
     const category = catEl ? catEl.value : 'Daily Quest';
     const timeSlot = timeEl ? timeEl.value : 'Fleksibel';
     const stat = statEl ? statEl.value : 'INT';
-    const xp = Math.max(5, parseInt(xpEl ? xpEl.value : '30', 10) || 30);
-    const gold = Math.max(5, parseInt(goldEl ? goldEl.value : '25', 10) || 25);
+    const xp = Math.min(100000,Math.max(5, parseInt(xpEl ? xpEl.value : '30', 10) || 30));
+    const gold = Math.min(100000,Math.max(5, parseInt(goldEl ? goldEl.value : '25', 10) || 25));
     const trackingType = trackEl ? trackEl.value : 'check';
 
     const newQuest = {
@@ -3771,6 +3792,7 @@ function handleAddQuest(e) {
         gold,
         trackingType,
         activeDays: readSelectedDays('add'),
+        ...window.RPGStability?.schedule('q', category),
         completed: false
     };
 
@@ -3781,17 +3803,20 @@ function handleAddQuest(e) {
         newQuest.unit = (document.getElementById('q-unit')?.value || 'kali').trim() || 'kali';
     }
 
+    const beforeAdd=JSON.stringify(gameState);
     gameState.quests.unshift(newQuest);
+    if(saveState()!==true){gameState=JSON.parse(beforeAdd);renderAll();return;}
 
     SoundFX.playQuestComplete();
     const form = document.getElementById('quest-form');
     if (form) {
         form.reset();
+        catEl?.dispatchEvent(new Event('change'));
         applyDayPreset('add', [0, 1, 2, 3, 4, 5, 6]);
         toggleQuestCountInputs('add');
+        window.RPGStability?.resetSchedule();
         form.classList.add('hidden');
     }
-    saveState();
     renderAll();
     spawnFloatingReward('⚔️ Quest Baru Ditambahkan!');
 }
@@ -3822,13 +3847,14 @@ function questMutation(action) {
 }
 function questCanChange(q){
     if(!q)return false;
-    if(!q.completed && q.category==='Daily Quest' && !isQuestActiveOnDate(q,getCurrentGameDateKey())){
+    if(!q.completed && (q.category==='Daily Quest' || q.repeatType==='recurring') && !isQuestActiveOnDate(q,getCurrentGameDateKey())){
         SoundFX.playClick();spawnFloatingReward(v6Text('Quest tidak dijadwalkan hari ini.','Quest is not scheduled today.','本日の予定にないクエストです。'));return false;
     }
     return true;
 }
 function questCanUndo(q){
     if(!q.completed)return true;
+    if(q.repeatType==='once'&&q.completedAt!==getCurrentGameDateKey()){spawnFloatingReward(v6Text('Undo hanya pada hari penyelesaian.','Undo is available on the completion day only.','取り消しは完了日のみ可能です。'));return false;}
     const slot=inferQuestTimeSlot(q),combo=gameState.history?.slotCombosClaimed?.[`${getCurrentGameDateKey()}_${slot}`];
     const cost=Math.max(0,Number(q.lastReward?.gold??q.gold)||0)+(q.category==='Daily Quest'&&isQuestActiveOnDate(q,getCurrentGameDateKey())?Math.max(0,Number(combo?.gold)||0):0);
     if(gameState.player.gold<cost){SoundFX.playClick();spawnFloatingReward(v6Text('Gold hadiah sudah digunakan. Gold tidak cukup untuk Undo.','Reward Gold was spent. Not enough Gold to undo.','報酬ゴールドを使用済みです。取り消しに必要なゴールドが不足しています。'));return false;}
@@ -3852,6 +3878,7 @@ function applyQuestToggle(id, preserveCount = false, tier = null) {
     if (!q.completed) {
         if(tier)q.v8Tier=tier;
         q.completed = true;
+        if(q.repeatType==='once'){q.completedAt=todayKey;q.archivedAt=todayKey;}
         // V7 raid ledger must be updated before addRewards() triggers saveState().
         if (q.category === 'Daily Quest' && window.V7Raid) window.V7Raid.recordQuest(q, todayKey, V8Core.credit(q));
         if (q.trackingType === 'count' && !preserveCount) {
@@ -3951,6 +3978,7 @@ function applyQuestToggle(id, preserveCount = false, tier = null) {
         syncSystemReminders();
     } else {
         q.completed = false;
+        if(q.repeatType==='once'){delete q.completedAt;delete q.archivedAt;}
         if (q.trackingType === 'count' && !preserveCount) {
             q.currentCount = 0;
         }
@@ -4004,8 +4032,9 @@ function applyQuestToggle(id, preserveCount = false, tier = null) {
 function deleteQuest(id) {
     if(gameState.quests.find(q=>q.id===id)?.v8Tier){V8Core.lockNotice();return;}
     SoundFX.playClick();
+    const beforeDelete=JSON.stringify(gameState);
     gameState.quests = gameState.quests.filter(q => q.id !== id);
-    saveState();
+    if(saveState()!==true){gameState=JSON.parse(beforeDelete);return;}
     renderAll();
     syncSystemReminders();
     spawnFloatingReward('🗑️ Quest Dihapus');
@@ -4348,12 +4377,12 @@ function scrollToRedeemHistory() {
 function buyShopItem(id) {
     enforceFixedSurvivalItems();
     const item = gameState.shop.find(s => s.id === id);
-    if (!item) return;
+    if (!item || !window.RPGStability.shopTap(id)) return;
 
     const MAX_STREAK_SHIELDS = 2;
     if(item.type==='shield'&&v97FreezeBought()){SoundFX.playDamage();spawnFloatingReward(v6Text('Kuota Freeze minggu ini habis.','Weekly Freeze quota reached.','今週の購入上限です。'));return;}
     const finalCost = getDiscountedShopCost(item.cost);
-    if (gameState.player.gold < finalCost) {
+    if (!Number.isFinite(finalCost) || finalCost < 0 || !Number.isFinite(gameState.player.gold) || gameState.player.gold < finalCost) {
         SoundFX.playDamage();
         spawnFloatingReward(v6Text(`⚠️ Gold tidak cukup! Butuh ${finalCost} Gold.`,
             `⚠️ Not enough Gold! Need ${finalCost} Gold.`,
@@ -4363,14 +4392,14 @@ function buyShopItem(id) {
 
     if (item.type === 'shield' && (gameState.player.shields || 0) >= MAX_STREAK_SHIELDS) {
         SoundFX.playDamage();
-        spawnFloatingReward(`⚠️ Stok Streak Shield Penuh (Maks ${MAX_STREAK_SHIELDS})!`);
+        spawnFloatingReward(v6Text('Stok Streak Shield penuh.', 'Streak Shield stock is full.', '連続記録シールドが上限です。'));
         return;
     }
 
     syncPlayerMaxHp();
     if ((item.type === 'potion' || item.type === 'elixir') && gameState.player.hp >= gameState.player.maxHp) {
         SoundFX.playDamage();
-        spawnFloatingReward(`❤️ HP Sudah Penuh (${gameState.player.hp}/${gameState.player.maxHp})!`);
+        spawnFloatingReward(v6Text('HP sudah penuh.', 'HP is already full.', 'HPは満タンです。'));
         return;
     }
 
@@ -4715,7 +4744,7 @@ function startDungeon() {
 // V8.8: deadline and reward metadata travel with the active save.
 let dungeonSettling=false;
 function dungeonNotice(msg){spawnFloatingReward(msg);}
-function nativeDungeonStart(session){try{const ok=window.AndroidBackground?.startDungeon(JSON.stringify({...session,lang:getReminderLang()}));if(ok===false)dungeonNotice(v6Text('Notifikasi tidak tersedia; timer tetap berjalan.','Notification unavailable; timer still runs.','通知は利用できませんがタイマーは動作します。'));}catch(e){console.warn(e);}}
+function nativeDungeonStart(session){try{const ok=window.AndroidBackground?.startDungeon(JSON.stringify({...session,lang:getReminderLang(),silent:!!gameState.dungeonSilent||!!SoundFX.muted}));if(ok===false)dungeonNotice(v6Text('Notifikasi tidak tersedia; timer tetap berjalan.','Notification unavailable; timer still runs.','通知は利用できませんがタイマーは動作します。'));}catch(e){console.warn(e);}}
 function nativeDungeonStop(id,cleared){try{window.AndroidBackground?.finishDungeon(id,cleared);}catch(e){console.warn(e);}}
 function dungeonTick(){if(!isDungeonRunning||dungeonSettling)return;dungeonRemainingSec=Math.max(0,Math.ceil((dungeonEndTimeMs-Date.now())/1000));updateDungeonTimerUI();if(dungeonRemainingSec===0&&!document.hidden)completeDungeon();}
 function activateDungeonSession(session,restore=false){
@@ -4737,9 +4766,10 @@ function completeDungeon(){
     const session=gameState.v88Dungeon;if(!isDungeonRunning||dungeonSettling||!session||Date.now()<session.end)return;
     dungeonSettling=true;clearInterval(dungeonInterval);const snapshot=JSON.stringify(gameState),mins=Math.round(session.seconds/60),intXpGain=Math.max(15,Math.round(session.seconds/50));let committed=false;
     // Session removal, base rewards, counters and activity history commit in the same save.
-    try{const result=addRewards(session.xp,session.gold,'INT',intXpGain,true,r=>{delete gameState.v88Dungeon;gameState.player.dungeonClears=(gameState.player.dungeonClears||0)+1;gameState.player.dungeonMinutesTotal=(gameState.player.dungeonMinutesTotal||0)+mins;recordActivityHistory(`Deep Focus Dungeon (${mins} Menit)`,'Dungeon Clear','INT',r.finalXp,r.finalGold);gameState.history.logs[0].focusMinutes=mins;},ok=>{committed=ok;if(!ok)gameState=JSON.parse(snapshot);});
+    try{
+    const result=addRewards(session.xp,session.gold,'INT',intXpGain,true,r=>{delete gameState.v88Dungeon;gameState.player.dungeonClears=(gameState.player.dungeonClears||0)+1;gameState.player.dungeonMinutesTotal=(gameState.player.dungeonMinutesTotal||0)+mins;recordActivityHistory(`Deep Focus Dungeon (${mins} Menit)`,'Dungeon Clear','INT',r.finalXp,r.finalGold);gameState.history.logs[0].focusMinutes=mins;},ok=>{committed=ok;if(!ok)gameState=JSON.parse(snapshot);},null,true);
     if(!committed){gameState=JSON.parse(snapshot);dungeonSettling=false;dungeonInterval=setInterval(dungeonTick,5000);return;}
-    isDungeonRunning=false;dungeonSettling=false;ScreenWakeManager.disable();SoundFX.stopAmbient();nativeDungeonStop(session.id,true);SoundFX.playLevelUp();document.getElementById('sysrpg-dungeon-confirm-modal')?.remove();isDungeonConfirmOpen=false;
+    isDungeonRunning=false;dungeonSettling=false;ScreenWakeManager.disable();SoundFX.stopAmbient();nativeDungeonStop(session.id,true);window.RPGStability.playDungeonCompletion(session.id);document.getElementById('sysrpg-dungeon-confirm-modal')?.remove();isDungeonConfirmOpen=false;
     let linkedNote='';const targetQ=gameState.quests.find(q=>String(q.id)===String(session.questId)&&!q.completed);if(session.questId&&targetQ&&(!session.day||session.day===getCurrentGameDateKey())){const linkedSaved=toggleQuest(targetQ.id);linkedNote=linkedSaved&&targetQ.completed?'\n🎯 '+targetQ.title:'';}
     renderHistory();resetDungeonUI();showSystemModal('DUNGEON CLEARED!',v6Text(`Fokus ${mins} menit selesai! +${result.finalXp} XP, +${result.finalGold} Gold, +${intXpGain} INT XP.`,`Completed ${mins} minutes! +${result.finalXp} XP, +${result.finalGold} Gold, +${intXpGain} INT XP.`,`${mins}分の集中完了！ +${result.finalXp} XP、+${result.finalGold} Gold、+${intXpGain} INT XP。`)+linkedNote);
     }catch(e){console.error(e);if(!committed){gameState=JSON.parse(snapshot);dungeonSettling=false;dungeonInterval=setInterval(dungeonTick,5000);}else{isDungeonRunning=false;dungeonSettling=false;resetDungeonUI();}}
@@ -5014,6 +5044,8 @@ function simulateNextDay() {
 }
 
 function confirmJournalAndAdvance(saveJournal) {
+    closeModal('modal-daily-journal');
+    spawnFloatingReward(v6Text('Evaluasi berjalan otomatis saat hari berganti.','Evaluation runs automatically at day rollover.','日付変更時に自動評価します。'));return;
     const currentKey = getCurrentGameDateKey();
     // Re-check before any journal reward, quest reset, date change, or HP penalty.
     if (!canAdvancePastRealDate()) {
@@ -5171,6 +5203,7 @@ function confirmResetData() {
     SoundFX.playDamage();
     localStorage.removeItem(STORAGE_KEY);
     gameState = initDemoHistory(JSON.parse(JSON.stringify(DEFAULT_STATE)));
+    delete gameState.starterPending;
     saveState();
     closeModal('modal-reset');
     renderAll();
@@ -5199,6 +5232,8 @@ function switchTab(tabName, silentTutorial = false) {
         activeBtn.style.color = 'var(--v941-a, var(--cyan-400))';
     }
 
+    window.RPGStability?.dismissGuide();
+    if(!silentTutorial)requestAnimationFrame(()=>{if(!document.getElementById(`tab-${tabName}`)?.classList.contains('hidden'))window.RPGStability?.context(tabName);});
     // Reset posisi scroll ke paling atas setiap kali berpindah tab
     window.scrollTo({ top: 0, behavior: 'instant' });
     document.documentElement.scrollTop = 0;
@@ -6409,10 +6444,10 @@ function initGrimoireGestures(){
     // A short horizontal single-finger swipe at fit width changes pages, never a pinch or selection.
     let swipe=null;
     const selectionActive=()=>{const sel=window.getSelection?.();return !!(sel&&!sel.isCollapsed&&document.getElementById('grimoire-text-layer')?.contains(sel.anchorNode));};
-    box.addEventListener('touchstart',e=>{swipe=null;if(e.touches.length!==1||grimoirePinch||!grimoireReady||grimoireOpenBusy||grimoireScale>grimoireFitScale+.015||selectionActive())return;const p=e.touches[0];swipe={id:p.identifier,x:p.clientX,y:p.clientY,time:performance.now()};},{passive:true});
+    box.addEventListener('touchstart',e=>{swipe=null;if(e.touches.length!==1||grimoirePinch||!grimoireReady||grimoireOpenBusy||selectionActive())return;const p=e.touches[0];swipe={id:p.identifier,x:p.clientX,y:p.clientY,time:performance.now(),left:box.scrollLeft<=3,right:box.scrollLeft>=box.scrollWidth-box.clientWidth-3,top:box.scrollTop};},{passive:true});
     box.addEventListener('touchmove',e=>{if(!swipe)return;if(e.touches.length!==1||grimoirePinch||Math.abs(e.touches[0].clientY-swipe.y)>35)swipe=null;},{passive:true});
     box.addEventListener('touchcancel',()=>{swipe=null;},{passive:true});
-    box.addEventListener('touchend',e=>{const start=swipe;swipe=null;if(!start||e.touches.length||selectionActive()||grimoirePinch||!grimoireReady||grimoireOpenBusy||performance.now()-start.time>450)return;const p=Array.from(e.changedTouches).find(t=>t.identifier===start.id);if(!p)return;const dx=p.clientX-start.x,dy=p.clientY-start.y;if(Math.abs(dx)>=65&&Math.abs(dx)>Math.abs(dy)*2){if(e.cancelable)e.preventDefault();void changeGrimoirePage(dx<0?1:-1);}},{passive:false});
+    box.addEventListener('touchend',e=>{const start=swipe;swipe=null;if(!start||e.touches.length||selectionActive()||grimoirePinch||!grimoireReady||grimoireOpenBusy||performance.now()-start.time>450)return;const p=Array.from(e.changedTouches).find(t=>t.identifier===start.id);if(!p)return;const dx=p.clientX-start.x,dy=p.clientY-start.y;if(Math.abs(dx)>=65&&Math.abs(dx)>Math.abs(dy)*2&&Math.abs(box.scrollTop-start.top)<12&&(dx<0?start.right:start.left)){if(e.cancelable)e.preventDefault();void changeGrimoirePage(dx<0?1:-1);}},{passive:false});
     grimoireTextHint();
 }
 
@@ -6670,6 +6705,7 @@ async function closeGrimoireReader(){
 window.grimoireBack=()=>{const node=document.getElementById('grimoire-reader-workspace');if(!node||node.classList.contains('hidden'))return false;const sel=getSelection();if(sel&&!sel.isCollapsed&&document.getElementById('grimoire-text-layer')?.contains(sel.anchorNode)){grimoireClearSelection();return true;}if(node.classList.contains('immersive-controls')){grimoireShowControls(false);return true;}void closeGrimoireReader();return true;};
 // Android's native Back bridge calls this synchronously, returning true for handled overlays.
 window.systemReaderBack=()=>{
+    if(window.RPGStability?.back())return true;
     if(window.SystemDialog?.back())return true;
     if(window.RPGWriting?.back?.())return true;
     if(window.RPGUnified?.colorBack?.())return true;
@@ -8913,7 +8949,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         catch (_e) { return false; }
     }
 
-    window.systemTutorialPending=()=>tutorialIsOpen||!hasCompletedTutorial();
+    window.systemTutorialPending=()=>tutorialIsOpen||!!gameState.starterPending||(!gameState.starterPreset&&!hasCompletedTutorial());
     const tutorialFolds = new Map();
     let restoreTutorialPanel = null;
     function playTutorialSound(type) {
@@ -10026,7 +10062,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
 
     window.addEventListener('resize',()=>{if(tutorialIsOpen&&highlightedEl?.isConnected)tutorialScrollTo(highlightedEl);});
     function checkFirstTimeTutorial() {
-        if (hasCompletedTutorial() || tutorialLaunchScheduled || tutorialIsOpen) return;
+        if (gameState.starterPending || gameState.starterPreset || hasCompletedTutorial() || tutorialLaunchScheduled || tutorialIsOpen) return;
 
         const splash = document.getElementById('system-splash-screen');
         const isSplashVisible = splash && splash.style.display !== 'none' && !splash.classList.contains('hidden');
@@ -10365,6 +10401,7 @@ function switchDungeonSubMode(mode, silentTutorial = false) {
         if (btnFocus) btnFocus.style.cssText = 'padding: 0.55rem 0.5rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);';
         renderFlashcardUI();
         window.V89Academy?.refresh();
+        if(!silentTutorial)window.RPGStability?.context('academy');
     } else {
         fcPane.classList.add('hidden');
         focusPane.classList.remove('hidden');
