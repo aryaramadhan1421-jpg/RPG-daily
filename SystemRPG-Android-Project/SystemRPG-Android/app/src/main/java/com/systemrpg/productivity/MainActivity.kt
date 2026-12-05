@@ -784,7 +784,9 @@ class MainActivity : ComponentActivity() {
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
-                    if (intent?.action == SystemQuestWidget.ACTION_OPEN && url == "file:///android_asset/index.html") openQuestWidgetPage()
+                    if (url != "file:///android_asset/index.html") return
+                    view?.evaluateJavascript("window.requestFirstNotificationPermission?.()", null)
+                    if (intent?.action == SystemQuestWidget.ACTION_OPEN) openQuestWidgetPage()
                 }
             }
 

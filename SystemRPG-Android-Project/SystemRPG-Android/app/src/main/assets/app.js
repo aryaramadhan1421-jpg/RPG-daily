@@ -7797,8 +7797,8 @@ function unlockSystemSplashScreen() {
         }, 360);
     }
 
-    setTimeout(showPendingDailyReport, 520);
-    setTimeout(() => { if (window.V7Motivation) window.V7Motivation.offer(); }, 1100);
+    setTimeout(() => { if(!firstNotificationPromptPending)showPendingDailyReport(); },520);
+    setTimeout(() => { if(!firstNotificationPromptPending)window.V7Motivation?.offer(); },1100);
     if (typeof window.onSystemUnlocked === 'function') {
         try { window.onSystemUnlocked(); } catch (_e) {}
     } else if (typeof renderAll === 'function') {
@@ -7907,6 +7907,12 @@ if (document.readyState === 'complete' || document.readyState === 'interactive')
 // The duplicate delegated click handler was intentionally removed.
 
 let firstNotificationPromptPending=false;
+function requestFirstNotificationPermission(){
+    if(firstNotificationPromptPending)return;
+    try { firstNotificationPromptPending=window.AndroidBridge?.requestNotificationPermission?.()===true; }
+    catch (error) { console.warn('Notification permission:',error); }
+}
+window.requestFirstNotificationPermission=requestFirstNotificationPermission;
 window.onSystemNotificationPermissionResult=()=>{
     if(!firstNotificationPromptPending)return;
     firstNotificationPromptPending=false;
@@ -7941,7 +7947,6 @@ function finishFingerprintUnlock() {
     setTimeout(() => {
         if (splash) splash.classList.add('fade-out');
         setTimeout(() => {
-            try { firstNotificationPromptPending=window.AndroidBridge?.requestNotificationPermission?.()===true; } catch (_) {}
             if (splash) splash.style.display = 'none';
             if(!firstNotificationPromptPending)setTimeout(showPendingDailyReport,60);
         }, 680);
