@@ -345,6 +345,26 @@ class MainActivity : ComponentActivity() {
         }
 
         @JavascriptInterface
+        fun notificationAccessIssue(): String {
+            if (Build.VERSION.SDK_INT >= 24 && getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() != true) return "notifications"
+            if (Build.VERSION.SDK_INT >= 31 && getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() != true) return "exact"
+            return ""
+        }
+
+        @JavascriptInterface
+        fun openNotificationAccessSettings(issue: String) {
+            runOnUiThread {
+                val packageUri = android.net.Uri.parse("package:$packageName")
+                val settings = when {
+                    issue == "exact" && Build.VERSION.SDK_INT >= 31 -> Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, packageUri)
+                    Build.VERSION.SDK_INT >= 26 -> Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+                    else -> Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)
+                }
+                try { startActivity(settings) } catch (_: Exception) { }
+            }
+        }
+
+        @JavascriptInterface
         fun showNotification(title: String, body: String) {
             runOnUiThread {
                 fireTopScreenNotification(title, body)
@@ -690,7 +710,7 @@ class MainActivity : ComponentActivity() {
         lastExactAlarmAccess = exactAccess
         if (!recoveredAccess) return
         scheduleExactAlarmsFromPrefs(this)
-        try { FocusNotification.recover(this) } catch (_: Exception) { }
+        try { FocusNotification.recover(this, fromBoot = false) } catch (_: Exception) { }
     }
 
     override fun onPause() {

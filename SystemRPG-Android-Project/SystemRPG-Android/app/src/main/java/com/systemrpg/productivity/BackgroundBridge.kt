@@ -94,13 +94,14 @@ object FocusNotification {
         }
         return "available"
     }
-    @Synchronized fun recover(c:Context) {
+    @Synchronized fun recover(c:Context,fromBoot:Boolean=true) {
         val p=prefs(c)
         val id=p.getString("id",null)?:return
         val end=p.getLong("end",0)
         if(end<=0)return
-        if(end<=System.currentTimeMillis()) finish(c,id,true,quiet=true)
-        else {
+        if(end<=System.currentTimeMillis()) {
+            if(fromBoot)finish(c,id,true,quiet=true)
+        } else {
             schedule(c,end)
             showTimer(c,end,p.getString("lang","id")?:"id")
         }

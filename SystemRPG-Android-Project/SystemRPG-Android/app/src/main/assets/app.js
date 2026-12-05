@@ -4811,7 +4811,7 @@ function finalizeDungeonPresentation(session){
     dungeonSettling=false;
     ScreenWakeManager.disable();
     SoundFX.stopAmbient();
-    const foreground=!document.hidden&&Date.now()-session.end<2500;
+    const foreground=!document.hidden;
     const outcome=nativeDungeonStop(session.id,true,foreground);
     if(outcome==='web'||foreground&&['foreground','missing','unavailable'].includes(outcome)){
         window.RPGStability.playDungeonCompletion(session.id);
@@ -4832,7 +4832,7 @@ function beginDungeonSession(){
     settleDungeonLinkedQuest();
     if(gameState.v88DungeonLinkedPending){dungeonNotice(v6Text('Progres sesi sebelumnya belum tersimpan.','Previous session progress has not been saved.','前回のセッションの進行状況を保存できていません。'));return;}
     const session={id:'focus-'+Date.now()+'-'+Math.random().toString(36).slice(2),seconds:dungeonTotalSec,xp:dungeonRewardXp,gold:dungeonRewardGold,end:Date.now()+dungeonRemainingSec*1000,day:getCurrentGameDateKey(),questId:document.getElementById('dungeon-linked-quest')?.value||''};
-    gameState.v88Dungeon=session;if(saveState()!==true){delete gameState.v88Dungeon;dungeonNotice(v6Text('Sesi tidak tersimpan.','Session could not be saved.','セッションを保存できません。'));return;}activateDungeonSession(session);
+    gameState.v88Dungeon=session;if(saveState()!==true){delete gameState.v88Dungeon;dungeonNotice(v6Text('Sesi tidak tersimpan.','Session could not be saved.','セッションを保存できません。'));return;}activateDungeonSession(session);void offerAndroidAlertSettings();
 }
 function settleDungeonLinkedQuest(){
     const pending=gameState.v88DungeonLinkedPending;
@@ -5722,6 +5722,7 @@ function saveReminders() {
     saveState();
     syncSystemReminders();
     spawnFloatingReward(d.saved);
+    if(rem.enabled)void offerAndroidAlertSettings();
 }
 
 async function togglePushReminder() {
@@ -5730,7 +5731,7 @@ async function togglePushReminder() {
     const d = getReminderDict();
 
     if (!rem.enabled) {
-        if ('Notification' in window) {
+        if (!window.AndroidBridge && 'Notification' in window) {
             if (Notification.permission === 'default') {
                 const perm = await Notification.requestPermission();
                 if (perm !== 'granted') {
@@ -5747,6 +5748,7 @@ async function togglePushReminder() {
         renderReminderUI();
         syncSystemReminders();
         spawnFloatingReward(d.enabledToast);
+        if(!requestFirstNotificationPermission())void offerAndroidAlertSettings();
     } else {
         rem.enabled = false;
         saveState();
@@ -7907,10 +7909,23 @@ if (document.readyState === 'complete' || document.readyState === 'interactive')
 // The duplicate delegated click handler was intentionally removed.
 
 let firstNotificationPromptPending=false;
+const offeredAndroidAlertSettings=new Set();
+async function offerAndroidAlertSettings(){
+    const bridge=window.AndroidBridge;
+    if(!bridge?.notificationAccessIssue||!bridge.openNotificationAccessSettings)return;
+    const issue=bridge.notificationAccessIssue();
+    if(!issue||offeredAndroidAlertSettings.has(issue)||!window.SystemDialog?.ask)return;
+    offeredAndroidAlertSettings.add(issue);
+    const message=issue==='exact'
+        ? v6Text('Agar Reminder dan Dungeon bisa memberi notifikasi tepat waktu saat layar terkunci, izinkan Alarm & pengingat untuk SYSTEM RPG di pengaturan Android. Buka pengaturan sekarang?','For timely Reminder and Dungeon alerts while locked, allow Alarms & reminders for SYSTEM RPG in Android settings. Open settings now?','ロック中に通知を定刻に受け取るには、Android設定でSYSTEM RPGの「アラームとリマインダー」を許可してください。設定を開きますか？')
+        : v6Text('Android memblokir notifikasi SYSTEM RPG. Buka pengaturan notifikasi sekarang?','Android is blocking SYSTEM RPG notifications. Open notification settings now?','AndroidでSYSTEM RPGの通知がブロックされています。通知設定を開きますか？');
+    if(await window.SystemDialog.ask(message))bridge.openNotificationAccessSettings(issue);
+}
 function requestFirstNotificationPermission(){
-    if(firstNotificationPromptPending)return;
+    if(firstNotificationPromptPending)return true;
     try { firstNotificationPromptPending=window.AndroidBridge?.requestNotificationPermission?.()===true; }
     catch (error) { console.warn('Notification permission:',error); }
+    return firstNotificationPromptPending;
 }
 window.requestFirstNotificationPermission=requestFirstNotificationPermission;
 window.onSystemNotificationPermissionResult=()=>{
