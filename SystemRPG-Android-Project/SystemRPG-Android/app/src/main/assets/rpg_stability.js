@@ -12,7 +12,6 @@ const rows=[
  ['journal','Jurnal malam','Evening Journaling','夜の日記','Malam','WIS',20,15]
 ];
 function questTitle(q){const r=rows.find(r=>r[0]===q.starterKey);return r&&r.slice(1,4).includes(q.title)?T(...r.slice(1,4)):q.title;}
-function button(text,fn){const b=document.createElement('button');b.type='button';b.className='v96-btn';b.textContent=text;b.onclick=()=>{SoundFX.playClick();fn();};return b;}
 const fields=new Map();
 
 function setupSchedule(prefix,cat,days,label,date,caption){
@@ -101,7 +100,7 @@ function purchaseFailed(){spawnFloatingReward(T('Gagal menyimpan pembelian.','Pu
 
 let lastDungeonSound;
 function playDungeonCompletion(id){
-    if(window.AndroidBackground||gameState.dungeonSilent||SoundFX.muted||lastDungeonSound===id)return false;
+    if(gameState.dungeonSilent||SoundFX.muted||lastDungeonSound===id)return false;
     lastDungeonSound=id;
     SoundFX.playLevelUp();
     return true;
@@ -219,7 +218,7 @@ function writePlan(prefix,q){
 }
 
 function setupFields(){for(const [prefix,catId,daysId] of [['q','q-category','add-q-days'],['edit-q','edit-q-category','edit-q-days']]){const cat=E(catId);if(!cat)continue;const label=document.createElement('label');label.style.cssText='display:block;margin:8px 0';const caption=document.createElement('span');caption.textContent=T('Tenggat opsional (sekali)','Optional deadline (one-time)','任意の期限（一回限り）');label.append(caption);const input=document.createElement('input');input.id=prefix+'-deadline';input.type='date';input.className='input-cyber';label.append(input);const days=E(daysId)?.parentElement;if(days){setupSchedule(prefix,cat,days,label,input,caption);setupPlannerFields(prefix,cat,label);}}
- const settings=E('font-settings-modal');const parent=settings?.querySelector('button[onclick*="openTutorialModal"]')?.parentElement;if(parent){const b=button(T('Suara selesai Dungeon','Dungeon completion sound','ダンジョン完了音'),()=>{const old=gameState.dungeonSilent;gameState.dungeonSilent=!old;if(saveState()!==true)gameState.dungeonSilent=old;else if(gameState.v88Dungeon)window.AndroidBackground?.setDungeonSilent?.(gameState.v88Dungeon.id,!!gameState.dungeonSilent||!!SoundFX.muted);refresh();});const refresh=()=>{b.textContent=T('Suara Dungeon: ','Dungeon sound: ','完了音：')+(gameState.dungeonSilent?T('Mati','Off','オフ'):T('Aktif','On','オン'));};refresh();parent.append(b);if(window.AndroidBackground?.openDungeonAlertSettings)parent.append(button(T('Pengaturan notifikasi Dungeon','Dungeon notification settings','ダンジョン通知設定'),()=>window.AndroidBackground.openDungeonAlertSettings()));parent.append(button(T('Izinkan notifikasi','Allow notifications','通知を許可'),()=>{if(window.AndroidBridge?.requestNotificationPermission)window.AndroidBridge.requestNotificationPermission();else if(window.Notification?.permission==='default')Notification.requestPermission();}));}}
+}
 window.RPGStability={questTitle,schedule,editSchedule,resetSchedule,writePlan,fromJournal,clearJournalSource,shopTap,affordable,purchaseAttrs,requireBalance,purchaseFailed,playDungeonCompletion};
 document.addEventListener('DOMContentLoaded',setupFields);
 })();

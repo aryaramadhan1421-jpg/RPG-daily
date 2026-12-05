@@ -314,16 +314,33 @@ class MainActivity : ComponentActivity() {
         }
 
         @JavascriptInterface
-        fun requestNotificationPermission() {
-            runOnUiThread {
-                askNotificationPermissionIfNeeded()
+        fun requestNotificationPermission(): Boolean {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+            val history = getSharedPreferences("SystemRpgNotificationPermission", Context.MODE_PRIVATE)
+            synchronized(history) {
+                if (history.getBoolean("requested", false)) return false
+                if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) ==
+                    PackageManager.PERMISSION_GRANTED ||
+                    ActivityCompat.shouldShowRequestPermissionRationale(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS)) {
+                    history.edit().putBoolean("requested", true).apply()
+                    return false
+                }
+                if (!history.edit().putBoolean("requested", true).commit()) return false
             }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                try {
+                    ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
+                } catch (_: Exception) {
+                    notifyWebPermissionResult()
+                }
+            }
+            return true
         }
 
         @JavascriptInterface
         fun showNotification(title: String, body: String) {
             runOnUiThread {
-                askNotificationPermissionIfNeeded()
                 fireTopScreenNotification(title, body)
             }
         }
@@ -634,21 +651,26 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun askNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED
-            ) {
-                ActivityCompat.requestPermissions(
-                    this,
-                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                    101
-                )
-            }
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != 101) return
+        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            scheduleExactAlarmsFromPrefs(this)
         }
+        notifyWebPermissionResult()
+    }
+
+    private fun notifyWebPermissionResult() {
+        if (::webView.isInitialized) webView.evaluateJavascript("window.onSystemNotificationPermissionResult?.()", null)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        FocusNotification.activityResumed = true
     }
 
     override fun onPause() {
+        FocusNotification.activityResumed = false
         academyTts?.stop()
         stopFingerprintScanHaptic()
         super.onPause()

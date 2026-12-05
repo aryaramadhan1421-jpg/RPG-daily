@@ -627,6 +627,7 @@
 
   function translateNode(node, targetLang) {
     if (!node) return;
+    if((node.nodeType===Node.ELEMENT_NODE?node:node.parentElement)?.closest('[data-fixed-quest-label]'))return;
 
     if (node.nodeType === Node.TEXT_NODE) {
       if (!ORIGINAL_TEXT_MAP.has(node)) {
