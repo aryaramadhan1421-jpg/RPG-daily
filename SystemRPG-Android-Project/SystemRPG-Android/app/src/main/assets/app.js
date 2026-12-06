@@ -677,7 +677,7 @@ const DEFAULT_STATE = {
     uiTheme: 'cobalt',
     reminders: {enabled:true, times:{}, lastFired:{}},
     player: {
-        name: 'Sung Jin-Woo',
+        name: '',
         job: 'Shadow Monarch',
         level: 1,
         xp: 0,
@@ -1348,6 +1348,7 @@ function loadState() {
             }
             V84History.archive(parsed, realToday);
             freshProfileTutorial=parsed.firstTutorialPendingRC3===true;
+            if(freshProfileTutorial&&!parsed.contextTutorialTabs&&localStorage.getItem("sysrpg_tutorial_v2")!=="true")parsed.contextTutorialTabs={};
             return parsed;
         }
     } catch (e) {
@@ -1356,7 +1357,7 @@ function loadState() {
     }
     const fresh = initDemoHistory(JSON.parse(JSON.stringify(DEFAULT_STATE)));
     freshProfileTutorial = !V84History.isBlocked();
-    if(freshProfileTutorial){fresh.firstTutorialPendingRC3=true;fresh.defaultNormalFontRC4=true;}
+    if(freshProfileTutorial){fresh.firstTutorialPendingRC3=true;fresh.defaultNormalFontRC4=true;fresh.hunterRegistrationPending=true;fresh.contextTutorialTabs={};}
     if(freshProfileTutorial)fresh.quests.push({id:'starter_journal',starterKey:'journal',title:'Evening Journaling',category:'Daily Quest',timeSlot:'Malam',stat:'WIS',xp:20,gold:15,trackingType:'check',activeDays:[0,1,2,3,4,5,6],completed:false});
     return fresh;
 }
@@ -1382,7 +1383,7 @@ function evaluateDailyTier(ratio, maxHp) {
 // cannot silently consume a report or re-apply its HP penalty.
 let dailyReportOpen = false;
 function showPendingDailyReport() {
-    if (!gameState || !gameState.pendingDailyReport || dailyReportOpen) return;
+    if (!gameState || gameState.hunterRegistrationPending || !gameState.pendingDailyReport || dailyReportOpen) return;
     const splash = document.getElementById('system-splash-screen');
     if (splash && splash.style.display !== 'none' && !splash.classList.contains('hidden') && !splash.classList.contains('is-hidden')) return;
     const report = gameState.pendingDailyReport;
@@ -2523,7 +2524,7 @@ function renderStatus(questOnly=false) {
         else shieldWrap.classList.add('hidden');
     }
 
-    document.getElementById('player-name-display').textContent = p.name;
+    document.getElementById('player-name-display').textContent = p.name||v6Text("Nama Hunter","Hunter Name","ハンター名");
     const jobDisp = document.getElementById('player-job-display');
     if (jobDisp) jobDisp.textContent = p.job || 'Shadow Monarch';
     document.getElementById('player-level').textContent = p.level;
@@ -5291,10 +5292,12 @@ function confirmResetData() {
     SoundFX.playDamage();
     localStorage.removeItem(STORAGE_KEY);
     gameState = initDemoHistory(JSON.parse(JSON.stringify(DEFAULT_STATE)));
+    gameState.hunterRegistrationPending=true;gameState.contextTutorialTabs={};gameState.firstTutorialPendingRC3=true;
     saveState();
     closeModal('modal-reset');
     renderAll();
     spawnFloatingReward('🔄 Sistem Di-reset ke Awal');
+    window.showHunterRegistration?.();
 }
 
 // ==========================================
@@ -5325,6 +5328,7 @@ function switchTab(tabName, silentTutorial = false) {
     document.body.scrollTop = 0;
     const mainWrap = document.querySelector('main');
     if (mainWrap) mainWrap.scrollTop = 0;
+    if(!silentTutorial)window.systemResumeFirstTutorial?.();
 }
 
 function spawnFloatingReward(text) {
@@ -6645,7 +6649,7 @@ function grimoireRead(store,key) {
 function grimoireSaveBook(meta,file) {
     return grimoireTransaction(['books','files'],'readwrite',tx => {
         tx.objectStore('books').put(meta); tx.objectStore('files').put(file,meta.key);
-    });
+    }).then(result=>{window.schedulePdfLibraryBackup?.();return result;});
 }
 function grimoireSavePosition(key,page,totalPages) {
     if (!key) return Promise.resolve();
@@ -6714,6 +6718,8 @@ async function grimoireRestoreBackup(x){
         if(/^[a-f0-9]{64}$/.test(f.key)&&window.crypto?.subtle&&await grimoireFileKey(bytes)!==f.key)throw Error('PDF checksum mismatch');
         files.set(f.key,new Blob([bytes],{type:'application/pdf'}));
     }
+    // Restore missing PDF bytes from the selected backup folder. Embedded JSON files take priority.
+    for(const book of x.books){if(files.has(book.key)||await grimoireRead('files',book.key))continue;const blob=await window.readExternalPdfBackup?.(book);if(blob)files.set(book.key,blob);}
     // All reader writes are atomic within IndexedDB; return a compensating operation
     // if the separate game-state write subsequently fails.
     await grimoireTransaction(['books','files'],'readwrite',tx=>{
@@ -6800,6 +6806,7 @@ async function closeGrimoireReader(){
 window.grimoireBack=()=>{const node=document.getElementById('grimoire-reader-workspace');if(!node||node.classList.contains('hidden'))return false;const sel=getSelection();if(sel&&!sel.isCollapsed&&document.getElementById('grimoire-text-layer')?.contains(sel.anchorNode)){grimoireClearSelection();return true;}if(node.classList.contains('immersive-controls')){grimoireShowControls(false);return true;}void closeGrimoireReader();return true;};
 // Android's native Back bridge calls this synchronously, returning true for handled overlays.
 window.systemReaderBack=()=>{
+    if(document.getElementById("hunter-registration"))return true;
     if(window.SystemDialog?.back())return true;
     if(window.RPGWriting?.back?.())return true;
     if(window.RPGUnified?.colorBack?.())return true;
@@ -7645,24 +7652,23 @@ let isStartingSplashBgm = false;
 
 // Original offline audio, played through HTMLAudioElement to avoid oscillator clipping.
 let rpgSplashAudio = null;
-function startAutoSplashFantasyBGM() {
-    if (isSplashUnlocking || isSplashBgmPlaying) return;
-    if(V8Core.awakeningUrl && rpgSplashAudio && rpgSplashAudio.getAttribute('src')!==V8Core.awakeningUrl){rpgSplashAudio.pause();rpgSplashAudio=null;}
-    if (!rpgSplashAudio) {
-        rpgSplashAudio = new Audio(V8Core.awakeningUrl || 'awakening-dark-remaster.mp3');
-        rpgSplashAudio.loop = true;
-        rpgSplashAudio.preload = 'auto';
-        rpgSplashAudio.volume = V8Core.awakeningVolume();
-    }
-    isSplashBgmPlaying = true;
-    rpgSplashAudio.play().catch(() => { isSplashBgmPlaying = false; });
+let fpForeground=true, fpNativeForeground=true, fpFade=null, fpRetry=null, fpPlayGeneration=0;
+function fpCanPlay(){return fpForeground&&fpNativeForeground&&!document.hidden&&!isSplashUnlocking;}
+function fpRamp(to,ms,done){clearInterval(fpFade);fpFade=null;const a=rpgSplashAudio;if(!a){done?.();return;}const from=a.volume,at=performance.now();fpFade=setInterval(()=>{if(a!==rpgSplashAudio){clearInterval(fpFade);fpFade=null;return;}const progress=Math.min(1,(performance.now()-at)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*progress));if(progress===1){clearInterval(fpFade);fpFade=null;done?.();}},16);}
+function startAutoSplashFantasyBGM(){
+ if(!fpCanPlay()||isSplashBgmPlaying||SoundFX.muted||V8Core.awakeningVolume()<=0)return;
+ const url=V8Core.awakeningUrl||'awakening-dark-remaster.mp3';
+ if(rpgSplashAudio&&rpgSplashAudio.getAttribute('src')!==url){stopAutoSplashFantasyBGM();rpgSplashAudio=null;}
+ if(!rpgSplashAudio){rpgSplashAudio=new Audio(url);rpgSplashAudio.loop=true;rpgSplashAudio.preload='auto';}
+ const a=rpgSplashAudio,gen=++fpPlayGeneration;a.volume=0;isSplashBgmPlaying=true;
+ a.play().then(()=>{if(gen!==fpPlayGeneration||!fpCanPlay()){if(!fpCanPlay())a.pause();return;}fpRamp(V8Core.awakeningVolume()*(fpHoldTimer?0.25:1),300);}).catch(()=>{if(gen===fpPlayGeneration)isSplashBgmPlaying=false;});
 }
-function stopAutoSplashFantasyBGM() {
-    isSplashBgmPlaying = false;
-    isStartingSplashBgm = false;
-    if (splashBgmInterval) { clearInterval(splashBgmInterval); splashBgmInterval = null; }
-    if (rpgSplashAudio) { rpgSplashAudio.pause(); rpgSplashAudio.currentTime = 0; }
+function stopAutoSplashFantasyBGM(reset=true){
+ ++fpPlayGeneration;isSplashBgmPlaying=false;isStartingSplashBgm=false;clearInterval(fpFade);fpFade=null;clearInterval(fpRetry);fpRetry=null;
+ if(splashBgmInterval){clearInterval(splashBgmInterval);splashBgmInterval=null;}
+ if(rpgSplashAudio){rpgSplashAudio.pause();if(reset)rpgSplashAudio.currentTime=0;}
 }
+window.rpgFingerprintLifecycle=function(active,native=false){if(native)fpNativeForeground=!!active;else fpForeground=!!active;if(!active){clearFingerprintHoldTimers();stopAutoSplashFantasyBGM(false);if(fpAudioCtx){try{fpAudioCtx.close().catch(()=>{});}catch(_){}fpAudioCtx=null;}if(!isSplashUnlocking)setFingerprintFeedback('[ FINGERPRINT ]','', '#67e8f9',false);}else if(fpCanPlay())initSplashBgmAutoplay();};
 
 // Native haptics first: Android WebView does not reliably implement navigator.vibrate.
 // The preference is opt-out, and is safe to use even before Settings is opened.
@@ -7772,7 +7778,7 @@ function unlockSystemSplashScreen() {
     if (isSplashUnlocking) return;
     isSplashUnlocking = true;
     clearFingerprintHoldTimers();
-    stopAutoSplashFantasyBGM();
+    fpRamp(0,320,()=>stopAutoSplashFantasyBGM());
 
     setFingerprintFeedback(
         '[ AWAKENING CONFIRMED ]',
@@ -7799,7 +7805,8 @@ function unlockSystemSplashScreen() {
         }, 360);
     }
 
-    setTimeout(() => { if(!firstNotificationPromptPending)showPendingDailyReport(); },520);
+    if(gameState.hunterRegistrationPending)window.showHunterRegistration?.();
+    setTimeout(() => { if(!firstNotificationPromptPending&&!gameState.hunterRegistrationPending)showPendingDailyReport(); },520);
     setTimeout(() => { if(!firstNotificationPromptPending)window.V7Motivation?.offer(); },1100);
     if (typeof window.onSystemUnlocked === 'function') {
         try { window.onSystemUnlocked(); } catch (_e) {}
@@ -7812,7 +7819,7 @@ function startFingerprintHold(event) {
     if (event && typeof event.preventDefault === 'function') {
         event.preventDefault();
     }
-    if (isSplashUnlocking || fpHoldTimer) return;
+    if (!fpCanPlay() || fpHoldTimer) return;
 
     // Capture the pointer so small finger movements do not cancel the hold.
     try {
@@ -7823,7 +7830,8 @@ function startFingerprintHold(event) {
     } catch (_e) {}
 
     clearFingerprintHoldTimers();
-    stopAutoSplashFantasyBGM();
+    if(!isSplashBgmPlaying)startAutoSplashFantasyBGM();
+    fpRamp(SoundFX.muted?0:V8Core.awakeningVolume()*0.25,120);
 
     setFingerprintFeedback(
         '[ MEMINDAI BIOMETRIK... TAHAN ]',
@@ -7856,6 +7864,7 @@ function startFingerprintHold(event) {
 
 function cancelFingerprintHold() {
     if (isSplashUnlocking) return;
+    if(!fpCanPlay()){clearFingerprintHoldTimers();stopAutoSplashFantasyBGM(false);return;}
     if (!fpHoldTimer && !fpVibrateInterval) return;
 
     clearFingerprintHoldTimers();
@@ -7867,40 +7876,19 @@ function cancelFingerprintHold() {
         false
     );
 
-    if (!isSplashBgmPlaying) {
-        startAutoSplashFantasyBGM();
-    }
+    if (!isSplashBgmPlaying) startAutoSplashFantasyBGM();
+    else fpRamp(SoundFX.muted?0:V8Core.awakeningVolume(),200);
 }
 
-document.addEventListener('visibilitychange', () => {
-    if(document.hidden) cancelFingerprintHold();
-});
-window.addEventListener('pagehide',cancelFingerprintHold);
+document.addEventListener('visibilitychange',()=>window.rpgFingerprintLifecycle(!document.hidden));
+window.addEventListener('pagehide',()=>window.rpgFingerprintLifecycle(false));
+window.addEventListener('pageshow',()=>window.rpgFingerprintLifecycle(true));
 window.addEventListener('blur',cancelFingerprintHold);
-
-function initSplashBgmAutoplay() {
-    startAutoSplashFantasyBGM();
-
-    const autoRetryTimer = setInterval(() => {
-        if (isSplashUnlocking || isSplashBgmPlaying) {
-            clearInterval(autoRetryTimer);
-            return;
-        }
-        if (fpAudioCtx && fpAudioCtx.state === 'suspended') {
-            fpAudioCtx.resume().catch(() => {});
-        }
-        startAutoSplashFantasyBGM();
-    }, 300);
-
-    setTimeout(() => clearInterval(autoRetryTimer), 15000);
+function initSplashBgmAutoplay(){
+ if(!fpCanPlay())return;startAutoSplashFantasyBGM();if(fpRetry)return;let tries=0;
+ fpRetry=setInterval(()=>{if(!fpCanPlay()||isSplashBgmPlaying||++tries>=50){clearInterval(fpRetry);fpRetry=null;return;}startAutoSplashFantasyBGM();},300);
 }
-
-if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    initSplashBgmAutoplay();
-} else {
-    window.addEventListener('DOMContentLoaded', initSplashBgmAutoplay, { once: true });
-    window.addEventListener('load', initSplashBgmAutoplay, { once: true });
-}
+if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',initSplashBgmAutoplay,{once:true});else initSplashBgmAutoplay();
 
     // ==========================================
 // TUTORIAL & GUIDE BUTTON CLICK SOUND EFFECT
@@ -9066,7 +9054,9 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     let highlightedEl = null;
     let tutorialLaunchScheduled = false;
     let tutorialIsOpen = false;
-    let tutorialCompletedThisSession = false;
+    let tutorialCompletedThisSession = false, automaticTab=null;
+    const contextTabs=['status','quests','dungeon','shop','treasury'];
+    const activeTab=()=>contextTabs.find(x=>!document.getElementById('tab-'+x)?.classList.contains('hidden'))||'status';
 
     function hasCompletedTutorial() {
         if(tutorialCompletedThisSession)return true;
@@ -9074,7 +9064,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         catch (_e) { return false; }
     }
 
-    window.systemTutorialPending=()=>firstNotificationPromptPending||tutorialIsOpen||(freshProfileTutorial&&!hasCompletedTutorial());
+    window.systemTutorialPending=()=>firstNotificationPromptPending||tutorialIsOpen||!!gameState.hunterRegistrationPending||(gameState.contextTutorialTabs? !gameState.contextTutorialTabs.status : (freshProfileTutorial&&!hasCompletedTutorial()));
     const tutorialFolds = new Map();
     let restoreTutorialPanel = null;
     function playTutorialSound(type) {
@@ -9169,7 +9159,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "💾",
       "title": "Pengaturan: Save & Load Game",
-      "desc": "Buka roda gigi untuk mengatur tampilan, bahasa, audio, tutorial, Save Slot dan ekspor JSON. Backup manual juga menyertakan foto jurnal.",
+      "desc": "Buka roda gigi untuk mengatur tampilan, bahasa, audio, tutorial, Save Slot dan ekspor JSON. Backup manual juga menyertakan foto jurnal. Di Android, backup otomatis menyalin PDF asli ke folder PDF Library.",
       "tip": "Slot di aplikasi bisa hilang jika data aplikasi dihapus; simpan juga backup eksternal."
     },
     {
@@ -9451,7 +9441,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "💾",
       "title": "Settings: Save & Load Game",
-      "desc": "Open the gear for appearance, language, audio, tutorial, save slots and JSON export. Manual backups also include journal photos.",
+      "desc": "Open the gear for appearance, language, audio, tutorial, save slots and JSON export. Manual backups also include journal photos. On Android, automatic backup copies original PDFs into the PDF Library folder.",
       "tip": "In-app slots can be lost if app data is cleared; keep an external backup too."
     },
     {
@@ -10030,7 +10020,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     }
 
     function getSteps() {
-        return TUT_DATA[detectActiveLang()] || TUT_DATA.id;
+        const steps=TUT_DATA[detectActiveLang()] || TUT_DATA.id;return automaticTab?steps.filter(s=>s.tab===automaticTab):steps;
     }
 
     function updateTutorialTriggerButtonLabel() {
@@ -10088,26 +10078,26 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         playTutorialSound(playDoneSound ? 'finish' : 'back');
         clearTutorialSpotlight();
         document.body.classList.remove('sysrpg-tutorial-active');
-        tutorialCompletedThisSession=true;
-        freshProfileTutorial=false;
-        if(gameState.firstTutorialPendingRC3){delete gameState.firstTutorialPendingRC3;saveState();}
-        try { localStorage.setItem(window.TUTORIAL_STORAGE_KEY, 'true'); } catch (_e) {}
+        const finishedTab=automaticTab;automaticTab=null;tutorialLaunchScheduled=false;
+        if(finishedTab&&gameState.contextTutorialTabs){gameState.contextTutorialTabs[finishedTab]=true;if(contextTabs.every(k=>gameState.contextTutorialTabs[k])){delete gameState.firstTutorialPendingRC3;freshProfileTutorial=false;try{localStorage.setItem(window.TUTORIAL_STORAGE_KEY,'true');}catch(_){}}saveState();}
+        else if(!gameState.contextTutorialTabs){tutorialCompletedThisSession=true;freshProfileTutorial=false;if(gameState.firstTutorialPendingRC3){delete gameState.firstTutorialPendingRC3;saveState();}try{localStorage.setItem(window.TUTORIAL_STORAGE_KEY,'true');}catch(_){}}
         tutorialIsOpen = false;
         const box = document.getElementById('sysrpg-force-tutorial');
         if (box) box.remove();
-        if (typeof switchTab === 'function') {
+        if (!finishedTab && typeof switchTab === 'function') {
             try { switchTab('status', true); } catch (e) {}
         }
         setTimeout(() => { if (window.V7Motivation) window.V7Motivation.offer(); }, 500);
     }
 
-    window.openTutorialModal = function (startIndex = 0) {
+    window.openTutorialModal = function (startIndex = 0, contextTab = null) {
         // Only automatic onboarding is once; Settings can replay the guided tour.
         if (tutorialIsOpen) return;
         const briefing=document.getElementById('v7-motivation-overlay');
         if(briefing&&!briefing.classList.contains('hidden')&&briefing.style.display!=='none')return;
         if(gameState?.pendingDailyReport)return;
         if (typeof startIndex !== 'number') startIndex = 0;
+        automaticTab=contextTab;
         tutorialIsOpen = true;
         tutorialLaunchScheduled = true;
         document.body.classList.add('sysrpg-tutorial-active');
@@ -10188,36 +10178,16 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     };
 
     window.addEventListener('resize',()=>{if(tutorialIsOpen&&highlightedEl?.isConnected)tutorialScrollTo(highlightedEl);});
-    function checkFirstTimeTutorial() {
-        if (firstNotificationPromptPending || !freshProfileTutorial || hasCompletedTutorial() || tutorialLaunchScheduled || tutorialIsOpen) return;
-
-        const splash = document.getElementById('system-splash-screen');
-        const isSplashVisible = splash && splash.style.display !== 'none' && !splash.classList.contains('hidden');
-        const scheduleFirstRunTour = () => {
-            if (tutorialLaunchScheduled || hasCompletedTutorial()) return;
-            tutorialLaunchScheduled = true;
-            setTimeout(() => {
-                tutorialLaunchScheduled = false;
-                if (!firstNotificationPromptPending && !hasCompletedTutorial() && !tutorialIsOpen && !gameState?.pendingDailyReport) {
-                    if(document.querySelector('dialog[open],.modal-backdrop:not(.hidden),#v7-motivation-overlay:not(.hidden)'))return;
-                    window.openTutorialModal(0);
-                }
-            }, 300);
-        };
-
-        if (isSplashVisible) {
-            const observer = new MutationObserver(() => {
-                if (splash.style.display === 'none' || splash.classList.contains('hidden')) {
-                    observer.disconnect();
-                    scheduleFirstRunTour();
-                }
-            });
-            observer.observe(splash, { attributes: true, attributeFilter: ['style', 'class'] });
-        } else {
-            scheduleFirstRunTour();
-        }
+    function checkFirstTimeTutorial(){
+        if(firstNotificationPromptPending||gameState.hunterRegistrationPending||tutorialLaunchScheduled||tutorialIsOpen||!isSplashUnlocking||document.hidden)return;
+        const tab=activeTab();
+        if(!gameState.contextTutorialTabs||gameState.contextTutorialTabs[tab])return;
+        if(gameState.pendingDailyReport||document.querySelector('dialog[open],.modal-backdrop:not(.hidden),#v7-motivation-overlay:not(.hidden)'))return;
+        tutorialLaunchScheduled=true;
+        setTimeout(()=>{tutorialLaunchScheduled=false;if(activeTab()===tab&&!tutorialIsOpen&&!gameState.hunterRegistrationPending&&!firstNotificationPromptPending&&!gameState.contextTutorialTabs?.[tab]&&!gameState.pendingDailyReport&&!document.querySelector('dialog[open],.modal-backdrop:not(.hidden),#v7-motivation-overlay:not(.hidden)'))window.openTutorialModal(0,tab);},350);
     }
-
+    window.addEventListener('focus',checkFirstTimeTutorial);
+    setInterval(()=>{if(!document.hidden)checkFirstTimeTutorial();},1200);
     window.systemResumeFirstTutorial=checkFirstTimeTutorial;
     document.addEventListener('click', function (e) {
         if (e.target.closest('#sysrpg-force-tutorial')) return;
@@ -11391,11 +11361,12 @@ window.addEventListener('DOMContentLoaded', () => {
  window.v91AutoBackup=function(raw,force=false){if(!window.AndroidBridge?.autoBackupEnabled?.())return;autoForce=autoForce||force;if(autoRunning){autoAgain=true;return;}if(autoTimer!==null){if(!force)return;clearTimeout(autoTimer);}autoTimer=setTimeout(runAutoBackup,force?0:1500);};
  async function runAutoBackup(){autoTimer=null;const bridge=window.AndroidBridge;if(!bridge?.autoBackupEnabled?.())return;autoRunning=true;const force=autoForce;autoForce=false;try{const raw=V84History.read(MAIN);if(!raw||!V84History.validRaw(raw))return;const state=JSON.parse(raw);if(!valid(state))return;delete state.v88Dungeon;const storage={[MAIN]:JSON.stringify(state)};EXTRA.forEach(k=>{const v=localStorage.getItem(k);if(v!==null){if(k==='system_rpg_notes_v1')window.RPGUnified.validateNotes(JSON.parse(v));storage[k]=v;}});const grimoireMedia=await grimoireCaptureBackup(false);const stable=JSON.stringify({storage,grimoireMedia});if(!force&&stable===window.v91LastBackup)return;const ids=window.V85Journal.backupPhotoIds(storage),sig=JSON.stringify([...ids].sort());if(sig!==autoPhotoSignature||!autoPhotoCache){autoPhotoCache=await window.V85Journal.backupPhotos(storage);autoPhotoSignature=sig;}const payload=JSON.stringify({format:FORMAT,version:1,createdAt:new Date().toISOString(),storage,journalMedia:autoPhotoCache,grimoireMedia});if(new Blob([payload]).size>MAX_BACKUP_BYTES)throw Error('Backup exceeds 100 MB');if(!bridge.autoBackupEnabled?.())return;if(!bridge.queueExternalBackup(payload,force))throw Error('Backup queue rejected');window.v91LastBackup=stable;window.v91PhotoBackupError='';}catch(e){window.v91PhotoBackupError=v6Text('Backup foto gagal. Periksa ruang dan akses folder.','Photo backup failed. Check storage and folder access.','写真のバックアップに失敗しました。空き容量とフォルダ権限を確認してください。');console.warn('Auto backup:',e);window.v91LastBackup=null;}finally{autoRunning=false;if(autoAgain||autoForce){autoAgain=false;window.v91AutoBackup(null,autoForce);}window.v91RefreshControls();}}
  window.v91ChooseBackup=async function(){SoundFX.playClick();if(!await SystemDialog.ask(v6Text('Folder cadangan menyimpan Journal dan Treasury tanpa enkripsi. Pilih folder privat milikmu. Lanjut?','Backups include unencrypted Journal and Treasury. Choose a private folder. Continue?','バックアップには暗号化されていない日記・家計が含まれます。個人用フォルダを選びますか？')))return;window.AndroidBridge?.chooseExternalBackup?.();};
- window.v91DisableBackup=function(){window.AndroidBridge?.disableExternalBackup?.();window.v91RefreshControls();};
- window.v91RefreshControls=function(){const pdfLabel=document.getElementById('sysrpg-backup-pdf-label'),pdfNote=document.getElementById('sysrpg-backup-pdf-note');if(pdfLabel)pdfLabel.textContent=v6Text('Sertakan file PDF asli','Include original PDF files','元のPDFファイルを含める');if(pdfNote)pdfNote.textContent=v6Text('Progres, bookmark dan data buku selalu ikut. Opsi PDF asli hanya untuk ekspor manual. Maks. JSON 100 MB.','Reading progress, bookmarks and book data are always included. Original PDFs are optional for manual export only. JSON max. 100 MB.','読書進捗・しおり・本の情報は常に保存されます。元のPDFは手動出力時のみ選択できます。JSONは最大100 MB。');const b=document.getElementById('v91-backup-box'),bridge=window.AndroidBridge;if(b){b.hidden=!bridge?.chooseExternalBackup;if(!b.hidden){document.getElementById('v91-backup-enable').textContent=v6Text('Pilih folder backup otomatis','Choose automatic backup folder','自動バックアップ先を選択');document.getElementById('v91-backup-disable').textContent=v6Text('Nonaktifkan','Disable','無効にする');document.getElementById('v91-backup-status').textContent=window.v91PhotoBackupError||bridge.externalBackupStatus?.()||v6Text('Belum aktif','Not enabled','未設定');}}
+ window.v91DisableBackup=function(){window.AndroidBridge?.disableExternalBackup?.();const pdf=document.getElementById("pdf-auto-backup-status");if(pdf)pdf.textContent="";window.v91RefreshControls();};
+ window.v91BackupNow=function(){SoundFX.playClick();window.v91AutoBackup(V84History.read(MAIN),true);window.schedulePdfLibraryBackup?.();};
+ window.v91RefreshControls=function(){const pdfLabel=document.getElementById('sysrpg-backup-pdf-label'),pdfNote=document.getElementById('sysrpg-backup-pdf-note');if(pdfLabel)pdfLabel.textContent=v6Text('Sertakan file PDF asli','Include original PDF files','元のPDFファイルを含める');if(pdfNote)pdfNote.textContent=v6Text('Progres, bookmark dan data buku selalu ikut. Opsi PDF asli untuk ekspor JSON manual. Backup otomatis Android juga menyalin PDF ke folder PDF Library. Maks. JSON 100 MB.','Reading progress, bookmarks and book data are always included. Original PDFs are optional for manual JSON export. Android automatic backup also copies PDFs to the PDF Library folder. JSON max. 100 MB.','読書進捗・しおり・本の情報は常に保存されます。元のPDFは手動JSON出力で選択できます。Android自動バックアップはPDF Libraryフォルダにもコピーします。JSONは最大100 MB。');const b=document.getElementById('v91-backup-box'),bridge=window.AndroidBridge;if(b){b.hidden=!bridge?.chooseExternalBackup;if(!b.hidden){document.getElementById('v91-backup-enable').textContent=v6Text('Pilih folder backup otomatis','Choose automatic backup folder','自動バックアップ先を選択');document.getElementById('v91-backup-disable').textContent=v6Text('Nonaktifkan','Disable','無効にする');const nowBtn=document.getElementById('v91-backup-now');if(nowBtn){nowBtn.textContent=v6Text('Backup sekarang','Backup Now','今すぐバックアップ');nowBtn.disabled=!bridge.autoBackupEnabled?.();}document.getElementById('v91-backup-status').textContent=window.v91PhotoBackupError||bridge.externalBackupStatus?.()||v6Text('Belum aktif','Not enabled','未設定');}}
  const label=document.getElementById('v91-timer-label');if(label)label.textContent=v6Text('Sleep Timer','Sleep Timer','スリープタイマー');const sel=document.getElementById('v91-timer');if(sel){const n=v91LofiLimit();if(![...sel.options].some(o=>o.value===String(n))){const o=new Option(`${n/60} min`,String(n));o.dataset.custom='1';sel.querySelector('[data-custom]')?.remove();sel.add(o);}if(sel.value!=='custom')sel.value=String(n);}
  const fade=document.getElementById('v94-fade');if(fade)fade.checked=v94FadeEnabled();};
- window.v91BackupSelected=function(){window.v91LastBackup=null;autoPhotoSignature=null;autoPhotoCache=null;try{window.v91AutoBackup(V84History.read(MAIN),true);}catch(_){}window.v91RefreshControls();};
+ window.v91BackupSelected=function(){window.schedulePdfLibraryBackup?.();window.v91LastBackup=null;autoPhotoSignature=null;autoPhotoCache=null;try{window.v91AutoBackup(V84History.read(MAIN),true);}catch(_){}window.v91RefreshControls();};
  function v91BackupTick(){try{window.v91RefreshControls();if(window.AndroidBridge?.autoBackupEnabled?.()){const status=window.AndroidBridge.externalBackupStatus?.()||'';if(status.includes('ERROR'))window.v91LastBackup=null;window.v91AutoBackup(V84History.read(MAIN));}}catch(_){}}
  setTimeout(v91BackupTick,1000);setInterval(v91BackupTick,30000);window.addEventListener('system-language-changed',window.v91RefreshControls);document.addEventListener('visibilitychange',()=>{if(!document.hidden)v91BackupTick();});
  window.sysrpgExportBackup=async function(){
@@ -11457,3 +11428,28 @@ window.addEventListener('system-language-changed',()=>{v941Localize();v941Messag
 document.addEventListener('DOMContentLoaded',()=>{v941Localize();v941ResetPreview(false);},{once:true});v941Localize();
 
 document.getElementById('font-settings-modal')?.addEventListener('click',e=>{if(e.target.closest('.v941-setting-group>summary'))SoundFX.playClick();});
+
+// Hunter Awakening: one-time full-screen identity registration (new profiles only).
+window.showHunterRegistration=function(){
+ if(!gameState.hunterRegistrationPending||document.getElementById('hunter-registration'))return;
+ const host=document.createElement('section');host.id='hunter-registration';host.setAttribute('translate','no');host.setAttribute('aria-label','Hunter Registration');
+ host.innerHTML=`<div class="hr-panel"><div class="hr-system" data-hr="system"></div><div class="hr-identity"><svg viewBox="0 0 180 155" aria-hidden="true"><circle cx="90" cy="77" r="60" fill="none" stroke="currentColor" opacity=".35" stroke-dasharray="15 5"/><circle cx="90" cy="77" r="49" fill="none" stroke="currentColor" opacity=".2"/><path d="M47 43V29H61M119 29H133V43M47 111V125H61M119 125H133V111" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="90" cy="57" r="17" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M57 109V100Q57 81 90 81Q123 81 123 100V109Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path class="hr-scan" d="M43 76H137" stroke="currentColor" stroke-dasharray="4 4"/></svg><small data-hr="registration"></small><h2 data-hr="welcome"></h2><p data-hr="tagline"></p></div><form class="hr-form"><label for="hr-name" data-hr="name"></label><input id="hr-name" required maxlength="50" autocomplete="off"><label for="hr-lang" data-hr="language"></label><select id="hr-lang"><option value="en">English</option><option value="id">Indonesia</option><option value="ja">日本語</option></select><button type="submit" id="hr-begin" disabled data-hr="begin"></button><p id="hr-error" role="alert"></p></form><small class="hr-system" data-hr="awaiting"></small></div>`;
+ document.body.appendChild(host);const input=host.querySelector('#hr-name'),select=host.querySelector('#hr-lang'),button=host.querySelector('#hr-begin'),err=host.querySelector('#hr-error');
+ const words={en:['SYSTEM INITIALIZED','HUNTER REGISTRATION','Welcome, Hunter.','Every legend begins with a name.','Hunter Name','System Language','BEGIN ADVENTURE','AWAITING HUNTER IDENTITY','Enter your name','Save failed. Try again.'],id:['SISTEM AKTIF','REGISTRASI HUNTER','Selamat datang, Hunter.','Setiap legenda dimulai dengan sebuah nama.','Nama Hunter','Bahasa Sistem','MULAI PETUALANGAN','MENUNGGU IDENTITAS HUNTER','Masukkan namamu','Gagal menyimpan. Coba lagi.'],ja:['システム起動','ハンター登録','ようこそ、ハンター。','すべての伝説は名前から始まる。','ハンター名','システム言語','冒険を始める','ハンター情報を待機中','名前を入力','保存に失敗しました。再試行してください。']};
+ const refresh=()=>{const w=words[select.value];['system','registration','welcome','tagline','name','language','begin','awaiting'].forEach((k,i)=>host.querySelector('[data-hr="'+k+'"]').textContent=w[i]);input.placeholder=w[8];};
+ select.value=gameState.language||'en';if(!words[select.value])select.value='en';refresh();select.onchange=()=>{SoundFX.playClick();refresh();};input.oninput=()=>{button.disabled=!input.value.trim();};
+ host.querySelector('form').onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(!name)return;SoundFX.playClick();const before=gameState.player.name,oldLang=gameState.language;gameState.player.name=name;gameState.language=select.value;delete gameState.hunterRegistrationPending;if(saveState()!==true){gameState.player.name=before;gameState.language=oldLang;gameState.hunterRegistrationPending=true;err.textContent=words[select.value][9];return;}window.setAppLanguage?.(select.value);host.remove();switchTab('status',true);renderAll();showPendingDailyReport();window.systemResumeFirstTutorial?.();};
+};
+
+// Automatic PDF library backup: Android SAF folder, separate from legacy JSON snapshots.
+(function(){
+ let pending=null,busy=false,again=false;const bridge=()=>window.AndroidBridge;
+ const status=(text)=>{const el=document.getElementById('pdf-auto-backup-status');if(el)el.textContent=text;};
+ const pause=()=>new Promise(r=>setTimeout(r,0));
+ const toBase64=blob=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(r.error);r.readAsDataURL(blob);});
+ window.schedulePdfLibraryBackup=function(){if(!bridge()?.pdfBackupInventory||!bridge().autoBackupEnabled?.())return;if(busy){again=true;return;}clearTimeout(pending);pending=setTimeout(sync,1200);};
+ async function sync(){pending=null;if(busy||!bridge()?.autoBackupEnabled?.())return;const b=bridge();busy=true;try{const books=await grimoireRead('books'),raw=b.pdfBackupInventory();if(!raw)throw Error('folder');const inventory=JSON.parse(raw);let copied=0,missing=0;for(const meta of books){const prefix=b.pdfBackupPrefix(meta.key);if(inventory[prefix]===meta.size&&b.pdfBackupHas?.(meta.key,meta.size)===true)continue;const blob=await grimoireRead('files',meta.key);if(!(blob instanceof Blob)){missing++;continue;}if(inventory[prefix]===blob.size&&b.pdfBackupHas?.(meta.key,blob.size)===true)continue;status(v6Text('Menyalin PDF: ','Copying PDF: ','PDFをコピー中：')+meta.name);if(!b.pdfBackupBegin(meta.key,blob.size))throw Error('begin');try{for(let at=0;at<blob.size;at+=256*1024){if(!b.pdfBackupAppend(await toBase64(blob.slice(at,at+256*1024))))throw Error('append');await pause();}if(!b.pdfBackupFinish(meta.name))throw Error('finish');copied++;}finally{b.pdfBackupAbort();}}status(missing?v6Text('PDF tanpa file asli: ','PDFs missing original files: ','元のPDFなし：')+missing:v6Text('PDF Library tersinkronisasi · ','PDF Library synced · ','PDF Library同期済み · ')+new Date().toLocaleString());}
+ catch(e){console.warn('PDF folder backup',e);status(v6Text('Backup PDF gagal. Periksa izin folder/ruang, lalu coba lagi.','PDF backup failed. Check folder permission/storage and retry.','PDFバックアップ失敗。フォルダ権限と空き容量を確認してください。'));}finally{busy=false;if(again){again=false;window.schedulePdfLibraryBackup();}}}
+ window.readExternalPdfBackup=async function(meta){const b=bridge();if(!b?.pdfBackupReadBegin||!b.autoBackupEnabled?.()||!meta.size)return null;if(!b.pdfBackupReadBegin(meta.key,meta.size))return null;try{const chunks=[];let size=0;while(true){const data=b.pdfBackupReadChunk();if(data==='!ERROR')throw Error('PDF read failed');if(!data)break;const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));size+=bytes.length;if(size>meta.size)throw Error('PDF size mismatch');chunks.push(bytes);await pause();}if(size!==meta.size)throw Error('PDF size mismatch');const blob=new Blob(chunks,{type:'application/pdf'});if(!(await blob.slice(0,1024).text()).includes('%PDF-'))throw Error('Invalid PDF');return blob;}finally{b.pdfBackupReadClose();}};
+ setTimeout(window.schedulePdfLibraryBackup,2500);setInterval(()=>{if(!document.hidden)window.schedulePdfLibraryBackup();},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.schedulePdfLibraryBackup();});
+})();

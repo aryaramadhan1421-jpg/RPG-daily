@@ -9,6 +9,10 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.io.File
+import java.io.InputStream
+import android.util.Base64
+import java.security.MessageDigest
 
 /** User-selected shared folder; internal atomic save remains authoritative. */
 class LegacyBackup(private val context: Context) {
@@ -19,11 +23,56 @@ class LegacyBackup(private val context: Context) {
     @Volatile private var status=""
     @Volatile private var lastWrite=0L
     fun enabled()=prefs.getString("tree",null)!=null
-    fun status():String=if(!enabled()) "" else status.ifBlank { "Auto backup · ${prefs.getString("last", "—")}" }
-    @Synchronized fun select(uri:Uri){prefs.edit().putString("tree",uri.toString()).apply();pending=null;lastWrite=0L;status="Auto backup · …"}
-    @Synchronized fun disable(){prefs.edit().remove("tree").apply();pending=null;status=""}
+    private fun tree():Uri=Uri.parse(prefs.getString("tree",null)?:error("No backup folder"))
+    private fun checkAccess(tree:Uri){require(context.contentResolver.persistedUriPermissions.any{it.uri==tree&&it.isReadPermission&&it.isWritePermission}){"Folder permission lost"}}
+    private fun children(tree:Uri,parent:Uri):List<Triple<Uri,String,Long>> {
+        val cr=context.contentResolver;val result=mutableListOf<Triple<Uri,String,Long>>()
+        val uri=DC.buildChildDocumentsUriUsingTree(tree,DC.getDocumentId(parent))
+        cr.query(uri,arrayOf(DC.Document.COLUMN_DOCUMENT_ID,DC.Document.COLUMN_DISPLAY_NAME,DC.Document.COLUMN_SIZE),null,null,null)?.use{c->while(c.moveToNext()){result.add(Triple(DC.buildDocumentUriUsingTree(tree,c.getString(0)),c.getString(1)?:"",if(c.isNull(2)) -1L else c.getLong(2)))}}?:error("Folder unavailable")
+        return result
+    }
+    private fun pdfFolder(tree:Uri,create:Boolean):Uri? {
+        checkAccess(tree);val root=DC.buildDocumentUriUsingTree(tree,DC.getTreeDocumentId(tree));val cr=context.contentResolver
+        val found=children(tree,root).firstOrNull{it.second=="PDF Library"}?.first
+        return found?:if(create) DC.createDocument(cr,root,DC.Document.MIME_TYPE_DIR,"PDF Library")?:error("PDF folder unavailable") else null
+    }
+    private fun hex(bytes:ByteArray)=bytes.joinToString(""){"%02x".format(it.toInt() and 255)}
+    private fun prefix(key:String):String {require(key.isNotBlank()&&key.length<=256);return hex(MessageDigest.getInstance("SHA-256").digest(key.toByteArray(Charsets.UTF_8)))}
+    private fun sha(input:InputStream):String {val d=MessageDigest.getInstance("SHA-256");input.use{val buf=ByteArray(65536);while(true){val n=it.read(buf);if(n<0)break;d.update(buf,0,n)}};return hex(d.digest())}
+    private fun pdfName(key:String,name:String):String {val clean=name.removeSuffix(".pdf").replace(Regex("[^\\p{L}\\p{N} ._-]"),"_").trim().take(70).ifBlank{"Book"};return prefix(key)+"_"+clean+".pdf"}
+    private val verifiedPdf=mutableSetOf<String>()
+    private var pdfStage:File?=null
+    private var pdfStageTree:Uri?=null
+    private var pdfStageKey=""
+    private var pdfStageSize=0L
+    private var pdfReader:InputStream?=null
+    @Synchronized fun pdfInventory():String {val t=tree();val dir=pdfFolder(t,true)?:error("PDF folder unavailable");val out=JSONObject();for((_,name,size) in children(t,dir)){if(name.matches(Regex("[a-f0-9]{64}_.*\\.pdf"))&&size>=0)out.put(name.take(64),size)};return out.toString()}
+    @Synchronized fun pdfHas(key:String,size:Long):Boolean {val t=tree();val cache=t.toString()+"|"+key+"|"+size;if(cache in verifiedPdf)return true;val dir=pdfFolder(t,false)?:return false;val cr=context.contentResolver;for((uri,name,n) in children(t,dir)){if(!name.startsWith(prefix(key)+"_")||!name.endsWith(".pdf")||n!=size)continue;if(key.matches(Regex("[a-f0-9]{64}"))&&sha(cr.openInputStream(uri)?:continue)!=key)continue;verifiedPdf.add(cache);return true};return false}
+    @Synchronized fun pdfBegin(key:String,size:Long):Boolean {pdfAbort();val t=tree();checkAccess(t);prefix(key);require(size>0);pdfStage=File.createTempFile("pdf-backup-",".tmp",context.cacheDir);pdfStageTree=t;pdfStageKey=key;pdfStageSize=size;return true}
+    @Synchronized fun pdfAppend(data:String):Boolean {val f=pdfStage?:return false;require(data.length<=400000);val bytes=Base64.decode(data,Base64.DEFAULT);require(f.length()+bytes.size<=pdfStageSize);f.appendBytes(bytes);return true}
+    @Synchronized fun pdfAbort(){pdfStage?.delete();pdfStage=null;pdfStageTree=null;pdfStageKey="";pdfStageSize=0L}
+    @Synchronized fun pdfFinish(name:String):Boolean {
+        val f=pdfStage?:return false;val t=pdfStageTree?:return false;val key=pdfStageKey;val size=pdfStageSize
+        try {require(tree()==t&&f.length()==size);val hash=sha(f.inputStream());if(key.matches(Regex("[a-f0-9]{64}")))require(hash==key){"PDF checksum mismatch"}
+            val dir=pdfFolder(t,true)?:error("PDF folder unavailable");val cr=context.contentResolver
+            val existing=children(t,dir).filter{it.second.startsWith(prefix(key)+"_")&&it.second.endsWith(".pdf")&&it.third==size}
+            for((uri,_,_) in existing){if(sha(cr.openInputStream(uri)?:continue)==hash){verifiedPdf.add(t.toString()+"|"+key+"|"+size);return true}}
+            val dest=DC.createDocument(cr,dir,"application/pdf",pdfName(key,name))?:error("PDF create failed")
+            try{(cr.openOutputStream(dest,"w")?:error("PDF output failed")).use{out->f.inputStream().use{it.copyTo(out)}};require(sha(cr.openInputStream(dest)?:error("PDF read failed"))==hash){"PDF checksum mismatch"}}
+            catch(e:Exception){try{DC.deleteDocument(cr,dest)}catch(_:Exception){};throw e};verifiedPdf.add(t.toString()+"|"+key+"|"+size);return true
+        }finally{pdfAbort()}
+    }
+    @Synchronized fun pdfReadBegin(key:String,size:Long):Boolean {pdfReadClose();val t=tree();val dir=pdfFolder(t,false)?:return false;val cr=context.contentResolver
+        for((uri,name,n) in children(t,dir)){if(!name.startsWith(prefix(key)+"_")||!name.endsWith(".pdf")||n!=size)continue;if(key.matches(Regex("[a-f0-9]{64}"))&&sha(cr.openInputStream(uri)?:continue)!=key)continue;pdfReader=cr.openInputStream(uri);if(pdfReader!=null)return true};return false}
+    @Synchronized fun pdfReadChunk():String {val r=pdfReader?:return "";val buf=ByteArray(256*1024);val n=r.read(buf);return if(n<0)"" else Base64.encodeToString(buf,0,n,Base64.NO_WRAP)}
+    @Synchronized fun pdfReadClose(){try{pdfReader?.close()}catch(_:Exception){};pdfReader=null}
+
+    fun status():String=if(!enabled()) "" else if(!runCatching{checkAccess(tree());true}.getOrDefault(false)) "Auto backup · ERROR (Folder permission lost)" else status.ifBlank { "Auto backup · ${prefs.getString("last", "—")}" }
+    @Synchronized fun select(uri:Uri){verifiedPdf.clear();pdfAbort();pdfReadClose();prefs.edit().putString("tree",uri.toString()).apply();pending=null;lastWrite=0L;status="Auto backup · …"}
+    @Synchronized fun disable(){verifiedPdf.clear();pdfAbort();pdfReadClose();prefs.edit().remove("tree").apply();pending=null;status=""}
     @Synchronized fun enqueue(raw:String,force:Boolean):Boolean {
         val tree=prefs.getString("tree",null)?:return false
+        if(!runCatching{checkAccess(Uri.parse(tree));true}.getOrDefault(false))return false
         if(raw.length>100*1024*1024)return false
         pending=tree to raw
         if(!scheduled){scheduled=true;worker.schedule({drain()},if(force)0L else (60_000L-(System.currentTimeMillis()-lastWrite)).coerceAtLeast(0L),TimeUnit.MILLISECONDS)}

@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-    <link rel="stylesheet" href="style.css?v=lofi-hotfix1">
+    <link rel="stylesheet" href="style.css?v=hunter-focus1">
     <style>
         .death-stat-grid {
             display: grid;
@@ -99,7 +99,7 @@
         @media (prefers-reduced-motion: reduce) { .death-cinematic-overlay *, .death-cinematic-overlay { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
     <link rel="stylesheet" href="v941_theme.css?v=9.4.1">
-    <link rel="stylesheet" href="v96_productivity.css?v=9.7">
+    <link rel="stylesheet" href="v96_productivity.css?v=hunter-focus1">
     <link rel="stylesheet" href="v97_refinement.css?v=lofi-hotfix1-immersive1">
     <link rel="stylesheet" href="v973_cosmetics.css?v=9.7.8">
     <link rel="stylesheet" href="system_dialog_viewer.css?v=performance1">
@@ -121,7 +121,7 @@
         <h1 class="font-display" style="font-size: 1.85rem; font-weight: 800; color: #ffffff; letter-spacing: 0.1em; margin-top: 0.3rem; text-shadow: 0 0 18px rgba(0, 240, 255, 0.55);">
             SYSTEM RPG
         </h1>
-        <p class="font-display" style="font-size: 0.85rem; font-weight: 700; color: #fcd34d; letter-spacing: 0.08em; margin-top: 0.25rem;">
+        <p class="hunter-dev-signature">
             by Arya
         </p>
 
@@ -253,7 +253,7 @@
                                 </span>
                             </div>
                             <div class="flex items-center gap-2" style="margin-top: 4px;">
-                                <h2 id="player-name-display" class="font-display" style="font-weight: 700; font-size: 1.25rem; color: #fff;">Sung Jin-Woo</h2>
+                                <h2 id="player-name-display" class="font-display" style="font-weight: 700; font-size: 1.25rem; color: #fff;">Hunter Name</h2>
                                 <button type="button" onclick="openEditNameModal()" style="color: var(--text-muted); padding: 4px;" title="Edit Nama">
                                     <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                                 </button>
@@ -873,7 +873,7 @@
 
             <!-- WRAPPER KONTEN FOCUS RAID & GRIMOIRE -->
             <div id="dungeon-mode-focus" class="space-y-4">
-<details class="v96-section" id="v96-shadow"><summary>Shadow Conquest</summary><div id="v96-shadow-content" class="v96-content"></div><p class="v96-status" id="v96-shadow-status" role="status"></p></details>
+<details class="v96-section" id="v96-shadow"><summary><span id="v96-shadow-title">Shadow Conquest</span><button type="button" class="v96-btn v96-shadow-add" data-v96="new-shadow" id="v96-shadow-add" aria-label="New target">＋</button></summary><div id="v96-shadow-content" class="v96-content"></div><p class="v96-status" id="v96-shadow-status" role="status"></p></details>
                 <div class="system-card text-center" style="padding: 1.25rem; border-color: rgba(168,85,247,0.35);">
                     <div class="flex items-center justify-center gap-2" style="margin-bottom: 0.75rem;">
                         <span class="font-display" style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px; background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.35); color: #d8b4fe; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">
@@ -2039,7 +2039,7 @@
                 <button type="button" onclick="sysrpgExportBackup()" style="width:100%; margin-top:8px; padding:0.6rem; border-radius:0.6rem; border:1px solid #475569; background:#0f172a; color:#cbd5e1; font-size:11px;">📥 Export Backup JSON ke HP</button>
                 <label translate="no" style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--text-muted);"><input type="checkbox" id="sysrpg-backup-pdf-files" checked onchange="SoundFX.playClick()"><span id="sysrpg-backup-pdf-label">Sertakan file PDF asli</span></label>
                 <p id="sysrpg-backup-pdf-note" translate="no" style="font-size:10px;color:var(--text-muted);line-height:1.5;">Progres, bookmark dan data buku selalu ikut. Opsi PDF asli hanya untuk ekspor manual. Maks. JSON 100 MB.</p>
-                <div id="v91-backup-box" hidden><button type="button" id="v91-backup-enable" onclick="v91ChooseBackup()">Auto Backup · Folder</button><button type="button" id="v91-backup-disable" onclick="v91DisableBackup()">Stop</button><p id="v91-backup-status" role="status"></p></div>
+                <div id="v91-backup-box" hidden><button type="button" id="v91-backup-enable" onclick="v91ChooseBackup()">Auto Backup · Folder</button><button type="button" id="v91-backup-disable" onclick="v91DisableBackup()">Stop</button><button type="button" id="v91-backup-now" onclick="v91BackupNow()">Backup Now</button><p id="v91-backup-status" role="status"></p><p id="pdf-auto-backup-status" role="status" translate="no"></p></div>
                 <input type="file" id="sysrpg-backup-import" accept=".json,application/json" style="display:none" onchange="sysrpgImportBackup(event)">
                 <div style="font-size:10px; color:#94a3b8; line-height:1.5; margin-top:0.5rem;">Save/Load memakai 3 slot lokal. Export JSON ke HP untuk cadangan saat pindah perangkat atau uninstall.</div>
             </div>
@@ -2113,7 +2113,7 @@
     <script src="v87_treasury.js?v=interaction1"></script>
     <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
     <script src="rpg_stability.js?v=4"></script>
-    <script src="app.js?v=rc4-alert-recovery"></script>
+    <script src="app.js?v=hunter-focus1"></script>
     <script src="v7_lore.js?v=daily-lore2"></script>
     <script src="v7_raid.js?v=identity1"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
@@ -2128,7 +2128,7 @@
     <script src="v89_kanji.js?v=9.0"></script>
     <script src="v89_academy.js?v=9.2"></script>
     <dialog id="v96-dialog" class="v96-dialog" aria-labelledby="v96-dialog-title"><div class="v96-row"><h3 id="v96-dialog-title"></h3><button type="button" class="v96-btn" data-v96="close" id="v96-dialog-close">Tutup</button></div><div id="v96-dialog-body"></div><p id="v96-dialog-status" class="v96-status" role="status"></p></dialog>
-    <script src="v96_productivity.js?v=refine1"></script>
+    <script src="v96_productivity.js?v=hunter-focus1"></script>
     <script src="rpg_habit_analytics.js?v=1"></script>
 <script src="rpg_unified.js?v=interaction1"></script>
 </body>

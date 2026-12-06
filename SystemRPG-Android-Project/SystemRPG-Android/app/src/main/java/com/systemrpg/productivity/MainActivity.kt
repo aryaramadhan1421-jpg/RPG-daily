@@ -221,6 +221,17 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun autoBackupEnabled():Boolean=legacyBackup.enabled()
         @JavascriptInterface fun externalBackupStatus():String=legacyBackup.status()
         @JavascriptInterface fun queueExternalBackup(raw:String,force:Boolean):Boolean=legacyBackup.enqueue(raw,force)
+        @JavascriptInterface fun pdfBackupInventory():String=try{legacyBackup.pdfInventory()}catch(_:Exception){""}
+        @JavascriptInterface fun pdfBackupPrefix(key:String):String=java.security.MessageDigest.getInstance("SHA-256").digest(key.toByteArray(Charsets.UTF_8)).joinToString(""){"%02x".format(it.toInt() and 255)}
+        @JavascriptInterface fun pdfBackupHas(key:String,size:Long):Boolean=try{legacyBackup.pdfHas(key,size)}catch(_:Exception){false}
+        @JavascriptInterface fun pdfBackupBegin(key:String,size:Long):Boolean=try{legacyBackup.pdfBegin(key,size)}catch(_:Exception){false}
+        @JavascriptInterface fun pdfBackupAppend(data:String):Boolean=try{legacyBackup.pdfAppend(data)}catch(_:Exception){false}
+        @JavascriptInterface fun pdfBackupFinish(name:String):Boolean=try{legacyBackup.pdfFinish(name)}catch(_:Exception){false}
+        @JavascriptInterface fun pdfBackupAbort(){legacyBackup.pdfAbort()}
+        @JavascriptInterface fun pdfBackupReadBegin(key:String,size:Long):Boolean=try{legacyBackup.pdfReadBegin(key,size)}catch(_:Exception){false}
+        @JavascriptInterface fun pdfBackupReadChunk():String=try{legacyBackup.pdfReadChunk()}catch(_:Exception){"!ERROR"}
+        @JavascriptInterface fun pdfBackupReadClose(){legacyBackup.pdfReadClose()}
+
 
         @JavascriptInterface
         fun academyVoiceAvailable(language: String): Boolean = academyVoices.containsKey(language)
@@ -694,6 +705,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (::webView.isInitialized) webView.evaluateJavascript("window.rpgFingerprintLifecycle?.(true,true)",null)
         refreshNotificationSchedules()
     }
 
@@ -713,6 +725,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onPause() {
+        if (::webView.isInitialized) webView.evaluateJavascript("window.rpgFingerprintLifecycle?.(false,true)",null)
         academyTts?.stop()
         stopFingerprintScanHaptic()
         super.onPause()
@@ -724,6 +737,11 @@ class MainActivity : ComponentActivity() {
         academyTts?.shutdown()
         academyTts = null
         stopFingerprintScanHaptic()
+        if (::webView.isInitialized) {
+            webView.evaluateJavascript("window.rpgFingerprintLifecycle?.(false,true)",null)
+            (webView.parent as? android.view.ViewGroup)?.removeView(webView)
+            webView.destroy()
+        }
         super.onDestroy()
     }
 
