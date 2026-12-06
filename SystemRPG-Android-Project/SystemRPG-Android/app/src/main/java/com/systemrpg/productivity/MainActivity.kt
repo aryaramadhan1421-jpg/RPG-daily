@@ -359,25 +359,45 @@ class MainActivity : ComponentActivity() {
         fun initialExactAlarmOffered(): Boolean = getSharedPreferences("SystemRpgNotificationPermission", Context.MODE_PRIVATE).getBoolean("rc2ExactOffered", false)
 
         @JavascriptInterface
-        fun offerInitialExactAlarm(language: String) {
-            if (Build.VERSION.SDK_INT < 31) return
+        fun offerInitialExactAlarm(language: String): Boolean {
+            if (Build.VERSION.SDK_INT < 31) return false
+            if (getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() == true) return false
+            if (getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() != true) return false
+            val history = getSharedPreferences("SystemRpgNotificationPermission", Context.MODE_PRIVATE)
+            synchronized(history) {
+                if (history.getBoolean("rc2ExactOffered", false)) return false
+                if (!history.edit().putBoolean("rc2ExactOffered", true).commit()) return false
+            }
             runOnUiThread {
-                if (isFinishing || isDestroyed || getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() == true) return@runOnUiThread
-                if (getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() != true) return@runOnUiThread
-                val history = getSharedPreferences("SystemRpgNotificationPermission", Context.MODE_PRIVATE)
-                if (history.getBoolean("rc2ExactOffered", false)) return@runOnUiThread
-                if (!history.edit().putBoolean("rc2ExactOffered", true).commit()) return@runOnUiThread
+                if (isFinishing || isDestroyed) {
+                    history.edit().remove("rc2ExactOffered").apply()
+                    notifyWebExactAlarmResult()
+                    return@runOnUiThread
+                }
+                if (getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() == true) {
+                    notifyWebExactAlarmResult()
+                    return@runOnUiThread
+                }
                 val words = when (language) {
-                    "id" -> arrayOf("Alarm & pengingat", "Izinkan alarm tepat waktu untuk reminder dan Dungeon saat layar terkunci. Kamu tetap bisa menggunakan aplikasi jika menolak.", "Buka pengaturan", "Nanti")
-                    "ja" -> arrayOf("アラームとリマインダー", "ロック中でもリマインダーやダンジョンの通知を定刻に受け取るには許可してください。許可しなくてもアプリを利用できます。", "設定を開く", "後で")
-                    else -> arrayOf("Alarms & reminders", "Allow precise alarms for reminders and Dungeon while the screen is locked. You can still use the app if you decline.", "Open settings", "Later")
+                    "id" -> arrayOf("Alarm & pengingat", "Aktifkan izin di halaman SYSTEM RPG berikutnya agar pengingat dan Dungeon tepat waktu. Setelah itu, tekan Kembali.", "Lanjut", "Nanti")
+                    "ja" -> arrayOf("アラームとリマインダー", "次のSYSTEM RPG設定で許可すると通知を定刻に受け取れます。設定後は戻るボタンを押してください。", "続ける", "後で")
+                    else -> arrayOf("Alarms & reminders", "Enable access on the next SYSTEM RPG settings screen for timely reminders and Dungeon alerts. Then press Back.", "Continue", "Later")
                 }
                 try {
                     android.app.AlertDialog.Builder(this@MainActivity).setTitle(words[0]).setMessage(words[1])
-                        .setPositiveButton(words[2]) { _, _ -> openNotificationAccessSettings("exact") }
-                        .setNegativeButton(words[3], null).show()
-                } catch (_: Exception) { history.edit().remove("rc2ExactOffered").apply() }
+                        .setPositiveButton(words[2]) { _, _ ->
+                            try {
+                                initialExactAlarmLauncher.launch(Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
+                            } catch (_: Exception) { notifyWebExactAlarmResult() }
+                        }
+                        .setNegativeButton(words[3]) { _, _ -> notifyWebExactAlarmResult() }
+                        .setOnCancelListener { notifyWebExactAlarmResult() }.show()
+                } catch (_: Exception) {
+                    history.edit().remove("rc2ExactOffered").apply()
+                    notifyWebExactAlarmResult()
+                }
             }
+            return true
         }
 
         @JavascriptInterface
@@ -722,6 +742,16 @@ class MainActivity : ComponentActivity() {
         }
         refreshNotificationSchedules()
         notifyWebPermissionResult()
+    }
+
+    private val initialExactAlarmLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        notifyWebExactAlarmResult()
+    }
+
+    private fun notifyWebExactAlarmResult() {
+        if (isDestroyed) return
+        refreshNotificationSchedules()
+        if (::webView.isInitialized) webView.evaluateJavascript("window.onSystemExactAlarmPermissionResult?.()", null)
     }
 
     private fun notifyWebPermissionResult() {

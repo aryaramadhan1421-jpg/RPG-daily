@@ -7808,8 +7808,8 @@ function unlockSystemSplashScreen() {
     }
 
     if(gameState.hunterRegistrationPending)window.showHunterRegistration?.();
-    setTimeout(() => { if(!firstNotificationPromptPending&&!gameState.hunterRegistrationPending)showPendingDailyReport(); },520);
-    setTimeout(() => { if(!firstNotificationPromptPending)window.V7Motivation?.offer(); },1100);
+    setTimeout(() => { if(!firstAlertPermissionPending()&&!gameState.hunterRegistrationPending)showPendingDailyReport(); },520);
+    setTimeout(() => { if(!firstAlertPermissionPending())window.V7Motivation?.offer(); },1100);
     if (typeof window.onSystemUnlocked === 'function') {
         try { window.onSystemUnlocked(); } catch (_e) {}
     } else if (typeof renderAll === 'function') {
@@ -7899,10 +7899,17 @@ if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',in
 // The duplicate delegated click handler was intentionally removed.
 
 let firstNotificationPromptPending=false;
+let firstExactAlarmPromptPending=false;
+function firstAlertPermissionPending(){return firstNotificationPromptPending||firstExactAlarmPromptPending;}
+function requestInitialExactAlarm(){
+    if(firstExactAlarmPromptPending)return true;
+    try{firstExactAlarmPromptPending=window.AndroidBridge?.offerInitialExactAlarm?.(getReminderLang())===true;}catch(_){}
+    return firstExactAlarmPromptPending;
+}
 const offeredAndroidAlertSettings=new Set();
 async function offerAndroidAlertSettings(){
     const bridge=window.AndroidBridge;
-    if(!bridge?.notificationAccessIssue||!bridge.openNotificationAccessSettings)return;
+    if(firstAlertPermissionPending()||!bridge?.notificationAccessIssue||!bridge.openNotificationAccessSettings)return;
     const issue=bridge.notificationAccessIssue();
     if(!issue||offeredAndroidAlertSettings.has(issue)||!window.SystemDialog?.ask)return;
     if(issue==='exact'&&bridge.initialExactAlarmOffered?.()===true)return;
@@ -7916,7 +7923,7 @@ function requestFirstNotificationPermission(){
     if(firstNotificationPromptPending)return true;
     try { firstNotificationPromptPending=window.AndroidBridge?.requestNotificationPermission?.()===true; }
     catch (error) { console.warn('Notification permission:',error); }
-    if(!firstNotificationPromptPending){try{window.AndroidBridge?.offerInitialExactAlarm?.(getReminderLang());}catch(_){} syncSystemReminders();}
+    if(!firstNotificationPromptPending){requestInitialExactAlarm();syncSystemReminders();}
     return firstNotificationPromptPending;
 }
 window.requestFirstNotificationPermission=requestFirstNotificationPermission;
@@ -7924,10 +7931,18 @@ window.onSystemNotificationPermissionResult=()=>{
     if(!firstNotificationPromptPending)return;
     firstNotificationPromptPending=false;
     syncSystemReminders();
-    try{window.AndroidBridge?.offerInitialExactAlarm?.(getReminderLang());}catch(_){}
+    if(!requestInitialExactAlarm())resumeAfterAlertPermissions();
+};
+function resumeAfterAlertPermissions(){
+    if(firstAlertPermissionPending())return;
+    syncSystemReminders();
     showPendingDailyReport();
     window.systemResumeFirstTutorial?.();
     if(!gameState.pendingDailyReport)window.V7Motivation?.offer();
+}
+window.onSystemExactAlarmPermissionResult=()=>{
+    firstExactAlarmPromptPending=false;
+    resumeAfterAlertPermissions();
 };
 function finishFingerprintUnlock() {
     const pad = document.getElementById('btn-fingerprint-auth');
@@ -7956,7 +7971,7 @@ function finishFingerprintUnlock() {
         if (splash) splash.classList.add('fade-out');
         setTimeout(() => {
             if (splash) splash.style.display = 'none';
-            if(!firstNotificationPromptPending)setTimeout(showPendingDailyReport,60);
+            if(!firstAlertPermissionPending())setTimeout(showPendingDailyReport,60);
         }, 680);
     }, 450);
 }
@@ -9071,7 +9086,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         catch (_e) { return false; }
     }
 
-    window.systemTutorialPending=()=>firstNotificationPromptPending||tutorialIsOpen||!!document.getElementById('hunter-registration')||!!gameState.hunterRegistrationPending||(gameState.contextTutorialTabs? !gameState.contextTutorialTabs.status : (freshProfileTutorial&&!hasCompletedTutorial()));
+    window.systemTutorialPending=()=>firstAlertPermissionPending()||tutorialIsOpen||!!document.getElementById('hunter-registration')||!!gameState.hunterRegistrationPending||(gameState.contextTutorialTabs? !gameState.contextTutorialTabs.status : (freshProfileTutorial&&!hasCompletedTutorial()));
     const tutorialFolds = new Map();
     const restoreTutorialPanels=[];
     function playTutorialSound(type) {
@@ -9087,31 +9102,68 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         if(restore){for (const [fold, wasOpen] of tutorialFolds) if (fold.isConnected) fold.open = wasOpen;
         tutorialFolds.clear();for(const fn of restoreTutorialPanels.splice(0).reverse())try{quiet(fn);}catch(_){}}
     }
-    let tutorialSpotlightRequest = 0;
-    function tutorialScrollTo(el) {
-        const root = document.getElementById('sysrpg-force-tutorial');
-        const card = root?.firstElementChild;
-        if (!card || !el) return;
-        const rect=el.getBoundingClientRect(),header=document.querySelector('header.hunter-hud');
-        const inHeader=!!el.closest('header.hunter-hud');
-        const topBase=inHeader?4:Math.max(12,header?.getBoundingClientRect().bottom||64)+10;
+    let tutorialSpotlightRequest = 0, tutorialScrollGeneration = 0;
+    function syncTutorialViewport(){
+        const root=document.getElementById('sysrpg-force-tutorial');
+        if(!root)return;
         const nav=document.querySelector('.nav-btn')?.closest('nav');
-        const viewportBottom=Math.min(window.innerHeight-8,nav?.getBoundingClientRect().top||window.innerHeight-8);
-        const upper=root.dataset.anchorSide?root.dataset.anchorSide==='top':rect.top>window.innerHeight*.52 && !inHeader;root.dataset.anchorSide=upper?'top':'bottom';
-        root.classList.toggle('rc2-guide-top',upper);
-        const cr=card.getBoundingClientRect();
-        const top=upper?Math.max(topBase,cr.bottom+10):topBase;
-        const bottom=upper?viewportBottom:cr.top-10;
-        const available=Math.max(40,bottom-top);
-        let delta=0;if(rect.top<top||rect.bottom>bottom){delta=rect.top-(top+Math.max(0,(available-Math.min(rect.height,available))/2));}
-        let scroller=el.parentElement;while(scroller&&scroller!==document.body&&scroller!==document.documentElement){if(/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)&&scroller.scrollHeight>scroller.clientHeight+4)break;scroller=scroller.parentElement;}
-        if(Math.abs(delta)>2){if(!scroller||scroller===document.body||scroller===document.documentElement)window.scrollBy({top:delta,behavior:'instant'});else scroller.scrollTop+=delta;}
-        const marker = document.getElementById('sft-spotlight');
-        const r = el.getBoundingClientRect(), y = Math.max(top-5,r.top-4), end = Math.min(bottom,r.bottom+4);
-        if(marker && end>y && r.width>0){
-            marker.style.cssText=`left:${Math.max(2,r.left-4)}px;top:${y}px;width:${Math.min(window.innerWidth-4,r.right+4)-Math.max(2,r.left-4)}px;height:${end-y}px`;
-            marker.hidden=false;
+        const navTop=nav?.getBoundingClientRect().top??window.innerHeight;
+        const offset=Math.max(8,window.innerHeight-navTop+8);
+        root.style.setProperty('--rc3-guide-bottom',offset+'px');
+        const header=document.querySelector('header.hunter-hud');
+        const headerBottom=Math.max(0,header?.getBoundingClientRect().bottom||0);
+        const panelHeight=Math.max(110,Math.min(320,Math.round(window.innerHeight*.44),window.innerHeight-offset-headerBottom-56));
+        root.style.setProperty('--rc3-guide-height',panelHeight+'px');
+        document.body.style.setProperty('--rc3-guide-spacer',panelHeight+offset+16+'px');
+    }
+    function tutorialScrollTo(el) {
+        const root=document.getElementById('sysrpg-force-tutorial');
+        const card=root?.firstElementChild;
+        if(!card||!el)return;
+        syncTutorialViewport();
+        const rect=el.getBoundingClientRect(), header=document.querySelector('header.hunter-hud');
+        const inHeader=!!el.closest('header.hunter-hud');
+        const top=inHeader?4:Math.max(12,header?.getBoundingClientRect().bottom||0)+8;
+        const bottom=card.getBoundingClientRect().top-10;
+        const available=bottom-top;
+        const marker=document.getElementById('sft-spotlight');
+        if(marker)marker.hidden=true;
+        if(available<=8)return;
+        // Large cards are aligned by their top edge; show their visible part, never cover the guide.
+        let delta=0;
+        if(!inHeader){
+            if(rect.height>available)delta=rect.top-top;
+            else if(rect.top<top)delta=rect.top-top;
+            else if(rect.bottom>bottom)delta=rect.bottom-bottom;
         }
+        let scroller=el.parentElement;
+        while(scroller&&scroller!==document.body&&scroller!==document.documentElement){
+            if(/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)&&scroller.scrollHeight>scroller.clientHeight+4)break;
+            scroller=scroller.parentElement;
+        }
+        const rootScroll=!scroller||scroller===document.body||scroller===document.documentElement;
+        const generation=++tutorialScrollGeneration, request=tutorialSpotlightRequest;
+        const showMarker=()=>{
+            const r=el.getBoundingClientRect(),y=Math.max(top-4,r.top-4),end=Math.min(bottom,r.bottom+4);
+            const x=Math.max(2,r.left-4),right=Math.min(window.innerWidth-2,r.right+4);
+            if(marker&&end>y&&right>x&&r.width>0){
+                marker.style.cssText=`left:${x}px;top:${y}px;width:${right-x}px;height:${end-y}px`;
+                marker.hidden=false;
+            }else if(marker)marker.hidden=true;
+        };
+        if(Math.abs(delta)<=2){showMarker();return;}
+        const start=rootScroll?window.scrollY:scroller.scrollTop;
+        const writeScroll=value=>{if(rootScroll)window.scrollTo({top:value,behavior:'instant'});else scroller.scrollTop=value;};
+        if(Math.abs(delta)<24||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){writeScroll(start+delta);showMarker();return;}
+        const started=performance.now();
+        function move(now){
+            if(generation!==tutorialScrollGeneration||request!==tutorialSpotlightRequest||!tutorialIsOpen||!el.isConnected)return;
+            const t=Math.min(1,Math.max(0,(now-started)/180));
+            writeScroll(start+delta*(1-Math.pow(1-t,3)));
+            showMarker();
+            if(t<1)requestAnimationFrame(move);
+        }
+        requestAnimationFrame(move);
     }
     function revealTutorialTarget(el) {
         const habitGroup=el.closest("[id^=unified-habit-]:not(#unified-habit-tabs)");
@@ -9128,7 +9180,6 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         const request = ++tutorialSpotlightRequest;
         const changingTab=tabName&&activeTab()!==tabName;const changingMode=tabName==='dungeon'&&dungeonSubmode&&document.getElementById('dungeon-mode-'+dungeonSubmode)?.classList.contains('hidden');
         clearTutorialSpotlight(!!(changingTab||changingMode));
-        const root=document.getElementById('sysrpg-force-tutorial');if(root)delete root.dataset.anchorSide;
         if (tabName&&activeTab()!==tabName) try { quiet(()=>switchTab(tabName,true)); } catch (_) {}
         if (tabName === 'dungeon' && dungeonSubmode && document.getElementById('dungeon-mode-'+dungeonSubmode)?.classList.contains('hidden')) try { quiet(()=>switchDungeonSubMode(dungeonSubmode,true)); } catch (_) {}
         // Custom panels are not native <details>; open via their existing controllers.
@@ -9151,7 +9202,6 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
                 if(!el || !revealTutorialTarget(el))continue;
                 highlightedEl=el;
                 tutorialScrollTo(el);
-                requestAnimationFrame(()=>{if(request===tutorialSpotlightRequest&&highlightedEl===el)tutorialScrollTo(el);});
                 return;
             }
             if(attempt<7)setTimeout(()=>findTarget(attempt+1),100);else document.getElementById('sft-spotlight')?.setAttribute('hidden','');
@@ -10700,6 +10750,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         dots.innerHTML='';const fill=document.createElement('span');fill.style.cssText=`display:block;width:${(tutStep+1)/steps.length*100}%;height:100%;background:var(--v941-a,#22d3ee);border-radius:99px`;dots.append(fill);
 
 
+        box.querySelector('.rc3-guide-copy').scrollTop=0;
+        syncTutorialViewport();
         if(automaticTab){progress()[automaticTab]={state:'inProgress',step:tutStep};saveState();}
         switchAndHighlightFeature(item.tab, item.targets, item.submode);
     }
@@ -10707,18 +10759,21 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     function closeTutorialTour(playDoneSound, silent=false) {
         tutorialSpotlightRequest++;
         if(!silent)playTutorialSound(playDoneSound?'finish':'back');
-        clearTutorialSpotlight();document.body.classList.remove('sysrpg-tutorial-active');
+        clearTutorialSpotlight();document.body.classList.remove('sysrpg-tutorial-active');document.body.style.removeProperty('--rc3-guide-spacer');
         const finishedTab=automaticTab;automaticTab=null;tutorialLaunchScheduled=false;tutorialIsOpen=false;
         if(finishedTab){progress()[finishedTab]={state:playDoneSound?'completed':'paused',step:tutStep};if(gameState.contextTutorialTabs)gameState.contextTutorialTabs[finishedTab]=true;}
         else {tutorialCompletedThisSession=true;freshProfileTutorial=false;if(playDoneSound&&gameState.contextTutorialTabs)contextTabs.forEach(k=>gameState.contextTutorialTabs[k]=true);try{localStorage.setItem(TUTORIAL_STORAGE_KEY,'true');}catch(_){}}
         if(gameState.contextTutorialTabs&&contextTabs.every(k=>gameState.contextTutorialTabs[k])){delete gameState.firstTutorialPendingRC3;freshProfileTutorial=false;}
         saveState();document.getElementById('sysrpg-force-tutorial')?.remove();
-        if(!finishedTab&&originTab&&activeTab()!==originTab)quiet(()=>switchTab(originTab,true));
-        updateGuideEntry();
+        if(!silent&&!finishedTab&&originTab&&activeTab()!==originTab)quiet(()=>switchTab(originTab,true));
         if(playDoneSound)spawnFloatingReward(v6Text('Panduan selesai','Guide complete','ガイド完了'));
         setTimeout(()=>window.V7Motivation?.offer(),500);
     }
-    window.rpgPauseGuideForTab=(tab)=>{const from=activeTab();if(tab===from)return tutorialIsOpen?false:undefined;if(tutorialIsOpen)closeTutorialTour(false,true);if(offeredThisSession.delete(from)){if(gameState.rc2TutorialProgress?.[from]?.state==='offered'){progress()[from]={state:'dismissed',step:0};if(gameState.contextTutorialTabs)gameState.contextTutorialTabs[from]=true;saveState();}}};
+    window.rpgPauseGuideForTab=(tab)=>{
+        const from=activeTab();
+        if(tab===from)return tutorialIsOpen?false:undefined;
+        if(tutorialIsOpen)closeTutorialTour(false,true);
+    };
 
     window.openTutorialModal = function (startIndex = 0, contextTab = null) {
         // Only automatic onboarding is once; Settings can replay the guided tour.
@@ -10729,11 +10784,10 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         if (typeof startIndex !== 'number') startIndex = 0;
         originTab=activeTab();automaticTab=contextTab;
         if(contextTab&&gameState.contextTutorialTabs)gameState.contextTutorialTabs[contextTab]=true;
-        updateGuideEntry();
         tutorialIsOpen = true;
         tutorialLaunchScheduled = true;
         document.body.classList.add('sysrpg-tutorial-active');
-        document.querySelectorAll('.rc2-guide-entry').forEach(el=>{el.hidden=true;el.dataset.sig='';});
+        document.querySelectorAll('.rc2-guide-entry').forEach(el=>el.remove());
         // No extra click: caller owns feedback.
 
         const fontModal = document.getElementById('font-settings-modal');
@@ -10756,7 +10810,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
                         </div>
                         <span id="sft-counter" style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#083344;color:#67e8f9;border:1px solid #0e7490;"></span>
                     </div>
-                    <div style="text-align:left;padding:0.15rem 0;">
+                    <div class="rc3-guide-copy" style="text-align:left;padding:0.15rem 0;">
                         <p id="sft-desc" style="font-size:12.5px;color:#e2e8f0;line-height:1.5;margin:0;"></p>
                         <div id="sft-tip" style="margin-top:0.6rem;font-size:11px;color:#67e8f9;background:rgba(8,51,68,0.65);border:1px solid rgba(34,211,238,0.35);border-radius:0.55rem;padding:0.45rem 0.65rem;line-height:1.4;"></div>
                     </div>
@@ -10810,30 +10864,26 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         renderBox();
     };
 
-    window.addEventListener('resize',()=>{if(tutorialIsOpen&&highlightedEl?.isConnected)tutorialScrollTo(highlightedEl);});
-    const offeredThisSession=new Set();
+    window.addEventListener('resize',()=>{if(tutorialIsOpen){syncTutorialViewport();if(highlightedEl?.isConnected)tutorialScrollTo(highlightedEl);}});
     const tabTitle=k=>({status:'Status',quests:'Quest',dungeon:'Dungeon',shop:'Shop',treasury:'Treasury'}[k]||k);
-    function updateGuideEntry(){
-        if(!isSplashUnlocking||gameState.hunterRegistrationPending||document.getElementById('hunter-registration'))return;
-        const tab=activeTab(),pane=document.getElementById('tab-'+tab);if(!pane)return;
-        let bar=pane.querySelector('.rc2-guide-entry');if(!bar){bar=document.createElement('div');bar.className='rc2-guide-entry';bar.setAttribute('translate','no');pane.prepend(bar);}
-        const isNew=!!gameState.contextTutorialTabs&&!gameState.contextTutorialTabs[tab]&&tab!=='status';
-        let state=gameState.rc2TutorialProgress?.[tab];
-        if(isNew&&!state){offeredThisSession.add(tab);progress()[tab]={state:'offered',step:0};saveState();state=progress()[tab];}
-        const showBanner=isNew&&state?.state==='offered'&&offeredThisSession.has(tab);
-        const sig=[detectActiveLang(),showBanner,state?.state,tutorialIsOpen].join('|');if(bar.dataset.sig===sig)return;bar.dataset.sig=sig;
-        bar.replaceChildren();bar.hidden=tutorialIsOpen;const help=document.createElement('button');help.type='button';help.className='rc2-guide-help';help.textContent='?';help.title=help.getAttribute('aria-label')||v6Text('Panduan','Guide','ガイド')+' '+tabTitle(tab);help.setAttribute('aria-label',help.title);
-        const launch=()=>{SoundFX.playClick();window.openTutorialModal(state?.state==='paused'||state?.state==='inProgress'?state.step||0:0,tab);};help.onclick=launch;
-        if(showBanner){const text=document.createElement('span');text.textContent=v6Text('Baru di ','New to ','初めての ')+tabTitle(tab)+'?';const start=document.createElement('button');start.type='button';start.textContent=v6Text('Panduan','Guide','ガイド');start.onclick=launch;const dismiss=document.createElement('button');dismiss.type='button';dismiss.textContent='×';dismiss.setAttribute('aria-label',v6Text('Tutup','Dismiss','閉じる'));dismiss.onclick=()=>{SoundFX.playClick();progress()[tab]={state:'dismissed',step:0};gameState.contextTutorialTabs[tab]=true;if(contextTabs.every(k=>gameState.contextTutorialTabs[k])){delete gameState.firstTutorialPendingRC3;freshProfileTutorial=false;}saveState();updateGuideEntry();};bar.append(text,start,dismiss);}
-        bar.append(help);
+    // No permanent guide UI. Existing RC2 offers, skips and completions count as already visited.
+    function eligibleFirstVisit(tab){
+        if(!gameState.contextTutorialTabs||gameState.contextTutorialTabs[tab])return false;
+        return !gameState.rc2TutorialProgress?.[tab]?.state;
+    }
+    function tutorialBlocked(){
+        if(firstAlertPermissionPending()||gameState.hunterRegistrationPending||document.getElementById('hunter-registration')||tutorialIsOpen||!isSplashUnlocking||document.hidden||!fpNativeForeground||gameState.pendingDailyReport||gameState.v88Dungeon)return true;
+        return Array.from(document.querySelectorAll('dialog[open],.modal-backdrop:not(.hidden),#v7-motivation-overlay:not(.hidden),#grimoire-reader-workspace:not(.hidden),#v6-overlay:not(.hidden),.v8-overlay:not(.hidden)')).some(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
     }
     function checkFirstTimeTutorial(){
-        if(firstNotificationPromptPending||gameState.hunterRegistrationPending||document.getElementById('hunter-registration')||tutorialLaunchScheduled||tutorialIsOpen||!isSplashUnlocking||document.hidden)return;
-        updateGuideEntry();const tab=activeTab();
-        if(tab!=='status'||!gameState.contextTutorialTabs||gameState.contextTutorialTabs.status)return;
-        if(gameState.pendingDailyReport||document.querySelector('dialog[open],.modal-backdrop:not(.hidden),#v7-motivation-overlay:not(.hidden)'))return;
+        if(tutorialLaunchScheduled||tutorialBlocked())return;
+        const tab=activeTab();
+        if(!eligibleFirstVisit(tab))return;
         tutorialLaunchScheduled=true;
-        setTimeout(()=>{tutorialLaunchScheduled=false;if(activeTab()==='status'&&!tutorialIsOpen&&!gameState.hunterRegistrationPending&&!firstNotificationPromptPending&&!gameState.contextTutorialTabs?.status&&!document.getElementById('hunter-registration')&&!gameState.pendingDailyReport&&!document.querySelector('dialog[open],.modal-backdrop:not(.hidden),#v7-motivation-overlay:not(.hidden)'))window.openTutorialModal(0,'status');},350);
+        setTimeout(()=>{
+            tutorialLaunchScheduled=false;
+            if(activeTab()===tab&&!tutorialBlocked()&&eligibleFirstVisit(tab))window.openTutorialModal(0,tab);
+        },220);
     }
     window.addEventListener('focus',checkFirstTimeTutorial);
     setInterval(()=>{if(!document.hidden)checkFirstTimeTutorial();},1200);
