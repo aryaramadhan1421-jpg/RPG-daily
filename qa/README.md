@@ -1,51 +1,36 @@
-# SYSTEM RPG — Automated QA RC1
+# SYSTEM RPG — Automated QA RC2
 
-Paket terpisah untuk **Update 2 / Immersive Reader RC1** dan **Web Beta 5 RC4**. Tidak mengganti file aplikasi, tidak memerlukan keystore, tidak menjalankan Gradle, dan tidak melakukan deploy Netlify.
+Pembaruan runner saja untuk Update 2 / Web Beta 5 RC4. Tidak mengubah aplikasi, workflow Build Android APK, data pribadi, atau deployment Netlify. `requirements.txt` dari RC1 tetap digunakan.
 
-## Pasang satu kali
+## Pasang melalui GitHub Web
 
-1. Ekstrak ZIP di root repository (folder yang berisi `.github` dan `SystemRPG-Android-Project`). Pastikan folder tersembunyi `.github` ikut tersalin. Jangan ekstrak ke `app/src/main/assets`.
-2. Di GitHub Desktop, commit dan push empat file baru ke branch default (misalnya `stability-testing`). Jangan menimpa workflow `build.yml`.
-3. Buka repository pada situs GitHub > Actions > SYSTEM RPG Automated Testing > Run workflow. Pilih branch yang ingin diuji. Workflow manual harus sudah ada di branch default agar tombol Run workflow muncul.
-4. Pilih target `android-assets` dan coverage `quick` untuk percobaan pertama. Setelah itu `netlify` atau `both`, dan `full` bila ingin menguji tiga profil.
-5. Buka run yang selesai (hijau atau merah) > Summary > Artifacts > SYSTEM-RPG-QA-<nomor>. Download ZIP, kirim kepada ChatGPT. Bisa juga ekstrak dan buka `index.html` di browser; semua tautan bukti relatif terhadap folder laporan.
+1. Ekstrak ZIP RC2. Buka repository RPG-daily, branch Improvement.
+2. Upload isi `.github/workflows/` ke folder `.github/workflows` (ganti `system-rpg-qa.yml`; jangan hapus `build.yml`). Commit changes.
+3. Upload isi `qa/` ke folder `qa` (ganti `run_qa.py`, `README.md`). Commit changes. Tidak perlu Push origin.
+4. Actions > SYSTEM RPG Automated Testing > Run workflow (branch Improvement). Workflow harus tersedia di branch default. Jalankan run baru, bukan Re-run run RC1.
+5. Pilih target `both`, coverage `full`, evidence `light` untuk audit berikutnya. Quick = desktop saja; full = desktop EN + small mobile ID + mobile JP.
+6. Setelah selesai (merah atau hijau), buka Summary > Artifacts > SYSTEM-RPG-QA-<nomor>. Download ZIP dan kirim untuk audit. Laporan HTML, JSON, screenshot JPEG resolusi viewport asli, error, pointer-checks dan layout-warnings ada di dalamnya.
 
-## Target
+## Target dan evidence
 
-- `android-assets`: antarmuka HTML/JS/CSS dari source Android pada commit yang dipilih, dijalankan melalui HTTP lokal pada runner GitHub. **Bukan APK / WebView Android nyata**; bridge native tidak disimulasikan.
-- `netlify`: https://system-rpg.netlify.app/ versi yang sedang dipublikasikan saat tes, bukan otomatis versi terbaru di repository. Untuk menguji RC4, RC4 harus sudah dipublikasikan; tidak perlu deploy hanya untuk menjalankan `android-assets`.
-- `both`: menjalankan kedua target secara berurutan.
+- android-assets: HTML/CSS/JS Android yang ada di commit terpilih, dibuka di Chromium lewat server HTTP lokal. Bukan APK atau Android WebView nyata.
+- netlify: https://system-rpg.netlify.app/ yang sedang live saat pengujian. Tidak perlu upload source web ke GitHub.
+- both: kedua target.
+- light (default): semua screenshot skenario sebelumnya tetap diambil, dalam JPEG quality 78; tidak merekam trace. Laporan jauh lebih ringan, ukuran tergantung jumlah layar dan keberhasilan onboarding.
+- diagnostic: laporan light yang sama + trace kegagalan dalam artifact terpisah SYSTEM-RPG-QA-TRACES-<nomor>. Trace tidak menyimpan screenshot berulang, tetapi snapshot DOM/network dapat berukuran besar. Download bila diperlukan.
 
-Quick = desktop 1366×768 (EN, medium); Full = desktop + 320×640 (ID, small) + 412×915 (JP, large). Ini simulasi viewport Chromium, bukan HP asli. Pengujian settings secara terpisah juga menekan semua pilihan font dan bahasa. Setiap skenario menggunakan context browser baru dengan data sintetik QA Hunter, bukan data pengguna. Registrasi awal dilakukan dengan UI nyata; setelah itu fixture mengatur bahasa, font dan status tutorial supaya tes fungsi tidak terhalang tutorial. Tidak menguji setiap langkah tutorial.
+## Perubahan RC2
 
-## Cakupan awal (10 skenario per profil)
+- Runner dikunci Ubuntu 24.04 (Playwright 1.57.0 dari RC1 tidak mendukung runner 26.04).
+- Netlify: dialog rekomendasi instal PWA ditutup menggunakan tombol Continue in browser sebelum fingerprint, bukan menghapus dialog via JavaScript. Screenshot dialog disimpan bila muncul.
+- Shop: scroll tombol ke tengah, hit-test dengan elementFromPoint, klik pointer sungguhan hanya jika mencapai tombol. aria-disabled untuk Gold kurang tidak diubah. Tidak force-click atau memanggil handler pembelian langsung. Cek tab Shop tetap aktif, tangkap toast asli dengan MutationObserver, verifikasi saldo tidak berubah, lalu uji pembelian dengan Gold cukup.
+- Audit visual: catat kandidat tombol tertutup dan overflow teks tombol pada screenshot. Panel horizontal overflow juga dicatat. Layout flags adalah indikasi, bukan bug pasti (modal/overlay yang disengaja juga bisa memicu flag). Overflow horizontal dokumen tetap assertion.
+- Metadata URL/viewport, commit SHA, log, hasil pointer dan toast. PASS/FAIL/BLOCKED tetap dibedakan. Tidak menyembunyikan kegagalan. Jika onboarding gagal, skenario yang bergantung padanya tetap BLOCKED.
 
-Onboarding (tahan fingerprint dan registrasi; screenshot tutorial jika muncul), navigasi 5 tab utama dan overflow horizontal, tambah/cari/centang Quest, mulai Dungeon dan periksa timer berjalan, Streak Freeze (Gold kurang dengan toast asli lalu pembelian dengan Gold uji), Notes (popup tidak menggeser isi, simpan, warna dan pin), Knowledge Library (Next tidak mengubah progres, daftar isi, bookmark, catatan, immersive, resume), Journal (edit dan simpan), Treasury (transaksi), Settings (font dan bahasa). Skenario merupakan pemeriksaan regresi dasar, bukan audit lengkap. Screenshot diambil pada langkah yang ditentukan, bukan seluruh panjang setiap halaman.
+## Cakupan
 
-## Membaca hasil
+10 skenario per profil: onboarding, navigasi, quest, dungeon start/tick, Shop/Freeze, Notes, Reader, Journal, Treasury, Settings. Browser profile baru dan fixture QA Hunter; tidak menggunakan data pribadi. Tidak menguji semua tutorial, widget, shortcut Android, native notification, hardware Back, PWA install sebenarnya, full backup/restore, audio fisik, PDF, dan reward Dungeon clear. Screenshot bukan pixel-perfect regression; perlu audit manual. Hasil full maksimal 60 skenario untuk both. Workflow manual, timeout 30 menit, artifact 7 hari.
 
-PASS = skenario lulus sesuai assertions. FAIL = fungsi, selector, akses browser atau error lain menghambat; perlu diagnosis dari screenshot/log/trace. BLOCKED = skenario belum dijalankan karena onboarding tidak berhasil. Browser error dan HTTP >=400 dari origin aplikasi ikut dicatat; warning eksternal hanya dicatat. `index.html` adalah laporan HTML sederhana; `results.json`, screenshot PNG, `browser-log.json`, serta `trace.zip` untuk tes gagal tersedia di subfolder. Trace dapat dibuka lokal dengan `python -m playwright show-trace path/to/trace.zip`. Jangan anggap FAIL pasti bug aplikasi; bisa karena perubahan selector, deployment lama, atau runner. Jangan anggap PASS berarti semua fitur bebas bug.
+## Validasi
 
-Belum mencakup widget Android, pinned shortcut, native notification, Back hardware, audio yang benar-benar terdengar, PWA install, backup/restore lengkap, pembacaan PDF, seluruh tutorial, reward Dungeon selesai, atau pixel-perfect visual regression. Tidak ada pengubahan gameplay. Workflow hanya manual, timeout 30 menit, artifact disimpan 7 hari. GitHub Actions dapat menggunakan kuota akun; jalankan Quick dahulu.
-
-## Opsional: menjalankan di komputer sendiri
-
-Dari root repo, dengan Python 3.12:
-
-```
-python -m pip install -r qa/requirements.txt
-python -m playwright install chromium
-python qa/run_qa.py --target android-assets --coverage quick
-```
-
-Untuk Web ZIP yang sudah diekstrak ke folder terpisah tanpa deploy:
-
-```
-python qa/run_qa.py --target local-web --web-root "C:/path/to/extracted-web" --coverage quick
-```
-
-Hasil lokal berada di `qa-report/`. Jangan commit folder hasil laporan atau trace. Gunakan `.git/info/exclude` bila perlu mengabaikan hasil lokal tanpa mengubah `.gitignore` aplikasi.
-
-## Validasi paket
-
-Python syntax dan struktur YAML diverifikasi. Percobaan menjalankan Web RC4 secara lokal menghasilkan `net::ERR_BLOCKED_BY_ADMINISTRATOR`; runner menghasilkan laporan FAIL/BLOCKED sebagaimana dirancang. Belum dijalankan di GitHub Actions pengguna dan belum ada klaim skenario aplikasi lulus. Jalankan workflow pertama, lalu gunakan hasilnya untuk menyempurnakan selector dan menemukan bug nyata.
+Sintaks Python dan YAML diperiksa. Perubahan belum diuji di GitHub Actions pengguna. Hasil percobaan RC1 digunakan sebagai dasar koreksi; jangan anggap kegagalan RC1 sudah terbukti hilang sebelum menjalankan RC2. Pengujian browser lokal sebelumnya diblokir oleh lingkungan.

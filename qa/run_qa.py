@@ -7,6 +7,10 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets'
 REPORT = ROOT / 'qa-report'
+TRACES = ROOT / 'qa-traces'
+EVIDENCE = "light"
+LAYOUT = []
+CLICK_LOG = []
 URL = 'https://system-rpg.netlify.app/'
 PROFILES = [('desktop-en',1366,768,'en','normal'), ('small-id',320,640,'id','small'), ('mobile-ja',412,915,'ja','large')]
 RESULTS=[]
@@ -15,28 +19,95 @@ KEY='system_rpg_productivity_offline_v2'
 class QuietServer(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args): pass
 
+# Hit testing checks actual pointer delivery, including fixed navigation and modal overlays.
+HIT_JS = r"""el=>{
+ const r=el.getBoundingClientRect(), w=innerWidth,h=innerHeight;
+ const describe=e=>e?`${e.tagName.toLowerCase()}${e.id?'#'+e.id:''}${typeof e.className==='string'&&e.className?' .'+e.className.split(/\s+/).slice(0,3).join('.'):''}`:null;
+ const points=[];
+ for(const fy of [.5,.25,.75])for(const fx of [.5,.25,.75]){
+  const x=r.left+r.width*fx,y=r.top+r.height*fy;
+  if(x<0||y<0||x>=w||y>=h)continue;
+  const top=document.elementFromPoint(x,y);points.push({x,y,hit:describe(top),ok:!!top&&(top===el||el.contains(top))});
+ }
+ return {rect:{x:r.x,y:r.y,width:r.width,height:r.height},points};
+}"""
+
+def pointer_target(p, loc, label):
+    expect(loc).to_be_visible(timeout=12000)
+    # Center within nested scroll containers without changing CSS or removing overlays.
+    loc.evaluate("el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})")
+    p.wait_for_timeout(160)
+    info=loc.evaluate(HIT_JS)
+    center=next((x for x in info['points'] if x['ok']),None)
+    CLICK_LOG.append({'label':label,**info,'selected':center})
+    assert center, f'No reachable pointer point for {label}; possible layout obstruction: {info}'
+    return center
+
+def real_click(p, loc, label):
+    point=pointer_target(p,loc,label)
+    p.mouse.click(point['x'],point['y'])
+
+def scan_layout(p, name):
+    # Heuristic warnings, not proof of bugs. Skip intentionally disabled controls and offscreen elements.
+    findings=p.evaluate("""()=>{
+      const out=[]; const W=innerWidth,H=innerHeight;
+      const identify=e=>({tag:e.tagName,id:e.id||'',text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,90)});
+      for(const e of document.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea')){
+        if(e.disabled||!e.getClientRects().length)continue;
+        const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+        if(s.visibility!=='visible'||s.pointerEvents==='none'||r.width<2||r.height<2||r.right<=0||r.bottom<=0||r.left>=W||r.top>=H)continue;
+        if(r.left>=0&&r.right<=W&&r.top>=0&&r.bottom<=H){
+          const x=r.left+r.width/2,y=r.top+r.height/2,top=document.elementFromPoint(x,y);
+          if(top&&top!==e&&!e.contains(top))out.push({type:'center-occluded',element:identify(e),cover:identify(top)});
+        }
+        if(e.tagName==='BUTTON'&&e.clientWidth>0&&e.scrollWidth-e.clientWidth>4)out.push({type:'button-horizontal-overflow',element:identify(e),pixels:e.scrollWidth-e.clientWidth});
+        if(out.length>=40)break;
+      }
+      return out;
+    }""")
+    if findings:LAYOUT.append({'screenshot':name,'findings':findings})
+
 def shot(p, name):
-    p.screenshot(path=str(name), animations='disabled', timeout=8000)
+    # Preserve native viewport resolution; JPEG only changes encoding.
+    path=name.with_suffix('.jpg')
+    p.screenshot(path=str(path),type='jpeg',quality=78,animations='disabled',timeout=8000)
+    try:scan_layout(p,path.name)
+    except Exception as e:LAYOUT.append({'screenshot':path.name,'scan_error':str(e)})
+
+def dismiss_install(p, out=None):
+    dlg=p.locator('#web-install-dialog[open]')
+    if dlg.is_visible():
+        if out:shot(p,out/'pwa-install-offer.jpg')
+        dlg.locator('#web-install-dismiss').click(timeout=7000)
+        expect(dlg).to_be_hidden(timeout=7000)
+        return True
+    return False
 
 def dismiss(p):
     for _ in range(4):
-        for sel in ['#sft-skip','#v7-motivation-start','#web-install-dismiss']:
+        dismiss_install(p)
+        for sel in ['#sft-skip','#v7-motivation-start']:
             x=p.locator(sel).first
             if x.is_visible(): x.click(timeout=3000)
         p.wait_for_timeout(180)
 
 def unlock(p):
     pad=p.locator('#btn-fingerprint-auth')
-    expect(pad).to_be_visible(timeout=12000)
-    pad.scroll_into_view_if_needed()
-    b=pad.bounding_box(); assert b, 'Fingerprint has no bounding box'
-    p.mouse.move(b['x']+b['width']/2,b['y']+b['height']/2)
-    p.mouse.down(); p.wait_for_timeout(1150); p.mouse.up()
-    expect(p.locator('#system-splash-screen')).to_be_hidden(timeout=12000)
+    point=pointer_target(p,pad,'fingerprint hold')
+    p.mouse.move(point['x'],point['y'])
+    p.mouse.down()
+    try:p.wait_for_timeout(1150)
+    finally:p.mouse.up()
+    expect(p.locator('#system-splash-screen')).to_be_hidden(timeout=15000)
 
-def open_page(p,url):
+def open_page(p,url,out):
     r=p.goto(url,wait_until='domcontentloaded',timeout=30000)
     assert r and r.ok, f'HTTP response: {r.status if r else "none"}'
+    expect(p.locator('#btn-fingerprint-auth')).to_be_visible(timeout=12000)
+    # Web RC4 opens the install dialog at startup, before fingerprint interaction.
+    # Wait for the app scripts, not for full network-idle (audio/cache can continue).
+    p.wait_for_function("""()=>document.readyState!=='loading'&&typeof gameState!=='undefined'""",timeout=12000)
+    dismiss_install(p,out)
     unlock(p)
 
 def tab(p,k):
@@ -83,6 +154,8 @@ def nav_case(p,out):
         metrics[k]={'document':layout(p,'html'),'panel':layout(p,'#tab-'+k)}
     (out/'layout.json').write_text(json.dumps(metrics,indent=2))
     bad=[k for k,m in metrics.items() if m['document']['overflow']>4]
+    panels=[k for k,m in metrics.items() if m['panel']['overflow']>4]
+    if panels:LAYOUT.append({'screenshot':'navigation','findings':[{'type':'panel-horizontal-overflow','panel':k,'pixels':metrics[k]['panel']['overflow']} for k in panels]})
     assert not bad, f'Horizontal page overflow: {bad}'
 
 def quest_case(p,out):
@@ -111,15 +184,28 @@ def shop_case(p,out):
     if not fold.evaluate('e=>e.open'):fold.locator('summary').click()
     card=p.locator('.ec-freeze-card'); expect(card).to_be_visible()
     buy=card.locator('button.ec-buy-original'); expect(buy).to_be_visible()
-    # aria-disabled is used for insufficient funds; a real pointer click must still reach the old toast.
-    buy.scroll_into_view_if_needed(); b=buy.bounding_box(); assert b
-    p.mouse.click(b['x']+b['width']/2,b['y']+b['height']/2)
-    expect(p.locator('#floating-container')).to_contain_text(re.compile('Gold tidak mencukupi|Not enough Gold|ゴールドが不足'),timeout=2500)
-    assert persisted(p,KEY)['player']['gold']==0
-    shot(p,out/'shop-insufficient.png')
+    # Insufficient Gold is aria-disabled but intentionally pointer-clickable in RC4.
+    # Never force a click, remove aria-disabled, or invoke buyShopItem directly.
+    # Observe the actual original toast immediately, even if it disappears quickly.
+    p.evaluate("""()=>{
+      const c=document.querySelector('#floating-container');if(!c)throw Error('Toast container missing');
+      window.__qaToast=[]; const capture=()=>{for(const e of c.children){const t=e.textContent.trim();if(t&&!window.__qaToast.includes(t))window.__qaToast.push(t)}};
+      const observer=new MutationObserver(capture);observer.observe(c,{childList:true,subtree:true,characterData:true});
+      window.__qaStopToast=()=>observer.disconnect();
+    }""")
+    try:
+        real_click(p,buy,'Freeze buy / insufficient Gold')
+        expect(p.locator('#tab-shop')).to_be_visible()
+        p.wait_for_function("""()=>window.__qaToast.some(t=>/Gold tidak mencukupi|Not enough Gold|ゴールドが不足/i.test(t))""",timeout=3500)
+        assert persisted(p,KEY)['player']['gold']==0
+        shot(p,out/'shop-insufficient.png')
+    finally:
+        (out/'toast-observed.json').write_text(json.dumps(p.evaluate('()=>window.__qaToast||[]'),ensure_ascii=False,indent=2))
+        p.evaluate('()=>window.__qaStopToast?.()')
     p.wait_for_timeout(2000)
     p.evaluate('''()=>{gameState.player.gold=10000;saveState();renderAll()}''')
-    buy.click(); p.wait_for_timeout(300)
+    real_click(p,buy,'Freeze buy / sufficient Gold'); p.wait_for_timeout(300)
+    expect(p.locator('#tab-shop')).to_be_visible()
     s=persisted(p,KEY)['player']; assert s['shields']==1 and s['gold']<10000, 'Freeze purchase not saved'
     shot(p,out/'shop-purchased.png')
 
@@ -212,9 +298,10 @@ CASES=[('navigation',nav_case),('quest-create-search-complete',quest_case),('dun
 
 def run_case(browser,url,profile,target,name,fn,storage=None):
     label,w,h,lang,scale=profile;out=REPORT/target/label/name;out.mkdir(parents=True,exist_ok=True)
+    LAYOUT.clear();CLICK_LOG.clear()
     logs=[];errors=[];asset_errors=[];start=time.monotonic();state=None
     ctx=browser.new_context(viewport={'width':w,'height':h},locale={'en':'en-US','id':'id-ID','ja':'ja-JP'}[lang],timezone_id='Asia/Jakarta',storage_state=storage,accept_downloads=False,permissions=[])
-    ctx.tracing.start(screenshots=True,snapshots=True,sources=False)
+    if EVIDENCE=='diagnostic':ctx.tracing.start(screenshots=False,snapshots=True,sources=False)
     p=ctx.new_page();p.set_default_timeout(7000)
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.on('console',lambda m:logs.append({'type':m.type,'text':m.text}) if m.type in ['error','warning'] else None)
@@ -223,39 +310,47 @@ def run_case(browser,url,profile,target,name,fn,storage=None):
     p.on('requestfailed',lambda r:logs.append({'type':'requestfailed','text':f'{r.url}: {r.failure}'}))
     status='PASS';detail=''
     try:
-        open_page(p,url)
+        open_page(p,url,out)
         if storage is None:
             register(p,lang,out);seed(p,lang,scale);dismiss(p);state=ctx.storage_state()
         else:
             dismiss(p);fn(p,out)
         if errors or asset_errors:raise AssertionError(f'Browser errors: {errors}; HTTP asset errors: {asset_errors}')
     except Exception as e:
-        status='FAIL';detail=str(e);(out/'error.txt').write_text(traceback.format_exc())
+        status='FAIL';state=None;detail=str(e);(out/'error.txt').write_text(traceback.format_exc())
         try:shot(p,out/'failure.png')
         except Exception:pass
     finally:
         (out/'browser-log.json').write_text(json.dumps({'page_errors':errors,'asset_errors':asset_errors,'console':logs},ensure_ascii=False,indent=2))
-        if status=='FAIL':ctx.tracing.stop(path=str(out/'trace.zip'))
-        else:ctx.tracing.stop()
-        ctx.close()
-    RESULTS.append({'target':target,'profile':label,'case':name,'status':status,'seconds':round(time.monotonic()-start,1),'detail':detail,'path':str(out.relative_to(REPORT))})
+        (out/'layout-warnings.json').write_text(json.dumps(LAYOUT,ensure_ascii=False,indent=2))
+        if CLICK_LOG:(out/'pointer-checks.json').write_text(json.dumps(CLICK_LOG,ensure_ascii=False,indent=2))
+        (out/'page-info.json').write_text(json.dumps({'requested_url':url,'final_url':p.url,'viewport':{'width':w,'height':h},'language':lang,'font':scale},ensure_ascii=False,indent=2))
+        try:
+            if EVIDENCE=='diagnostic':
+                if status=='FAIL':
+                    dest=TRACES/target/label/name/'trace.zip';dest.parent.mkdir(parents=True,exist_ok=True);ctx.tracing.stop(path=str(dest))
+                else:ctx.tracing.stop()
+        finally:ctx.close()
+    RESULTS.append({'target':target,'profile':label,'case':name,'status':status,'seconds':round(time.monotonic()-start,1),'detail':detail,'path':str(out.relative_to(REPORT)),'layout_warnings':sum(len(x.get('findings',[])) for x in LAYOUT)})
     print(f'{status} {target} {label} {name}: {detail[:180]}',flush=True)
     return state
 
 def report():
-    REPORT.mkdir(exist_ok=True);(REPORT/'results.json').write_text(json.dumps(RESULTS,ensure_ascii=False,indent=2))
+    REPORT.mkdir(exist_ok=True);(REPORT/'run-info.json').write_text(json.dumps({'qa_version':'RC2','evidence':EVIDENCE,'github_sha':os.environ.get('GITHUB_SHA'),'github_ref':os.environ.get('GITHUB_REF')},indent=2));(REPORT/'results.json').write_text(json.dumps(RESULTS,ensure_ascii=False,indent=2))
     esc=lambda v:html.escape(str(v))
     rows=[]
     for r in RESULTS:
         folder=REPORT/r['path']; links=' · '.join(f'<a href="{esc(str(f.relative_to(REPORT)))}">{esc(f.name)}</a>' for f in sorted(folder.glob('*')) if f.is_file())
-        rows.append('<tr>'+''.join(f'<td>{esc(r[k])}</td>' for k in ['target','profile','case','status','seconds','detail'])+f'<td>{links}</td></tr>')
+        rows.append('<tr>'+''.join(f'<td>{esc(r[k])}</td>' for k in ['target','profile','case','status','seconds','detail'])+f'<td>{r.get("layout_warnings",0)}</td>'+f'<td>{links}</td></tr>')
     counts={s:sum(r['status']==s for r in RESULTS) for s in ['PASS','FAIL','BLOCKED']}
-    (REPORT/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>SYSTEM RPG QA</title><style>body{font:15px system-ui;margin:30px;color:#182235}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}td:nth-child(6){max-width:420px}a{color:#076a88}</style><h1>SYSTEM RPG — Browser QA</h1><p>'+esc(counts)+'</p><p>Native Android features not tested. Profiles use synthetic local data. BLOCKED means setup failed, not a passed test.</p><table><tr><th>Target</th><th>Profile</th><th>Case</th><th>Status</th><th>Seconds</th><th>Detail</th><th>Evidence</th></tr>'+''.join(rows)+'</table>')
+    (REPORT/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>SYSTEM RPG QA</title><style>body{font:15px system-ui;margin:30px;color:#182235}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}td:nth-child(6){max-width:420px}a{color:#076a88}</style><h1>SYSTEM RPG — Browser QA</h1><p>'+esc(counts)+'</p><p>JPEG evidence, layout warnings are heuristic and require review. Optional diagnostic traces are a separate artifact. Native Android features not tested. Profiles use synthetic local data. BLOCKED means setup failed, not a passed test.</p><table><tr><th>Target</th><th>Profile</th><th>Case</th><th>Status</th><th>Seconds</th><th>Detail</th><th>Layout flags</th><th>Evidence</th></tr>'+''.join(rows)+'</table>')
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(f'## SYSTEM RPG QA\n\n{counts}\n\nDownload artifact for HTML report and screenshots. Native Android not tested.\n')
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--target',choices=['android-assets','netlify','both','local-web'],default='android-assets');ap.add_argument('--coverage',choices=['quick','full'],default='quick');ap.add_argument('--web-root',type=Path);ap.add_argument('--browser-executable');args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--target',choices=['android-assets','netlify','both','local-web'],default='android-assets');ap.add_argument('--coverage',choices=['quick','full'],default='quick');ap.add_argument('--web-root',type=Path);ap.add_argument('--browser-executable');ap.add_argument('--evidence',choices=['light','diagnostic'],default='light');args=ap.parse_args()
+    global EVIDENCE
+    EVIDENCE=args.evidence
     targets=['android-assets','netlify'] if args.target=='both' else [args.target]
     REPORT.mkdir(exist_ok=True)
     try:
