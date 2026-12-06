@@ -12,6 +12,11 @@ on:
         type: choice
         options: [quick, full]
         default: quick
+      evidence:
+        description: 'Light = JPEG + logs; diagnostic = extra traces for failures'
+        type: choice
+        options: [light, diagnostic]
+        default: light
 permissions:
   contents: read
 jobs:
@@ -20,7 +25,6 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -32,7 +36,8 @@ jobs:
         env:
           QA_TARGET: ${{ inputs.target }}
           QA_COVERAGE: ${{ inputs.coverage }}
-        run: python qa/run_qa.py --target "$QA_TARGET" --coverage "$QA_COVERAGE"
+          QA_EVIDENCE: ${{ inputs.evidence }}
+        run: python qa/run_qa.py --target "$QA_TARGET" --coverage "$QA_COVERAGE" --evidence "$QA_EVIDENCE"
       - name: Upload QA report (including failed tests)
         if: always()
         uses: actions/upload-artifact@v4
@@ -40,4 +45,12 @@ jobs:
           name: SYSTEM-RPG-QA-${{ github.run_number }}
           path: qa-report/
           if-no-files-found: warn
+          retention-days: 7
+      - name: Upload optional diagnostic traces
+        if: ${{ always() && inputs.evidence == 'diagnostic' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: SYSTEM-RPG-QA-TRACES-${{ github.run_number }}
+          path: qa-traces/
+          if-no-files-found: ignore
           retention-days: 7
