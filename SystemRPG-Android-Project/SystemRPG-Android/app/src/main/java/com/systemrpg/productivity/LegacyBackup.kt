@@ -68,7 +68,15 @@ class LegacyBackup(private val context: Context) {
     @Synchronized fun pdfReadClose(){try{pdfReader?.close()}catch(_:Exception){};pdfReader=null}
 
     fun status():String=if(!enabled()) "" else if(!runCatching{checkAccess(tree());true}.getOrDefault(false)) "Auto backup · ERROR (Folder permission lost)" else status.ifBlank { "Auto backup · ${prefs.getString("last", "—")}" }
-    @Synchronized fun select(uri:Uri){verifiedPdf.clear();pdfAbort();pdfReadClose();prefs.edit().putString("tree",uri.toString()).apply();pending=null;lastWrite=0L;status="Auto backup · …"}
+    fun details():String {
+        val out=JSONObject();val selected=prefs.getString("tree",null)
+        out.put("selected",selected!=null)
+        if(selected!=null){val uri=Uri.parse(selected);val access=runCatching{checkAccess(uri);true}.getOrDefault(false);out.put("access",access)
+            val folder=runCatching{DC.getTreeDocumentId(uri)}.getOrDefault("")
+            out.put("folder",folder);out.put("last",prefs.getString("last", "")?:"")
+        };return out.toString()
+    }
+    @Synchronized fun select(uri:Uri){verifiedPdf.clear();pdfAbort();pdfReadClose();prefs.edit().apply { if(prefs.getString("tree",null)!=uri.toString()) remove("last");putString("tree",uri.toString()) }.apply();pending=null;lastWrite=0L;status="Auto backup · …"}
     @Synchronized fun disable(){verifiedPdf.clear();pdfAbort();pdfReadClose();prefs.edit().remove("tree").apply();pending=null;status=""}
     @Synchronized fun enqueue(raw:String,force:Boolean):Boolean {
         val tree=prefs.getString("tree",null)?:return false

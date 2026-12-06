@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-    <link rel="stylesheet" href="style.css?v=hunter-focus2">
+    <link rel="stylesheet" href="style.css?v=daily-usability1">
     <style>
         .death-stat-grid {
             display: grid;
@@ -2030,18 +2030,25 @@
                 </button>
             </div>
 
-            <div id="sysrpg-backup-settings" style="margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid #1e293b;">
-                <div style="font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 0.55rem;">🛡️ DATA PROTECTION · BACKUP & RESTORE</div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button type="button" onclick="sysrpgOpenSaveCenter()" style="flex:1; min-width:110px; padding:0.7rem 0.4rem; border-radius:0.6rem; border:1px solid #0891b2; background:#083344; color:#a5f3fc; font-size:12px; font-weight:700;">💾 Save Game</button>
-                    <button type="button" onclick="sysrpgOpenLoadCenter()" style="flex:1; min-width:110px; padding:0.7rem 0.4rem; border-radius:0.6rem; border:1px solid #64748b; background:#1e293b; color:#e2e8f0; font-size:12px; font-weight:700;">📂 Load Game</button>
+            <div id="sysrpg-backup-settings" class="daily-backup" translate="no">
+                <h3 data-backup-label="title">🛡️ BACKUP &amp; RESTORE</h3>
+                <div id="v91-backup-box" class="daily-backup-card" hidden>
+                    <div class="daily-backup-row"><div><strong data-backup-label="auto">Automatic Backup</strong><p id="daily-backup-state" role="status"></p></div><button type="button" id="daily-backup-switch" role="switch" aria-checked="false" onclick="dailyBackupToggle()" aria-label="Automatic Backup"><span></span></button></div>
+                    <div id="daily-backup-summary" hidden><p class="daily-backup-muted" data-backup-label="last">Last successful backup</p><p id="daily-backup-last">—</p><p id="pdf-auto-backup-status" role="status" translate="no"></p><p id="v91-backup-status" role="status"></p></div>
+                    <details id="daily-backup-details"><summary data-backup-label="details">Backup details</summary><p class="daily-backup-muted" data-backup-label="folder">Backup folder</p><p id="daily-backup-folder">—</p><p class="daily-backup-muted" data-backup-label="nativeHint">JSON + PDF Library</p><button type="button" id="v91-backup-enable" onclick="v91ChooseBackup()">Change folder</button></details>
                 </div>
-                <button type="button" onclick="sysrpgExportBackup()" style="width:100%; margin-top:8px; padding:0.6rem; border-radius:0.6rem; border:1px solid #475569; background:#0f172a; color:#cbd5e1; font-size:11px;">📥 Export Backup JSON ke HP</button>
-                <label translate="no" style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--text-muted);"><input type="checkbox" id="sysrpg-backup-pdf-files" checked onchange="SoundFX.playClick()"><span id="sysrpg-backup-pdf-label">Sertakan file PDF asli</span></label>
-                <p id="sysrpg-backup-pdf-note" translate="no" style="font-size:10px;color:var(--text-muted);line-height:1.5;">Progres, bookmark dan data buku selalu ikut. Opsi PDF asli hanya untuk ekspor manual. Maks. JSON 100 MB.</p>
-                <div id="v91-backup-box" hidden><button type="button" id="v91-backup-enable" onclick="v91ChooseBackup()">Auto Backup · Folder</button><button type="button" id="v91-backup-disable" onclick="v91DisableBackup()">Stop</button><button type="button" id="v91-backup-now" onclick="v91BackupNow()">Backup Now</button><p id="v91-backup-status" role="status"></p><p id="pdf-auto-backup-status" role="status" translate="no"></p></div>
+                <button type="button" class="daily-backup-main" id="daily-backup-now" onclick="dailyBackupOpen()" data-backup-label="now">💾 Backup Now</button>
+                <div id="daily-backup-destinations" class="daily-backup-card" hidden>
+                    <strong data-backup-label="destination">Choose backup destination</strong>
+                    <button type="button" id="v91-backup-now" onclick="dailyBackupToFolder()" data-backup-label="toFolder">Automatic backup folder</button>
+                    <button type="button" onclick="dailyBackupExport()" data-backup-label="export">Export JSON to another location</button>
+                    <label class="daily-backup-pdf"><input type="checkbox" id="sysrpg-backup-pdf-files" checked onchange="SoundFX.playClick()"><span id="sysrpg-backup-pdf-label">Include original PDF files</span></label>
+                    <p id="sysrpg-backup-pdf-note" class="daily-backup-muted"></p>
+                    <button type="button" onclick="dailyBackupOpen(false)" data-backup-label="cancel">Cancel</button>
+                </div>
+                <button type="button" class="daily-backup-secondary" onclick="document.getElementById('sysrpg-backup-import').click()" data-backup-label="restore">📂 Restore Backup</button>
                 <input type="file" id="sysrpg-backup-import" accept=".json,application/json" style="display:none" onchange="sysrpgImportBackup(event)">
-                <div style="font-size:10px; color:#94a3b8; line-height:1.5; margin-top:0.5rem;">Save/Load memakai 3 slot lokal. Export JSON ke HP untuk cadangan saat pindah perangkat atau uninstall.</div>
+                <div class="daily-backup-slots"><p class="daily-backup-muted" data-backup-label="slots">Local Save Slots</p><div><button type="button" onclick="sysrpgOpenSaveCenter()" data-backup-label="save">Save Game</button><button type="button" onclick="sysrpgOpenLoadCenter()" data-backup-label="load">Load Game</button></div></div>
             </div>
 
         </div>
@@ -2113,7 +2120,7 @@
     <script src="v87_treasury.js?v=interaction1"></script>
     <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
     <script src="rpg_stability.js?v=rc2"></script>
-    <script src="app.js?v=hunter-focus2"></script>
+    <script src="app.js?v=daily-usability1"></script>
     <script src="v7_lore.js?v=daily-lore2"></script>
     <script src="v7_raid.js?v=identity1"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
@@ -2130,6 +2137,6 @@
     <dialog id="v96-dialog" class="v96-dialog" aria-labelledby="v96-dialog-title"><div class="v96-row"><h3 id="v96-dialog-title"></h3><button type="button" class="v96-btn" data-v96="close" id="v96-dialog-close">Tutup</button></div><div id="v96-dialog-body"></div><p id="v96-dialog-status" class="v96-status" role="status"></p></dialog>
     <script src="v96_productivity.js?v=hunter-focus2"></script>
     <script src="rpg_habit_analytics.js?v=1"></script>
-<script src="rpg_unified.js?v=interaction1"></script>
+<script src="rpg_unified.js?v=daily-usability1"></script>
 </body>
 </html>

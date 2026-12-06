@@ -1766,3 +1766,20 @@ body.sysrpg-tutorial-active main::after{height:var(--rc3-guide-spacer,400px)}
 /* Keep navigation available, while blocking accidental real transactions during a guide. */
 #sysrpg-force-tutorial{pointer-events:auto}body.sysrpg-tutorial-active nav:has(.nav-btn){z-index:1000000}
 #sysrpg-force-tutorial>div:first-child{margin-bottom:0!important}
+
+/* Daily usability: only backup controls and book prose, no global typography changes. */
+#sysrpg-backup-settings.daily-backup{display:grid;gap:10px;margin-top:.85rem;padding-top:.85rem;border-top:1px solid var(--v941-line,#334155);min-width:0}
+.daily-backup h3{font-size:11px;font-weight:700;color:var(--v941-a,#67e8f9);margin:0 0 2px}
+#sysrpg-backup-settings [hidden]{display:none!important}
+#sysrpg-backup-settings .daily-backup-card{display:grid;gap:9px;margin:0;padding:12px;border:1px solid var(--v941-line,#334155);border-radius:10px;background:var(--bg-slate-900,#0f172a);min-width:0}
+.daily-backup-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.daily-backup-row strong,.daily-backup-card>strong{font-size:12px}.daily-backup-card p{margin:3px 0;font-size:11px;line-height:1.5;overflow-wrap:anywhere}.daily-backup-muted{font-size:10px!important;color:var(--text-muted,#94a3b8)}
+#daily-backup-state[data-state=active]{color:#34d399}#daily-backup-state[data-state=error],#v91-backup-status{color:#f59e0b}#daily-backup-state[data-state=off]{color:var(--text-muted,#94a3b8)}
+#sysrpg-backup-settings button:not(#daily-backup-switch){font:inherit;font-size:12px;min-height:40px;width:100%;padding:8px 10px;margin:0;border-radius:8px;border:1px solid var(--v941-line,#334155);color:var(--v941-a,#a5f3fc);background:var(--bg-slate-800,#1e293b);font-weight:600;white-space:normal}
+#sysrpg-backup-settings #daily-backup-now{background:#083344;color:#cffafe;border-color:#0891b2}#sysrpg-backup-settings #daily-backup-switch{position:relative;width:44px;height:26px;min-width:44px;min-height:26px;padding:0;margin:0;border:1px solid #64748b;border-radius:20px;background:#334155;box-shadow:none}
+#sysrpg-backup-settings #daily-backup-switch span{position:absolute;top:3px;left:3px;height:18px;width:18px;background:#fff;border-radius:50%;transition:transform .15s}#sysrpg-backup-settings #daily-backup-switch[aria-checked=true]{background:#0891b2;border-color:#0891b2}#daily-backup-switch[aria-checked=true] span{transform:translateX(18px)}
+.daily-backup details{border-top:1px solid var(--v941-line,#334155);padding-top:8px}.daily-backup summary{font-size:11px;color:var(--text-muted,#94a3b8);cursor:pointer;min-height:26px}.daily-backup-slots{border-top:1px solid var(--v941-line,#334155);padding-top:8px}.daily-backup-slots>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.daily-backup-pdf{display:flex;gap:8px;align-items:center;font-size:11px;min-height:32px}.daily-backup-pdf input{flex:none}
+:root[data-mode=light] #sysrpg-backup-settings .daily-backup-card{background:#f1f5f9}:root[data-mode=light] #sysrpg-backup-settings button:not(#daily-backup-switch):not(#daily-backup-now){background:#eaf2ff;color:#075985}:root[data-mode=light] #daily-backup-state[data-state=active]{color:#047857}
+#v6-body .v6-article>p.v6-chapter-text{text-align:justify;text-align-last:left;text-justify:inter-word;hyphens:auto;word-spacing:normal;overflow-wrap:anywhere;line-height:1.85;margin:0 0 1em}
+#v6-body .v6-article>p.v6-chapter-text:lang(ja){text-justify:inter-character;hyphens:none;line-break:strict}
+#v6-body .v6-article>h4.v6-chapter-text,#v6-body .v6-article ul,#v6-body .v6-article ol{text-align:left}
+@media(max-width:340px){#v6-body .v6-article>p.v6-chapter-text{ text-wrap:pretty; }}

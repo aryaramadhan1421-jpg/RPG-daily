@@ -220,6 +220,7 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun disableExternalBackup(){legacyBackup.disable()}
         @JavascriptInterface fun autoBackupEnabled():Boolean=legacyBackup.enabled()
         @JavascriptInterface fun externalBackupStatus():String=legacyBackup.status()
+        @JavascriptInterface fun externalBackupDetails():String=legacyBackup.details()
         @JavascriptInterface fun queueExternalBackup(raw:String,force:Boolean):Boolean=legacyBackup.enqueue(raw,force)
         @JavascriptInterface fun pdfBackupInventory():String=try{legacyBackup.pdfInventory()}catch(_:Exception){""}
         @JavascriptInterface fun pdfBackupPrefix(key:String):String=java.security.MessageDigest.getInstance("SHA-256").digest(key.toByteArray(Charsets.UTF_8)).joinToString(""){"%02x".format(it.toInt() and 255)}
@@ -619,7 +620,7 @@ class MainActivity : ComponentActivity() {
         }
 
         @JavascriptInterface
-        fun updateQuestWidgetV96(snapshot: String): Boolean = SystemQuestWidget.put(this@MainActivity, snapshot)
+        fun updateQuestWidgetV96(snapshot: String): Boolean { val ok=SystemQuestWidget.put(this@MainActivity, snapshot); if(ok) SystemNotesWidget.updateAllWidgets(this@MainActivity); return ok }
 
         @JavascriptInterface
         fun updateWidgetData(streak: Int, rank: String, level: Int, hp: Int, maxHp: Int, dailyPct: Int) {
@@ -683,6 +684,7 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun setWidgetTheme(theme: String, mode: String) {
             val prefs=getSharedPreferences("SystemRpgWidgetPrefs", Context.MODE_PRIVATE)
             prefs.edit().putString("theme",theme.take(20)).putString("mode",if(mode=="light")"light" else "dark").apply()
+            SystemNotesWidget.updateAllWidgets(this@MainActivity)
         }
 
     }
@@ -881,6 +883,7 @@ class MainActivity : ComponentActivity() {
                     if (url != "file:///android_asset/index.html") return
                     view?.evaluateJavascript("window.requestFirstNotificationPermission?.()", null)
                     if (intent?.action == SystemQuestWidget.ACTION_OPEN) openQuestWidgetPage()
+                    openNotesWidgetPage()
                 }
             }
 
@@ -944,10 +947,21 @@ class MainActivity : ComponentActivity() {
         webView.evaluateJavascript("window.__v96OpenQuest=true; window.__v96QuestSlot=${JSONObject.quote(safe)}; window.V96?.openWidget(window.__v96QuestSlot);", null)
     }
 
+    private fun openNotesWidgetPage() {
+        if (!::webView.isInitialized) return
+        val request = intent ?: return
+        val mode = when(request.action){SystemNotesWidget.ACTION_OPEN -> "open";SystemNotesWidget.ACTION_NEW -> "new";else -> return}
+        webView.evaluateJavascript("window.rpgOpenNotesWidget?.(${JSONObject.quote(mode)}) === true", nullSafeNotesCallback(request))
+    }
+    private fun nullSafeNotesCallback(request: Intent): ValueCallback<String> = ValueCallback { accepted ->
+        if(accepted == "true" && intent === request) { request.action=null }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent.action == SystemQuestWidget.ACTION_OPEN) openQuestWidgetPage()
+        openNotesWidgetPage()
     }
 
     @Deprecated("Deprecated in Java")
@@ -968,6 +982,7 @@ class MainActivity : ComponentActivity() {
             SystemStreakWidget.updateAllWidgets(context)
             SystemMiniStatsWidget.updateAllWidgets(context)
             SystemQuestWidget.updateAllWidgets(context)
+            SystemNotesWidget.updateAllWidgets(context)
         }
 
         fun scheduleMidnightWidgetReset(context: Context) {
