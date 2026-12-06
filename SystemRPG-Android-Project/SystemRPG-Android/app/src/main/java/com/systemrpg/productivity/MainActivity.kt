@@ -356,6 +356,31 @@ class MainActivity : ComponentActivity() {
         }
 
         @JavascriptInterface
+        fun initialExactAlarmOffered(): Boolean = getSharedPreferences("SystemRpgNotificationPermission", Context.MODE_PRIVATE).getBoolean("rc2ExactOffered", false)
+
+        @JavascriptInterface
+        fun offerInitialExactAlarm(language: String) {
+            if (Build.VERSION.SDK_INT < 31) return
+            runOnUiThread {
+                if (isFinishing || isDestroyed || getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() == true) return@runOnUiThread
+                if (getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() != true) return@runOnUiThread
+                val history = getSharedPreferences("SystemRpgNotificationPermission", Context.MODE_PRIVATE)
+                if (history.getBoolean("rc2ExactOffered", false)) return@runOnUiThread
+                if (!history.edit().putBoolean("rc2ExactOffered", true).commit()) return@runOnUiThread
+                val words = when (language) {
+                    "id" -> arrayOf("Alarm & pengingat", "Izinkan alarm tepat waktu untuk reminder dan Dungeon saat layar terkunci. Kamu tetap bisa menggunakan aplikasi jika menolak.", "Buka pengaturan", "Nanti")
+                    "ja" -> arrayOf("アラームとリマインダー", "ロック中でもリマインダーやダンジョンの通知を定刻に受け取るには許可してください。許可しなくてもアプリを利用できます。", "設定を開く", "後で")
+                    else -> arrayOf("Alarms & reminders", "Allow precise alarms for reminders and Dungeon while the screen is locked. You can still use the app if you decline.", "Open settings", "Later")
+                }
+                try {
+                    android.app.AlertDialog.Builder(this@MainActivity).setTitle(words[0]).setMessage(words[1])
+                        .setPositiveButton(words[2]) { _, _ -> openNotificationAccessSettings("exact") }
+                        .setNegativeButton(words[3], null).show()
+                } catch (_: Exception) { history.edit().remove("rc2ExactOffered").apply() }
+            }
+        }
+
+        @JavascriptInterface
         fun notificationAccessIssue(): String {
             if (Build.VERSION.SDK_INT >= 24 && getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() != true) return "notifications"
             if (Build.VERSION.SDK_INT >= 31 && getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() != true) return "exact"
@@ -705,6 +730,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        FocusNotification.activityForeground = true
         if (::webView.isInitialized) webView.evaluateJavascript("window.rpgFingerprintLifecycle?.(true,true)",null)
         refreshNotificationSchedules()
     }
@@ -725,6 +751,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onPause() {
+        FocusNotification.activityForeground = false
         if (::webView.isInitialized) webView.evaluateJavascript("window.rpgFingerprintLifecycle?.(false,true)",null)
         academyTts?.stop()
         stopFingerprintScanHaptic()
@@ -732,6 +759,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        FocusNotification.activityForeground = false
         academyVoices = emptyMap()
         academyTts?.stop()
         academyTts?.shutdown()

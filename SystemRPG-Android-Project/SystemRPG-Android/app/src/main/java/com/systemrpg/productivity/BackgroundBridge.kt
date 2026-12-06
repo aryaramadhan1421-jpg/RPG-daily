@@ -38,6 +38,8 @@ class BackgroundBridge(private val context: Context) {
 }
 
 object FocusNotification {
+    @Volatile var activityForeground: Boolean = false
+
     private const val ID=88201
     private const val LEGACY_COMPLETION_ID=88202
     private const val CHANNEL="rpg_focus_timer_v88"
@@ -113,12 +115,12 @@ object FocusNotification {
         val id=p.getString("id",null)?:return
         val end=p.getLong("end",0)
         if(end>System.currentTimeMillis()){schedule(c,end);return}
-        finish(c,id,true)
+        finish(c,id,true,foreground=activityForeground)
     }
     @Synchronized fun finish(c:Context,id:String,cleared:Boolean,quiet:Boolean=false,foreground:Boolean=false):String {
         val p=prefs(c)
         if(p.getString("completed",null)==id){
-            return if(foreground && p.getString("completionOutcome",null)=="foreground") "foreground" else "already"
+            return if(foreground) when(p.getString("completionOutcome",null)) { "foreground" -> "foreground"; "silent", "unavailable" -> "silent"; else -> "already" } else "already"
         }
         if(p.getString("id",null)!=id)return "missing"
         if(cleared&&System.currentTimeMillis()<p.getLong("end",0))return "early"

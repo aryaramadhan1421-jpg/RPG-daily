@@ -63,6 +63,7 @@ const SoundFX = {
     },
 
     playClick() {
+        if (window.rpgQuietNavigation) return;
         // Restored Beta 13 UI click sound: one short, clean sine tone.
         // Keep Beta 14/15 independent UI volume and mute controls.
         this.triggerHaptic('tap');
@@ -457,7 +458,7 @@ function updateAudioIcon() {
 
 function toggleAudio() {
     SoundFX.muted = !SoundFX.muted;
-    if(gameState.v88Dungeon)window.AndroidBackground?.setDungeonSilent?.(gameState.v88Dungeon.id,!!gameState.dungeonSilent||SoundFX.muted);
+    if(gameState.v88Dungeon)window.AndroidBackground?.setDungeonSilent?.(gameState.v88Dungeon.id,SoundFX.muted);
     updateAudioIcon();
     if (SoundFX.muted) {
         SoundFX.stopAmbient();
@@ -4792,7 +4793,7 @@ function dungeonNotice(msg){spawnFloatingReward(msg);}
 function nativeDungeonStart(session){
     try{
         const bridge=window.AndroidBackground;
-        const silent=!!gameState.dungeonSilent||!!SoundFX.muted;
+        const silent=!!SoundFX.muted;
         const ok=bridge?.startDungeon(JSON.stringify({...session,lang:getReminderLang(),silent}));
         if(ok===false)dungeonNotice(v6Text('Notifikasi tidak tersedia; timer tetap berjalan.','Notification unavailable; timer still runs.','通知は利用できませんがタイマーは動作します。'));
         else if(!silent&&bridge?.dungeonAlertStatus?.()==='silent')dungeonNotice(v6Text('Bunyi selesai dibisukan di pengaturan notifikasi Android.','Completion sound is muted in Android notification settings.','Androidの通知設定で完了音が消音されています。'));
@@ -4814,7 +4815,7 @@ function finalizeDungeonPresentation(session){
     SoundFX.stopAmbient();
     const foreground=!document.hidden;
     const outcome=nativeDungeonStop(session.id,true,foreground);
-    if(outcome==='web'||foreground&&['foreground','missing','unavailable'].includes(outcome)){
+    if(foreground&&['web','foreground','silent','missing','unavailable','native'].includes(outcome)){
         window.RPGStability.playDungeonCompletion(session.id);
     }
 }
@@ -5292,7 +5293,7 @@ function confirmResetData() {
     SoundFX.playDamage();
     localStorage.removeItem(STORAGE_KEY);
     gameState = initDemoHistory(JSON.parse(JSON.stringify(DEFAULT_STATE)));
-    gameState.hunterRegistrationPending=true;gameState.contextTutorialTabs={};gameState.firstTutorialPendingRC3=true;
+    gameState.hunterRegistrationPending=true;gameState.contextTutorialTabs={};delete gameState.rc2TutorialProgress;gameState.firstTutorialPendingRC3=true;
     saveState();
     closeModal('modal-reset');
     renderAll();
@@ -5304,6 +5305,7 @@ function confirmResetData() {
 // 9. NAVIGATION & VISUAL HELPERS
 // ==========================================
 function switchTab(tabName, silentTutorial = false) {
+    if(!silentTutorial&&window.rpgPauseGuideForTab?.(tabName)===false)return;
     if(tabName!=='dungeon')window.V89Academy?.stopSpeech();
     if(window.V7Raid && window.V7Raid.cancelBattle)window.V7Raid.cancelBattle();
     if (!silentTutorial) SoundFX.playClick();
@@ -7903,6 +7905,7 @@ async function offerAndroidAlertSettings(){
     if(!bridge?.notificationAccessIssue||!bridge.openNotificationAccessSettings)return;
     const issue=bridge.notificationAccessIssue();
     if(!issue||offeredAndroidAlertSettings.has(issue)||!window.SystemDialog?.ask)return;
+    if(issue==='exact'&&bridge.initialExactAlarmOffered?.()===true)return;
     offeredAndroidAlertSettings.add(issue);
     const message=issue==='exact'
         ? v6Text('Agar Reminder dan Dungeon bisa memberi notifikasi tepat waktu saat layar terkunci, izinkan Alarm & pengingat untuk SYSTEM RPG di pengaturan Android. Buka pengaturan sekarang?','For timely Reminder and Dungeon alerts while locked, allow Alarms & reminders for SYSTEM RPG in Android settings. Open settings now?','ロック中に通知を定刻に受け取るには、Android設定でSYSTEM RPGの「アラームとリマインダー」を許可してください。設定を開きますか？')
@@ -7913,6 +7916,7 @@ function requestFirstNotificationPermission(){
     if(firstNotificationPromptPending)return true;
     try { firstNotificationPromptPending=window.AndroidBridge?.requestNotificationPermission?.()===true; }
     catch (error) { console.warn('Notification permission:',error); }
+    if(!firstNotificationPromptPending){try{window.AndroidBridge?.offerInitialExactAlarm?.(getReminderLang());}catch(_){} syncSystemReminders();}
     return firstNotificationPromptPending;
 }
 window.requestFirstNotificationPermission=requestFirstNotificationPermission;
@@ -7920,6 +7924,7 @@ window.onSystemNotificationPermissionResult=()=>{
     if(!firstNotificationPromptPending)return;
     firstNotificationPromptPending=false;
     syncSystemReminders();
+    try{window.AndroidBridge?.offerInitialExactAlarm?.(getReminderLang());}catch(_){}
     showPendingDailyReport();
     window.systemResumeFirstTutorial?.();
     if(!gameState.pendingDailyReport)window.V7Motivation?.offer();
@@ -8974,7 +8979,7 @@ function finishFingerprintUnlock() {
     let lastLangSwitchTs = 0;
     let lastLangSwitchVal = '';
 
-    function setAppLanguage(lang) {
+    function setAppLanguage(lang, silent = false) {
         const validLang = ['id', 'en', 'ja'].includes(lang) ? lang : 'id';
         const now = Date.now();
         if (validLang === lastLangSwitchVal && (now - lastLangSwitchTs) < 250) {
@@ -8997,8 +9002,8 @@ function finishFingerprintUnlock() {
         if (typeof renderAll === 'function') renderAll();
         applyAppLanguage(validLang);
 
-        if (typeof SoundFX !== 'undefined' && SoundFX.playClick) SoundFX.playClick();
-        if (typeof spawnFloatingReward === 'function') {
+        if (!silent && typeof SoundFX !== 'undefined' && SoundFX.playClick) SoundFX.playClick();
+        if (!silent && typeof spawnFloatingReward === 'function') {
             const names = { id: 'Bahasa Indonesia', en: 'English', ja: '日本語 (Japanese)' };
             spawnFloatingReward(`🌐 ${names[validLang] || validLang}`);
         }
@@ -9054,7 +9059,9 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     let highlightedEl = null;
     let tutorialLaunchScheduled = false;
     let tutorialIsOpen = false;
-    let tutorialCompletedThisSession = false, automaticTab=null;
+    let tutorialCompletedThisSession = false, automaticTab=null, originTab=null;
+    const progress=()=>gameState.rc2TutorialProgress||(gameState.rc2TutorialProgress={});
+    const quiet=(fn)=>{const was=window.rpgQuietNavigation;window.rpgQuietNavigation=true;try{return fn();}finally{window.rpgQuietNavigation=was;}};
     const contextTabs=['status','quests','dungeon','shop','treasury'];
     const activeTab=()=>contextTabs.find(x=>!document.getElementById('tab-'+x)?.classList.contains('hidden'))||'status';
 
@@ -9064,41 +9071,41 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         catch (_e) { return false; }
     }
 
-    window.systemTutorialPending=()=>firstNotificationPromptPending||tutorialIsOpen||!!gameState.hunterRegistrationPending||(gameState.contextTutorialTabs? !gameState.contextTutorialTabs.status : (freshProfileTutorial&&!hasCompletedTutorial()));
+    window.systemTutorialPending=()=>firstNotificationPromptPending||tutorialIsOpen||!!document.getElementById('hunter-registration')||!!gameState.hunterRegistrationPending||(gameState.contextTutorialTabs? !gameState.contextTutorialTabs.status : (freshProfileTutorial&&!hasCompletedTutorial()));
     const tutorialFolds = new Map();
-    let restoreTutorialPanel = null;
+    const restoreTutorialPanels=[];
     function playTutorialSound(type) {
         try {
             if (type === 'finish') SoundFX.playLevelUp();
-            else SoundFX.playClick();
+            else if(type!=='open') SoundFX.playClick();
         } catch (_) {}
     }
-    function clearTutorialSpotlight() {
+    function clearTutorialSpotlight(restore=true) {
         highlightedEl?.classList.remove('sft-highlighted');
         highlightedEl = null;
         document.getElementById('sft-spotlight')?.setAttribute('hidden','');
-        for (const [fold, wasOpen] of tutorialFolds) if (fold.isConnected) fold.open = wasOpen;
-        tutorialFolds.clear();
-        if(restoreTutorialPanel){try{restoreTutorialPanel();}catch(_){}restoreTutorialPanel=null;}
+        if(restore){for (const [fold, wasOpen] of tutorialFolds) if (fold.isConnected) fold.open = wasOpen;
+        tutorialFolds.clear();for(const fn of restoreTutorialPanels.splice(0).reverse())try{quiet(fn);}catch(_){}}
     }
     let tutorialSpotlightRequest = 0;
     function tutorialScrollTo(el) {
         const root = document.getElementById('sysrpg-force-tutorial');
         const card = root?.firstElementChild;
         if (!card || !el) return;
-        const rect = el.getBoundingClientRect();
-        const header = document.querySelector('header.hunter-hud');
-        const inHeader = !!el.closest('header.hunter-hud');
-        const top = inHeader ? 4 : Math.max(12, header?.getBoundingClientRect().bottom || 64) + 10;
-        const bottom = card.getBoundingClientRect().top - 12;
-        const delta = rect.top - (top + Math.max(0,(bottom-top-Math.min(rect.height,bottom-top))/2));
-        let scroller = el.parentElement;
-        while (scroller && scroller !== document.body && scroller !== document.documentElement) {
-            if (/(auto|scroll)/.test(getComputedStyle(scroller).overflowY) && scroller.scrollHeight > scroller.clientHeight + 4) break;
-            scroller = scroller.parentElement;
-        }
-        if (!scroller || scroller === document.body || scroller === document.documentElement) window.scrollBy({top:delta,behavior:'instant'});
-        else scroller.scrollTop += delta;
+        const rect=el.getBoundingClientRect(),header=document.querySelector('header.hunter-hud');
+        const inHeader=!!el.closest('header.hunter-hud');
+        const topBase=inHeader?4:Math.max(12,header?.getBoundingClientRect().bottom||64)+10;
+        const nav=document.querySelector('.nav-btn')?.closest('nav');
+        const viewportBottom=Math.min(window.innerHeight-8,nav?.getBoundingClientRect().top||window.innerHeight-8);
+        const upper=root.dataset.anchorSide?root.dataset.anchorSide==='top':rect.top>window.innerHeight*.52 && !inHeader;root.dataset.anchorSide=upper?'top':'bottom';
+        root.classList.toggle('rc2-guide-top',upper);
+        const cr=card.getBoundingClientRect();
+        const top=upper?Math.max(topBase,cr.bottom+10):topBase;
+        const bottom=upper?viewportBottom:cr.top-10;
+        const available=Math.max(40,bottom-top);
+        let delta=0;if(rect.top<top||rect.bottom>bottom){delta=rect.top-(top+Math.max(0,(available-Math.min(rect.height,available))/2));}
+        let scroller=el.parentElement;while(scroller&&scroller!==document.body&&scroller!==document.documentElement){if(/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)&&scroller.scrollHeight>scroller.clientHeight+4)break;scroller=scroller.parentElement;}
+        if(Math.abs(delta)>2){if(!scroller||scroller===document.body||scroller===document.documentElement)window.scrollBy({top:delta,behavior:'instant'});else scroller.scrollTop+=delta;}
         const marker = document.getElementById('sft-spotlight');
         const r = el.getBoundingClientRect(), y = Math.max(top-5,r.top-4), end = Math.min(bottom,r.bottom+4);
         if(marker && end>y && r.width>0){
@@ -9108,7 +9115,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     }
     function revealTutorialTarget(el) {
         const habitGroup=el.closest("[id^=unified-habit-]:not(#unified-habit-tabs)");
-        if(habitGroup&&["unified-habit-habit","unified-habit-history","unified-habit-weekly"].includes(habitGroup.id))window.RPGUnified?.habitView(habitGroup.id.slice("unified-habit-".length));
+        if(habitGroup&&["unified-habit-habit","unified-habit-history","unified-habit-weekly"].includes(habitGroup.id))quiet(()=>window.RPGUnified?.habitView(habitGroup.id.slice("unified-habit-".length)));
         for (let parent=el.parentElement; parent; parent=parent.parentElement) {
             if(parent.tagName==='DETAILS' && !parent.open) {
                 if(!tutorialFolds.has(parent))tutorialFolds.set(parent,parent.open);
@@ -9119,20 +9126,22 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     }
     function switchAndHighlightFeature(tabName, targetSelectors, dungeonSubmode) {
         const request = ++tutorialSpotlightRequest;
-        clearTutorialSpotlight();
-        if (tabName) try { switchTab(tabName,true); } catch (_) {}
-        if (tabName === 'dungeon' && dungeonSubmode) try { switchDungeonSubMode(dungeonSubmode,true); } catch (_) {}
+        const changingTab=tabName&&activeTab()!==tabName;const changingMode=tabName==='dungeon'&&dungeonSubmode&&document.getElementById('dungeon-mode-'+dungeonSubmode)?.classList.contains('hidden');
+        clearTutorialSpotlight(!!(changingTab||changingMode));
+        const root=document.getElementById('sysrpg-force-tutorial');if(root)delete root.dataset.anchorSide;
+        if (tabName&&activeTab()!==tabName) try { quiet(()=>switchTab(tabName,true)); } catch (_) {}
+        if (tabName === 'dungeon' && dungeonSubmode && document.getElementById('dungeon-mode-'+dungeonSubmode)?.classList.contains('hidden')) try { quiet(()=>switchDungeonSubMode(dungeonSubmode,true)); } catch (_) {}
         // Custom panels are not native <details>; open via their existing controllers.
         if(targetSelectors.includes('#v7-growth-toggle')){
             const button=document.getElementById('v7-growth-toggle');
             if(button?.getAttribute('aria-expanded')==='false'&&window.V7Growth?.toggle){
-                V7Growth.toggle();restoreTutorialPanel=()=>{if(button.getAttribute('aria-expanded')==='true')V7Growth.toggle();};
+                quiet(()=>V7Growth.toggle());restoreTutorialPanels.push(()=>{if(button.getAttribute('aria-expanded')==='true')V7Growth.toggle();});
             }
         }else if(targetSelectors.includes('#v7cj-tab-insights')){
             const insights=document.getElementById('v7cj-tab-insights'), chronicle=document.getElementById('v7cj-tab-chronicle');
             if(insights?.getAttribute('aria-expanded')==='false'&&window.V7Chronicle?.toggle){
                 const wasChronicle=chronicle?.getAttribute('aria-expanded')==='true';
-                V7Chronicle.toggle('insights');restoreTutorialPanel=()=>{if(wasChronicle)V7Chronicle.toggle('chronicle');else if(insights.getAttribute('aria-expanded')==='true')V7Chronicle.toggle('insights');};
+                quiet(()=>V7Chronicle.toggle('insights'));restoreTutorialPanels.push(()=>{if(wasChronicle)V7Chronicle.toggle('chronicle');else if(insights.getAttribute('aria-expanded')==='true')V7Chronicle.toggle('insights');});
             }
         }
         function findTarget(attempt=0){
@@ -9145,34 +9154,13 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
                 requestAnimationFrame(()=>{if(request===tutorialSpotlightRequest&&highlightedEl===el)tutorialScrollTo(el);});
                 return;
             }
-            if(attempt<7)setTimeout(()=>findTarget(attempt+1),100);
+            if(attempt<7)setTimeout(()=>findTarget(attempt+1),100);else document.getElementById('sft-spotlight')?.setAttribute('hidden','');
         }
         setTimeout(findTarget,70);
     }
 
     const TUT_DATA = {
   "id": [
-    {
-      "tab": "status",
-      "targets": [
-        "#btn-font-settings"
-      ],
-      "icon": "💾",
-      "title": "Pengaturan: Save & Load Game",
-      "desc": "Buka roda gigi untuk mengatur tampilan, bahasa, audio, tutorial, Save Slot dan ekspor JSON. Backup manual juga menyertakan foto jurnal. Di Android, backup otomatis menyalin PDF asli ke folder PDF Library.",
-      "tip": "Slot di aplikasi bisa hilang jika data aplikasi dihapus; simpan juga backup eksternal."
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#oracle-quote-text",
-        "#btn-claim-oracle"
-      ],
-      "icon": "🔮",
-      "title": "Oracle & Petuah Harian",
-      "desc": "Oracle menampilkan petuah sesuai bahasa aplikasi. Ganti kutipan untuk inspirasi baru dan klaim bonus harian satu kali.",
-      "tip": "Kutipan buatan sendiri tetap tampil sesuai bahasa saat kamu menulisnya."
-    },
     {
       "tab": "status",
       "targets": [
@@ -9197,6 +9185,17 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
+        "#xp-bar",
+        "#stats-radar-svg"
+      ],
+      "icon": "⚡",
+      "title": "EXP & atribut",
+      "desc": "Quest dan aktivitas yang memenuhi syarat memberi EXP. Lihat bar EXP untuk naik level dan panel atribut untuk perkembangan STR, INT, WIS, CHR.",
+      "tip": "Contoh: belajar dapat menggunakan atribut INT saat membuat quest."
+    },
+    {
+      "tab": "status",
+      "targets": [
         "#input-streak-threshold"
       ],
       "icon": "🎯",
@@ -9207,12 +9206,34 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
+        "#oracle-quote-text",
+        "#btn-claim-oracle"
+      ],
+      "icon": "🔮",
+      "title": "Oracle & Petuah Harian",
+      "desc": "Oracle menampilkan petuah sesuai bahasa aplikasi. Ganti kutipan untuk inspirasi baru dan klaim bonus harian satu kali.",
+      "tip": "Kutipan buatan sendiri tetap tampil sesuai bahasa saat kamu menulisnya."
+    },
+    {
+      "tab": "status",
+      "targets": [
         "#v7-growth-toggle"
       ],
       "icon": "📈",
       "title": "Hunter Growth",
       "desc": "Buka Hunter Growth untuk melihat statistik, perkembangan atribut, dan pencapaian.",
       "tip": "Statistik mengikuti aktivitas yang tercatat."
+    },
+    {
+      "tab": "status",
+      "targets": [
+        "#v96-habit summary",
+        "#unified-habit-tabs"
+      ],
+      "icon": "📊",
+      "title": "Analisis habit",
+      "desc": "Buka Habit Analytics, pilih semua habit atau satu habit, lalu lihat kalender dan statistik penyelesaian berdasarkan jadwal.",
+      "tip": "Gunakan data untuk melihat pola, bukan menghukum diri. Streak Freeze tidak mengubah riwayat habit."
     },
     {
       "tab": "status",
@@ -9248,6 +9269,16 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
+        "#btn-font-settings"
+      ],
+      "icon": "💾",
+      "title": "Pengaturan: Save & Load Game",
+      "desc": "Buka roda gigi untuk mengatur tampilan, bahasa, audio, tutorial, Save Slot dan ekspor JSON. Backup manual juga menyertakan foto jurnal. Di Android, backup otomatis menyalin PDF asli ke folder PDF Library.",
+      "tip": "Slot di aplikasi bisa hilang jika data aplikasi dihapus; simpan juga backup eksternal."
+    },
+    {
+      "tab": "status",
+      "targets": [
         "#reminder-time-grid"
       ],
       "icon": "🔔",
@@ -9264,6 +9295,47 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "title": "Quest Board & Target Streak",
       "desc": "Centang Quest yang selesai. Quest selesai otomatis pindah ke bawah. Target Streak tidak harus 80%: atur sendiri persentasenya di STATUS.",
       "tip": "Target saat ini: {threshold}%."
+    },
+    {
+      "tab": "quests",
+      "targets": [
+        "#tab-quests button[onclick=\"toggleQuestForm()\"]"
+      ],
+      "icon": "➕",
+      "title": "Buat Daily Quest",
+      "desc": "Tekan tombol tambah, isi nama, pilih Daily Quest, atribut, reward dan hari aktif. Simpan saat siap.",
+      "tip": "Contoh: Baca 10 halaman setiap hari, pilih INT."
+    },
+    {
+      "tab": "quests",
+      "targets": [
+        "#filter-Main\\ Quest",
+        "button[onclick=\"toggleQuestForm()\"]"
+      ],
+      "icon": "🎯",
+      "title": "Main Quest",
+      "desc": "Pilih Main Quest untuk tujuan besar. Gunakan jadwal atau rencana sesuai jenis misi yang tersedia.",
+      "tip": "Contoh: persiapan ujian bahasa."
+    },
+    {
+      "tab": "quests",
+      "targets": [
+        "#tab-quests button[onclick=\"toggleQuestForm()\"]"
+      ],
+      "icon": "📌",
+      "title": "Misi satu kali",
+      "desc": "Dalam form Main Quest, pilih mode satu kali, tentukan tenggat jika diperlukan, lalu simpan. Quest diarsipkan saat selesai.",
+      "tip": "Contoh: kirim lamaran. Undo hanya pada hari penyelesaian."
+    },
+    {
+      "tab": "quests",
+      "targets": [
+        "#quest-search-input"
+      ],
+      "icon": "🔎",
+      "title": "Cari & filter",
+      "desc": "Ketik nama quest di kolom pencarian. Gunakan filter kategori dan status untuk melihat tugas yang relevan.",
+      "tip": "Contoh: cari “baca” untuk menemukan kebiasaan membaca."
     },
     {
       "tab": "quests",
@@ -9312,13 +9384,36 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "dungeon",
       "targets": [
-        "label[for=\"grimoire-pdf-input\"]",
-        "#grimoire-recent-heading"
+        "#v96-shadow>summary"
       ],
-      "icon": "📖",
-      "title": "PDF Reader",
-      "desc": "Buka satu atau beberapa PDF. Reader layar penuh mendukung swipe, pinch zoom, seleksi teks, dan riwayat bacaan.",
-      "tip": "Tutup reader untuk kembali; halaman terakhir disimpan.",
+      "icon": "🛡️",
+      "title": "Shadow Conquest",
+      "desc": "Buka Shadow Conquest, tekan + jika belum punya target. Pilih satu kebiasaan dan target hari, lalu simpan. Durasi dihitung otomatis.",
+      "tip": "Contoh: atasi bergadang selama 30 hari. Setelah target tercapai, conquest tetap berjalan.",
+      "submode": "focus"
+    },
+    {
+      "tab": "dungeon",
+      "targets": [
+        ".v96-relapse-action",
+        "#v96-shadow>summary"
+      ],
+      "icon": "↻",
+      "title": "Catat relapse",
+      "desc": "Jika relapse, tekan Record Relapse dan isi lima kategori emoji. Tambahkan refleksi opsional. Simpan untuk memulai durasi dari nol.",
+      "tip": "Rekor terbaik dan milestone tetap tersimpan. Contoh refleksi: jauhkan HP sebelum tidur.",
+      "submode": "focus"
+    },
+    {
+      "tab": "dungeon",
+      "targets": [
+        "#v96-shadow details[data-shadow-detail$=\"-progress\"]>summary",
+        "#v96-shadow>summary"
+      ],
+      "icon": "📈",
+      "title": "Relapse Insights",
+      "desc": "Buka Progress & History lalu pilih Insights untuk melihat pola pemicu, emosi, lokasi dan aktivitas. Kalender dan riwayat tersedia di panel yang sama.",
+      "tip": "Analisis hanya menggunakan data yang dicatat untuk conquest tersebut.",
       "submode": "focus"
     },
     {
@@ -9330,6 +9425,18 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "title": "Knowledge Library",
       "desc": "Buka Library untuk membaca materi pengembangan diri dan menyimpan catatan belajar.",
       "tip": "Bahasa materi mengikuti ketersediaan terjemahan.",
+      "submode": "focus"
+    },
+    {
+      "tab": "dungeon",
+      "targets": [
+        "label[for=\"grimoire-pdf-input\"]",
+        "#grimoire-recent-heading"
+      ],
+      "icon": "📖",
+      "title": "PDF Reader",
+      "desc": "Buka satu atau beberapa PDF. Reader layar penuh mendukung swipe, pinch zoom, seleksi teks, dan riwayat bacaan.",
+      "tip": "Tutup reader untuk kembali; halaman terakhir disimpan.",
       "submode": "focus"
     },
     {
@@ -9404,6 +9511,16 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "shop",
       "targets": [
+        "#header-gold"
+      ],
+      "icon": "🪙",
+      "title": "Gold",
+      "desc": "Gold adalah mata uang game dari aktivitas dan reward. Lihat saldo di bagian atas sebelum membeli item.",
+      "tip": "Gold bukan uang sungguhan dan terpisah dari Treasury."
+    },
+    {
+      "tab": "shop",
+      "targets": [
         "#shop-list details[data-base-shop=\"survival\"] .v7-shop-list .system-card",
         "#shop-list details[data-base-shop=\"survival\"] summary"
       ],
@@ -9411,6 +9528,17 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "title": "System Shop",
       "desc": "Belanjakan Gold untuk Potion, Elixir, Streak Freeze, dan hadiah pribadi. Harga dasar item Survival terkunci.",
       "tip": "Periksa saldo Gold sebelum membeli."
+    },
+    {
+      "tab": "shop",
+      "targets": [
+        "#armory-active-slots",
+        "#rpg98-equip-heading"
+      ],
+      "icon": "⚔️",
+      "title": "Hunter Equipment",
+      "desc": "Buka katalog Equipment, lihat efek pasif dan harga, beli lalu pasang di slot aktif. Maksimal tiga slot aktif.",
+      "tip": "Kosmetik berbeda dari equipment yang memiliki efek pasif."
     },
     {
       "tab": "shop",
@@ -9423,38 +9551,105 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "tip": "Aura dan Frame hanya tampilan, bukan peningkat damage atau atribut."
     },
     {
+      "tab": "shop",
+      "targets": [
+        "#redeem-history-card",
+        "#header-redeem-count"
+      ],
+      "icon": "🎁",
+      "title": "Riwayat reward",
+      "desc": "Lihat riwayat penukaran reward di bawah Shop. Gunakan item atau perlindungan sesuai keterangan yang tertera sebelum menukar.",
+      "tip": "Streak Shield memiliki batas stok dan aturan pemakaian."
+    },
+    {
       "tab": "treasury",
       "targets": [
-        "#tr-net-balance"
+        "#calc-display",
+        "#v87-apply"
       ],
-      "icon": "💰",
-      "title": "Treasury & Keuangan",
-      "desc": "Catat pemasukan dan pengeluaran, pantau saldo, dan lihat ringkasan grafik.",
-      "tip": "Catatan uang nyata terpisah dari Gold RPG."
+      "icon": "🧮",
+      "title": "Kalkulator Treasury",
+      "desc": "Hitung 15.000 + 5.000, tekan = lalu Pakai Nominal untuk mengisi form transaksi.",
+      "tip": "Riwayat kalkulator bukan transaksi; simpan transaksi terpisah."
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#tx-type",
+        "#tx-amount"
+      ],
+      "icon": "💸",
+      "title": "Catat transaksi",
+      "desc": "Pilih pemasukan/pengeluaran, tanggal, nominal, mata uang, kategori dan catatan opsional.",
+      "tip": "Contoh: pengeluaran IDR 20.000 kategori makanan."
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#v87-quick-title",
+        "#tx-note"
+      ],
+      "icon": "📝",
+      "title": "Smart Note & favorit",
+      "desc": "Isi catatan singkat; gunakan saran atau buka Transaksi Favorit untuk mengisi kembali transaksi berulang.",
+      "tip": "Periksa nominal, kategori dan tanggal sebelum menyimpan."
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#v87-submit"
+      ],
+      "icon": "✓",
+      "title": "Simpan & Undo",
+      "desc": "Tekan Simpan Transaksi. Jika salah, gunakan Undo yang muncul setelah penyimpanan jika tersedia.",
+      "tip": "Bonus RPG dibatasi per hari; transaksi tidak sama dengan gold."
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#ref-period-mode",
+        "#tx-currency"
+      ],
+      "icon": "🗓️",
+      "title": "Periode & mata uang",
+      "desc": "Pilih harian, bulanan, tahunan, rentang tanggal atau semua. Pilih mata uang yang ingin dilihat pada filter.",
+      "tip": "Mata uang berbeda tidak dikonversi otomatis."
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#tr-net-balance",
+        "#tr-total-expense"
+      ],
+      "icon": "📊",
+      "title": "Dashboard arus kas",
+      "desc": "Lihat pemasukan, pengeluaran, saldo bersih dan rasio pada periode dan mata uang terpilih.",
+      "tip": "Saldo bersih = pemasukan − pengeluaran pada periode itu."
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#tr-transaction-list",
+        "#unified-finance-tabs"
+      ],
+      "icon": "📜",
+      "title": "Riwayat transaksi",
+      "desc": "Periksa catatan transaksi; gunakan edit atau hapus pada catatan yang tersedia. Kelola transaksi terhapus melalui keranjang.",
+      "tip": "Hapus permanen hanya setelah memastikan datanya tidak dibutuhkan."
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#tr-auto-insights-title",
+        "#tr-category-breakdown"
+      ],
+      "icon": "📈",
+      "title": "Analisis keuangan",
+      "desc": "Pilih grafik pengeluaran, pemasukan atau tren. Baca Insights untuk memahami pola kategori dari catatan yang tersedia.",
+      "tip": "Gunakan hasilnya untuk mengevaluasi pengeluaran rutin."
     }
   ],
   "en": [
-    {
-      "tab": "status",
-      "targets": [
-        "#btn-font-settings"
-      ],
-      "icon": "💾",
-      "title": "Settings: Save & Load Game",
-      "desc": "Open the gear for appearance, language, audio, tutorial, save slots and JSON export. Manual backups also include journal photos. On Android, automatic backup copies original PDFs into the PDF Library folder.",
-      "tip": "In-app slots can be lost if app data is cleared; keep an external backup too."
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#oracle-quote-text",
-        "#btn-claim-oracle"
-      ],
-      "icon": "🔮",
-      "title": "Oracle & Daily Wisdom",
-      "desc": "Oracle shows wisdom in your app language. Shuffle quotes for inspiration and claim the daily bonus once.",
-      "tip": "Custom quotes keep the language in which you wrote them."
-    },
     {
       "tab": "status",
       "targets": [
@@ -9479,6 +9674,17 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
+        "#xp-bar",
+        "#stats-radar-svg"
+      ],
+      "icon": "⚡",
+      "title": "EXP & attributes",
+      "desc": "Eligible quests and activities grant EXP. Check the EXP bar for level progress and the attributes panel for STR, INT, WIS and CHR.",
+      "tip": "Example: assign INT to a study quest."
+    },
+    {
+      "tab": "status",
+      "targets": [
         "#input-streak-threshold"
       ],
       "icon": "🎯",
@@ -9489,12 +9695,34 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
+        "#oracle-quote-text",
+        "#btn-claim-oracle"
+      ],
+      "icon": "🔮",
+      "title": "Oracle & Daily Wisdom",
+      "desc": "Oracle shows wisdom in your app language. Shuffle quotes for inspiration and claim the daily bonus once.",
+      "tip": "Custom quotes keep the language in which you wrote them."
+    },
+    {
+      "tab": "status",
+      "targets": [
         "#v7-growth-toggle"
       ],
       "icon": "📈",
       "title": "Hunter Growth",
       "desc": "Open Hunter Growth to see activity statistics, attribute development and achievements.",
       "tip": "Statistics follow recorded activity."
+    },
+    {
+      "tab": "status",
+      "targets": [
+        "#v96-habit summary",
+        "#unified-habit-tabs"
+      ],
+      "icon": "📊",
+      "title": "Habit analytics",
+      "desc": "Open Habit Analytics, choose all habits or one habit, and review the calendar and scheduled completion statistics.",
+      "tip": "Use the data to identify patterns. Streak Freeze does not rewrite habit history."
     },
     {
       "tab": "status",
@@ -9530,6 +9758,16 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
+        "#btn-font-settings"
+      ],
+      "icon": "💾",
+      "title": "Settings: Save & Load Game",
+      "desc": "Open the gear for appearance, language, audio, tutorial, save slots and JSON export. Manual backups also include journal photos. On Android, automatic backup copies original PDFs into the PDF Library folder.",
+      "tip": "In-app slots can be lost if app data is cleared; keep an external backup too."
+    },
+    {
+      "tab": "status",
+      "targets": [
         "#reminder-time-grid"
       ],
       "icon": "🔔",
@@ -9546,6 +9784,47 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "title": "Quest Board & Streak Goal",
       "desc": "Check off completed quests; they move to the bottom. The Streak target is adjustable in STATUS, not fixed at 80%.",
       "tip": "Current target: {threshold}%."
+    },
+    {
+      "tab": "quests",
+      "targets": [
+        "#tab-quests button[onclick=\"toggleQuestForm()\"]"
+      ],
+      "icon": "➕",
+      "title": "Create a daily quest",
+      "desc": "Tap Add, enter a title, choose Daily Quest, an attribute, rewards and active days. Save when ready.",
+      "tip": "Example: Read 10 pages daily, assign INT."
+    },
+    {
+      "tab": "quests",
+      "targets": [
+        "#filter-Main\\ Quest",
+        "button[onclick=\"toggleQuestForm()\"]"
+      ],
+      "icon": "🎯",
+      "title": "Main Quest",
+      "desc": "Choose Main Quest for a larger goal. Use the available schedule or plan for that mission type.",
+      "tip": "Example: prepare for a language exam."
+    },
+    {
+      "tab": "quests",
+      "targets": [
+        "#tab-quests button[onclick=\"toggleQuestForm()\"]"
+      ],
+      "icon": "📌",
+      "title": "One-time quest",
+      "desc": "In the Main Quest form, choose one-time mode, optionally set a deadline, then save. The quest is archived when completed.",
+      "tip": "Example: submit an application. Undo is available on the completion day only."
+    },
+    {
+      "tab": "quests",
+      "targets": [
+        "#quest-search-input"
+      ],
+      "icon": "🔎",
+      "title": "Search & filters",
+      "desc": "Enter a quest name in Search. Use category and status filters to find the tasks you need.",
+      "tip": "Example: search “read” to find your reading habit."
     },
     {
       "tab": "quests",
@@ -9594,13 +9873,36 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "dungeon",
       "targets": [
-        "label[for=\"grimoire-pdf-input\"]",
-        "#grimoire-recent-heading"
+        "#v96-shadow>summary"
       ],
-      "icon": "📖",
-      "title": "PDF Reader",
-      "desc": "Import one or more PDFs. The full-screen reader supports swipe, pinch zoom, text selection and reading history.",
-      "tip": "Close the reader to return; your last page is saved.",
+      "icon": "🛡️",
+      "title": "Shadow Conquest",
+      "desc": "Open Shadow Conquest, tap + if you have no active target. Choose one habit and a day goal, then save. Duration is tracked automatically.",
+      "tip": "Example: avoid staying up late for 30 days. Conquest continues after the goal.",
+      "submode": "focus"
+    },
+    {
+      "tab": "dungeon",
+      "targets": [
+        ".v96-relapse-action",
+        "#v96-shadow>summary"
+      ],
+      "icon": "↻",
+      "title": "Record relapse",
+      "desc": "If a relapse occurs, tap Record Relapse and select all five emoji categories. Add optional reflection, then save to restart the duration.",
+      "tip": "Personal best and milestones remain. Example reflection: put your phone away before bed.",
+      "submode": "focus"
+    },
+    {
+      "tab": "dungeon",
+      "targets": [
+        "#v96-shadow details[data-shadow-detail$=\"-progress\"]>summary",
+        "#v96-shadow>summary"
+      ],
+      "icon": "📈",
+      "title": "Relapse Insights",
+      "desc": "Open Progress & History, then Insights to see trigger, emotion, location and activity patterns. Calendar and History are in the same panel.",
+      "tip": "Insights use only recorded data for that conquest.",
       "submode": "focus"
     },
     {
@@ -9612,6 +9914,18 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "title": "Knowledge Library",
       "desc": "Open the Library to read learning material and keep study notes.",
       "tip": "Material language depends on available translations.",
+      "submode": "focus"
+    },
+    {
+      "tab": "dungeon",
+      "targets": [
+        "label[for=\"grimoire-pdf-input\"]",
+        "#grimoire-recent-heading"
+      ],
+      "icon": "📖",
+      "title": "PDF Reader",
+      "desc": "Import one or more PDFs. The full-screen reader supports swipe, pinch zoom, text selection and reading history.",
+      "tip": "Close the reader to return; your last page is saved.",
       "submode": "focus"
     },
     {
@@ -9686,6 +10000,16 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "shop",
       "targets": [
+        "#header-gold"
+      ],
+      "icon": "🪙",
+      "title": "Gold",
+      "desc": "Gold is in-game currency earned through activities and rewards. Check your balance before buying items.",
+      "tip": "Gold is not real money and is separate from Treasury."
+    },
+    {
+      "tab": "shop",
+      "targets": [
         "#shop-list details[data-base-shop=\"survival\"] .v7-shop-list .system-card",
         "#shop-list details[data-base-shop=\"survival\"] summary"
       ],
@@ -9693,6 +10017,17 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "title": "System Shop",
       "desc": "Spend Gold on Potions, Elixir, Streak Freeze, and personal rewards. Survival item base prices cannot be edited.",
       "tip": "Check your Gold before buying."
+    },
+    {
+      "tab": "shop",
+      "targets": [
+        "#armory-active-slots",
+        "#rpg98-equip-heading"
+      ],
+      "icon": "⚔️",
+      "title": "Hunter Equipment",
+      "desc": "Open the Equipment catalog, check passive effects and price, buy and equip in an active slot. Up to three active slots.",
+      "tip": "Cosmetics are separate from equipment with passive effects."
     },
     {
       "tab": "shop",
@@ -9705,38 +10040,105 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "tip": "Frames and Auras have no stat or damage bonuses."
     },
     {
+      "tab": "shop",
+      "targets": [
+        "#redeem-history-card",
+        "#header-redeem-count"
+      ],
+      "icon": "🎁",
+      "title": "Reward history",
+      "desc": "Review redeemed rewards at the bottom of Shop. Read the item or protection description before redeeming.",
+      "tip": "Streak Shields have inventory and usage limits."
+    },
+    {
       "tab": "treasury",
       "targets": [
-        "#tr-net-balance"
+        "#calc-display",
+        "#v87-apply"
       ],
-      "icon": "💰",
-      "title": "Treasury & Finances",
-      "desc": "Track income, expenses, balances, and charts.",
-      "tip": "Real money records are separate from RPG Gold."
+      "icon": "🧮",
+      "title": "Treasury calculator",
+      "desc": "Calculate 15,000 + 5,000, press = then Use Amount to fill the transaction form.",
+      "tip": "Calculator history is not a transaction; save the transaction separately."
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#tx-type",
+        "#tx-amount"
+      ],
+      "icon": "💸",
+      "title": "Record a transaction",
+      "desc": "Choose income/expense, date, amount, currency, category and an optional note.",
+      "tip": "Example: IDR 20,000 expense, food category."
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#v87-quick-title",
+        "#tx-note"
+      ],
+      "icon": "📝",
+      "title": "Smart notes & favorites",
+      "desc": "Enter a short note; use suggestions or open Favorites to reuse recurring transaction details.",
+      "tip": "Check amount, category and date before saving."
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#v87-submit"
+      ],
+      "icon": "✓",
+      "title": "Save & undo",
+      "desc": "Press Save Transaction. If you make a mistake, use Undo shown after saving when available.",
+      "tip": "RPG bonuses have a daily limit; transactions are not gold."
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#ref-period-mode",
+        "#tx-currency"
+      ],
+      "icon": "🗓️",
+      "title": "Period & currency",
+      "desc": "Choose daily, monthly, yearly, date range or all. Select the currency you want to view.",
+      "tip": "Currencies are not automatically converted."
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#tr-net-balance",
+        "#tr-total-expense"
+      ],
+      "icon": "📊",
+      "title": "Cashflow dashboard",
+      "desc": "Review income, expenses, net balance and ratio for the selected period and currency.",
+      "tip": "Net balance = income minus expenses for that period."
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#tr-transaction-list",
+        "#unified-finance-tabs"
+      ],
+      "icon": "📜",
+      "title": "Transaction history",
+      "desc": "Review transaction records; use edit or delete on available entries. Manage deleted transactions in the trash.",
+      "tip": "Permanently delete only when you no longer need the data."
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#tr-auto-insights-title",
+        "#tr-category-breakdown"
+      ],
+      "icon": "📈",
+      "title": "Financial insights",
+      "desc": "Choose expense, income or trend charts. Read Insights to understand category patterns from recorded transactions.",
+      "tip": "Use the results to review recurring expenses."
     }
   ],
   "ja": [
-    {
-      "tab": "status",
-      "targets": [
-        "#btn-font-settings"
-      ],
-      "icon": "💾",
-      "title": "設定：セーブとロード",
-      "desc": "歯車から表示、言語、音声、チュートリアル、セーブとJSON書き出しを設定できます。手動バックアップには日記写真も含まれます。",
-      "tip": "アプリデータ削除でスロットが消えるため、外部バックアップも保存しましょう。"
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#oracle-quote-text",
-        "#btn-claim-oracle"
-      ],
-      "icon": "🔮",
-      "title": "オラクルと今日の言葉",
-      "desc": "オラクルはアプリの言語で表示されます。言葉を切り替え、毎日の報酬を受け取りましょう。",
-      "tip": "自作の言葉は入力した言語のまま表示されます。"
-    },
     {
       "tab": "status",
       "targets": [
@@ -9761,6 +10163,17 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
+        "#xp-bar",
+        "#stats-radar-svg"
+      ],
+      "icon": "⚡",
+      "title": "経験値と能力値",
+      "desc": "対象のクエストや活動でEXPを獲得。EXPバーでレベル進捗、能力パネルでSTR・INT・WIS・CHRを確認できます。",
+      "tip": "例：勉強のクエストにはINTを設定。"
+    },
+    {
+      "tab": "status",
+      "targets": [
         "#input-streak-threshold"
       ],
       "icon": "🎯",
@@ -9771,12 +10184,34 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
+        "#oracle-quote-text",
+        "#btn-claim-oracle"
+      ],
+      "icon": "🔮",
+      "title": "オラクルと今日の言葉",
+      "desc": "オラクルはアプリの言語で表示されます。言葉を切り替え、毎日の報酬を受け取りましょう。",
+      "tip": "自作の言葉は入力した言語のまま表示されます。"
+    },
+    {
+      "tab": "status",
+      "targets": [
         "#v7-growth-toggle"
       ],
       "icon": "📈",
       "title": "ハンターの成長",
       "desc": "ハンターの成長で活動統計、能力の成長、実績を確認できます。",
       "tip": "統計は記録された活動に基づきます。"
+    },
+    {
+      "tab": "status",
+      "targets": [
+        "#v96-habit summary",
+        "#unified-habit-tabs"
+      ],
+      "icon": "📊",
+      "title": "習慣分析",
+      "desc": "習慣分析を開き、全習慣または個別の習慣を選んで、予定に基づく達成状況を確認。",
+      "tip": "傾向を把握しましょう。フリーズは習慣履歴を書き換えません。"
     },
     {
       "tab": "status",
@@ -9812,6 +10247,16 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
+        "#btn-font-settings"
+      ],
+      "icon": "💾",
+      "title": "設定：セーブとロード",
+      "desc": "歯車から表示、言語、音声、チュートリアル、セーブとJSON書き出しを設定できます。手動バックアップには日記写真も含まれます。",
+      "tip": "アプリデータ削除でスロットが消えるため、外部バックアップも保存しましょう。"
+    },
+    {
+      "tab": "status",
+      "targets": [
         "#reminder-time-grid"
       ],
       "icon": "🔔",
@@ -9828,6 +10273,47 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "title": "クエストとストリーク目標",
       "desc": "完了したクエストは下に移動します。ストリークの目標は80%固定ではなく、STATUSで変更できます。",
       "tip": "現在の目標：{threshold}%。"
+    },
+    {
+      "tab": "quests",
+      "targets": [
+        "#tab-quests button[onclick=\"toggleQuestForm()\"]"
+      ],
+      "icon": "➕",
+      "title": "デイリークエスト作成",
+      "desc": "追加を押し、名前・デイリークエスト・能力・報酬・実施曜日を選び保存。",
+      "tip": "例：毎日10ページ読む、INTを設定。"
+    },
+    {
+      "tab": "quests",
+      "targets": [
+        "#filter-Main\\ Quest",
+        "button[onclick=\"toggleQuestForm()\"]"
+      ],
+      "icon": "🎯",
+      "title": "メインクエスト",
+      "desc": "大きな目標にはメインクエストを選び、種類に合う日程や計画を設定。",
+      "tip": "例：語学試験の準備。"
+    },
+    {
+      "tab": "quests",
+      "targets": [
+        "#tab-quests button[onclick=\"toggleQuestForm()\"]"
+      ],
+      "icon": "📌",
+      "title": "一回限りのクエスト",
+      "desc": "メインクエスト作成で一回限りを選択し、必要なら期限を設定して保存。完了後はアーカイブされます。",
+      "tip": "例：応募書類提出。取り消しは完了当日のみ。"
+    },
+    {
+      "tab": "quests",
+      "targets": [
+        "#quest-search-input"
+      ],
+      "icon": "🔎",
+      "title": "検索と絞り込み",
+      "desc": "検索欄に名前を入力し、カテゴリや状態で絞り込みます。",
+      "tip": "例：「読む」で読書の習慣を探す。"
     },
     {
       "tab": "quests",
@@ -9876,13 +10362,36 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "dungeon",
       "targets": [
-        "label[for=\"grimoire-pdf-input\"]",
-        "#grimoire-recent-heading"
+        "#v96-shadow>summary"
       ],
-      "icon": "📖",
-      "title": "PDFリーダー",
-      "desc": "PDFを複数選択できます。全画面でスワイプ、ピンチズーム、文字選択、閲覧履歴を利用できます。",
-      "tip": "閉じると元の画面に戻り、最後のページが保存されます。",
+      "icon": "🛡️",
+      "title": "シャドウ・コンクエスト",
+      "desc": "シャドウ・コンクエストを開き、目標がなければ＋を押す。習慣を一つ選び、目標日数を設定し保存。自動計測されます。",
+      "tip": "例：30日間夜更かしを控える。達成後も継続。",
+      "submode": "focus"
+    },
+    {
+      "tab": "dungeon",
+      "targets": [
+        ".v96-relapse-action",
+        "#v96-shadow>summary"
+      ],
+      "icon": "↻",
+      "title": "再発を記録",
+      "desc": "再発したら記録ボタンを押し、5つの絵文字カテゴリを入力。任意の振り返りを追加して保存すると日数がリセット。",
+      "tip": "自己記録と実績は保持。例：寝る前にスマホを離す。",
+      "submode": "focus"
+    },
+    {
+      "tab": "dungeon",
+      "targets": [
+        "#v96-shadow details[data-shadow-detail$=\"-progress\"]>summary",
+        "#v96-shadow>summary"
+      ],
+      "icon": "📈",
+      "title": "再発分析",
+      "desc": "進捗と履歴から分析を選ぶと、きっかけ・感情・場所・行動の傾向がわかります。同じパネルにカレンダーと履歴もあります。",
+      "tip": "分析はその目標に記録したデータのみを使用。",
       "submode": "focus"
     },
     {
@@ -9894,6 +10403,18 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "title": "ナレッジライブラリ",
       "desc": "ライブラリで学習資料を読み、メモを残しましょう。",
       "tip": "資料の言語は翻訳の有無によります。",
+      "submode": "focus"
+    },
+    {
+      "tab": "dungeon",
+      "targets": [
+        "label[for=\"grimoire-pdf-input\"]",
+        "#grimoire-recent-heading"
+      ],
+      "icon": "📖",
+      "title": "PDFリーダー",
+      "desc": "PDFを複数選択できます。全画面でスワイプ、ピンチズーム、文字選択、閲覧履歴を利用できます。",
+      "tip": "閉じると元の画面に戻り、最後のページが保存されます。",
       "submode": "focus"
     },
     {
@@ -9968,6 +10489,16 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "shop",
       "targets": [
+        "#header-gold"
+      ],
+      "icon": "🪙",
+      "title": "ゴールド",
+      "desc": "ゴールドは活動や報酬で得るゲーム内通貨。購入前に残高を確認。",
+      "tip": "実際のお金とは別で、家計簿とは連動しません。"
+    },
+    {
+      "tab": "shop",
+      "targets": [
         "#shop-list details[data-base-shop=\"survival\"] .v7-shop-list .system-card",
         "#shop-list details[data-base-shop=\"survival\"] summary"
       ],
@@ -9975,6 +10506,17 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "title": "システムショップ",
       "desc": "ゴールドでポーション、エリクサー、ストリーク保護やご褒美を購入。回復アイテムの基本価格は固定です。",
       "tip": "購入前にゴールド残高を確認しましょう。"
+    },
+    {
+      "tab": "shop",
+      "targets": [
+        "#armory-active-slots",
+        "#rpg98-equip-heading"
+      ],
+      "icon": "⚔️",
+      "title": "ハンター装備",
+      "desc": "装備カタログで効果と価格を確認し購入、アクティブスロットに装着。最大3枠。",
+      "tip": "外見アイテムとパッシブ効果のある装備は別です。"
     },
     {
       "tab": "shop",
@@ -9987,19 +10529,108 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "tip": "装飾品に能力値やダメージの効果はありません。"
     },
     {
+      "tab": "shop",
+      "targets": [
+        "#redeem-history-card",
+        "#header-redeem-count"
+      ],
+      "icon": "🎁",
+      "title": "報酬履歴",
+      "desc": "ショップ下部で交換履歴を確認。交換前にアイテムや保護効果の説明を読みましょう。",
+      "tip": "ストリークシールドには所持数と使用制限があります。"
+    },
+    {
       "tab": "treasury",
       "targets": [
-        "#tr-net-balance"
+        "#calc-display",
+        "#v87-apply"
       ],
-      "icon": "💰",
-      "title": "家計簿",
-      "desc": "収入・支出・残高とグラフを管理します。",
-      "tip": "実際のお金の記録はRPGゴールドと別です。"
+      "icon": "🧮",
+      "title": "家計簿電卓",
+      "desc": "15,000＋5,000を計算し、＝を押して金額を反映すると取引フォームに入力されます。",
+      "tip": "計算履歴は取引ではありません。取引は別途保存。"
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#tx-type",
+        "#tx-amount"
+      ],
+      "icon": "💸",
+      "title": "取引を記録",
+      "desc": "収入・支出、日付、金額、通貨、カテゴリ、任意のメモを入力。",
+      "tip": "例：食費20,000 IDRの支出。"
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#v87-quick-title",
+        "#tx-note"
+      ],
+      "icon": "📝",
+      "title": "スマートメモとお気に入り",
+      "desc": "短いメモを入力し、候補またはお気に入りから繰り返し取引を再利用。",
+      "tip": "保存前に金額・カテゴリ・日付を確認。"
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#v87-submit"
+      ],
+      "icon": "✓",
+      "title": "保存と取り消し",
+      "desc": "取引を保存。誤入力した場合は保存後に表示される取り消しを利用できます。",
+      "tip": "RPG報酬には日次上限があり、取引額はゴールドと別です。"
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#ref-period-mode",
+        "#tx-currency"
+      ],
+      "icon": "🗓️",
+      "title": "期間と通貨",
+      "desc": "日・月・年・期間指定・すべてから選び、対象通貨を設定。",
+      "tip": "異なる通貨は自動換算されません。"
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#tr-net-balance",
+        "#tr-total-expense"
+      ],
+      "icon": "📊",
+      "title": "収支ダッシュボード",
+      "desc": "選択した期間と通貨の収入、支出、純収支、比率を確認。",
+      "tip": "純収支＝対象期間の収入−支出。"
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#tr-transaction-list",
+        "#unified-finance-tabs"
+      ],
+      "icon": "📜",
+      "title": "取引履歴",
+      "desc": "取引履歴を確認し、必要な項目を編集・削除。削除済みの取引はゴミ箱で管理。",
+      "tip": "不要と確認した場合だけ完全削除。"
+    },
+    {
+      "tab": "treasury",
+      "targets": [
+        "#tr-auto-insights-title",
+        "#tr-category-breakdown"
+      ],
+      "icon": "📈",
+      "title": "家計分析",
+      "desc": "支出・収入・推移グラフを選び、分析で記録済み取引のカテゴリ傾向を確認。",
+      "tip": "定期的な支出の見直しに活用。"
     }
   ]
 };
 
     function detectActiveLang() {
+        if(['id','en','ja'].includes(gameState?.language))return gameState.language;
         if (document.getElementById('lang-btn-ja')?.style.borderColor.includes('6, 182, 212') ||
             document.getElementById('lang-btn-ja')?.style.background.includes('8, 51, 68')) return 'ja';
         if (document.getElementById('lang-btn-en')?.style.borderColor.includes('6, 182, 212') ||
@@ -10050,7 +10681,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
             ja: { skip: 'スキップ', prev: '← 戻る', next: '次へ →', done: '完了 ✓' }
         }[lang] || { skip: 'Lewati', prev: '← Kembali', next: 'Lanjut →', done: 'Selesai ✓' };
 
-        box.querySelector('#sft-tour-heading').textContent = ({id:'💠 TUR INTERAKTIF SYSTEM',en:'💠 SYSTEM INTERACTIVE TOUR',ja:'💠 システムガイド'}[lang] || '💠 TUR INTERAKTIF SYSTEM');
+        box.querySelector('#sft-tour-heading').textContent = automaticTab? (tabTitle(automaticTab)+' · '+v6Text('PANDUAN','GUIDE','ガイド')):v6Text('PANDUAN SYSTEM','SYSTEM GUIDE','システムガイド');
         box.querySelector('#sft-counter').textContent = (tutStep + 1) + ' / ' + steps.length;
         box.querySelector('#sft-icon').textContent = item.icon;
         box.querySelector('#sft-title').textContent = item.title;
@@ -10066,29 +10697,28 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         nextBtn.classList.toggle('sft-finish', tutStep === steps.length - 1);
 
         const dots = box.querySelector('#sft-dots');
-        dots.innerHTML = steps.map((_, idx) =>
-            '<span style="width:' + (idx === tutStep ? '18px' : '7px') + ';height:7px;border-radius:99px;background:' + (idx === tutStep ? '#22d3ee' : '#334155') + ';transition:all .2s;"></span>'
-        ).join('');
+        dots.innerHTML='';const fill=document.createElement('span');fill.style.cssText=`display:block;width:${(tutStep+1)/steps.length*100}%;height:100%;background:var(--v941-a,#22d3ee);border-radius:99px`;dots.append(fill);
 
+
+        if(automaticTab){progress()[automaticTab]={state:'inProgress',step:tutStep};saveState();}
         switchAndHighlightFeature(item.tab, item.targets, item.submode);
     }
 
-    function closeTutorialTour(playDoneSound) {
+    function closeTutorialTour(playDoneSound, silent=false) {
         tutorialSpotlightRequest++;
-        playTutorialSound(playDoneSound ? 'finish' : 'back');
-        clearTutorialSpotlight();
-        document.body.classList.remove('sysrpg-tutorial-active');
-        const finishedTab=automaticTab;automaticTab=null;tutorialLaunchScheduled=false;
-        if(finishedTab&&gameState.contextTutorialTabs){gameState.contextTutorialTabs[finishedTab]=true;if(contextTabs.every(k=>gameState.contextTutorialTabs[k])){delete gameState.firstTutorialPendingRC3;freshProfileTutorial=false;try{localStorage.setItem(window.TUTORIAL_STORAGE_KEY,'true');}catch(_){}}saveState();}
-        else if(!gameState.contextTutorialTabs){tutorialCompletedThisSession=true;freshProfileTutorial=false;if(gameState.firstTutorialPendingRC3){delete gameState.firstTutorialPendingRC3;saveState();}try{localStorage.setItem(window.TUTORIAL_STORAGE_KEY,'true');}catch(_){}}
-        tutorialIsOpen = false;
-        const box = document.getElementById('sysrpg-force-tutorial');
-        if (box) box.remove();
-        if (!finishedTab && typeof switchTab === 'function') {
-            try { switchTab('status', true); } catch (e) {}
-        }
-        setTimeout(() => { if (window.V7Motivation) window.V7Motivation.offer(); }, 500);
+        if(!silent)playTutorialSound(playDoneSound?'finish':'back');
+        clearTutorialSpotlight();document.body.classList.remove('sysrpg-tutorial-active');
+        const finishedTab=automaticTab;automaticTab=null;tutorialLaunchScheduled=false;tutorialIsOpen=false;
+        if(finishedTab){progress()[finishedTab]={state:playDoneSound?'completed':'paused',step:tutStep};if(gameState.contextTutorialTabs)gameState.contextTutorialTabs[finishedTab]=true;}
+        else {tutorialCompletedThisSession=true;freshProfileTutorial=false;if(playDoneSound&&gameState.contextTutorialTabs)contextTabs.forEach(k=>gameState.contextTutorialTabs[k]=true);try{localStorage.setItem(TUTORIAL_STORAGE_KEY,'true');}catch(_){}}
+        if(gameState.contextTutorialTabs&&contextTabs.every(k=>gameState.contextTutorialTabs[k])){delete gameState.firstTutorialPendingRC3;freshProfileTutorial=false;}
+        saveState();document.getElementById('sysrpg-force-tutorial')?.remove();
+        if(!finishedTab&&originTab&&activeTab()!==originTab)quiet(()=>switchTab(originTab,true));
+        updateGuideEntry();
+        if(playDoneSound)spawnFloatingReward(v6Text('Panduan selesai','Guide complete','ガイド完了'));
+        setTimeout(()=>window.V7Motivation?.offer(),500);
     }
+    window.rpgPauseGuideForTab=(tab)=>{const from=activeTab();if(tab===from)return tutorialIsOpen?false:undefined;if(tutorialIsOpen)closeTutorialTour(false,true);if(offeredThisSession.delete(from)){if(gameState.rc2TutorialProgress?.[from]?.state==='offered'){progress()[from]={state:'dismissed',step:0};if(gameState.contextTutorialTabs)gameState.contextTutorialTabs[from]=true;saveState();}}};
 
     window.openTutorialModal = function (startIndex = 0, contextTab = null) {
         // Only automatic onboarding is once; Settings can replay the guided tour.
@@ -10097,11 +10727,14 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         if(briefing&&!briefing.classList.contains('hidden')&&briefing.style.display!=='none')return;
         if(gameState?.pendingDailyReport)return;
         if (typeof startIndex !== 'number') startIndex = 0;
-        automaticTab=contextTab;
+        originTab=activeTab();automaticTab=contextTab;
+        if(contextTab&&gameState.contextTutorialTabs)gameState.contextTutorialTabs[contextTab]=true;
+        updateGuideEntry();
         tutorialIsOpen = true;
         tutorialLaunchScheduled = true;
         document.body.classList.add('sysrpg-tutorial-active');
-        playTutorialSound('open');
+        document.querySelectorAll('.rc2-guide-entry').forEach(el=>{el.hidden=true;el.dataset.sig='';});
+        // No extra click: caller owns feedback.
 
         const fontModal = document.getElementById('font-settings-modal');
         if (fontModal) fontModal.classList.add('hidden');
@@ -10178,13 +10811,29 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     };
 
     window.addEventListener('resize',()=>{if(tutorialIsOpen&&highlightedEl?.isConnected)tutorialScrollTo(highlightedEl);});
+    const offeredThisSession=new Set();
+    const tabTitle=k=>({status:'Status',quests:'Quest',dungeon:'Dungeon',shop:'Shop',treasury:'Treasury'}[k]||k);
+    function updateGuideEntry(){
+        if(!isSplashUnlocking||gameState.hunterRegistrationPending||document.getElementById('hunter-registration'))return;
+        const tab=activeTab(),pane=document.getElementById('tab-'+tab);if(!pane)return;
+        let bar=pane.querySelector('.rc2-guide-entry');if(!bar){bar=document.createElement('div');bar.className='rc2-guide-entry';bar.setAttribute('translate','no');pane.prepend(bar);}
+        const isNew=!!gameState.contextTutorialTabs&&!gameState.contextTutorialTabs[tab]&&tab!=='status';
+        let state=gameState.rc2TutorialProgress?.[tab];
+        if(isNew&&!state){offeredThisSession.add(tab);progress()[tab]={state:'offered',step:0};saveState();state=progress()[tab];}
+        const showBanner=isNew&&state?.state==='offered'&&offeredThisSession.has(tab);
+        const sig=[detectActiveLang(),showBanner,state?.state,tutorialIsOpen].join('|');if(bar.dataset.sig===sig)return;bar.dataset.sig=sig;
+        bar.replaceChildren();bar.hidden=tutorialIsOpen;const help=document.createElement('button');help.type='button';help.className='rc2-guide-help';help.textContent='?';help.title=help.getAttribute('aria-label')||v6Text('Panduan','Guide','ガイド')+' '+tabTitle(tab);help.setAttribute('aria-label',help.title);
+        const launch=()=>{SoundFX.playClick();window.openTutorialModal(state?.state==='paused'||state?.state==='inProgress'?state.step||0:0,tab);};help.onclick=launch;
+        if(showBanner){const text=document.createElement('span');text.textContent=v6Text('Baru di ','New to ','初めての ')+tabTitle(tab)+'?';const start=document.createElement('button');start.type='button';start.textContent=v6Text('Panduan','Guide','ガイド');start.onclick=launch;const dismiss=document.createElement('button');dismiss.type='button';dismiss.textContent='×';dismiss.setAttribute('aria-label',v6Text('Tutup','Dismiss','閉じる'));dismiss.onclick=()=>{SoundFX.playClick();progress()[tab]={state:'dismissed',step:0};gameState.contextTutorialTabs[tab]=true;if(contextTabs.every(k=>gameState.contextTutorialTabs[k])){delete gameState.firstTutorialPendingRC3;freshProfileTutorial=false;}saveState();updateGuideEntry();};bar.append(text,start,dismiss);}
+        bar.append(help);
+    }
     function checkFirstTimeTutorial(){
-        if(firstNotificationPromptPending||gameState.hunterRegistrationPending||tutorialLaunchScheduled||tutorialIsOpen||!isSplashUnlocking||document.hidden)return;
-        const tab=activeTab();
-        if(!gameState.contextTutorialTabs||gameState.contextTutorialTabs[tab])return;
+        if(firstNotificationPromptPending||gameState.hunterRegistrationPending||document.getElementById('hunter-registration')||tutorialLaunchScheduled||tutorialIsOpen||!isSplashUnlocking||document.hidden)return;
+        updateGuideEntry();const tab=activeTab();
+        if(tab!=='status'||!gameState.contextTutorialTabs||gameState.contextTutorialTabs.status)return;
         if(gameState.pendingDailyReport||document.querySelector('dialog[open],.modal-backdrop:not(.hidden),#v7-motivation-overlay:not(.hidden)'))return;
         tutorialLaunchScheduled=true;
-        setTimeout(()=>{tutorialLaunchScheduled=false;if(activeTab()===tab&&!tutorialIsOpen&&!gameState.hunterRegistrationPending&&!firstNotificationPromptPending&&!gameState.contextTutorialTabs?.[tab]&&!gameState.pendingDailyReport&&!document.querySelector('dialog[open],.modal-backdrop:not(.hidden),#v7-motivation-overlay:not(.hidden)'))window.openTutorialModal(0,tab);},350);
+        setTimeout(()=>{tutorialLaunchScheduled=false;if(activeTab()==='status'&&!tutorialIsOpen&&!gameState.hunterRegistrationPending&&!firstNotificationPromptPending&&!gameState.contextTutorialTabs?.status&&!document.getElementById('hunter-registration')&&!gameState.pendingDailyReport&&!document.querySelector('dialog[open],.modal-backdrop:not(.hidden),#v7-motivation-overlay:not(.hidden)'))window.openTutorialModal(0,'status');},350);
     }
     window.addEventListener('focus',checkFirstTimeTutorial);
     setInterval(()=>{if(!document.hidden)checkFirstTimeTutorial();},1200);
@@ -11389,6 +12038,7 @@ window.addEventListener('DOMContentLoaded', () => {
     let clicks=0;const original=SoundFX.playClick;
     SoundFX.playClick=function(...args){clicks++;return original.apply(this,args);};
     document.addEventListener('click',e=>{
+        if(window.rpgQuietNavigation||!e.isTrusted)return;
         const el=e.target.closest?.('button,summary');
         if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')return;
         // Fullscreen Awakening trial already plays scan/unlock feedback.
@@ -11438,7 +12088,10 @@ window.showHunterRegistration=function(){
  const words={en:['SYSTEM INITIALIZED','HUNTER REGISTRATION','Welcome, Hunter.','Every legend begins with a name.','Hunter Name','System Language','BEGIN ADVENTURE','AWAITING HUNTER IDENTITY','Enter your name','Save failed. Try again.'],id:['SISTEM AKTIF','REGISTRASI HUNTER','Selamat datang, Hunter.','Setiap legenda dimulai dengan sebuah nama.','Nama Hunter','Bahasa Sistem','MULAI PETUALANGAN','MENUNGGU IDENTITAS HUNTER','Masukkan namamu','Gagal menyimpan. Coba lagi.'],ja:['システム起動','ハンター登録','ようこそ、ハンター。','すべての伝説は名前から始まる。','ハンター名','システム言語','冒険を始める','ハンター情報を待機中','名前を入力','保存に失敗しました。再試行してください。']};
  const refresh=()=>{const w=words[select.value];['system','registration','welcome','tagline','name','language','begin','awaiting'].forEach((k,i)=>host.querySelector('[data-hr="'+k+'"]').textContent=w[i]);input.placeholder=w[8];};
  select.value=gameState.language||'en';if(!words[select.value])select.value='en';refresh();select.onchange=()=>{SoundFX.playClick();refresh();};input.oninput=()=>{button.disabled=!input.value.trim();};
- host.querySelector('form').onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(!name)return;SoundFX.playClick();const before=gameState.player.name,oldLang=gameState.language;gameState.player.name=name;gameState.language=select.value;delete gameState.hunterRegistrationPending;if(saveState()!==true){gameState.player.name=before;gameState.language=oldLang;gameState.hunterRegistrationPending=true;err.textContent=words[select.value][9];return;}window.setAppLanguage?.(select.value);host.remove();switchTab('status',true);renderAll();showPendingDailyReport();window.systemResumeFirstTutorial?.();};
+ host.querySelector('form').onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(!name||button.disabled)return;button.disabled=true;const before=gameState.player.name,oldLang=gameState.language;gameState.player.name=name;gameState.language=select.value;delete gameState.hunterRegistrationPending;if(saveState()!==true){gameState.player.name=before;gameState.language=oldLang;gameState.hunterRegistrationPending=true;err.textContent=words[select.value][9];button.disabled=false;return;}
+ const oldQuiet=window.rpgQuietNavigation;window.rpgQuietNavigation=true;try{window.setAppLanguage?.(select.value,true);switchTab('status',true);renderAll();}finally{window.rpgQuietNavigation=oldQuiet;}
+ host.replaceChildren();const done=document.createElement('div');done.className='hr-panel rc2-identity-done';const mark=document.createElement('div');mark.className='rc2-identity-check';mark.textContent='✓';const heading=document.createElement('h2');heading.textContent=v6Text('Identitas terdaftar','Identity Registered','登録完了');const welcome=document.createElement('p');welcome.textContent=v6Text('Selamat datang, ','Welcome, ','ようこそ、')+name;done.append(mark,heading,welcome);host.append(done);try{SoundFX.playQuestComplete();}catch(_){}
+ setTimeout(()=>{host.remove();showPendingDailyReport();window.systemResumeFirstTutorial?.();},1000);};
 };
 
 // Automatic PDF library backup: Android SAF folder, separate from legacy JSON snapshots.

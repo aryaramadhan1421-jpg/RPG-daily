@@ -100,7 +100,7 @@ function purchaseFailed(){spawnFloatingReward(T('Gagal menyimpan pembelian.','Pu
 
 let lastDungeonSound;
 function playDungeonCompletion(id){
-    if(gameState.dungeonSilent||SoundFX.muted||lastDungeonSound===id)return false;
+    if(SoundFX.muted||lastDungeonSound===id)return false;
     lastDungeonSound=id;
     SoundFX.playLevelUp();
     return true;
