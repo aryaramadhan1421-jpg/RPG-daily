@@ -40,3 +40,36 @@
 :root[data-mode="light"] #v7-bulk-toggle.v871-danger { color:#b91c1c!important; border-color:#b91c1c!important; }
 
 button[data-shop-insufficient] { opacity:.58!important; box-shadow:none!important; filter:none!important; cursor:not-allowed; }
+
+/* Usability & accessibility: isolated from the normal/medium font layout. */
+.rpg-access-purchase{padding:8px 12px;border:1px solid var(--v941-line,#334155);border-radius:9px;margin:8px 0;overflow-wrap:anywhere}
+.rpg-access-purchase [data-room-shortage][data-enough="false"]{color:#fb923c;font-weight:700}
+.rpg-access-purchase [data-room-shortage][data-enough="true"]{color:#34d399}
+.v88-preview-actions #v8-buy-confirm:disabled{opacity:.5;cursor:not-allowed}
+#v6-overlay.ref-journal-active #v6-body.journal-reading-sheet{display:flex;flex-direction:column;gap:8px}
+#v6-body.journal-reading-sheet>.v85-main-tabs{flex:none}
+#v6-body.journal-reading-sheet>:is(.journal-today,.journal-read){display:flex;flex-direction:column;flex:1 0 auto;min-width:0;margin-bottom:0}
+#v6-body .journal-paper-fill{flex:1 0 auto;min-height:calc(var(--paper-line,28px)*5)}
+#v6-body .journal-head{flex-wrap:wrap;gap:6px}
+#v6-body .journal-head>div:first-child:not(.journal-tools){flex:1 1 110px;min-width:0}
+#v6-body .journal-head>.journal-tools{display:flex;flex:0 0 auto;align-items:center;gap:5px;margin-left:auto}
+#v6-body .journal-tools .v85-j-btn{width:42px;min-width:42px;height:42px;min-height:42px;padding:0;display:grid;place-items:center;font-size:1.1rem;line-height:1;box-sizing:border-box}
+#v6-body .journal-tools .v85-j-btn[aria-pressed="true"]{color:#fbbf24}
+#v6-body .journal-tools .v85-j-btn:disabled{opacity:.45}
+#v6-body .v85-calendar [data-journal-new]{opacity:1;cursor:pointer}
+#v6-body .v85-calendar [data-journal-new] span{opacity:.65}
+.system-card.rpg-count-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px 12px;min-width:0}
+.rpg-count-card>.rpg-count-panel{grid-column:1/-1;min-width:0;width:100%;box-sizing:border-box;margin-top:0!important}
+.rpg-count-card .rpg-count-controls{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0}
+.rpg-count-card .rpg-count-controls>span{overflow-wrap:anywhere}
+.rpg-count-card .rpg-count-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+.rpg-count-card .rpg-count-buttons button{min-width:0;min-height:32px;white-space:normal;overflow-wrap:anywhere}
+:root[data-rpg-text-scale="large"] .rpg-count-card :is(.rpg-count-controls>span,.rpg-count-buttons button){font-size:.76rem!important}
+:root[data-rpg-text-scale="large"] .system-card :is([style*="font-size: 10px"],[style*="font-size: 11px"],[style*="font-size: 12px"]){font-size:.76rem!important;overflow-wrap:anywhere}
+:root[data-rpg-text-scale="large"] :is(.v6-card,.v8-dialog-body,.v7-raid-panel,.v85-main-tabs,.v86-tx,.unified-note-header) :is(small,.v6-muted){font-size:.76rem;line-height:1.45;overflow-wrap:anywhere}
+:root[data-rpg-text-scale="large"] :is(.v6-card,.v8-dialog-body) :is(button,select,label){white-space:normal;overflow-wrap:anywhere;min-width:0}
+:root[data-rpg-text-scale="large"] .system-card p{overflow-wrap:anywhere}
+
+.rpg-count-card.v7-manage-active{grid-template-columns:auto minmax(0,1fr) auto}
+.rpg-count-card.v7-manage-active>.v7-select-quest{grid-column:1;grid-row:1}
+.rpg-count-card.v7-manage-active>.rpg-count-panel{grid-column:1/-1}

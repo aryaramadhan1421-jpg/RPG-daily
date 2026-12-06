@@ -3583,6 +3583,7 @@ function renderQuests(questOnly=false) {
         const slot = inferQuestTimeSlot(q);
         const card = document.createElement('div');
         card.className = 'system-card flex items-center justify-between gap-2';
+        if(isCount)card.classList.add('rpg-count-card');
         if(!q.archivedAt)card.dataset.questOrderId = String(q.id);
         card.dataset.questSortGroup=questSortGroup(q);
         card.classList.toggle('rpg981-offday',offDay);
@@ -3598,12 +3599,12 @@ function renderQuests(questOnly=false) {
         const priority = q.category==='Main Quest' ? window.V96?.priorityLabel(q) : '';
         const steps = q.category==='Main Quest' && Array.isArray(q.v96Plan?.steps) ? q.v96Plan.steps : [];
         const counterControlsHtml = isCount ? `
-            <div style="margin-top: 8px; background: rgba(2,6,23,0.72); border: 1px solid rgba(34,211,238,0.3); border-radius: 0.65rem; padding: 0.45rem 0.6rem;">
-                <div class="flex items-center justify-between gap-2" style="margin-bottom: 5px;">
+            <div class="rpg-count-panel" style="margin-top: 8px; background: rgba(2,6,23,0.72); border: 1px solid rgba(34,211,238,0.3); border-radius: 0.65rem; padding: 0.45rem 0.6rem;">
+                <div class="rpg-count-controls flex items-center justify-between gap-2" style="margin-bottom: 5px;">
                     <span class="font-display" style="font-size: 11px; font-weight: 800; color: ${isDone ? '#34d399' : '#67e8f9'};">
                         📊 Progres: ${curCount} / ${tgtCount} ${escapeHtml(unitLabel)} (${countPct}%)
                     </span>
-                    <div class="flex items-center gap-1">
+                    <div class="rpg-count-buttons flex items-center gap-1">
                         <button ${q.v8Tier||offDay||archivedLocked?'disabled':''} type="button" onclick="adjustQuestCount('${q.id}', -${stepCount})" style="padding: 2px 8px; border-radius: 0.4rem; background: #1e293b; border: 1px solid #475569; color: #cbd5e1; font-weight: 800; font-size: 11px;" title="Kurangi hitungan">-${stepCount}</button>
                         <button ${q.v8Tier||offDay||archivedLocked?'disabled':''} type="button" onclick="adjustQuestCount('${q.id}', ${stepCount})" style="padding: 2px 9px; border-radius: 0.4rem; background: rgba(6,182,212,0.22); border: 1px solid rgba(34,211,238,0.55); color: #67e8f9; font-weight: 800; font-size: 11px;" title="Tambah hitungan">+${stepCount}</button>
                         <button ${q.v8Tier||offDay||archivedLocked?'disabled':''} type="button" onclick="promptSetQuestCount('${q.id}')" style="padding: 2px 7px; border-radius: 0.4rem; background: rgba(168,85,247,0.2); border: 1px solid rgba(192,132,252,0.45); color: #e9d5ff; font-weight: 700; font-size: 10px;" title="Input angka manual">Set</button>
@@ -3634,7 +3635,6 @@ function renderQuests(questOnly=false) {
                     ${offDay?`<small class="rpg981-offday-label">${v6Text('Tidak dijadwalkan hari ini','Not scheduled today','本日の予定外')}</small>`:''}
                     ${priority?'<small>'+escapeHtml(priority)+'</small>':''}
                     ${steps.length?'<small> · '+steps.filter(step=>step.done).length+'/'+steps.length+' '+v6Text('langkah','steps','手順')+'</small>':''}
-                    ${counterControlsHtml}
                     ${V8Core.questControls(q)}
                     <div class="flex flex-wrap items-center gap-3 font-display" style="margin-top: 6px; font-size: 11px; font-weight: 700;">
                         <span style="color: var(--cyan-400);">+${q.xp} XP</span>
@@ -3651,6 +3651,7 @@ function renderQuests(questOnly=false) {
                 </button>
             </div>
         `;
+        if(isCount)card.insertAdjacentHTML('beforeend',counterControlsHtml);
         if(q.category==='Daily Quest'){
             const title=card.querySelector('p');
             if(title){
@@ -7028,7 +7029,7 @@ function saveCurrentGrimoireBookmark() {
 const FONT_SCALES = {
     small: '12px',
     normal: '15px',
-    large: '15.5px'
+    large: '19px'
 };
 
 const FONT_FAMILIES = {
@@ -7087,10 +7088,11 @@ function closeFontSettingsModal() {
 }
 
 function applySavedFontSettings() {
-    const scaleKey = (typeof gameState !== 'undefined' && gameState.fontScale) || localStorage.getItem('sysrpg_zoom_key') || (gameState.defaultNormalFontRC4 ? 'normal' : 'large');
+    const scaleKey = (typeof gameState !== 'undefined' && gameState.fontScale) || localStorage.getItem('sysrpg_zoom_key') || 'normal';
     const famKey = (typeof gameState !== 'undefined' && gameState.fontFamily) || localStorage.getItem('sysrpg_ffam_key') || 'clean';
 
     document.documentElement.style.setProperty('--app-font-scale', FONT_SCALES[scaleKey] || '15px');
+    document.documentElement.dataset.rpgTextScale=scaleKey;
     document.documentElement.style.setProperty('--app-display-font', FONT_FAMILIES[famKey] || "'Orbitron', sans-serif");
 
     const btnInactive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-line); background: var(--v941-panel); font-size: 11px; font-weight: 700; color: var(--text-main);';
@@ -8261,9 +8263,9 @@ function finishFingerprintUnlock() {
             'PENGATURAN FONT': 'FONT SETTINGS',
             '✕ Tutup': '✕ Close',
             'Ukuran Teks Aplikasi': 'App Text Size',
-            'Kecil (85%)': 'Small (85%)',
+            'Kecil (80%)': 'Small (80%)',
             'Normal (100%)': 'Normal (100%)',
-            'Besar (115%)': 'Large (115%)',
+            'Besar (127%)': 'Large (127%)',
             'Gaya Huruf Judul (RPG Style)': 'Heading Font Style (RPG Style)',
             'Tegas': 'Bold Tactical',
             '🌐 Bahasa Antarmuka (Language)': '🌐 Interface Language',
@@ -8513,9 +8515,9 @@ function finishFingerprintUnlock() {
             'PENGATURAN FONT': 'フォント設定',
             '✕ Tutup': '✕ 閉じる',
             'Ukuran Teks Aplikasi': 'アプリ文字サイズ',
-            'Kecil (85%)': '小 (85%)',
+            'Kecil (80%)': '小 (80%)',
             'Normal (100%)': '標準 (100%)',
-            'Besar (115%)': '大 (115%)',
+            'Besar (127%)': '大 (127%)',
             'Gaya Huruf Judul (RPG Style)': '見出しフォントスタイル',
             'Tegas': 'ボールド',
             '🌐 Bahasa Antarmuka (Language)': '🌐 表示言語 (Language)',
