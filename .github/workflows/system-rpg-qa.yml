@@ -1,0 +1,42 @@
+name: SYSTEM RPG Automated Testing
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Android assets (browser only), deployed Netlify, or both'
+        type: choice
+        options: [android-assets, netlify, both]
+        default: android-assets
+      coverage:
+        description: 'Quick = desktop; full = desktop + 2 mobile profiles'
+        type: choice
+        options: [quick, full]
+        default: quick
+permissions:
+  contents: read
+jobs:
+  browser-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright
+        run: |
+          python -m pip install -r qa/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Run browser QA
+        env:
+          QA_TARGET: ${{ inputs.target }}
+          QA_COVERAGE: ${{ inputs.coverage }}
+        run: python qa/run_qa.py --target "$QA_TARGET" --coverage "$QA_COVERAGE"
+      - name: Upload QA report (including failed tests)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SYSTEM-RPG-QA-${{ github.run_number }}
+          path: qa-report/
+          if-no-files-found: warn
+          retention-days: 7
