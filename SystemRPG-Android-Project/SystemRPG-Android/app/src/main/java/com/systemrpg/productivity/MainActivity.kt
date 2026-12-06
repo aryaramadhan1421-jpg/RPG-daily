@@ -869,8 +869,12 @@ class MainActivity : ComponentActivity() {
                 javaScriptEnabled = true
                 domStorageEnabled = true
                 databaseEnabled = true
+                // Preserve local file import, but prevent file-origin cross-origin access.
                 allowFileAccess = true
                 allowContentAccess = true
+                allowFileAccessFromFileURLs = false
+                allowUniversalAccessFromFileURLs = false
+                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                 mediaPlaybackRequiresUserGesture = false
                 cacheMode = WebSettings.LOAD_DEFAULT
             }
@@ -878,6 +882,25 @@ class MainActivity : ComponentActivity() {
             addJavascriptInterface(BackgroundBridge(this@MainActivity), "AndroidBackground")
             addJavascriptInterface(WidgetBridge(this@MainActivity), "SystemWidget")
             webViewClient = object : WebViewClient() {
+                private fun allowAppDocument(uri: Uri): Boolean =
+                    uri.scheme == "file" && uri.authority.isNullOrEmpty() &&
+                        uri.path == "/android_asset/index.html" && uri.query == null
+
+                override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest): Boolean {
+                    if (request.isForMainFrame && allowAppDocument(request.url)) return false
+                    // Never load another document into the WebView containing native bridges.
+                    if (request.isForMainFrame && request.hasGesture() &&
+                        request.url.scheme in setOf("https", "http")) {
+                        try { startActivity(Intent(Intent.ACTION_VIEW, request.url).addCategory(Intent.CATEGORY_BROWSABLE)) }
+                        catch (_: Exception) { }
+                    }
+                    return true
+                }
+
+                @Suppress("DEPRECATION")
+                override fun shouldOverrideUrlLoading(view: WebView?, url: String): Boolean =
+                    !allowAppDocument(Uri.parse(url))
+
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
                     if (url != "file:///android_asset/index.html") return

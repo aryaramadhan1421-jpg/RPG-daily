@@ -1417,6 +1417,9 @@ function checkRealDayRollover() {
     if (!gameState.history.evaluations) gameState.history.evaluations = {};
     let cursor = gameState.lastRealDate || gameState.selectedDate || today;
     if (cursor > today) return; // Device clock rolled back: never rewind or pay twice.
+    const rolloverSnapshot=cursor<today?JSON.stringify(gameState):null;
+    let rolloverCommitted=false;
+    try {
     const balanceCreated = ensureProgressionBalance(cursor);
     if (cursor === today) {
         const migrated = activateBalancedStats(today);
@@ -1497,10 +1500,15 @@ function checkRealDayRollover() {
         const days = [...(previous && Array.isArray(previous.days) ? previous.days : []), ...dailyReportDays];
         gameState.pendingDailyReport = {days:days.slice(-3660), damage:days.reduce((n,d)=>n+(Number(d.damage)||0),0)};
     }
-    saveState();
+    if(saveState()!==true){gameState=JSON.parse(rolloverSnapshot);return;}
+    rolloverCommitted=true;
     renderAll();
     // The full persistent report appears after the fingerprint splash is dismissed.
     if (settled) setTimeout(showPendingDailyReport, 500);
+    } catch(e){
+        if(rolloverSnapshot!==null&&!rolloverCommitted){gameState=JSON.parse(rolloverSnapshot);V84History.notice(e);}
+        else console.error('Rollover refresh:',e);
+    }
 }
 
 function captureActiveDaySnapshot() {
@@ -1558,12 +1566,14 @@ function saveState() {
             }
         } catch (bridgeError) { console.error('Auto-backup Android gagal:', bridgeError); }
         try { window.v91AutoBackup?.(serialized); } catch(e) { console.warn('External backup:',e); }
-        if (questCommitInProgress) queueCommittedQuestWidgets();
-        else {
-            const pending=questWidgetTimer!==null;
-            syncCommittedQuestWidgets();
-            if(pending)syncSystemReminders();
-        }
+        try {
+            if (questCommitInProgress) queueCommittedQuestWidgets();
+            else {
+                const pending=questWidgetTimer!==null;
+                syncCommittedQuestWidgets();
+                if(pending)syncSystemReminders();
+            }
+        } catch(e){console.warn('Saved; widget/reminder refresh failed:',e);}
         return true;
     } catch (e) {
         V84History.notice(e);
@@ -4111,9 +4121,26 @@ function clearShopSearch() {
 function v97Duration(n){n=Math.max(0,Math.round(Number(n)||0));const h=Math.floor(n/60),m=n%60;return (h?`${h}${v6Text('j','h','時間')}`:'')+(h&&m&&v6UiLang()!=='ja'?' ':'')+(m||!h?`${m}${v6Text('m','m','分')}`:'');}
 function v97ShiftDate(key,n){const d=new Date(key+'T12:00:00');d.setDate(d.getDate()+n);return formatDateKey(d);}
 function v97FreezeWeek(key){return v97ShiftDate(key,-((new Date(key+'T12:00:00').getDay()+6)%7));}
-function v97FreezeBought(key=formatDateKey(new Date())){return !!gameState.v97Freeze?.purchases?.[v97FreezeWeek(key)];}
+const V97_FREEZE_WEEKLY_LIMIT=2;
+function v97FreezePurchaseCount(key=formatDateKey(new Date())){
+    const raw=gameState.v97Freeze?.purchases?.[v97FreezeWeek(key)];
+    return raw===true?1:Math.min(V97_FREEZE_WEEKLY_LIMIT,Math.max(0,Math.floor(Number(raw)||0)));
+}
+function v97FreezeBought(key=formatDateKey(new Date())){return v97FreezePurchaseCount(key)>=V97_FREEZE_WEEKLY_LIMIT;}
+function v97FreezeRestock(now=new Date()){
+    const next=new Date(now);next.setDate(next.getDate()+((8-next.getDay())%7||7));next.setHours(0,0,0,0);
+    const mins=Math.max(1,Math.ceil((next-now)/60000)),d=Math.floor(mins/1440),h=Math.floor(mins%1440/60),m=mins%60;
+    return v6Text(`Reset kuota: ${d}h ${h}j ${m}m`,`Restock in ${d}d ${h}h ${m}m`,`購入枠更新まで ${d}日 ${h}時間 ${m}分`);
+}
+function v97RefreshFreezeClock(){
+    if(document.hidden)return;
+    const shop=document.getElementById('tab-shop');if(!shop||shop.classList.contains('hidden'))return;
+    const el=shop.querySelector('[data-freeze-week]');if(!el)return;
+    if(el.dataset.freezeWeek!==v97FreezeWeek(formatDateKey(new Date()))){renderShop();return;}
+    const text=v97FreezeRestock();if(el.textContent!==text)el.textContent=text;
+}
 function v97FreezeUses(key=formatDateKey(new Date())){const start=v97ShiftDate(key,-6), dates=new Set(Object.keys(gameState.v97Freeze?.uses||{}));for(const [d,e] of Object.entries(gameState.history?.evaluations||{}))if(e?.streakStatus==='protected')dates.add(d);return [...dates].filter(d=>d>=start&&d<=key).length;}
-function v97FreezeLog(kind,key){const q=gameState.v97Freeze||(gameState.v97Freeze={});const list=q[kind]||(q[kind]={});list[key]=true;}
+function v97FreezeLog(kind,key){const q=gameState.v97Freeze||(gameState.v97Freeze={});const list=q[kind]||(q[kind]={});if(kind==='purchases'){const old=list[key];list[key]=Math.min(V97_FREEZE_WEEKLY_LIMIT,(old===true?1:Math.max(0,Math.floor(Number(old)||0)))+1);}else list[key]=true;}
 function v97CanUseFreeze(key){return (gameState.player.shields||0)>0&&gameState.player.streak>0&&!gameState.v97Freeze?.uses?.[key]&&gameState.history?.evaluations?.[key]?.streakStatus!=='protected';}
 const V7_FIXED_SURVIVAL_ITEMS=Object.freeze({
     s1:{title:'Minor Health Potion (+25% Max HP)',cost:250,type:'potion',healPct:0.25,desc:'Memulihkan 25% Max HP secara instan.'},
@@ -4267,7 +4294,7 @@ function renderShop() {
                 </div>
                 <div class="min-w-0">
                     <h4 class="truncate" style="font-size: 0.875rem; font-weight: 700; color: #f1f5f9;">${escapeHtml(item.title)}</h4>
-                    <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">${escapeHtml(v6ShopDescription(item))}</p>${isShield?`<p class="v97-freeze-quota">${v6Text('Beli minggu ini','Purchases this week','今週の購入')}: ${isShieldWeekly?1:0}/1 · ${v6Text('Pakai 7 hari','Used in 7 days','7日間の使用')}: ${v97FreezeUses()}<br>${v6Text('Freeze otomatis selama stok tersedia. Kuota beli reset Senin.','Freeze works automatically while stock lasts. Purchase quota resets Monday.','在庫がある限り自動で保護します。購入枠は月曜更新。')}</p>`:''}
+                    <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">${escapeHtml(v6ShopDescription(item))}</p>${isShield?`<p class="v97-freeze-quota">${v6Text('Beli minggu ini','Purchases this week','今週の購入')}: ${v97FreezePurchaseCount()}/${V97_FREEZE_WEEKLY_LIMIT} · ${v6Text('Pakai 7 hari','Used in 7 days','7日間の使用')}: ${v97FreezeUses()}<br>${v6Text('Freeze otomatis selama stok tersedia. Kuota beli reset Senin.','Freeze works automatically while stock lasts. Purchase quota resets Monday.','在庫がある限り自動で保護します。購入枠は月曜更新。')}<br><span data-freeze-week="${v97FreezeWeek(formatDateKey(new Date()))}">${escapeHtml(v97FreezeRestock())}</span></p>`:''}
                     ${isShield ? `<span class="font-display" style="display: inline-block; margin-top: 3px; font-size: 10px; font-weight: 700; color: ${isShieldMaxed ? '#fbbf24' : '#38bdf8'};">${v6Text('Stok Dimiliki','Owned','所持数')}: ${currentShields} / ${MAX_STREAK_SHIELDS}${isShieldMaxed ? ' (' + v6Text('MAKS','MAX','上限') + ')' : ''}</span>` : ''}
                 </div>
             </div>
@@ -5330,6 +5357,7 @@ function switchTab(tabName, silentTutorial = false) {
     document.body.scrollTop = 0;
     const mainWrap = document.querySelector('main');
     if (mainWrap) mainWrap.scrollTop = 0;
+    if(tabName==='shop')v97RefreshFreezeClock();
     if(!silentTutorial)window.systemResumeFirstTutorial?.();
 }
 
@@ -7609,6 +7637,7 @@ document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
         checkRealDayRollover();
         syncAndroidHomeWidget();
+        v97RefreshFreezeClock();
     }
 });
 window.addEventListener('pageshow', () => {
@@ -7624,8 +7653,9 @@ window.addEventListener('focus', () => {
 setInterval(() => {
     checkRealDayRollover();
     const shopTab = document.getElementById('tab-shop');
-    if (shopTab && !shopTab.classList.contains('hidden') && typeof renderArmory === 'function') {
+    if (!document.hidden && shopTab && !shopTab.classList.contains('hidden') && typeof renderArmory === 'function') {
         renderArmory();
+        v97RefreshFreezeClock();
     }
 }, 30000);
 
@@ -7793,6 +7823,8 @@ function unlockSystemSplashScreen() {
 
     awakeningHaptic('success');
 
+    // Resolve a queued Notes deep link while the fingerprint still covers Status.
+    window.rpgFlushNotesWidget?.();
     const splashEl = document.getElementById('system-splash-screen');
     if (splashEl) {
         splashEl.classList.add('unlocked', 'fade-out');
@@ -10886,7 +10918,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         },220);
     }
     window.addEventListener('focus',checkFirstTimeTutorial);
-    setInterval(()=>{if(!document.hidden)checkFirstTimeTutorial();},1200);
+    setInterval(()=>{if(!document.hidden&&isSplashUnlocking&&!tutorialIsOpen&&eligibleFirstVisit(activeTab()))checkFirstTimeTutorial();},1200);
     window.systemResumeFirstTutorial=checkFirstTimeTutorial;
     document.addEventListener('click', function (e) {
         if (e.target.closest('#sysrpg-force-tutorial')) return;
@@ -12179,6 +12211,7 @@ window.showHunterRegistration=function(){
 (function(){let pending=null,timer=null;
  function schedule(){if(!pending||timer!==null||document.hidden)return;timer=setTimeout(()=>{timer=null;flush();},400);}
  function flush(){if(!pending||document.hidden)return;try{const splash=document.getElementById('system-splash-screen');const blocked=!isSplashUnlocking||!fpNativeForeground||firstAlertPermissionPending()||gameState.hunterRegistrationPending||document.getElementById('hunter-registration')||window.systemTutorialPending?.()||gameState.pendingDailyReport||!!document.getElementById('sysrpg-save-overlay')||Array.from(document.querySelectorAll('dialog[open],.modal-backdrop:not(.hidden),#v7-motivation-overlay:not(.hidden),#v6-overlay:not(.hidden),#grimoire-reader-workspace:not(.hidden),.v8-overlay:not(.hidden)')).some(el=>el.id!=='unified-notes'&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');if(!blocked&&window.RPGUnified?.openNotesWidget?.(pending)){pending=null;return;}}catch(e){console.warn('Notes widget route',e);}schedule();}
- window.rpgOpenNotesWidget=function(mode){if(mode!=='open'&&mode!=='new')return false;pending=mode; schedule();return true;};
+ window.rpgFlushNotesWidget=function(){if(timer!==null){clearTimeout(timer);timer=null;}flush();};
+ window.rpgOpenNotesWidget=function(mode){if(mode!=='open'&&mode!=='new')return false;pending=mode;if(isSplashUnlocking)window.rpgFlushNotesWidget();else schedule();return true;};
  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);timer=null;}else schedule();});window.addEventListener('focus',schedule);
 })();
