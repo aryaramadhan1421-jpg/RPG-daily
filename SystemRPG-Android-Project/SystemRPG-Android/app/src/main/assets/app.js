@@ -4131,7 +4131,7 @@ function v97FreezeBought(key=formatDateKey(new Date())){return v97FreezePurchase
 function v97FreezeRestock(now=new Date()){
     const next=new Date(now);next.setDate(next.getDate()+((8-next.getDay())%7||7));next.setHours(0,0,0,0);
     const mins=Math.max(1,Math.ceil((next-now)/60000)),d=Math.floor(mins/1440),h=Math.floor(mins%1440/60),m=mins%60;
-    return v6Text(`Reset kuota: ${d}h ${h}j ${m}m`,`Restock in ${d}d ${h}h ${m}m`,`購入枠更新まで ${d}日 ${h}時間 ${m}分`);
+    return v6Text(`Reset dalam ${d} hari ${h} jam ${m} menit`,`Restock in ${d}d ${h}h ${m}m`,`購入枠更新まで ${d}日 ${h}時間 ${m}分`);
 }
 function v97RefreshFreezeClock(){
     if(document.hidden)return;
@@ -4285,6 +4285,18 @@ function renderShop() {
             ? 'background: var(--amber-500); color: #020617;'
             : 'background: var(--bg-slate-800); color: #64748b; border: 1px solid #334155;';
 
+        if(category==='survival'){
+            const card=document.createElement('div');card.className='system-card ec-survival-card';
+            const title=isShield?'Streak Freeze':item.title.replace(/\s*\(\+\d+% Max HP\)$/, '');
+            const desc=isShield?v6Text('Melindungi streak selama satu hari ketika target tidak tercapai.','Protects your streak for one missed day.','目標を達成できなかった日のストリークを1日保護します。'):v6ShopDescription(item);
+            const gap=Math.max(0,finalCost-(Number(gameState.player.gold)||0));
+            const blocked=isShieldWeekly||isShieldMaxed||!canAfford;
+            const reason=isShieldWeekly?v6Text('Kuota habis','Quota used','購入上限'):isShieldMaxed?v6Text('Stok penuh','Inventory full','所持上限'):gap?v6Text('Gold kurang','Gold shortfall','不足ゴールド')+' '+gap.toLocaleString():'';
+            card.innerHTML=`<div class="ec-survival-head"><div class="ec-survival-icon" style="${iconBoxStyle}">${iconSvg}</div><div class="ec-survival-copy"><h4>${escapeHtml(title)}</h4><p>${escapeHtml(desc)}</p></div></div>
+            ${isShield?`<div class="ec-freeze-stats"><div><small>${v6Text('Stok dimiliki','Owned','所持数')}</small><strong>${currentShields} / ${MAX_STREAK_SHIELDS}</strong></div><div><small>${v6Text('Pembelian minggu ini','Weekly purchases','今週の購入')}</small><strong>${v97FreezePurchaseCount()} / ${V97_FREEZE_WEEKLY_LIMIT}</strong></div></div><p class="ec-freeze-clock" data-freeze-week="${v97FreezeWeek(formatDateKey(new Date()))}">${escapeHtml(v97FreezeRestock())}</p>`:''}
+            <div class="ec-survival-buy"><div><strong>${finalCost.toLocaleString()} G</strong>${hasDiscount?` <s>${item.cost.toLocaleString()} G</s>`:''}${reason?`<small>${escapeHtml(reason)}</small>`:''}</div><button type="button" class="font-display" style="${buyBtnStyle}" ${blocked?'disabled':''} onclick="buyShopItem('${item.id}')">${v6Text('Beli','Buy','購入')}</button></div>`;
+            categoryList.appendChild(card);return;
+        }
         const card = document.createElement('div');
         card.className = 'system-card flex items-center justify-between gap-2';
         card.style.cssText = 'padding: 0.875rem; border-radius: 0.75rem;';
@@ -5914,7 +5926,9 @@ function syncHomeScreenWidget() {
         window.AndroidBridge.setWidgetTheme?.(gameState.uiTheme||'cyber',gameState.uiMode||'dark');
         if (typeof window.AndroidBridge.updateWidgetDataWithHistory === 'function') {
             const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);
-            window.AndroidBridge.updateWidgetDataWithHistory(p.streak||0,rankObj.title||'E-Rank',p.level||1,p.hp??100,p.maxHp??100,dailyPct,v91StreakDays(d));
+            const rolling=new Date();rolling.setDate(rolling.getDate()-6);
+            if(typeof window.AndroidBridge.updateWidgetDataRolling==='function')window.AndroidBridge.updateWidgetDataRolling(p.streak||0,rankObj.title||'E-Rank',p.level||1,p.hp??100,p.maxHp??100,dailyPct,v91StreakDays(d),v91StreakDays(rolling));
+            else window.AndroidBridge.updateWidgetDataWithHistory(p.streak||0,rankObj.title||'E-Rank',p.level||1,p.hp??100,p.maxHp??100,dailyPct,v91StreakDays(d));
         } else if (typeof window.AndroidBridge.updateWidgetData === 'function') {
             window.AndroidBridge.updateWidgetData(
                 p.streak || 0,
@@ -7027,9 +7041,9 @@ function saveCurrentGrimoireBookmark() {
 // 13. PENGATURAN FONT DINAMIS
 // ==========================================
 const FONT_SCALES = {
-    small: '12px',
+    small: '13.5px',
     normal: '15px',
-    large: '19px'
+    large: '17.25px'
 };
 
 const FONT_FAMILIES = {
@@ -7071,6 +7085,7 @@ function openFontSettingsModal() {
             try { return localStorage.getItem(SYSRPG_THEME_KEY) || 'cyber'; } catch (_) { return 'cyber'; }
         })();
     syncThemeChips(savedTheme);
+    window.RPGUnified?.refreshQuickSettings?.();
     v941ResetPreview(false);
     v941Localize();
     const modal = document.getElementById('font-settings-modal');
@@ -7687,7 +7702,7 @@ let isStartingSplashBgm = false;
 // Original offline audio, played through HTMLAudioElement to avoid oscillator clipping.
 let rpgSplashAudio = null;
 let fpForeground=true, fpNativeForeground=true, fpFade=null, fpRetry=null, fpPlayGeneration=0;
-function fpCanPlay(){return fpForeground&&fpNativeForeground&&!document.hidden&&!isSplashUnlocking;}
+function fpCanPlay(){return !window.AndroidBridge?.skipNotesAwakeningAudio?.()&&!window.RPGUnified?.quickActive?.()&&fpForeground&&fpNativeForeground&&!document.hidden&&!isSplashUnlocking;}
 function fpRamp(to,ms,done){clearInterval(fpFade);fpFade=null;const a=rpgSplashAudio;if(!a){done?.();return;}const from=a.volume,at=performance.now();fpFade=setInterval(()=>{if(a!==rpgSplashAudio){clearInterval(fpFade);fpFade=null;return;}const progress=Math.min(1,(performance.now()-at)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*progress));if(progress===1){clearInterval(fpFade);fpFade=null;done?.();}},16);}
 function startAutoSplashFantasyBGM(){
  if(!fpCanPlay()||isSplashBgmPlaying||SoundFX.muted||V8Core.awakeningVolume()<=0)return;
@@ -8263,9 +8278,9 @@ function finishFingerprintUnlock() {
             'PENGATURAN FONT': 'FONT SETTINGS',
             '✕ Tutup': '✕ Close',
             'Ukuran Teks Aplikasi': 'App Text Size',
-            'Kecil (80%)': 'Small (80%)',
+            'Kecil (90%)': 'Small (90%)',
             'Normal (100%)': 'Normal (100%)',
-            'Besar (127%)': 'Large (127%)',
+            'Besar (115%)': 'Large (115%)',
             'Gaya Huruf Judul (RPG Style)': 'Heading Font Style (RPG Style)',
             'Tegas': 'Bold Tactical',
             '🌐 Bahasa Antarmuka (Language)': '🌐 Interface Language',
@@ -8515,9 +8530,9 @@ function finishFingerprintUnlock() {
             'PENGATURAN FONT': 'フォント設定',
             '✕ Tutup': '✕ 閉じる',
             'Ukuran Teks Aplikasi': 'アプリ文字サイズ',
-            'Kecil (80%)': '小 (80%)',
+            'Kecil (90%)': '小 (90%)',
             'Normal (100%)': '標準 (100%)',
-            'Besar (127%)': '大 (127%)',
+            'Besar (115%)': '大 (115%)',
             'Gaya Huruf Judul (RPG Style)': '見出しフォントスタイル',
             'Tegas': 'ボールド',
             '🌐 Bahasa Antarmuka (Language)': '🌐 表示言語 (Language)',
@@ -12216,4 +12231,20 @@ window.showHunterRegistration=function(){
  window.rpgFlushNotesWidget=function(){if(timer!==null){clearTimeout(timer);timer=null;}flush();};
  window.rpgOpenNotesWidget=function(mode){if(mode!=='open'&&mode!=='new')return false;pending=mode;if(isSplashUnlocking)window.rpgFlushNotesWidget();else schedule();return true;};
  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);timer=null;}else schedule();});window.addEventListener('focus',schedule);
+})();
+
+// Everyday Companion: shortcut requests stay in a modal Notes-only session.
+(function(){let request=null,timer=null;
+ function schedule(){if(!request||timer!==null||document.hidden)return;timer=setTimeout(()=>{timer=null;run();},250);}
+ function run(){if(!request)return;if(document.hidden||!fpNativeForeground){schedule();return;}
+  if(gameState.hunterRegistrationPending||firstAlertPermissionPending()||document.getElementById('hunter-registration')){schedule();return;}
+  let gate=true;try{gate=window.AndroidBridge.notesGateEnabled();}catch(_){}
+  if(gate&&!isSplashUnlocking){schedule();return;}
+  if(document.querySelector('dialog[open]:not(#unified-notes)')||tutorialIsOpen||gameState.pendingDailyReport&&isSplashUnlocking){schedule();return;}
+  const r=request;if(!window.RPGUnified?.openQuickNotes?.(r.mode,r.id)){schedule();return;}request=null;
+  if(!isSplashUnlocking){clearFingerprintHoldTimers();stopAutoSplashFantasyBGM();}
+ }
+ window.rpgOpenQuickNotes=function(mode,id){if(!['open','new','checklist','note'].includes(mode))return false;request={mode,id};run();return true;};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
+ window.addEventListener('focus',schedule);
 })();

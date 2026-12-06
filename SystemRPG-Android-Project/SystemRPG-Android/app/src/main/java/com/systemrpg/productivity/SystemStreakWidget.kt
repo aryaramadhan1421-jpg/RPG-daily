@@ -53,23 +53,24 @@ class SystemStreakWidget : AppWidgetProvider() {
             val fmt=java.text.SimpleDateFormat("yyyy-MM-dd",java.util.Locale.US)
             val today=fmt.format(now.time)
             val last=prefs.getString("lastUpdatedDate", "")?:""
-            val monday=now.clone() as java.util.Calendar
-            monday.add(java.util.Calendar.DAY_OF_YEAR,-((now.get(java.util.Calendar.DAY_OF_WEEK)+5)%7))
             val dailyPct = if(last==today)prefs.getInt("dailyPct",0) else 0
-            val weekHistory = WidgetHistory.current(prefs,today)
-            val todayIndex=(now.get(java.util.Calendar.DAY_OF_WEEK)+5)%7
+            val weekHistory = WidgetHistory.rolling(prefs,today)
+            val todayIndex=6
             val noQuests=last==today&&weekHistory.getOrNull(todayIndex)=='4'
             
             // Mengambil target dinamis dari SharedPreferences (default 70 jika belum ada)
            // Mengambil target dinamis dari SharedPreferences (default 70 jika belum ada)
-            val targetPct = prefs.getInt("dailyTargetPct", 70)
+            // Completion is taken from the date-specific evaluation/current snapshot.
             val remPrefs = context.getSharedPreferences("SystemRpgReminderPrefs", Context.MODE_PRIVATE)
             val lang = (remPrefs.getString("language", "id") ?: "id").lowercase()
 
             val views = RemoteViews(context.packageName, R.layout.system_streak_widget)
 
             val flame=when { streak>=365->R.drawable.flame_365;streak>=180->R.drawable.flame_180;streak>=90->R.drawable.flame_90;streak>=60->R.drawable.flame_60;streak>=30->R.drawable.flame_30;streak>=14->R.drawable.flame_14;streak>=7->R.drawable.flame_7;streak>0->R.drawable.flame_1;else->R.drawable.flame_0 }
-            views.setImageViewResource(R.id.widget_flame,flame)
+            val dimFlame=when { streak>=365->R.drawable.flame_dim_365;streak>=180->R.drawable.flame_dim_180;streak>=90->R.drawable.flame_dim_90;streak>=60->R.drawable.flame_dim_60;streak>=30->R.drawable.flame_dim_30;streak>=14->R.drawable.flame_dim_14;streak>=7->R.drawable.flame_dim_7;streak>0->R.drawable.flame_dim_1;else->R.drawable.flame_0 }
+            val todayMark = weekHistory.getOrNull(6) ?: '0'
+            val achieved = last==today && todayMark=='1'
+            views.setImageViewResource(R.id.widget_flame, if(todayMark=='2') R.drawable.flame_frozen else if(achieved) (if(streak==0) R.drawable.flame_1 else flame) else dimFlame)
             val dayWord = when {
                 lang.startsWith("ja") -> "日連続"
                 streak == 1 -> "DAY"
@@ -78,24 +79,24 @@ class SystemStreakWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_streak, if (lang.startsWith("ja")) "$streak$dayWord" else "$streak $dayWord")
             views.setTextColor(
                 R.id.widget_streak,
-                if (dailyPct >= targetPct) Color.parseColor("#FB923C") else Color.parseColor("#38BDF8")
+                if (todayMark=='2') Color.parseColor("#7DD3FC") else if (achieved) Color.parseColor("#FB923C") else Color.parseColor("#CBD5E1")
             )
 
             views.setTextViewText(R.id.widget_rank_lv, "$rank • Lv.$level")
             views.setTextColor(R.id.widget_rank_lv,WidgetHistory.accent(prefs))
 
-            val statusText = if(noQuests) when{lang.startsWith("ja")->"予定クエストなし";lang.startsWith("en")->"No scheduled quests";else->"Tidak ada quest terjadwal"} else when {
-                lang.startsWith("en") -> if (dailyPct >= targetPct) {
+            val statusText = if(todayMark=='2') when{lang.startsWith("ja")->"ストリーク保護";lang.startsWith("en")->"Streak protected";else->"Streak terlindungi"} else if(noQuests) when{lang.startsWith("ja")->"予定クエストなし";lang.startsWith("en")->"No scheduled quests";else->"Tidak ada quest terjadwal"} else when {
+                lang.startsWith("en") -> if (achieved) {
                     "Daily Quest: $dailyPct% Clear! • Streak Safe"
                 } else {
                     "Daily Quest: $dailyPct% Clear!"
                 }
-                lang.startsWith("ja") -> if (dailyPct >= targetPct) {
+                lang.startsWith("ja") -> if (achieved) {
                     "デイリー達成率: $dailyPct% • ストリーク維持"
                 } else {
                     "デイリー達成率: $dailyPct%"
                 }
-                else -> if (dailyPct >= targetPct) {
+                else -> if (achieved) {
                     "Daily Quest: $dailyPct% Clear! • Streak Aman"
                 } else {
                     "Daily Quest: $dailyPct% Clear!"
@@ -105,7 +106,7 @@ class SystemStreakWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_daily_status, statusText)
             views.setTextColor(
                 R.id.widget_daily_status,
-                if (dailyPct >= targetPct) Color.parseColor("#4ADE80") else Color.parseColor("#E2E8F0")
+                if (achieved) Color.parseColor("#4ADE80") else Color.parseColor("#E2E8F0")
             )
 
             // Update Progress Bar visual sesuai persentase harian
@@ -126,8 +127,12 @@ class SystemStreakWidget : AppWidgetProvider() {
                 R.id.day_label_3, R.id.day_label_4, R.id.day_label_5, R.id.day_label_6
             )
 
+            val dateCursor=now.clone() as java.util.Calendar
+            dateCursor.add(java.util.Calendar.DAY_OF_YEAR,-6)
             for (i in 0 until 7) {
-                views.setTextViewText(dayLabelIds[i], dayLabels[i])
+                val dayIndex=(dateCursor.get(java.util.Calendar.DAY_OF_WEEK)+5)%7
+                views.setTextViewText(dayLabelIds[i], dayLabels[dayIndex]+" "+dateCursor.get(java.util.Calendar.DAY_OF_MONTH))
+                dateCursor.add(java.util.Calendar.DAY_OF_YEAR,1)
                 val mark = weekHistory.getOrNull(i) ?: '0'
                 if (mark == '2' || mark == '3' || mark == '4') {
                     views.setInt(dayIconIds[i], "setBackgroundResource", R.drawable.day_circle_pending)
@@ -142,7 +147,7 @@ class SystemStreakWidget : AppWidgetProvider() {
                     views.setTextColor(dayLabelIds[i], Color.parseColor("#22D3EE"))
                 } else {
                     views.setInt(dayIconIds[i], "setBackgroundResource", R.drawable.day_circle_pending)
-                    views.setTextViewText(dayIconIds[i], "•")
+                    views.setTextViewText(dayIconIds[i], if(i==6) "♨" else "•")
                     views.setTextColor(dayIconIds[i], Color.parseColor("#64748B"))
                     views.setTextColor(dayLabelIds[i], Color.parseColor("#94A3B8"))
                 }

@@ -203,9 +203,9 @@
       'PENGATURAN FONT': 'FONT SETTINGS',
       '✕ Tutup': '✕ Close',
       'Ukuran Teks Aplikasi': 'App Text Size',
-      'Kecil (80%)': 'Small (80%)',
+      'Kecil (90%)': 'Small (90%)',
       'Normal (100%)': 'Normal (100%)',
-      'Besar (127%)': 'Large (127%)',
+      'Besar (115%)': 'Large (115%)',
       'Gaya Huruf Judul (RPG Style)': 'Heading Font Style (RPG Style)',
       'Tegas': 'Bold Tactical',
       '🌐 Bahasa Antarmuka (Language)': '🌐 Interface Language'
@@ -400,9 +400,9 @@
       'PENGATURAN FONT': 'フォント設定',
       '✕ Tutup': '✕ 閉じる',
       'Ukuran Teks Aplikasi': 'アプリ文字サイズ',
-      'Kecil (80%)': '小 (80%)',
+      'Kecil (90%)': '小 (90%)',
       'Normal (100%)': '標準 (100%)',
-      'Besar (127%)': '大 (127%)',
+      'Besar (115%)': '大 (115%)',
       'Gaya Huruf Judul (RPG Style)': '見出しフォントスタイル',
       'Tegas': 'ボールド',
       '🌐 Bahasa Antarmuka (Language)': '🌐 表示言語 (Language)'

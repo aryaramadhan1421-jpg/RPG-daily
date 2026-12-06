@@ -215,7 +215,43 @@ class MainActivity : ComponentActivity() {
         file?.delete()
     }
 
+    @Volatile private var quickNotesRequested = false
+    private val notesShortcutAction = "com.systemrpg.productivity.QUICK_NOTES"
+    private fun notesPrefs() = getSharedPreferences("SystemRpgNotesShortcut", Context.MODE_PRIVATE)
+
     inner class AndroidBridge {
+        @JavascriptInterface fun notesGateEnabled(): Boolean = notesPrefs().getBoolean("gate", false)
+        @JavascriptInterface fun skipNotesAwakeningAudio(): Boolean = !notesGateEnabled() && (quickNotesRequested || intent?.action == notesShortcutAction)
+        @JavascriptInterface fun setNotesGate(enabled: Boolean): Boolean = notesPrefs().edit().putBoolean("gate", enabled).commit()
+        @JavascriptInterface fun finishNotesShortcut() {
+            runOnUiThread { if (quickNotesRequested) { quickNotesRequested = false; finishAndRemoveTask() } }
+        }
+        @JavascriptInterface fun pinNotesShortcut(mode: String, noteId: String): Boolean {
+            if (Build.VERSION.SDK_INT < 26 || mode !in setOf("open", "new", "checklist", "note")) return false
+            if (mode == "note" && !noteId.matches(Regex("n_[a-zA-Z0-9_-]{1,80}"))) return false
+            val manager = getSystemService(android.content.pm.ShortcutManager::class.java) ?: return false
+            if (!manager.isRequestPinShortcutSupported) return false
+            val lang = getSharedPreferences("SystemRpgReminderPrefs", Context.MODE_PRIVATE).getString("language", "en") ?: "en"
+            fun tr(i: String, e: String, j: String) = when(lang) { "id" -> i; "ja" -> j; else -> e }
+            val label = when(mode) { "open" -> "Hunter Notes"; "new" -> tr("Catatan baru", "New Note", "新規メモ"); "checklist" -> tr("Checklist baru", "New Checklist", "新規チェックリスト"); else -> tr("Catatan sematan", "Pinned Note", "固定メモ") }
+            val id = if (mode == "note") "notes-$noteId" else "notes-$mode"
+            val route = Intent(this@MainActivity, MainActivity::class.java).apply {
+                action = notesShortcutAction
+                data = Uri.parse("systemrpg://quick-notes/$id")
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra("notesMode", mode)
+                if (mode == "note") putExtra("notesId", noteId)
+            }
+            runOnUiThread {
+                try {
+                    val info = android.content.pm.ShortcutInfo.Builder(this@MainActivity, id).setShortLabel(label).setIntent(route)
+                        .setIcon(android.graphics.drawable.Icon.createWithResource(this@MainActivity, R.drawable.ic_notes_shortcut)).build()
+                    if (!manager.requestPinShortcut(info, null)) android.widget.Toast.makeText(this@MainActivity, tr("Pintasan tidak tersedia", "Shortcut unavailable", "ショートカットを利用できません"), android.widget.Toast.LENGTH_SHORT).show()
+                } catch (_: Exception) { android.widget.Toast.makeText(this@MainActivity, tr("Pintasan gagal", "Shortcut failed", "ショートカットの作成に失敗"), android.widget.Toast.LENGTH_SHORT).show() }
+            }
+            return true
+        }
+
         @JavascriptInterface fun chooseExternalBackup(){runOnUiThread{try{legacyFolderLauncher.launch(null)}catch(_:Exception){android.widget.Toast.makeText(this@MainActivity,"Backup folder unavailable",android.widget.Toast.LENGTH_LONG).show()}}}
         @JavascriptInterface fun disableExternalBackup(){legacyBackup.disable()}
         @JavascriptInterface fun autoBackupEnabled():Boolean=legacyBackup.enabled()
@@ -642,6 +678,13 @@ class MainActivity : ComponentActivity() {
             saveAndRefreshWidget(streak, rank, level, hp, maxHp, dailyPct, cleanHistory)
         }
 
+        @JavascriptInterface fun updateWidgetDataRolling(streak: Int, rank: String, level: Int, hp: Int, maxHp: Int, dailyPct: Int, week: String, rolling: String) {
+            val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+            if (rolling.matches(Regex("[0-4]{7}"))) getSharedPreferences("SystemRpgWidgetPrefs", Context.MODE_PRIVATE).edit()
+                .putString("rollingHistory", rolling).putString("rollingHistoryDate", today).apply()
+            updateWidgetDataWithHistory(streak, rank, level, hp, maxHp, dailyPct, week)
+        }
+
         private fun saveAndRefreshWidget(
             streak: Int,
             rank: String,
@@ -907,6 +950,7 @@ class MainActivity : ComponentActivity() {
                     view?.evaluateJavascript("window.requestFirstNotificationPermission?.()", null)
                     if (intent?.action == SystemQuestWidget.ACTION_OPEN) openQuestWidgetPage()
                     openNotesWidgetPage()
+                    openQuickNotesPage()
                 }
             }
 
@@ -970,6 +1014,17 @@ class MainActivity : ComponentActivity() {
         webView.evaluateJavascript("window.__v96OpenQuest=true; window.__v96QuestSlot=${JSONObject.quote(safe)}; window.V96?.openWidget(window.__v96QuestSlot);", null)
     }
 
+    private fun openQuickNotesPage() {
+        if (!::webView.isInitialized) return
+        val request = intent ?: return
+        if (request.action != notesShortcutAction) return
+        val mode = request.getStringExtra("notesMode") ?: return
+        val id = request.getStringExtra("notesId") ?: ""
+        if (mode !in setOf("open", "new", "checklist", "note") || mode == "note" && !id.matches(Regex("n_[a-zA-Z0-9_-]{1,80}"))) return
+        quickNotesRequested = true
+        webView.evaluateJavascript("window.rpgOpenQuickNotes?.(${JSONObject.quote(mode)},${JSONObject.quote(id)}) === true", nullSafeNotesCallback(request))
+    }
+
     private fun openNotesWidgetPage() {
         if (!::webView.isInitialized) return
         val request = intent ?: return
@@ -983,14 +1038,21 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (quickNotesRequested && intent.action != notesShortcutAction) {
+            webView.evaluateJavascript("window.RPGUnified?.leaveQuickForMain?.() === true") { ok ->
+                if (ok == "true") { quickNotesRequested = false; webView.reload() }
+            }
+            return
+        }
         if (intent.action == SystemQuestWidget.ACTION_OPEN) openQuestWidgetPage()
         openNotesWidgetPage()
+        openQuickNotesPage()
     }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (!this::webView.isInitialized) { super.onBackPressed(); return }
-        webView.evaluateJavascript("Boolean(window.systemReaderBack ? window.systemReaderBack() : (window.grimoireBack && window.grimoireBack()))") { handled ->
+        webView.evaluateJavascript("Boolean(window.RPGUnified?.quickBack?.() || (window.systemReaderBack ? window.systemReaderBack() : (window.grimoireBack && window.grimoireBack())))") { handled ->
             if (handled != "true") {
                 if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
             }
@@ -1053,8 +1115,11 @@ class MainActivity : ComponentActivity() {
                     // Keep the last confirmed streak until JS settles missed days on the next app open.
                     val streak = prefs.getInt("streak", 0)
                     val newHistory=WidgetHistory.current(prefs,todayStr)
+                    val rolling=WidgetHistory.rolling(prefs,todayStr)
 
                     prefs.edit()
+                        .putString("rollingHistory", rolling)
+                        .putString("rollingHistoryDate", todayStr)
                         .putInt("streak", streak)
                         .putInt("dailyPct", 0)
                         .putString("weekHistory", newHistory)

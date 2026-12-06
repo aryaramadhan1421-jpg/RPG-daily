@@ -47,5 +47,27 @@ object WidgetHistory {
             if(anchor<monday||anchor>today) "0000000" else (p.getString("weekHistory","0000000")?:"0000000").takeIf{it.matches(Regex("[0-4]{7}"))}?:"0000000"
         }catch(_:Exception){"0000000"}
     }
+    fun rolling(p: android.content.SharedPreferences, today: String): String {
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient=false }
+        return try {
+            val end = java.util.Calendar.getInstance().apply { time=fmt.parse(today) ?: return "0000000" }
+            val anchor = p.getString("rollingHistoryDate", "") ?: ""
+            val raw = p.getString("rollingHistory", "") ?: ""
+            val dates = mutableMapOf<String, Char>()
+            if (anchor.isNotEmpty() && anchor <= today && raw.matches(Regex("[0-4]{7}"))) {
+                val start=java.util.Calendar.getInstance().apply { time=fmt.parse(anchor) ?: return "0000000"; add(java.util.Calendar.DAY_OF_YEAR,-6) }
+                raw.forEach { c -> dates[fmt.format(start.time)]=c; start.add(java.util.Calendar.DAY_OF_YEAR,1) }
+            } else {
+                val oldAnchor=p.getString("weekHistoryDate",p.getString("lastUpdatedDate","")) ?: ""
+                val old=p.getString("weekHistory", "") ?: ""
+                if(oldAnchor.isNotEmpty()&&oldAnchor<=today&&old.matches(Regex("[0-4]{7}"))) {
+                    val start=java.util.Calendar.getInstance().apply { time=fmt.parse(oldAnchor) ?: return "0000000"; add(java.util.Calendar.DAY_OF_YEAR,-((get(java.util.Calendar.DAY_OF_WEEK)+5)%7)) }
+                    old.forEach { c -> val date=fmt.format(start.time); if(date<=oldAnchor)dates[date]=c; start.add(java.util.Calendar.DAY_OF_YEAR,1) }
+                }
+            }
+            end.add(java.util.Calendar.DAY_OF_YEAR,-6)
+            buildString { repeat(7) { append(dates[fmt.format(end.time)] ?: '0'); end.add(java.util.Calendar.DAY_OF_YEAR,1) } }
+        } catch (_:Exception) { "0000000" }
+    }
     fun accent(p:android.content.SharedPreferences):Int=android.graphics.Color.parseColor(when(p.getString("theme","cyber")){"solar"->"#FB923C";"crimson"->"#FB7185";"cobalt"->"#7DD3FC";"cursed"->"#C4B5FD";"emerald"->"#6EE7B7";"monarch"->"#FCD34D";else->"#22D3EE"})
 }
