@@ -76,6 +76,7 @@ function toast(evt){
  const el=document.createElement('section');el.id='v7-growth-toast';el.className='v7-growth-toast';el.setAttribute('role','status');
  el.innerHTML=`<strong>✨ ${esc(t('statUp'))}</strong>${summary(evt)}<button type="button">${esc(t('close'))}</button>`;
  document.body.appendChild(el);el.querySelector('button').onclick=()=>el.remove();
+ window.R3Evolution?.decoratePromotion(el,evt);
 }
 function onReward(evt,options={}){if(options.silent)return; latest=evt;if(!evt.changes.some(c=>c.type==='hunter')){setTimeout(()=>toast(evt),550);} }
 let open=false;

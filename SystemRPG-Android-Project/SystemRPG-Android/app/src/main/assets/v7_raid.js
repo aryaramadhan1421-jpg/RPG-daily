@@ -1208,7 +1208,7 @@ function renderExchange() {
         syncStaticLabels();
         renderAppearance();
         const crystals = String(state().raidCrystals);
-        for (const id of ['header-raid-crystals', 'r3-score-crystals']) {
+        for (const id of ['header-raid-crystals', 'r3-score-crystals', 'r3-shop-crystals']) {
             const counter = document.getElementById(id);
             if (counter) counter.textContent = crystals;
         }

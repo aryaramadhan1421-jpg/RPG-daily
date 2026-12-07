@@ -824,3 +824,297 @@ html[lang="ja"] .r3-quest-time [lang="ja"] { display: block; }
 .r3-rank-row small { display: block; overflow-wrap: anywhere; }
 .r3-rank-intro { color: var(--r3-muted); font-size: .8rem; }
 .r3-rank-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+
+/* R3 Visual Fidelity 1 — keep original theme IDs, selected font and data.
+   Scoped to the R3 shell; no gameplay or equipment changes. */
+:is(:root,.v941-preview)[data-theme][data-mode] {
+    --v941-panel: var(--r3-panel);
+    --text-main: var(--r3-ink);
+    --text-muted: var(--r3-muted);
+    --text-primary: var(--r3-ink);
+}
+/* Legacy .font-display is important; match its priority only in clean R3 UI. */
+:root[data-r3-font="clean"] :is(.r3-header,.r3-navigation,.r3-status,.r3-quest-board,#ma-menu,.r3-modal) .font-display {
+    font-family: var(--r3-font) !important;
+    letter-spacing: normal !important;
+}
+:is(.r3-header,.r3-navigation,.r3-status,.r3-quest-board,#ma-menu,.r3-modal) :is(button,input,select,textarea):not(.font-display) {
+    font-family: inherit;
+}
+:root[data-theme][data-mode] :is(.r3-oracle,.r3-profile,.r3-daily) {
+    background: var(--r3-panel);
+    background: linear-gradient(125deg,var(--r3-raised),var(--r3-panel)) !important;
+    border-color: var(--r3-line) !important;
+}
+:root[data-mode="light"] .r3-profile { background: var(--r3-panel) !important; }
+.r3-oracle { padding: 14px; }
+.r3-oracle #oracle-quote-text { line-height: 1.55; margin: 6px 0; }
+.r3-score { align-items: center; gap: 4px 8px; min-height: 56px; padding: 10px; }
+.r3-score small { line-height: 1.35; }
+.r3-profile-name { min-width: 0; }
+.r3-profile #player-name-display { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.r3-profile #player-rank-badge { border-radius: 7px !important; min-height: 25px; max-width: 100%; }
+.r3-title-control > div { min-width: 0; max-width: 100%; }
+.r3-title-control #active-title-name { overflow-wrap: anywhere; overflow: visible; text-overflow: clip; }
+.r3-title-control > div:last-child { margin-inline-start: auto; flex-wrap: wrap; justify-content: flex-end; }
+.r3-title-control button:last-child { background: var(--r3-raised) !important; border: 1px solid var(--r3-line) !important; min-width: 27px; }
+/* Base .progress-track adds 2px padding on both sides, leaving only 2px fill. */
+:root[data-theme][data-mode] :is(.r3-profile,.r3-daily,.r3-counter,.r3-attributes) :is(.progress-track,.progress-track-sm) {
+    padding: 0 !important; height: 6px !important; border: 0 !important;
+}
+.r3-meters > div > .flex > span:first-child { flex: 1 1 120px; min-width: 0; flex-wrap: wrap; }
+.r3-meters :is(#hp-text,#xp-text) { flex: 0 1 auto; max-width: 100%; margin-inline-start: auto; text-align: end; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.r3-rank-progress { width: 100%; min-width: 0; }
+.r3-rank-progress > .flex { display: grid; grid-template-columns: minmax(0,1fr); gap: 3px; text-align: start; }
+.r3-rank-progress #rank-next-label { min-width: 0; overflow-wrap: anywhere; text-wrap: pretty; }
+.r3-rank-progress #rank-target-lvl { justify-self: end; max-width: 100%; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.r3-quest-heading > div { min-width: 0; }
+.r3-quest-heading > button { flex-shrink: 0; min-width: 0; }
+.r3-quest-heading h2 { font-weight: 750; overflow-wrap: anywhere; }
+.r3-quest-row { align-items: start; }
+.r3-quest-title { line-height: 1.35; font-weight: 650; }
+.r3-quest-check { align-self: start; }
+.r3-quest-row:has(.r3-quest-check[aria-pressed="true"]) .r3-quest-title { color: var(--r3-muted); }
+.r3-quest-rewards { font-variant-numeric: tabular-nums; white-space: normal; overflow-wrap: anywhere; max-width: 7rem; }
+.r3-quest-row { grid-template-columns: 26px minmax(0,1fr) minmax(0,max-content) 20px; }
+:root[data-theme][data-mode] .r3-navigation .nav-btn.active {
+    background: var(--r3-raised) !important;
+    box-shadow: inset 0 2px 0 var(--r3-accent) !important;
+}
+:root[data-theme][data-mode] .r3-navigation .nav-btn.active .font-display { font-weight: 700; }
+#font-settings-modal .r3-theme-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#font-settings-modal .r3-theme-choice { min-width: 0; width: 100%; text-align: start; overflow-wrap: anywhere; padding: 8px; }
+#font-settings-modal .r3-theme-choice .v941-theme-name { color: var(--r3-ink); line-height: 1.35; }
+#font-settings-modal .r3-theme-choice[aria-pressed="true"] { border-color: var(--r3-accent); }
+@media (max-width: 350px) {
+    .r3-quest-row { grid-template-columns: 24px minmax(0,1fr) minmax(0,max-content) 18px; }
+    .r3-quest-rewards { max-width: 5.3rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    #font-settings-modal .v941-setting-group[open] > .v941-setting-content { animation: r3-panel-in 170ms ease-out; }
+}
+
+/* R3 Visual Fidelity 2 — Dungeon & Shop. No global layout or gameplay rules. */
+:root[data-r3-font="clean"] :is(#tab-dungeon,#tab-shop) .font-display {
+    font-family: var(--r3-font) !important; letter-spacing: normal !important;
+}
+:is(#tab-dungeon,#tab-shop) { color:var(--r3-ink); min-width:0; }
+.r3-module-heading h2,.r3-shop-heading h2 { font-size:1.65rem !important; font-weight:750 !important; color:var(--r3-ink) !important; letter-spacing:-.025em; line-height:1.2; margin:0; }
+.r3-gateway-hero { position:relative; isolation:isolate; min-height:145px; border:1px solid var(--r3-line); border-radius:20px; overflow:hidden; background:#101522; }
+.r3-gateway-hero img { display:block; width:100%; height:145px; object-fit:cover; object-position:center 34%; }
+.r3-gateway-hero>div { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:12px 14px; color:#fff; background:linear-gradient(0deg,#090b14ef 0%,#0c0d185e 57%,transparent 100%); }
+.r3-gateway-hero h3 { color:#fff !important; font-size:1.45rem; line-height:1.2; margin:3px 0; }
+.r3-gateway-hero p { color:#f1f3fa !important; font-size:.78rem; line-height:1.35; margin:0; }
+.r3-gateway-hero small { color:#e0e3ec; font-size:.66rem; font-weight:700; letter-spacing:.08em; }
+.r3-gateway-links { display:grid; gap:7px; margin-top:10px; }
+:root[data-theme][data-mode] .r3-gateway-links>button { width:100%; display:grid; grid-template-columns:44px minmax(0,1fr) 16px; gap:10px; align-items:center; min-height:60px; padding:8px 10px !important; border-radius:14px !important; border:1px solid var(--r3-line) !important; background:var(--r3-panel) !important; color:var(--r3-ink) !important; text-align:start; box-shadow:none !important; }
+:root[data-theme][data-mode] .r3-gateway-links>button[aria-pressed="true"] { border-color:var(--r3-accent) !important; background:var(--r3-raised) !important; }
+.r3-gateway-icon,.r3-gateway-links>button>img { width:44px; height:44px; border-radius:10px; object-fit:cover; background:var(--r3-raised); color:var(--r3-accent); display:grid; place-items:center; }
+.r3-gateway-links>button[aria-pressed="true"] .r3-gateway-icon { background:var(--r3-panel); }
+.r3-gateway-copy { min-width:0; overflow-wrap:anywhere; }
+.r3-gateway-copy b { display:block; font-size:.9rem; line-height:1.3; }
+.r3-gateway-copy small { display:block; color:var(--r3-muted); font-size:.73rem; font-weight:400; line-height:1.4; margin-top:3px; }
+.r3-gateway-links>button>.icon { width:15px; height:15px; color:var(--r3-accent); }
+:root[data-theme][data-mode] #tab-dungeon .r3-focus-card { padding:14px !important; border-radius:18px; }
+.r3-focus-card h2 { color:var(--r3-ink) !important; font-size:1.25rem !important; letter-spacing:-.02em; }
+.r3-focus-card>div:first-child { flex-wrap:wrap; }
+.r3-focus-card>div:first-child>span:first-child { background:var(--r3-raised) !important; color:var(--r3-accent) !important; border-color:var(--r3-line) !important; }
+.r3-focus-card>p { color:var(--r3-muted) !important; }
+.r3-focus-card>p>span { color:var(--r3-accent) !important; }
+.r3-focus-card>p>span:last-child { color:var(--r3-gold) !important; }
+#dungeon-mode-selector>div:first-child { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+#dungeon-mode-selector>div:nth-child(2) { flex-wrap:wrap; }
+#custom-dungeon-mins { flex:1 1 120px; min-width:0; max-width:none !important; }
+:root[data-theme][data-mode] .r3-focus-card :is(button[id^="mode-"],button[id^="amb-"]) { min-width:0; min-height:40px; border:1px solid var(--r3-line) !important; background:var(--r3-panel) !important; color:var(--r3-muted) !important; border-radius:10px !important; padding:7px 4px !important; font-size:.79rem !important; overflow-wrap:anywhere; }
+:root[data-theme][data-mode] .r3-focus-card :is(button[id^="mode-"],button[id^="amb-"])[aria-pressed="true"] { color:var(--r3-accent) !important; background:var(--r3-raised) !important; border-color:var(--r3-accent) !important; }
+:root[data-theme][data-mode] .r3-focus-card :is(#dungeon-mode-selector>div.text-left,.r3-focus-rewards,div:has(>div>#amb-none)) { background:var(--r3-bg) !important; border:1px solid var(--r3-line) !important; border-radius:12px; }
+.r3-focus-card :is(#dungeon-mode-selector label,#ambient-active-label) { color:var(--r3-accent) !important; }
+.r3-focus-card div:has(>#ambient-active-label)>.font-display { color:var(--r3-ink) !important; }
+:root[data-theme][data-mode] :is(#tab-dungeon,#tab-shop) :is(.input-cyber,.v96-input) { background:var(--r3-bg) !important; color:var(--r3-ink) !important; border:1px solid var(--r3-line) !important; min-width:0; max-width:100%; border-radius:10px; }
+.r3-focus-timer { width:min(100%,12rem) !important; height:auto !important; aspect-ratio:1; margin:16px auto !important; }
+.r3-focus-timer circle:first-child { stroke:var(--r3-raised); }
+.r3-focus-timer #dungeon-progress-ring { stroke:var(--r3-accent); }
+#dungeon-timer-text { color:var(--r3-ink) !important; font-variant-numeric:tabular-nums; }
+#dungeon-status-label { color:var(--r3-accent) !important; letter-spacing:normal !important; text-align:center; max-width:90%; }
+.r3-focus-rewards { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.r3-focus-rewards>div:not(.text-center) { display:none; }
+.r3-focus-rewards .text-center { min-width:0; overflow-wrap:anywhere; }
+#dungeon-reward-xp { color:var(--r3-accent) !important; } #dungeon-reward-gold { color:var(--r3-gold) !important; }
+.r3-focus-rewards>div:last-child .font-display { color:var(--r3-int) !important; }
+:root[data-theme][data-mode] :is(#btn-start-dungeon,#lofi-toggle-btn,.r3-focus-card button[onclick="applyCustomDungeonDuration()"],#shop-form button[type="submit"],.r3-shop-heading button[onclick="toggleShopForm()"]) { background:var(--r3-primary) !important; color:#fff !important; border-color:var(--r3-primary) !important; border-radius:12px; box-shadow:none !important; min-height:40px; }
+:root[data-theme][data-mode] #btn-abort-dungeon { color:var(--r3-hp) !important; background:var(--r3-raised) !important; border-color:var(--r3-hp) !important; }
+:root[data-theme][data-mode] :is(.r3-focus-lofi,#v96-shadow,#v96-shadow .v96-item,#v7-raid-content .v7-raid-panel,#v7-raid-content .v7-boss-card) { background:var(--r3-panel) !important; color:var(--r3-ink) !important; border:1px solid var(--r3-line) !important; border-radius:18px; box-shadow:none !important; min-width:0; }
+#v96-shadow .v961-hero img { max-width:100%; object-fit:contain; }
+#v96-shadow details { border:1px solid var(--r3-line); border-radius:12px; padding:8px; }
+#v96-shadow details>summary { color:var(--r3-ink); overflow-wrap:anywhere; }
+#v96-shadow .v96-btn:not(.v96-relapse-action):not(.v961-danger) { background:var(--r3-raised); color:var(--r3-ink); border-color:var(--r3-line); }
+#v7-raid-content .v7-muted { color:var(--r3-muted); }
+#v7-raid-content .v7-button-row { flex-wrap:wrap; }
+#v7-raid-content .v7-button-row button { min-width:0; overflow-wrap:anywhere; }
+/* Keep the arena, artwork, damage markers and semantic boss colors intact. */
+#v7-raid-content .v7-raid-panel:not(.v7-header) :is(h2,h3) { color:var(--r3-ink); }
+#v7-raid-content .v7-header { color:var(--r3-accent) !important; }
+.r3-shop-heading { flex-wrap:wrap; align-items:flex-start; }
+.r3-shop-heading>div { min-width:0; max-width:100%; }
+.r3-shop-heading>div:last-child { flex-wrap:wrap; gap:6px; }
+.r3-shop-heading button { min-height:38px; white-space:normal; }
+:root[data-theme][data-mode] .r3-shop-heading button[onclick="scrollToRedeemHistory()"] { color:var(--r3-accent) !important; background:var(--r3-panel) !important; border-color:var(--r3-line) !important; }
+.r3-shop-balance { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:10px; padding:14px; border:1px solid var(--r3-line); border-radius:18px; background:linear-gradient(120deg,var(--r3-raised),var(--r3-panel)); }
+.r3-shop-balance>div { min-width:0; overflow-wrap:anywhere; }
+.r3-shop-balance>div:last-child { border-inline-start:1px solid var(--r3-line); padding-inline-start:10px; }
+.r3-shop-balance small { display:block; color:var(--r3-muted); font-size:.75rem; line-height:1.35; }
+.r3-shop-balance strong,.r3-shop-balance b { font-size:1.45rem; font-weight:750; display:block; color:var(--r3-gold); font-variant-numeric:tabular-nums; line-height:1.25; margin-top:5px; }
+.r3-shop-balance b { color:var(--r3-accent); }
+.r3-shop-balance strong small { display:inline; color:var(--r3-gold); }
+:root[data-theme][data-mode] #tab-shop :is(.v81-shop-fold,.r3-equipment-panel,.r3-shop-chest,#v7-appearance-details,.ec-survival-card) { background:var(--r3-panel) !important; border-color:var(--r3-line) !important; border-radius:16px; box-shadow:none !important; }
+#tab-shop :is(.v7-shop-heading,.v7-appearance-heading h3,#rpg98-equip-heading,.r3-shop-chest h4,.ec-survival-copy h4) { color:var(--r3-ink) !important; text-transform:none !important; overflow-wrap:anywhere; white-space:normal; }
+#tab-shop :is(.v7-appearance-heading p,#rpg98-equip-hint,.ec-survival-copy p,.r3-shop-chest p) { color:var(--r3-muted) !important; }
+#tab-shop :is(#armory-passive-summary,.rpg98-equipment-slot,.rpg98-equipment-row,.ec-freeze-stats>div) { min-width:0; background:var(--r3-bg) !important; color:var(--r3-ink) !important; border-color:var(--r3-line) !important; border-radius:12px; overflow-wrap:anywhere; }
+#tab-shop :is(.rpg98-equipment-slot,.rpg98-equipment-row) :is(b,p,small) { white-space:normal; overflow-wrap:anywhere; }
+#tab-shop :is(.rpg98-equipment-slot,.rpg98-equipment-row) small { color:var(--r3-muted); }
+#tab-shop #armory-active-slots { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#tab-shop #armory-equipped-count { background:var(--r3-raised) !important; color:var(--r3-accent) !important; border-color:var(--r3-line) !important; }
+#tab-shop :is(.v977-slot-card,.v977-slot-button,.v977-pick-row) { min-width:0; border-color:var(--r3-line); background:var(--r3-panel); color:var(--r3-ink); }
+#tab-shop .v977-pick-name { min-width:0; overflow-wrap:anywhere; }
+#tab-shop .v977-slot-card:has(.v977-slot-button:focus-visible) { outline:2px solid var(--r3-accent); }
+#tab-shop .ec-freeze-bottom { flex-wrap:wrap; }
+#tab-shop :is(.ec-survival-copy,.ec-freeze-clock) { min-width:0; overflow-wrap:anywhere; }
+#tab-shop .ec-freeze-clock { color:var(--r3-muted) !important; }
+#tab-shop button.ec-buy-original:not(:disabled):not([aria-disabled="true"]) { background:var(--r3-primary) !important; color:white !important; border-color:var(--r3-primary) !important; }
+#tab-shop button.ec-buy-original:is(:disabled,[aria-disabled="true"]) { background:var(--r3-raised) !important; color:var(--r3-muted) !important; border-color:var(--r3-line) !important; }
+@media(max-width:350px) { .r3-gateway-links>button { grid-template-columns:38px minmax(0,1fr) 14px !important; gap:7px; } .r3-gateway-icon,.r3-gateway-links>button>img { width:38px;height:38px; } .r3-shop-balance { padding:10px; } .r3-shop-balance strong,.r3-shop-balance b { font-size:1.2rem; } }
+@media(prefers-reduced-motion:no-preference) { .r3-gateway-links>button { transition:background-color 150ms ease,border-color 150ms ease; } }
+#quick-grimoire-heading { flex-wrap:wrap; border-color:var(--r3-line) !important; }
+#quick-grimoire-heading>div { min-width:0; flex:1 1 155px; }
+#quick-grimoire-heading h3 { color:var(--r3-ink) !important; text-transform:none !important; }
+#quick-grimoire-heading label { background:var(--r3-raised) !important; color:var(--r3-accent) !important; border-color:var(--r3-line) !important; box-shadow:none !important; padding:9px 10px !important; white-space:normal !important; }
+#grimoire-recent,#grimoire-empty-hint { background:var(--r3-bg) !important; color:var(--r3-muted) !important; border-color:var(--r3-line) !important; border-radius:12px !important; }
+#grimoire-recent-heading { color:var(--r3-ink); }
+#grimoire-recent :is(input,select) { background:var(--r3-panel) !important; color:var(--r3-ink) !important; border-color:var(--r3-line) !important; min-width:0; }
+#v96-shadow .v961-hero .v971-shadow-heading { background:var(--r3-raised) !important; color:var(--r3-ink) !important; }
+#tab-shop .r3-shop-chest>div:nth-child(2) { background:var(--r3-bg) !important; border-color:var(--r3-line) !important; color:var(--r3-muted) !important; }
+:root[data-theme][data-mode] #tab-shop #btn-open-gacha:not(:disabled):not([aria-disabled="true"]) { background:var(--r3-primary) !important; color:#fff !important; box-shadow:none !important; }
+.r3-module-heading { padding:0; background:none; }
+.r3-focus-timer { max-width:100%; }
+#dungeon-mode-selector>div:nth-child(2) .input-cyber { min-height:40px; }
+
+/* R3 Fidelity 3 — Personal System. Preserve note paper colors, reader page pixels and all data controls. */
+:root[data-r3-font="clean"] :is(#tab-treasury,#v6-overlay,#unified-notes,#ha-dialog) .font-display {font-family:var(--r3-font)!important;letter-spacing:normal!important;}
+:root[data-theme][data-mode] .r3-treasury-heading {align-items:flex-start;flex-wrap:wrap;gap:8px;}
+.r3-treasury-heading>div {min-width:0;flex:1 1 180px;}
+:root[data-theme][data-mode] .r3-treasury-heading h2 {font-size:1.6rem!important;line-height:1.2;letter-spacing:-.025em;color:var(--r3-ink)!important;text-transform:none!important;}
+:root[data-theme][data-mode] #treasury-rpg-quota-badge {color:var(--r3-accent)!important;background:var(--r3-raised)!important;border-color:var(--r3-line)!important;white-space:normal;max-width:100%;}
+:root[data-theme][data-mode] #tab-treasury .system-card {padding:14px;border-radius:18px;}
+:root[data-theme][data-mode] #tab-treasury .r3-treasury-balance {background:linear-gradient(120deg,var(--r3-raised),var(--r3-panel))!important;}
+#tab-treasury .r3-treasury-totals {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:start;}
+:root[data-theme][data-mode] .r3-treasury-totals>div {min-width:0;background:var(--r3-panel)!important;border:1px solid var(--r3-line)!important;border-radius:12px!important;padding:10px!important;overflow-wrap:anywhere;}
+.r3-treasury-totals>div:last-child {grid-column:1/-1;grid-row:1;}
+:root[data-theme][data-mode] .r3-treasury-totals>div>span:first-child {font-size:.78rem!important;color:var(--r3-muted)!important;}
+:root[data-theme][data-mode] .r3-treasury-totals>div>span:last-child {display:block;font-size:1.04rem!important;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+:root[data-theme][data-mode] #tr-net-balance {font-size:1.65rem!important;color:var(--r3-accent)!important;}
+:root[data-theme][data-mode] #tr-net-balance[style*="251, 113, 133"],:root[data-theme][data-mode] #tr-net-balance[style*="#fb7185"] {color:var(--r3-hp)!important;}
+:root[data-theme][data-mode] #tr-total-income {color:var(--r3-good)!important;}
+:root[data-theme][data-mode] #tr-total-expense {color:var(--r3-hp)!important;}
+:root[data-theme][data-mode] #tab-treasury :is(.input-cyber,.v86-btn,.calc-btn,.unified-btn,.unified-tabs button,.unified-cat) {background:var(--r3-raised)!important;color:var(--r3-ink)!important;border-color:var(--r3-line)!important;box-shadow:none!important;border-radius:10px!important;min-width:0;}
+:root[data-theme][data-mode] #tab-treasury :is(.input-cyber, .calc-btn) {min-height:42px;}
+:root[data-theme][data-mode] #tab-treasury :is(.unified-tabs button,.unified-btn,.unified-cat)[aria-pressed="true"] {border-color:var(--r3-accent)!important;color:var(--r3-accent)!important;}
+:root[data-theme][data-mode] #tab-treasury :is(.r3-treasury-form,.r3-treasury-calc-body,.r3-treasury-dashboard) :is(h3,.font-display):not(button):not(#calc-display):not(#calc-expression):not(input):not(select) {text-transform:none!important;}
+:root[data-theme][data-mode] #tab-treasury .r3-treasury-form label {font-size:.78rem!important;color:var(--r3-muted)!important;}
+:root[data-theme][data-mode] #tab-treasury .r3-treasury-form>div:first-child>span,:root[data-theme][data-mode] #tab-treasury .r3-treasury-dashboard h3 {color:var(--r3-ink)!important;font-size:1rem!important;}
+:root[data-theme][data-mode] #tab-treasury #tx-amount {background:var(--r3-bg)!important;border-color:var(--r3-accent)!important;color:var(--r3-ink)!important;font-size:1.1rem!important;}
+:root[data-theme][data-mode] #tab-treasury :is(#v87-submit,#v87-apply) {background:var(--r3-primary)!important;color:#fff!important;border:1px solid transparent!important;border-radius:12px!important;box-shadow:none!important;min-height:44px;text-transform:none!important;white-space:normal;}
+#tab-treasury #v87-apply:disabled {opacity:.45;}
+#tab-treasury .r3-treasury-calc>summary {cursor:pointer;color:var(--r3-ink);font-weight:700;min-height:34px;align-content:center;overflow-wrap:anywhere;}
+#tab-treasury .r3-treasury-calc-body {margin-top:10px;}
+:root[data-theme][data-mode] #tab-treasury .r3-treasury-calc-body>div:has(#calc-display) {background:var(--r3-bg)!important;border-color:var(--r3-line)!important;}
+:root[data-theme][data-mode] #tab-treasury :is(#calc-display,#calc-expression) {color:var(--r3-ink)!important;white-space:normal!important;overflow-wrap:anywhere;text-overflow:clip!important;}
+:root[data-theme][data-mode] #tab-treasury .calc-op {color:var(--r3-accent)!important;}
+:root[data-theme][data-mode] #tab-treasury .ref-period-nav {background:var(--r3-panel)!important;border-color:var(--r3-line)!important;}
+:root[data-theme][data-mode] #tab-treasury :is(.unified-day,.v86-tx,.ref-tx-tools,.unified-insights,.treasury-auto-panel) {border-color:var(--r3-line)!important;}
+:root[data-theme][data-mode] #tab-treasury :is(.unified-day,.unified-day strong) {color:var(--r3-muted)!important;}
+#tab-treasury :is(.v86-tx,.unified-cat,.unified-day,.treasury-auto-row) {min-width:0;overflow-wrap:anywhere;}
+#tab-treasury .unified-cat {grid-template-columns:10px minmax(0,1fr) minmax(0,auto) auto;}
+/* Native Notes and Journal: keep user-selectable note colors, checklist and ruled paper untouched. */
+:root[data-theme][data-mode] #unified-notes.writing-full[open] {background:var(--r3-bg)!important;color:var(--r3-ink)!important;}
+:root[data-theme][data-mode] #unified-notes :is(.unified-note-header,.writing-footer,.ec-notes-popup) {background:var(--r3-bg)!important;border-color:var(--r3-line)!important;color:var(--r3-ink)!important;}
+:root[data-theme][data-mode] #unified-notes .unified-note-header strong {color:var(--r3-ink)!important;letter-spacing:normal;overflow-wrap:anywhere;min-width:0;}
+:root[data-theme][data-mode] #unified-notes .unified-note-card {background:var(--r3-panel)!important;border-color:var(--r3-line)!important;border-left-color:var(--note-accent,var(--r3-accent))!important;border-radius:14px!important;gap:8px;}
+:root[data-theme][data-mode] #unified-notes .unified-note-card[aria-pressed="true"] {background:var(--r3-raised)!important;border-color:var(--r3-accent)!important;border-left-color:var(--note-accent,var(--r3-accent))!important;}
+:root[data-theme][data-mode] #unified-notes .unified-note-card strong {color:var(--r3-ink)!important;font-weight:650;}
+#unified-notes .unified-note-card small {white-space:normal!important;overflow-wrap:anywhere;}
+:root[data-theme][data-mode] #unified-notes :is(.writing-icon,.ec-note-back) {color:var(--r3-ink)!important;border-color:var(--r3-line)!important;}
+:root[data-theme][data-mode] #unified-notes :is(.writing-add,.ec-notes-popup button[aria-current="true"]) {background:var(--r3-raised)!important;color:var(--r3-accent)!important;}
+:root[data-theme][data-mode] #unified-notes .writing-scroll> :is(select,input[type="search"]) {background:var(--r3-panel)!important;color:var(--r3-ink)!important;border:1px solid var(--r3-line)!important;border-radius:10px;padding:10px;min-width:0;max-width:100%;}
+:root[data-theme][data-mode] #v6-overlay:is(.ref-journal-active,.v6-reading,:has(.ec-library-book),:has(.ec-library-filter)) :is(.v6-panel,.v6-panel-header) {background:var(--r3-bg)!important;color:var(--r3-ink)!important;border-color:var(--r3-line)!important;}
+:root[data-theme][data-mode] #v6-overlay:is(.ref-journal-active,.v6-reading,:has(.ec-library-book),:has(.ec-library-filter)) :is(.v6-card,.v6-history-item,.ec-library-book,.ec-compact-continue) {background:var(--r3-panel)!important;border-color:var(--r3-line)!important;box-shadow:none!important;border-radius:16px!important;min-width:0;}
+:root[data-theme][data-mode] #v6-overlay:is(.ref-journal-active,.v6-reading,:has(.ec-library-book),:has(.ec-library-filter)) :is(#v6-heading,.v6-card h3,.ec-book-heading h3) {color:var(--r3-ink)!important;letter-spacing:normal;text-transform:none;overflow-wrap:anywhere;}
+:root[data-theme][data-mode] #v6-overlay:is(.ref-journal-active,.v6-reading,:has(.ec-library-book),:has(.ec-library-filter)) :is(.v85-main-tabs button,.v85-j-btn,.ec-library-filter select,#ec-reader-controls button,#ec-reader-nav button,#ec-reader-toc button) {background:var(--r3-raised)!important;color:var(--r3-ink)!important;border-color:var(--r3-line)!important;box-shadow:none!important;border-radius:10px;}
+:root[data-theme][data-mode] #v6-overlay:is(.ref-journal-active,.v6-reading,:has(.ec-library-book),:has(.ec-library-filter)) :is(.v85-main-tabs button.active,.v85-main-tabs button[aria-pressed="true"],#ec-reader-controls button[aria-pressed="true"],.ec-book-mark[aria-pressed="true"]) {background:var(--r3-raised)!important;color:var(--r3-accent)!important;border-color:var(--r3-accent)!important;}
+:root[data-theme][data-mode] #v6-overlay:is(.ref-journal-active,.v6-reading,:has(.ec-library-book),:has(.ec-library-filter)) .v6-action {background:var(--r3-primary)!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important;border-radius:10px;}
+/* Habit history: retain calendar status colors and user-selected chart ranges. */
+:root[data-theme][data-mode] :is(#unified-habits,#ha-dialog) :is(.unified-btn,.unified-tabs button,.v96-btn,.ha-segments button) {background:var(--r3-raised)!important;color:var(--r3-ink)!important;border-color:var(--r3-line)!important;border-radius:10px!important;}
+:root[data-theme][data-mode] :is(#unified-habits,#ha-dialog) :is(button[aria-pressed="true"],.v96-btn.selected) {color:var(--r3-accent)!important;border-color:var(--r3-accent)!important;}
+:root[data-theme][data-mode] #ha-dialog {background:var(--r3-bg)!important;color:var(--r3-ink)!important;}
+:root[data-theme][data-mode] #ha-dialog :is(.ha-header,.ha-card,.ha-ring>div) {background:var(--r3-panel)!important;border-color:var(--r3-line)!important;}
+:root[data-theme][data-mode] #ha-dialog .ha-card {border-radius:18px;}
+:root[data-theme][data-mode] #ha-dialog .ha-cyan {--ha-accent:var(--r3-accent);}
+:root[data-theme][data-mode] #ha-dialog .ha-purple {--ha-accent:var(--r3-wis);}
+:root[data-theme][data-mode] #ha-dialog .ha-green {--ha-accent:var(--r3-good);}
+:root[data-theme][data-mode] #ha-dialog .ha-gold {--ha-accent:var(--r3-gold);}
+:root[data-theme][data-mode] #ha-dialog .ha-pink {--ha-accent:var(--r3-hp);}
+:root[data-theme][data-mode] #ha-dialog .ha-metric:nth-child(2) b {color:var(--r3-good);}
+:root[data-theme][data-mode] #ha-dialog .ha-metric:nth-child(3) b,:root[data-theme][data-mode] #ha-dialog .ha-metric:nth-child(4) b {color:var(--r3-gold);}
+:root[data-theme][data-mode] #ha-dialog .ha-day.pending {border-color:var(--r3-accent);}
+/* PDF chrome only. Do not alter viewport, canvas, text layer, page dimensions, gestures or hide/show logic. */
+:root[data-theme][data-mode] #grimoire-toolbar {background:var(--r3-panel)!important;color:var(--r3-ink)!important;border-color:var(--r3-line)!important;border-radius:18px 18px 12px 12px!important;}
+:root[data-theme][data-mode] #grimoire-toolbar :is(button,select,input) {background:var(--r3-raised)!important;color:var(--r3-ink)!important;border-color:var(--r3-line)!important;border-radius:10px!important;}
+:root[data-theme][data-mode] #grimoire-toolbar :is(button[aria-pressed="true"],button[aria-current="true"]) {color:var(--r3-accent)!important;border-color:var(--r3-accent)!important;}
+:root[data-theme][data-mode] #grimoire-toolbar #grimoire-file-title {color:var(--r3-ink)!important;}
+@media(prefers-reduced-motion:no-preference){#tab-treasury .r3-treasury-calc[open]>.r3-treasury-calc-body{animation:r3-panel-in 170ms ease-out;}}
+
+/* R3 Fidelity 4: localized cosmetic-only avatar selection. */
+#modal-avatar-picker .system-card {background:var(--r3-panel)!important;border-color:var(--r3-line)!important;color:var(--r3-ink)!important;max-width:460px;}
+#modal-avatar-picker #r3-classic-avatars {border:1px solid var(--r3-line);border-radius:12px;padding:10px;}
+#r3-classic-avatars summary {cursor:pointer;color:var(--r3-accent);margin-bottom:8px;}
+#r3-classic-avatars #avatar-preset-grid button {background:var(--r3-panel)!important;border-color:var(--r3-line)!important;}
+#r3-classic-avatars #avatar-preset-grid button[aria-pressed="true"] {background:var(--r3-raised)!important;border-color:var(--r3-accent)!important;}
+#r3-classic-avatars #avatar-preset-grid button span {color:var(--r3-ink)!important;white-space:normal;overflow-wrap:anywhere;}
+.r3-evo-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0;}
+.r3-evo-choice,.r3-evo-ranks button,.r3-evo-keep {min-width:0;background:var(--r3-raised)!important;color:var(--r3-ink)!important;border:1px solid var(--r3-line)!important;border-radius:11px;padding:5px;cursor:pointer;}
+.r3-evo-choice[aria-pressed="true"],.r3-evo-ranks button[aria-pressed="true"],.r3-evo-keep[aria-pressed="true"] {border-color:var(--r3-accent)!important;background:var(--r3-raised)!important;color:var(--r3-accent)!important;}
+.r3-evo-choice img,.r3-evo-ranks img {display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:7px;}
+.r3-evo-choice strong,.r3-evo-ranks span {display:block;line-height:1.4;font-size:.78rem!important;overflow-wrap:anywhere;margin-top:4px;}
+.r3-evo-preview {margin-top:12px;border:1px solid var(--r3-line);border-radius:14px;padding:10px;}
+.r3-evo-hero {display:flex;gap:10px;align-items:center;min-width:0;}
+.r3-evo-hero img {width:84px;height:84px;object-fit:cover;border:1px solid var(--r3-accent);border-radius:12px;flex-shrink:0;}
+.r3-evo-hero div {min-width:0;overflow-wrap:anywhere;}
+.r3-evo-hero small {display:block;color:var(--r3-muted);font-size:.75rem!important;margin-top:4px;}
+.r3-evo-ranks {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:10px 0;}
+.r3-evo-ranks button {padding:2px;border-radius:6px;min-height:44px;}
+.r3-evo-apply,.r3-evo-keep {width:100%;min-height:44px;padding:8px 12px;border-radius:10px;}
+.r3-evo-apply {background:var(--r3-primary)!important;color:white!important;border:0;}
+.r3-evo-apply:disabled {opacity:.65;cursor:default;}
+.r3-evo-error {font-size:.8rem;color:var(--r3-hp);}
+#player-portrait-render .r3-evolution-status-img {width:100%;height:100%;object-fit:cover;display:block;}
+#hunter-registration .r3-evo-register {min-width:0;}
+#hunter-registration .r3-evo-register .r3-evo-choice {padding:5px;min-height:0;display:block;}
+#hunter-registration .r3-evo-register img {max-height:94px;object-fit:cover;}
+.r3-evo-promotion {display:grid;justify-items:center;gap:6px;margin:0 auto 12px;color:var(--r3-accent);text-align:center;}
+.r3-evo-promotion img {width:112px;height:112px;object-fit:cover;border:2px solid var(--r3-accent);border-radius:16px;}
+.r3-evo-promotion b {font-size:1.4rem;letter-spacing:.03em;}
+@media(prefers-reduced-motion:no-preference){.r3-evo-promotion img {animation:r3-evo-reveal .8s ease-out both;}@keyframes r3-evo-reveal {from{opacity:.25;transform:scale(.88)}to{opacity:1;transform:scale(1)}}}
+
+#modal-levelup .system-card:has(.r3-evo-promotion){max-height:85vh;overflow-y:auto;}
+
+#hunter-registration:has(.r3-evo-register) {padding:calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));}
+#hunter-registration:has(.r3-evo-register) .hr-panel {gap:12px;min-height:0;}
+#hunter-registration:has(.r3-evo-register) .hr-identity {gap:4px;}
+#hunter-registration:has(.r3-evo-register) .hr-identity svg {width:78px;}
+#hunter-registration:has(.r3-evo-register) .hr-form {gap:7px;}
+#hunter-registration .r3-evo-register .r3-evo-grid {gap:6px;margin:6px 0;}
+#hunter-registration .r3-evo-register img {width:76px;max-width:100%;height:auto;max-height:none;margin-inline:auto;}
+#modal-avatar-picker #r3-avatar-photo-title,#modal-avatar-picker #r3-avatar-photo-note {color:var(--r3-ink)!important;}
+#modal-avatar-picker #r3-avatar-photo-button {color:var(--r3-accent)!important;}
+#modal-avatar-picker .system-card>div:has(#avatar-upload-input) {background:var(--r3-raised)!important;border-color:var(--r3-line)!important;}
+#modal-avatar-picker button:has(#r3-avatar-close) {background:var(--r3-raised)!important;color:var(--r3-ink)!important;}

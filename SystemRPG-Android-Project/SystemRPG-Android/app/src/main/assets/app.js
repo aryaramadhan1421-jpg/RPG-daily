@@ -2194,6 +2194,7 @@ function addRewards(baseXp, baseGold, statType = null, statXpGain = 15, silentFl
                 ? `${rank.title} (🎉 RANK UP!)`
                 : rank.title;
             if (window.V7Growth) window.V7Growth.decorateLevelModal();
+            window.R3Evolution?.levelModal(rewardsSaved === true ? growthEvent : null);
             openModal('modal-levelup');
         }, 400);
     }
@@ -2522,6 +2523,7 @@ function renderStatus(questOnly=false) {
     document.getElementById('r3-score-streak').textContent = p.streak;
     document.getElementById('r3-score-shields').textContent = p.shields || 0;
     document.getElementById('r3-score-gold').textContent = Math.max(0, Math.floor(Number(p.gold) || 0)).toLocaleString(statusLocale());
+    document.getElementById('r3-shop-gold').textContent = document.getElementById('r3-score-gold').textContent;
     const shieldWrap = document.getElementById('header-shield-wrap');
     const shieldCountEl = document.getElementById('header-shields');
     if (shieldWrap && shieldCountEl) {
@@ -2753,6 +2755,7 @@ function renderPlayerPortrait() {
     if (!container || typeof gameState === 'undefined' || !gameState.player) return;
 
     const p = gameState.player;
+    if (window.R3Evolution?.portrait(container,p)) return;
     if (p.avatarType === 'custom' && p.avatarCustomDataUrl) {
         container.innerHTML = `<img src="${p.avatarCustomDataUrl}" alt="Hunter Avatar" style="width: 100%; height: 100%; object-fit: cover;">`;
     } else {
@@ -2767,7 +2770,7 @@ function openAvatarModal() {
     if (grid) {
         const p = gameState.player;
         grid.innerHTML = CYBER_AVATARS_CATALOG.map(av => {
-            const isSelected = p.avatarType !== 'custom' && p.avatarId === av.id;
+            const isSelected = p.avatarType === 'svg' && p.avatarId === av.id;
             return `
                 <button type="button" onclick="selectCyberAvatar('${av.id}')" style="padding: 0.45rem; border-radius: 0.75rem; background: ${isSelected ? 'rgba(6,182,212,0.22)' : 'rgba(15,23,42,0.85)'}; border: 1.5px solid ${isSelected ? '#22d3ee' : '#334155'}; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;">
                     <div style="width: 3.1rem; height: 3.1rem; border-radius: 0.6rem; overflow: hidden; border: 1px solid rgba(255,255,255,0.12);">${av.svg}</div>
@@ -2776,21 +2779,24 @@ function openAvatarModal() {
             `;
         }).join('');
     }
+    window.R3Evolution?.open();
     openModal('modal-avatar-picker');
 }
 
 function selectCyberAvatar(avatarId) {
-    SoundFX.playQuestComplete();
+    const foundAv = CYBER_AVATARS_CATALOG.find(a => a.id === avatarId);
+    if(!foundAv) return;
+    const before = {...gameState.player};
     gameState.player.avatarType = 'svg';
     gameState.player.avatarId = avatarId;
-    const foundAv = CYBER_AVATARS_CATALOG.find(a => a.id === avatarId);
     if (foundAv) {
         gameState.player.job = foundAv.name;
     }
-    saveState();
+    if(saveState()!==true){Object.assign(gameState.player,before);window.R3Evolution?.error();return;}
+    SoundFX.playQuestComplete();
     renderStatus();
-    openAvatarModal();
-    spawnFloatingReward(`🎭 Avatar & Job: ${foundAv ? foundAv.name : 'Diperbarui'}!`);
+    window.R3Evolution?.refreshClassic();
+    spawnFloatingReward(`🎭 Avatar & Job: ${foundAv.name}!`);
 }
 
 function handleAvatarFileUpload(event) {
@@ -4723,6 +4729,7 @@ function updateAmbientButtonsUI() {
     modes.forEach(m => {
         const btn = document.getElementById(`amb-${m}`);
         if (!btn) return;
+        btn.setAttribute('aria-pressed', String(m === SoundFX.ambientMode));
         if (m === SoundFX.ambientMode) {
             btn.style.cssText = 'padding: 6px 4px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: rgba(34,211,238,0.2); color: #67e8f9; border: 1px solid rgba(34,211,238,0.5);';
         } else {
@@ -4742,6 +4749,7 @@ function selectDungeonDuration(seconds, xp, gold, modeKey) {
     ['10m', '25m', '45m', '60m'].forEach(k => {
         const btn = document.getElementById(`mode-${k}`);
         if (!btn) return;
+        btn.setAttribute('aria-pressed', String(k === modeKey));
         if (k === modeKey) {
             btn.style.cssText = 'padding: 6px 10px; border-radius: 0.75rem; font-size: 0.75rem; font-weight: 700; background: rgba(168,85,247,0.2); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.5);';
         } else {
@@ -11224,6 +11232,9 @@ function switchDungeonSubMode(mode, silentTutorial = false) {
     const weeklyPane = document.getElementById('dungeon-mode-weekly');
     const btnWeekly = document.getElementById('dungeon-subtab-weekly');
     if (!focusPane || !fcPane) return;
+    btnFocus?.setAttribute('aria-pressed', String(mode !== 'flashcard' && mode !== 'weekly'));
+    btnFc?.setAttribute('aria-pressed', String(mode === 'flashcard'));
+    btnWeekly?.setAttribute('aria-pressed', String(mode === 'weekly'));
     if (weeklyPane) weeklyPane.classList.add('hidden');
     if (btnWeekly) btnWeekly.style.cssText = 'padding: 0.55rem 0.25rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);';
 
@@ -12210,11 +12221,11 @@ window.showHunterRegistration=function(){
  if(!gameState.hunterRegistrationPending||document.getElementById('hunter-registration'))return;
  const host=document.createElement('section');host.id='hunter-registration';host.setAttribute('translate','no');host.setAttribute('aria-label','Hunter Registration');
  host.innerHTML=`<div class="hr-panel"><div class="hr-system" data-hr="system"></div><div class="hr-identity"><svg viewBox="0 0 180 155" aria-hidden="true"><circle cx="90" cy="77" r="60" fill="none" stroke="currentColor" opacity=".35" stroke-dasharray="15 5"/><circle cx="90" cy="77" r="49" fill="none" stroke="currentColor" opacity=".2"/><path d="M47 43V29H61M119 29H133V43M47 111V125H61M119 125H133V111" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="90" cy="57" r="17" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M57 109V100Q57 81 90 81Q123 81 123 100V109Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path class="hr-scan" d="M43 76H137" stroke="currentColor" stroke-dasharray="4 4"/></svg><small data-hr="registration"></small><h2 data-hr="welcome"></h2><p data-hr="tagline"></p></div><form class="hr-form"><label for="hr-name" data-hr="name"></label><input id="hr-name" required maxlength="50" autocomplete="off"><label for="hr-lang" data-hr="language"></label><select id="hr-lang"><option value="en">English</option><option value="id">Indonesia</option><option value="ja">日本語</option></select><button type="submit" id="hr-begin" disabled data-hr="begin"></button><p id="hr-error" role="alert"></p></form><small class="hr-system" data-hr="awaiting"></small></div>`;
- document.body.appendChild(host);const input=host.querySelector('#hr-name'),select=host.querySelector('#hr-lang'),button=host.querySelector('#hr-begin'),err=host.querySelector('#hr-error');
+ document.body.appendChild(host);const avatarDraft=window.R3Evolution?.registration(host);const input=host.querySelector('#hr-name'),select=host.querySelector('#hr-lang'),button=host.querySelector('#hr-begin'),err=host.querySelector('#hr-error');
  const words={en:['SYSTEM INITIALIZED','HUNTER REGISTRATION','Welcome, Hunter.','Every legend begins with a name.','Hunter Name','System Language','BEGIN ADVENTURE','AWAITING HUNTER IDENTITY','Enter your name','Save failed. Try again.'],id:['SISTEM AKTIF','REGISTRASI HUNTER','Selamat datang, Hunter.','Setiap legenda dimulai dengan sebuah nama.','Nama Hunter','Bahasa Sistem','MULAI PETUALANGAN','MENUNGGU IDENTITAS HUNTER','Masukkan namamu','Gagal menyimpan. Coba lagi.'],ja:['システム起動','ハンター登録','ようこそ、ハンター。','すべての伝説は名前から始まる。','ハンター名','システム言語','冒険を始める','ハンター情報を待機中','名前を入力','保存に失敗しました。再試行してください。']};
- const refresh=()=>{const w=words[select.value];['system','registration','welcome','tagline','name','language','begin','awaiting'].forEach((k,i)=>host.querySelector('[data-hr="'+k+'"]').textContent=w[i]);input.placeholder=w[8];};
+ const refresh=()=>{const w=words[select.value];['system','registration','welcome','tagline','name','language','begin','awaiting'].forEach((k,i)=>host.querySelector('[data-hr="'+k+'"]').textContent=w[i]);input.placeholder=w[8];avatarDraft?.refresh(select.value);};
  select.value=gameState.language||'en';if(!words[select.value])select.value='en';refresh();select.onchange=()=>{SoundFX.playClick();refresh();};input.oninput=()=>{button.disabled=!input.value.trim();};
- host.querySelector('form').onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(!name||button.disabled)return;button.disabled=true;const before=gameState.player.name,oldLang=gameState.language;gameState.player.name=name;gameState.language=select.value;delete gameState.hunterRegistrationPending;if(saveState()!==true){gameState.player.name=before;gameState.language=oldLang;gameState.hunterRegistrationPending=true;err.textContent=words[select.value][9];button.disabled=false;return;}
+ host.querySelector('form').onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(!name||button.disabled)return;button.disabled=true;const before=gameState.player.name,oldLang=gameState.language,undoAvatar=avatarDraft?.apply();gameState.player.name=name;gameState.language=select.value;delete gameState.hunterRegistrationPending;if(saveState()!==true){undoAvatar?.();gameState.player.name=before;gameState.language=oldLang;gameState.hunterRegistrationPending=true;err.textContent=words[select.value][9];button.disabled=false;return;}
  const oldQuiet=window.rpgQuietNavigation;window.rpgQuietNavigation=true;try{window.setAppLanguage?.(select.value,true);switchTab('status',true);renderAll();}finally{window.rpgQuietNavigation=oldQuiet;}
  host.replaceChildren();const done=document.createElement('div');done.className='hr-panel rc2-identity-done';const mark=document.createElement('div');mark.className='rc2-identity-check';mark.textContent='✓';const heading=document.createElement('h2');heading.textContent=v6Text('Identitas terdaftar','Identity Registered','登録完了');const welcome=document.createElement('p');welcome.textContent=v6Text('Selamat datang, ','Welcome, ','ようこそ、')+name;done.append(mark,heading,welcome);host.append(done);try{SoundFX.playQuestComplete();}catch(_){}
  setTimeout(()=>{host.remove();showPendingDailyReport();window.systemResumeFirstTutorial?.();},1000);};

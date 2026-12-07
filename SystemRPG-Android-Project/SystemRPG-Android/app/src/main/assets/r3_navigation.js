@@ -4,6 +4,7 @@
     const trigger = document.getElementById('ma-menu-button');
     const close = document.getElementById('ma-menu-close');
     const text = {
+        treasuryCalculator: ['Kalkulator belanja', 'Shopping Calculator', '買い物電卓'],
         menu: ['Menu sistem', 'System menu', 'システムメニュー'],
         close: ['Tutup', 'Close', '閉じる'],
         settings: ['Pengaturan sistem', 'System Settings', 'システム設定'],
@@ -49,7 +50,18 @@
         questBoard: ['Papan Quest', 'Quest Board', 'クエストボード'],
         dailyHabits: ['Kebiasaan harian', 'Daily habits', '毎日の習慣'],
         clearSearch: ['Hapus pencarian', 'Clear search', '検索をクリア'],
-        questTools: ['Alat quest', 'Quest tools', 'クエストツール']
+        questTools: ['Alat quest', 'Quest tools', 'クエストツール'],
+        dungeonHeading: ['Dungeon', 'Dungeon', 'ダンジョン'],
+        gatewayTitle: ['Gerbang Dungeon', 'Dungeon Gateway', 'ダンジョンゲート'],
+        gatewayEyebrow: ['LATIH · FOKUS · TAKLUKKAN', 'TRAIN · FOCUS · CONQUER', '鍛錬・集中・征服'],
+        gatewaySubtitle: ['Pilih tantangan berikutnya.', 'Choose your next challenge.', '次の挑戦を選びましょう。'],
+        gatewayFocus: ['Focus & Grimoire', 'Focus & Grimoire', '集中・魔導書'],
+        gatewayFocusHint: ['Focus Raid · Lofi · Pustaka PDF', 'Focus Raid · Lofi · PDF Library', '集中レイド・ローファイ・PDFライブラリ'],
+        gatewayAcademy: ['Akademi Hunter', 'Hunter Academy', 'ハンターアカデミー'],
+        gatewayAcademyHint: ['Kosakata · Kanji · Kuis', 'Vocabulary · Kanji · Quiz', '語彙・漢字・クイズ'],
+        gatewayBoss: ['Boss Mingguan', 'Weekly Boss', '週間ボス'],
+        gatewayBossHint: ['Pertarungan · Kristal Raid', 'Battle · Raid Crystals', '戦闘・レイドクリスタル'],
+        shopBalance: ['Saldo kamu', 'Your balance', '所持残高']
     };
     const label = key => v6Text(...text[key]);
     function localize() {
