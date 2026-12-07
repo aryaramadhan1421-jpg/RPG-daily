@@ -83,8 +83,6 @@
         }
     });
 
-    new MutationObserver(localize).observe(document.documentElement, {
-        attributes: true, attributeFilter: ['lang']
-    });
+    window.addEventListener('system-language-changed', localize);
     localize();
 })();

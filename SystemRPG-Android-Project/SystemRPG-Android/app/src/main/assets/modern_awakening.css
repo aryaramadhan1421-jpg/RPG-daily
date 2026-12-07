@@ -174,3 +174,64 @@ header.hunter-hud .hunter-hud-stats {
     @keyframes ma-drawer-in { from { opacity: .4; transform: translateX(-12px); } }
     @keyframes ma-panel-in { from { opacity: .65; transform: translateY(5px); } }
 }
+
+/* Older module styles contain fixed dark fills outside the shared theme layer. */
+:root[data-theme][data-mode="light"] :is(
+    .lofi-modern .lofi-title-row,
+    .lofi-modern #lofi-current-track-display,
+    .lofi-modern .lofi-progress-wrap,
+    .lofi-modern .lofi-main-controls,
+    .lofi-modern #lofi-modern-settings,
+    .lofi-modern #v8-music,
+    .lofi-modern #lofi-library-search,
+    .lofi-modern #lofi-extra-settings select,
+    .lofi-modern #lofi-duration-buttons button,
+    .lofi-modern .lofi-new-tools button,
+    .lofi-modern .lofi-library-tabs button,
+    .lofi-modern .lofi-list-groups button,
+    .lofi-modern .lofi-personal-tools button,
+    .lofi-modern .lofi-song-row button,
+    .lofi-modern #lofi-shuffle-favorites,
+    #unified-habits [data-unified-habit],
+    #unified-habits .v96-btn,
+    #tab-treasury .unified-btn
+) {
+    background: var(--v941-raised) !important;
+    color: var(--text-main) !important;
+    border-color: var(--v941-line) !important;
+}
+:root[data-theme][data-mode="light"] :is(
+    .lofi-modern button[aria-pressed="true"]:not(.lofi-icon-btn),
+    .lofi-modern button[aria-expanded="true"],
+    #unified-habits [data-unified-habit][aria-pressed="true"],
+    #unified-habits .v96-btn.selected,
+    #tab-treasury .unified-btn[aria-pressed="true"]
+) {
+    background: var(--v941-accent-surface) !important;
+    color: var(--v941-a) !important;
+    border-color: var(--v941-a) !important;
+}
+:root[data-theme][data-mode="light"] .lofi-modern .lofi-modern-art {
+    background: radial-gradient(ellipse at center, var(--v941-accent-surface), var(--v941-raised) 75%);
+    border-color: var(--v941-line);
+}
+:root[data-theme][data-mode="light"] .lofi-modern-art i { background: var(--v941-a); }
+:root[data-theme][data-mode="light"] .lofi-modern :is(.lofi-progress-times, small, #lofi-extra-settings label) { color: var(--text-muted); }
+:root[data-theme][data-mode="light"] .lofi-modern :is(.lofi-library-head, .lofi-library-head button, .lofi-title-row > button, .lofi-main-controls > button:not(#lofi-toggle-btn)) { color: var(--v941-a); }
+:root[data-theme][data-mode="light"] .lofi-modern #lofi-toggle-btn.lofi-round-play { background: var(--v941-a) !important; }
+:root[data-theme][data-mode="light"] .lofi-modern input[type="range"] { accent-color: var(--v941-a); }
+
+:root[data-theme][data-mode="light"] .ec-survival-card .ec-buy-original {
+    background: #fff0d7 !important;
+    color: #70440c !important;
+    border: 1px solid #ab7735 !important;
+}
+:root[data-theme][data-mode="light"] .ec-buy-original :is(s, small) { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .lofi-modern :is(#lofi-modern-settings, #v8-music):not([hidden]),
+    .unified-note-header .ec-notes-popup,
+    #sysrpg-save-overlay > section {
+        animation: ma-panel-in 170ms ease-out;
+    }
+}
