@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/notes_shortcut_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="3dp" android:background="@drawable/widget_bg_cyber">
-    <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_notes_shortcut" android:contentDescription="@null"/>
-    <TextView android:id="@+id/notes_shortcut_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Notes" android:textSize="9sp" android:textColor="#7DD3FC" android:maxLines="1" android:ellipsize="end"/>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/notes_shortcut_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="5dp" android:background="@drawable/widget_bg_cyber">
+    <ImageView android:layout_width="38dp" android:layout_height="38dp" android:src="@drawable/ic_notes_shortcut" android:contentDescription="@null"/>
+    <TextView android:id="@+id/notes_shortcut_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Notes" android:textSize="11sp" android:textStyle="bold" android:layout_marginTop="3dp" android:textColor="#7DD3FC" android:maxLines="1" android:ellipsize="end"/>
 </LinearLayout>

@@ -2,6 +2,8 @@
 <html lang="id" class="dark">
 <head>
     <meta charset="UTF-8">
+    <script>try{if(window.AndroidBridge?.skipNotesAwakeningAudio?.())document.documentElement.classList.add('native-notes-entry')}catch(_){}</script>
+    <style>html.native-notes-entry #system-splash-screen{visibility:hidden!important;pointer-events:none!important}</style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#07090e">
     <meta name="mobile-web-app-capable" content="yes">
@@ -199,7 +201,7 @@
         <!-- ==================== TAB 1: STATUS ==================== -->
         <section id="tab-status" class="tab-content space-y-4">
             <!-- System Oracle / Motivational Quotes Banner -->
-            <div class="system-card" style="padding: 0.875rem; border-color: rgba(168,85,247,0.4); background: linear-gradient(135deg, rgba(15,19,31,0.96), rgba(30,20,50,0.92));">
+            <div id="quick-oracle-card" class="system-card" style="padding: 0.875rem; border-color: rgba(168,85,247,0.4); background: linear-gradient(135deg, rgba(15,19,31,0.96), rgba(30,20,50,0.92));">
                 <div class="flex items-center justify-between gap-2" style="margin-bottom: 0.4rem;">
                     <div class="flex items-center gap-1-5">
                         <span class="font-display" style="font-size: 10px; font-weight: 800; letter-spacing: 0.1em; color: #d8b4fe; background: rgba(168,85,247,0.2); border: 1px solid rgba(168,85,247,0.45); padding: 2px 7px; border-radius: 4px; text-transform: uppercase;">
@@ -232,7 +234,7 @@
             </div>
 
             <!-- Player Identity Card -->
-            <div class="system-card">
+            <div id="quick-identity-card" class="system-card">
                 <div class="flex items-start justify-between gap-3">
                     <div class="flex items-center gap-3">
                         <button type="button" onclick="openAvatarModal()" id="player-portrait-btn" style="position: relative; width: 3.75rem; height: 3.75rem; border-radius: 0.85rem; background: linear-gradient(135deg, rgba(6,182,212,0.22), rgba(147,51,234,0.25)); border: 1.5px solid rgba(34,211,238,0.65); display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; padding: 0;" class="shadow-neon-blue shrink-0" title="Klik untuk ganti Avatar / Foto Hunter" aria-label="Klik untuk ganti Avatar / Foto Hunter">
@@ -262,7 +264,7 @@
                         </div>
                     </div>
 
-                    <div class="text-right">
+                    <div class="text-right" id="quick-level-block">
                         <span style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; display: block;">Level</span>
                         <span id="player-level" class="font-display" style="font-weight: 800; font-size: 1.875rem; color: var(--cyan-400); text-shadow: 0 0 10px rgba(0,240,255,0.5);">1</span>
                     </div>
@@ -818,7 +820,7 @@
             </div>
 
             <!-- Time-of-Day Sub-tabs (Pagi / Siang / Sore / Malam) -->
-            <div class="flex gap-1-5" style="overflow-x: auto; padding-bottom: 2px;">
+            <div id="quick-time-filters" class="flex gap-1-5" style="overflow-x: auto; padding-bottom: 2px;">
                 <button type="button" onclick="setTimeSlotFilter('ALL')" id="time-filter-ALL" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: rgba(168,85,247,0.22); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.5); white-space: nowrap;" data-i18n="time_all">🕒 Semua Waktu</button>
                 <button type="button" onclick="setTimeSlotFilter('Pagi')" id="time-filter-Pagi" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" data-i18n="time_morning">🌅 Pagi</button>
                 <button type="button" onclick="setTimeSlotFilter('Siang')" id="time-filter-Siang" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" data-i18n="time_afternoon">☀️ Siang</button>
@@ -1043,7 +1045,7 @@
 
                 <!-- ANCIENT GRIMOIRE READER (PDF READER WHILE RAIDING) -->
                 <div class="system-card space-y-3" style="border-color: rgba(192, 132, 252, 0.45);">
-                    <div class="flex items-center justify-between gap-2" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                    <div id="quick-grimoire-heading" class="flex items-center justify-between gap-2" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
                         <div class="flex items-center gap-1-5">
                             <span style="font-size: 1rem;">📖</span>
                             <div>
@@ -1074,7 +1076,7 @@
                         <button id="grimoire-counter" type="button" onclick="grimoireShowControls(!document.getElementById('grimoire-reader-workspace').classList.contains('immersive-controls'))">1 / 1</button>
                     </div>
 
-                    <div id="grimoire-empty-hint" style="background: rgba(2,6,23,0.65); border: 1px dashed #334155; border-radius: 0.75rem; padding: 0.85rem; text-align: center; font-size: 11px; color: var(--text-muted);">Pilih file .PDF dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir disimpan otomatis untuk PDF dalam riwayat bacaan.</div>
+                    <div id="grimoire-empty-hint" translate="no" style="background: rgba(2,6,23,0.65); border: 1px dashed #334155; border-radius: 0.75rem; padding: 0.85rem; text-align: center; font-size: 11px; color: var(--text-muted);">Pilih file .PDF dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir disimpan otomatis untuk PDF dalam riwayat bacaan.</div>
                 </div>
         <div class="system-card v6-entry" id="v6-library-entry"><div><strong>📚 KNOWLEDGE LIBRARY</strong><p>The Hunter's Knowledge Archive · Artikel & Catatan</p></div><button type="button" onclick="V6.openLibrary()">Buka Library →</button></div>
             </div>
@@ -2120,7 +2122,7 @@
     <script src="v87_treasury.js?v=interaction1"></script>
     <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
     <script src="rpg_stability.js?v=rc2"></script>
-    <script src="app.js?v=quickaccess1"></script>
+    <script src="app.js?v=quickaccess2"></script>
     <script src="v7_lore.js?v=daily-lore2"></script>
     <script src="v7_raid.js?v=identity1"></script>
     <script src="v7_chronicle.js?v=9.0"></script>

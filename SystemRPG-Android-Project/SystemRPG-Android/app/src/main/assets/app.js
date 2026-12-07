@@ -2011,8 +2011,7 @@ function syncPlayerMaxHp() {
 
 // Status locale strings: dynamic UI is rendered in the selected language, not translated from stale DOM.
 function statusLocale() {
-    const lang = (typeof gameState !== 'undefined' && gameState.language) ||
-        localStorage.getItem('system_rpg_v6_language') || localStorage.getItem('system_rpg_language') || 'id';
+    const lang = v6UiLang();
     return ['id', 'en', 'ja'].includes(lang) ? lang : 'id';
 }
 function statusText(id, params = {}) {
@@ -8177,7 +8176,7 @@ function finishFingerprintUnlock() {
             'ANCIENT GRIMOIRE // PDF READER': 'ANCIENT GRIMOIRE // PDF READER',
             'Pilih file .PDF dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir otomatis tersimpan saat menekan 🔖 Tandai Hal Ini.': 'Select a .PDF file from your phone to read while the focus timer runs. The last page is saved automatically when you press 🔖 Bookmark Page.',
             'Pilih file .PDF dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir otomatis tersimpan saat kamu menekan 🔖 Tandai Hal Ini.': 'Select a .PDF file from your phone to read while the focus timer runs. The last page is saved automatically when you press 🔖 Bookmark Page.',
-            'Pilih file': 'Select a .PDF file from your phone to read while the focus timer runs. The last page is saved automatically when you press 🔖 Bookmark Page.',
+
             'dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir otomatis tersimpan saat menekan': '',
             'dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir otomatis tersimpan saat kamu menekan': '',
             
@@ -8435,7 +8434,7 @@ function finishFingerprintUnlock() {
             'ANCIENT GRIMOIRE // PDF READER': '古代の魔導書 // PDFリーダー',
             'Pilih file .PDF dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir otomatis tersimpan saat menekan 🔖 Tandai Hal Ini.': '端末から .PDF ファイルを選択して集中タイマー中に閲覧できます。🔖 このページを保存 を押すと最後のページが自動保存されます。',
             'Pilih file .PDF dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir otomatis tersimpan saat kamu menekan 🔖 Tandai Hal Ini.': '端末から .PDF ファイルを選択して集中タイマー中に閲覧できます。🔖 このページを保存 を押すと最後のページが自動保存されます。',
-            'Pilih file': '端末から .PDF ファイルを選択して集中タイマー中に閲覧できます。🔖 このページを保存 を押すと最後のページが自動保存されます。',
+
             'dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir otomatis tersimpan saat menekan': '',
             'dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir otomatis tersimpan saat kamu menekan': '',
             'Belum ada file PDF dibuka': 'PDFファイルがまだ開かれていません',
@@ -8921,7 +8920,7 @@ function finishFingerprintUnlock() {
         if((node.nodeType===Node.ELEMENT_NODE?node:node.parentElement)?.closest('[data-fixed-quest-label]'))return;
         // PDF text is source content, not UI: never translate or mutate selectable words.
         const owner=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement;
-        if(owner?.closest('#grimoire-reader-workspace,#grimoire-recent,#v6-header-back,[data-user-quest-title],.v6-chapter-text'))return;
+        if(owner?.closest('#grimoire-empty-hint,#oracle-quote-text,#oracle-quote-author,#oracle-context-tag,#btn-claim-oracle,#grimoire-reader-workspace,#grimoire-recent,#v6-header-back,[data-user-quest-title],.v6-chapter-text'))return;
 
         if (node.nodeType === Node.TEXT_NODE) {
             if (!ORIGINAL_TEXT_MAP.has(node)) {
@@ -9037,6 +9036,8 @@ function finishFingerprintUnlock() {
             if (typeof renderHistory === 'function') renderHistory();
             if (typeof renderStatus === 'function') renderStatus();
             updateStatusLocaleNodes();
+            localizeQuickAccessLabels(lang);
+            window.AndroidBridge?.setAppLanguage?.(lang);
         } finally {
             isApplying = false;
             if (observerStarted && document.body) {
@@ -12266,13 +12267,25 @@ window.showHunterRegistration=function(){
 (function(){let request=null,timer=null;
  function schedule(){if(!request||timer!==null||document.hidden)return;timer=setTimeout(()=>{timer=null;run();},250);}
  function run(){if(!request)return;if(document.hidden||!fpNativeForeground){schedule();return;}
+  if(gameState.hunterRegistrationPending){document.documentElement.classList.remove('native-notes-entry');}
   if(gameState.hunterRegistrationPending||firstAlertPermissionPending()||document.getElementById('hunter-registration')){schedule();return;}
   // Do not dismiss unrelated dialogs or discard unsaved data in a warm session.
   if(document.querySelector('dialog[open]:not(#unified-notes)')||document.getElementById('sysrpg-save-overlay')||document.body.classList.contains('sysrpg-tutorial-active')){schedule();return;}
-  const r=request;if(!window.RPGUnified?.openQuickNotes?.(r.mode,r.id)){schedule();return;}request=null;
+  const r=request;document.documentElement.classList.add('native-notes-entry');if(!window.RPGUnified?.openQuickNotes?.(r.mode,r.id)){schedule();return;}request=null;
   if(!isSplashUnlocking){clearFingerprintHoldTimers();stopAutoSplashFantasyBGM();}
  }
  window.rpgOpenQuickNotes=function(mode,id){if(!['open','new','checklist','note'].includes(mode))return false;request={mode,id};run();return true;};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
  window.addEventListener('focus',schedule);
 })();
+
+// Quick Access RC2: explicitly localized UI, not fuzzy translation of PDF help.
+function localizeQuickAccessLabels(lang=v6UiLang()) {
+ const hint=document.getElementById('grimoire-empty-hint');
+ if(hint)hint.textContent=({id:'Pilih PDF dari perangkat untuk membaca sambil timer fokus berjalan. Posisi terakhir disimpan otomatis.',en:'Choose a PDF from your device to read during the focus timer. Your last reading position is saved automatically.',ja:'端末からPDFを選び、集中タイマー中に読書できます。最後の読書位置は自動保存されます。'})[lang];
+ const add=document.querySelector('#quick-oracle-card button[onclick="openAddQuoteModal()"]');
+ if(add)add.textContent=({id:'+ Kutipan',en:'+ Quote',ja:'+ 引用'})[lang];
+}
+localizeQuickAccessLabels();
+window.addEventListener('system-language-changed',()=>{localizeQuickAccessLabels();syncHomeScreenWidget();});
+if(typeof gameState!=='undefined'&&gameState.hunterRegistrationPending)document.documentElement.classList.remove('native-notes-entry');

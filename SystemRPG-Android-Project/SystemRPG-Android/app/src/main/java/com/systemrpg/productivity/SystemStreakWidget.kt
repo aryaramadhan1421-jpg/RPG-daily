@@ -110,7 +110,7 @@ class SystemStreakWidget : AppWidgetProvider() {
                 if (todayMark=='2') Color.parseColor("#7DD3FC") else if (achieved) Color.parseColor("#FB923C") else Color.parseColor("#CBD5E1")
             )
 
-            views.setTextViewText(R.id.widget_rank_lv, "$rank • Lv.$level")
+            views.setTextViewText(R.id.widget_rank_lv, "${rank.substringBefore('•').trim()} • Lv.$level")
             views.setTextColor(R.id.widget_rank_lv,WidgetHistory.accent(prefs))
 
             val statusText = when {
