@@ -153,3 +153,12 @@ button[data-shop-insufficient] { opacity:.58!important; box-shadow:none!importan
 #quick-time-filters .time-slot-label[lang="id"]{display:block}
 html[lang="en"] #quick-time-filters .time-slot-label,html[lang="ja"] #quick-time-filters .time-slot-label{display:none}
 html[lang="en"] #quick-time-filters .time-slot-label[lang="en"],html[lang="ja"] #quick-time-filters .time-slot-label[lang="ja"]{display:block}
+
+/* Profile stability: keep the rank row's available width independent of text scale. */
+#quick-identity-card #player-portrait-btn{width:56.25px!important;height:56.25px!important}
+#quick-identity-card #quick-level-block{min-width:52.5px;padding-inline:3px}
+#quick-identity-card #player-level{font-size:28.125px!important}
+#quick-identity-card div:has(> #player-rank-badge){gap:5.625px;min-width:0}
+#quick-identity-card #player-rank-badge{font-size:10px!important;line-height:14px;white-space:normal;letter-spacing:normal;flex:0 1 auto;min-width:0;max-width:100%;overflow-wrap:normal!important;word-break:normal!important}
+#quick-identity-card div:has(> #player-rank-badge)>button:not(#player-rank-badge),#quick-identity-card #xp-multiplier-badge{flex:none;white-space:nowrap;line-height:14px;letter-spacing:normal}
+#quick-identity-card #player-rank-badge{flex-shrink:1}

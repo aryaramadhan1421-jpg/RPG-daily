@@ -5348,6 +5348,7 @@ function confirmResetData() {
 // ==========================================
 // 9. NAVIGATION & VISUAL HELPERS
 // ==========================================
+let dungeonOpenedByUser = false;
 function switchTab(tabName, silentTutorial = false) {
     if(!silentTutorial&&window.rpgPauseGuideForTab?.(tabName)===false)return;
     if(tabName!=='dungeon')window.V89Academy?.stopSpeech();
@@ -5355,6 +5356,11 @@ function switchTab(tabName, silentTutorial = false) {
     if (!silentTutorial) SoundFX.playClick();
     document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
     document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+    // First ordinary Dungeon visit starts in Focus; later visits keep the chosen mode.
+    if(tabName==='dungeon'&&!silentTutorial&&!dungeonOpenedByUser){
+        dungeonOpenedByUser=true;
+        if(document.getElementById('dungeon-mode-focus')?.classList.contains('hidden')) switchDungeonSubMode('focus',true);
+    }
     if(questViewsDirty&&tabName!=='quests')renderAll();
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
