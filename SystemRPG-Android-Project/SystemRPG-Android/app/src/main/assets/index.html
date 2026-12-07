@@ -107,7 +107,7 @@
     <link rel="stylesheet" href="system_dialog_viewer.css?v=performance1">
     <link rel="stylesheet" href="rpg_habit_analytics.css?v=1">
 <link rel="stylesheet" href="rpg_unified.css?v=profiledungeon1">
-    <link rel="stylesheet" href="modern_awakening.css?v=alpha1-checkpoint1">
+    <link rel="stylesheet" href="modern_awakening.css?v=alpha1">
 </head>
 <body>
     <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
@@ -157,12 +157,12 @@
 
     <!-- Top Header -->
     <header class="hunter-hud">
-        <div class="flex items-center gap-2 hunter-hud-brand">
-            <div style="width: 0.5rem; height: 1.5rem; background: var(--cyan-400); border-radius: 3px;" class="shadow-neon-blue"></div>
-            <div>
-                <h1 class="font-display" style="font-weight: 800; font-size: 1.125rem; letter-spacing: 0.08em; color: var(--cyan-400); line-height: 1;">SYSTEM</h1>
-                <p style="font-size: 9px; color: var(--text-muted); letter-spacing: 0.14em; text-transform: uppercase; margin-top: 2px;">Hunter Interface</p>
-            </div>
+        <button type="button" id="ma-menu-button" aria-label="Menu" aria-haspopup="dialog" aria-controls="ma-menu">
+            <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="hunter-hud-brand">
+            <img src="system-rpg-logo.png" width="28" height="28" alt="">
+            <h1 class="font-display">SYSTEM RPG</h1>
         </div>
 
         <div class="flex items-center gap-1-5 hunter-hud-stats">
@@ -192,7 +192,9 @@
             </button>
 
             <!-- Font Settings Button -->
-            <button type="button" id="btn-font-settings" onclick="openFontSettingsModal()" style="padding: 0.4rem; border-radius: 0.5rem; background: var(--bg-slate-900); border: 1px solid #334155; color: var(--cyan-400); font-weight: 700; font-size: 0.8rem;" title="Pengaturan Font & Panduan">⚙️</button>
+            <button type="button" id="btn-font-settings" onclick="openFontSettingsModal()" style="padding: 0.4rem; border-radius: 0.5rem; background: var(--bg-slate-900); border: 1px solid #334155; color: var(--cyan-400); font-weight: 700; font-size: 0.8rem;" title="Pengaturan Font & Panduan" aria-label="Pengaturan System">
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3h4l.7 2.5 2 .9 2.3-1.2 2 3.5-1.8 1.8v2.9l1.8 1.8-2 3.5-2.3-1.2-2 .9L14 21h-4l-.7-2.6-2-.9L5 18.7l-2-3.5 1.8-1.8v-2.9L3 8.7l2-3.5 2.3 1.2 2-.9z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
         </div>
     </header>
 
@@ -1588,6 +1590,30 @@
         </div>
     </nav>
 
+    <dialog id="ma-menu" aria-labelledby="ma-menu-title">
+        <div class="ma-menu-heading">
+            <h2 id="ma-menu-title" class="font-display" data-ma-label="menu">Menu</h2>
+            <button type="button" id="ma-menu-close" aria-label="Tutup" autofocus>×</button>
+        </div>
+        <section aria-labelledby="ma-hunter-group">
+            <h3 id="ma-hunter-group" data-ma-label="hunter">Hunter</h3>
+            <button type="button" data-ma-route="growth" data-ma-label="growth">Hunter Growth</button>
+            <button type="button" data-ma-route="appearance" data-ma-label="appearance">Penampilan Hunter</button>
+        </section>
+        <section aria-labelledby="ma-personal-group">
+            <h3 id="ma-personal-group" data-ma-label="personal">Personal</h3>
+            <button type="button" data-ma-route="journal" data-ma-label="journal">Hunter Journal</button>
+            <button type="button" data-ma-route="notes" data-ma-label="notes">Hunter Notes</button>
+            <button type="button" data-ma-route="sanctuary" data-ma-label="sanctuary">Hunter Sanctuary</button>
+            <button type="button" data-ma-route="shadow" data-ma-label="shadow">Shadow Conquest</button>
+        </section>
+        <section aria-labelledby="ma-system-group">
+            <h3 id="ma-system-group" data-ma-label="system">System</h3>
+            <button type="button" data-ma-route="library" data-ma-label="library">Knowledge Library</button>
+            <button type="button" data-ma-route="guide" data-ma-label="guide">Panduan Survival</button>
+        </section>
+    </dialog>
+
     <!-- ==================== MODALS ==================== -->
 
     <!-- Mystery Chest Gacha Result Modal -->
@@ -1982,7 +2008,7 @@
 
             <div>
                 <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.45rem; font-weight: 600;">Gaya Huruf Judul (RPG Style)</label>
-                <div class="grid grid-cols-3 gap-1-5">
+                <div class="grid grid-cols-2 gap-1-5">
                     <button type="button" onclick="setAppFontFamily('cyber')" id="font-fam-cyber"
                         class="font-fam-btn font-display"
                         style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #06b6d4; background: #083344; font-size: 11px; font-weight: 700; color: #67e8f9;">
@@ -1997,6 +2023,9 @@
                         class="font-fam-btn font-display"
                         style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #334155; background: #020617; font-size: 11px; font-weight: 700; color: #cbd5e1;">
                         Tegas
+                    </button>
+                    <button type="button" onclick="setAppFontFamily('modern')" id="font-fam-modern" class="font-fam-btn font-display">
+                        Modern RPG
                     </button>
                 </div>
             </div>
@@ -2141,5 +2170,6 @@
     <script src="v96_productivity.js?v=hunter-focus2"></script>
     <script src="rpg_habit_analytics.js?v=1"></script>
 <script src="rpg_unified.js?v=quickaccess1"></script>
+    <script src="modern_awakening.js?v=alpha1"></script>
 </body>
 </html>

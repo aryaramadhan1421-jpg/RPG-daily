@@ -27,3 +27,150 @@
 :root[data-theme][data-mode] .v941-preview {background-image:none!important;}
 @media(prefers-reduced-motion:no-preference){.nav-inner .nav-btn,.hunter-hud-controls button {transition:background-color 140ms ease,color 140ms ease;}}
 
+@font-face {
+    font-family: Outfit;
+    src: url("fonts/Outfit.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    --ma-card-radius: 16px;
+    --ma-control-radius: 10px;
+    --ma-gap: 8px;
+    --ma-focus: var(--v941-a, #82cbe3);
+}
+
+/* The original theme layer still supplies semantic colors and artwork exceptions. */
+:root[data-theme][data-mode] main .system-card:not(:where(.v7-battle-arena *, .v7-replay-stage *, .v7-cosmetic-art *, .v7-appearance-avatar *, .v8-room *, .v941-preview *)) {
+    border-radius: var(--ma-card-radius);
+}
+:root[data-theme][data-mode] :is(.input-cyber, .v6-field, .v96-btn, .v941-mode, .v941-theme-chip, .font-fam-btn, .font-scale-btn) {
+    border-radius: var(--ma-control-radius) !important;
+}
+:root[data-theme][data-mode] :is(#font-settings-modal > .system-card, .v86-dialog, .v96-dialog, .v8-dialog, .v6-panel) {
+    background: var(--v941-card) !important;
+    color: var(--text-main);
+    border-color: var(--v941-line) !important;
+    border-radius: var(--ma-card-radius);
+}
+:root[data-theme][data-mode] :is(#font-settings-modal, #v86-dialog, #v96-dialog, #ma-menu) :is(select, input:not([type]), input[type="text"], input[type="number"], textarea) {
+    background: var(--v941-raised);
+    color: var(--text-main);
+    border-color: var(--v941-line);
+    border-radius: var(--ma-control-radius);
+}
+
+:root[data-theme][data-mode] header.hunter-hud {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-areas: "menu brand controls" "stats stats stats";
+    grid-template-rows: auto auto;
+    gap: 4px var(--ma-gap);
+    padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left));
+}
+header.hunter-hud #ma-menu-button { grid-area: menu; }
+header.hunter-hud .hunter-hud-brand {
+    grid-area: brand;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ma-gap);
+    white-space: normal;
+    min-width: 0;
+}
+.hunter-hud-brand img { object-fit: contain; border-radius: 6px; }
+.hunter-hud-brand h1 {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    color: var(--text-main);
+    letter-spacing: .035em;
+}
+header.hunter-hud .hunter-hud-controls { grid-area: controls; justify-self: end; }
+header.hunter-hud .hunter-hud-stats {
+    grid-area: stats;
+    justify-self: center;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+:root[data-theme][data-mode] header.hunter-hud :is(#ma-menu-button, #btn-audio-toggle, #btn-font-settings),
+#ma-menu-close {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 !important;
+    border: 1px solid var(--v941-line) !important;
+    border-radius: var(--ma-control-radius) !important;
+    background: var(--v941-raised) !important;
+    color: var(--ma-focus) !important;
+}
+:root[data-theme][data-mode] .nav-inner .nav-btn {
+    min-height: 44px;
+    justify-content: center;
+}
+.nav-inner .nav-btn > span.font-display { overflow-wrap: anywhere; line-height: 1.2; }
+:is(.hunter-hud, .nav-inner, #ma-menu, #font-settings-modal) button:focus-visible {
+    outline: 2px solid var(--ma-focus);
+    outline-offset: 2px;
+}
+
+#ma-menu {
+    position: fixed;
+    inset: 0 auto 0 0;
+    margin: 0;
+    box-sizing: border-box;
+    width: min(320px, calc(100vw - 40px));
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    border: 0;
+    border-right: 1px solid var(--v941-line);
+    border-radius: 0 var(--ma-card-radius) var(--ma-card-radius) 0;
+    background: var(--v941-card);
+    color: var(--text-main);
+    box-shadow: var(--ma-shadow);
+}
+#ma-menu::backdrop { background: rgb(8 10 16 / 52%); }
+.ma-menu-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--ma-gap);
+}
+.ma-menu-heading h2 { margin: 0; font-size: 1.2rem; }
+#ma-menu-close { font-size: 1.4rem; }
+#ma-menu section { display: grid; gap: 4px; margin-top: 12px; }
+#ma-menu h3 { color: var(--text-muted); margin: 0 8px 2px; font-size: .85rem; }
+#ma-menu [data-ma-route] {
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--v941-line);
+    border-radius: var(--ma-control-radius);
+    background: var(--v941-raised);
+    color: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+#ma-menu [data-ma-route]:is(:hover, :focus-visible) { background: var(--v941-accent-surface); }
+:where(#v96-shadow, #v7-growth-section, #v7-appearance-details) { scroll-margin-top: 112px; }
+
+@media (prefers-reduced-motion: no-preference) {
+    #ma-menu[open] { animation: ma-drawer-in 200ms ease-out; }
+    :is(#font-settings-modal, #v6-overlay):not(.hidden) > :is(.v941-settings, .v6-panel),
+    :is(#v86-dialog, #v96-dialog)[open],
+    :is(#v82-settings, #daily-backup-details)[open] > :not(summary),
+    #v6-body > :is(.v6-card, .v6-journal-hero) {
+        animation: ma-panel-in 170ms ease-out;
+    }
+    @keyframes ma-drawer-in { from { opacity: .4; transform: translateX(-12px); } }
+    @keyframes ma-panel-in { from { opacity: .65; transform: translateY(5px); } }
+}

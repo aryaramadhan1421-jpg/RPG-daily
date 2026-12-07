@@ -6872,8 +6872,10 @@ window.systemReaderBack=()=>{
     if(window.SanctuaryViewer?.back())return true;
     if(window.V8?.back?.())return true;
     if(window.grimoireBack())return true;
-    const archive=document.getElementById('v6-overlay'),settings=document.getElementById('font-settings-modal');
-    if(archive&&!archive.classList.contains('hidden')&&settings&&!settings.classList.contains('hidden')){closeFontSettingsModal();return true;}
+    const menu=document.getElementById('ma-menu');
+    if(menu?.open){menu.close();return true;}
+    const settings=document.getElementById('font-settings-modal');
+    if(settings&&!settings.classList.contains('hidden')){closeFontSettingsModal();return true;}
     return typeof V6!=='undefined'&&V6.back();
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.systemReaderBack()){e.preventDefault();e.stopImmediatePropagation();}});
@@ -7059,7 +7061,8 @@ const FONT_SCALES = {
 const FONT_FAMILIES = {
     cyber: "'Orbitron', sans-serif",
     clean: "'Inter', system-ui, -apple-system, sans-serif",
-    tactical: "'Rajdhani', sans-serif"
+    tactical: "'Rajdhani', sans-serif",
+    modern: "'Outfit', 'Noto Sans CJK JP', system-ui, sans-serif"
 };
 
 const SYSRPG_THEME_KEY = 'sysrpg_theme';
