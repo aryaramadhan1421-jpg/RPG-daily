@@ -1,13 +1,13 @@
-# SYSTEM RPG — Automated QA RC2
+# SYSTEM RPG — Automated QA RC3
 
-Pembaruan runner saja untuk Update 2 / Web Beta 5 RC4. Tidak mengubah aplikasi, workflow Build Android APK, data pribadi, atau deployment Netlify. `requirements.txt` dari RC1 tetap digunakan.
+Pembaruan runner saja untuk Update 3A/B + Atomic Habits / Web Beta 5 RC5. Tidak mengubah aplikasi, workflow Build Android APK, data pribadi, atau deployment Netlify. `requirements.txt` dari RC1 tetap digunakan.
 
 ## Pasang melalui GitHub Web
 
-1. Ekstrak ZIP RC2. Buka repository RPG-daily, branch Improvement.
-2. Upload isi `.github/workflows/` ke folder `.github/workflows` (ganti `system-rpg-qa.yml`; jangan hapus `build.yml`). Commit changes.
+1. Ekstrak ZIP RC3. Buka repository RPG-daily, branch Improvement.
+2. Workflow `system-rpg-qa.yml` dari RC2 tetap; Ubuntu 24.04. Jangan ubah `build.yml`.
 3. Upload isi `qa/` ke folder `qa` (ganti `run_qa.py`, `README.md`). Commit changes. Tidak perlu Push origin.
-4. Actions > SYSTEM RPG Automated Testing > Run workflow (branch Improvement). Workflow harus tersedia di branch default. Jalankan run baru, bukan Re-run run RC1.
+4. Actions > SYSTEM RPG Automated Testing > Run workflow (branch Improvement). Workflow harus tersedia di branch default. Jalankan run baru, bukan Re-run run lama.
 5. Pilih target `both`, coverage `full`, evidence `light` untuk audit berikutnya. Quick = desktop saja; full = desktop EN + small mobile ID + mobile JP.
 6. Setelah selesai (merah atau hijau), buka Summary > Artifacts > SYSTEM-RPG-QA-<nomor>. Download ZIP dan kirim untuk audit. Laporan HTML, JSON, screenshot JPEG resolusi viewport asli, error, pointer-checks dan layout-warnings ada di dalamnya.
 
@@ -34,3 +34,5 @@ Pembaruan runner saja untuk Update 2 / Web Beta 5 RC4. Tidak mengubah aplikasi, 
 ## Validasi
 
 Sintaks Python dan YAML diperiksa. Perubahan belum diuji di GitHub Actions pengguna. Hasil percobaan RC1 digunakan sebagai dasar koreksi; jangan anggap kegagalan RC1 sudah terbukti hilang sebelum menjalankan RC2. Pengujian browser lokal sebelumnya diblokir oleh lingkungan.
+
+RC3: skenario Reader memeriksa header, filter bookmark, hilangnya tombol manual, fast-scroll tanpa completion, completion otomatis dengan waktu baca sintetis yang sudah tersimpan, dan resume tanpa reward ganda. Memerlukan paket aplikasi Update 3A/B pada target yang diuji.

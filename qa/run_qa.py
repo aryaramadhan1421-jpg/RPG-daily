@@ -238,8 +238,15 @@ def notes_case(p,out):
 def library_case(p,out):
     tab(p,'dungeon');p.locator('#v6-library-entry button').click()
     expect(p.locator('#v6-overlay')).to_be_visible();shot(p,out/'library-list.png')
+    header=p.locator('#v6-heading');expected=header.inner_text()
+    expect(header).to_have_text(re.compile('KNOWLEDGE LIBRARY|知識ライブラリー',re.I))
+    p.locator('[data-ec-bookmark="atomic"]').click();p.locator('#v6-category').select_option('__bookmarked')
+    expect(p.locator('.ec-library-book')).to_have_count(1)
+    expect(p.locator('[data-ec-bookmark="atomic"] svg')).to_be_visible()
+    p.locator('#v6-category').select_option('All')
     p.locator('#v6-body button[onclick="V6.openArticle(\'atomic\')"]').first.click()
     expect(p.locator('#ec-reader-nav')).to_be_visible()
+    expect(p.locator('#v6-complete')).to_have_count(0)
     before=p.locator('#ec-reader-progress').evaluate('e=>e.value')
     shot(p,out/'reader-start.png');p.locator('#v6-next').click()
     assert p.locator('#ec-reader-progress').evaluate('e=>e.value')==before,'Next changed completion'
@@ -254,6 +261,19 @@ def library_case(p,out):
     p.locator('.v7-library-continue button').click()
     assert p.locator('#v6-notes').input_value()=='QA reading reflection'
     expect(p.locator('#v7-bookmark-chapter')).to_have_attribute('aria-pressed','true')
+    expect(p.locator('#v7-bookmark-chapter svg')).to_be_visible()
+    # Short dwell at the end must not complete a long chapter.
+    end=p.locator('#ec-reading-end');end.scroll_into_view_if_needed();p.wait_for_timeout(1200)
+    assert p.locator('#ec-reader-progress').evaluate('e=>e.value')==before,'Fast scroll marked chapter complete'
+    # Simulate a returning reader who has already accumulated enough foreground reading time.
+    # This verifies completion/persistence, not actual elapsed-time calculation (component test covers that).
+    p.locator('#v6-header-back').click();expect(header).to_have_text(expected)
+    p.evaluate("""()=>{const k='system_rpg_v6_library',all=JSON.parse(localStorage.getItem(k)||'{}');all.atomic={...all.atomic,readingSeconds:{...all.atomic?.readingSeconds,0:120}};localStorage.setItem(k,JSON.stringify(all));}""")
+    p.locator('.v7-library-continue button').click();end=p.locator('#ec-reading-end');end.scroll_into_view_if_needed()
+    expect(end).to_have_class(re.compile('is-complete'),timeout=6000)
+    assert p.locator('#ec-reader-progress').evaluate('e=>e.value')==before+1
+    shot(p,out/'reader-auto-complete.png');p.locator('#v6-header-back').click();expect(header).to_have_text(expected)
+    p.locator('.v7-library-continue button').click();assert p.locator('#ec-reader-progress').evaluate('e=>e.value')==before+1
 
 def journal_case(p,out):
     tab(p,'status');p.locator('#v6-journal-entry button').click()
@@ -336,7 +356,7 @@ def run_case(browser,url,profile,target,name,fn,storage=None):
     return state
 
 def report():
-    REPORT.mkdir(exist_ok=True);(REPORT/'run-info.json').write_text(json.dumps({'qa_version':'RC2','evidence':EVIDENCE,'github_sha':os.environ.get('GITHUB_SHA'),'github_ref':os.environ.get('GITHUB_REF')},indent=2));(REPORT/'results.json').write_text(json.dumps(RESULTS,ensure_ascii=False,indent=2))
+    REPORT.mkdir(exist_ok=True);(REPORT/'run-info.json').write_text(json.dumps({'qa_version':'RC3','evidence':EVIDENCE,'github_sha':os.environ.get('GITHUB_SHA'),'github_ref':os.environ.get('GITHUB_REF')},indent=2));(REPORT/'results.json').write_text(json.dumps(RESULTS,ensure_ascii=False,indent=2))
     esc=lambda v:html.escape(str(v))
     rows=[]
     for r in RESULTS:
