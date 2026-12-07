@@ -1,0 +1,462 @@
+{
+  "baseline": {
+    "commit": "79d71025f2cb8ce81f48a79ee535bf2714062318",
+    "counts": {
+      "PASS": 30
+    },
+    "center_occlusion_warnings": 1554,
+    "cases": [
+      {
+        "profile": "desktop-en",
+        "case": "onboarding",
+        "status": "PASS",
+        "seconds": 9.0,
+        "layout_warnings": 47
+      },
+      {
+        "profile": "desktop-en",
+        "case": "navigation",
+        "status": "PASS",
+        "seconds": 8.5,
+        "layout_warnings": 7
+      },
+      {
+        "profile": "desktop-en",
+        "case": "quest-create-search-complete",
+        "status": "PASS",
+        "seconds": 4.8,
+        "layout_warnings": 2
+      },
+      {
+        "profile": "desktop-en",
+        "case": "dungeon-start-tick",
+        "status": "PASS",
+        "seconds": 6.6,
+        "layout_warnings": 24
+      },
+      {
+        "profile": "desktop-en",
+        "case": "shop-freeze-toast",
+        "status": "PASS",
+        "seconds": 7.7,
+        "layout_warnings": 13
+      },
+      {
+        "profile": "desktop-en",
+        "case": "notes-popup-color",
+        "status": "PASS",
+        "seconds": 5.8,
+        "layout_warnings": 120
+      },
+      {
+        "profile": "desktop-en",
+        "case": "reader",
+        "status": "PASS",
+        "seconds": 11.1,
+        "layout_warnings": 107
+      },
+      {
+        "profile": "desktop-en",
+        "case": "journal",
+        "status": "PASS",
+        "seconds": 4.8,
+        "layout_warnings": 78
+      },
+      {
+        "profile": "desktop-en",
+        "case": "treasury",
+        "status": "PASS",
+        "seconds": 4.4,
+        "layout_warnings": 13
+      },
+      {
+        "profile": "desktop-en",
+        "case": "settings",
+        "status": "PASS",
+        "seconds": 6.0,
+        "layout_warnings": 158
+      },
+      {
+        "profile": "small-id",
+        "case": "onboarding",
+        "status": "PASS",
+        "seconds": 8.7,
+        "layout_warnings": 38
+      },
+      {
+        "profile": "small-id",
+        "case": "navigation",
+        "status": "PASS",
+        "seconds": 8.0,
+        "layout_warnings": 1
+      },
+      {
+        "profile": "small-id",
+        "case": "quest-create-search-complete",
+        "status": "PASS",
+        "seconds": 4.6,
+        "layout_warnings": 0
+      },
+      {
+        "profile": "small-id",
+        "case": "dungeon-start-tick",
+        "status": "PASS",
+        "seconds": 6.4,
+        "layout_warnings": 18
+      },
+      {
+        "profile": "small-id",
+        "case": "shop-freeze-toast",
+        "status": "PASS",
+        "seconds": 7.7,
+        "layout_warnings": 6
+      },
+      {
+        "profile": "small-id",
+        "case": "notes-popup-color",
+        "status": "PASS",
+        "seconds": 5.4,
+        "layout_warnings": 75
+      },
+      {
+        "profile": "small-id",
+        "case": "reader",
+        "status": "PASS",
+        "seconds": 10.9,
+        "layout_warnings": 54
+      },
+      {
+        "profile": "small-id",
+        "case": "journal",
+        "status": "PASS",
+        "seconds": 5.0,
+        "layout_warnings": 72
+      },
+      {
+        "profile": "small-id",
+        "case": "treasury",
+        "status": "PASS",
+        "seconds": 4.6,
+        "layout_warnings": 10
+      },
+      {
+        "profile": "small-id",
+        "case": "settings",
+        "status": "PASS",
+        "seconds": 5.5,
+        "layout_warnings": 150
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "onboarding",
+        "status": "PASS",
+        "seconds": 8.8,
+        "layout_warnings": 47
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "navigation",
+        "status": "PASS",
+        "seconds": 8.3,
+        "layout_warnings": 0
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "quest-create-search-complete",
+        "status": "PASS",
+        "seconds": 4.7,
+        "layout_warnings": 0
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "dungeon-start-tick",
+        "status": "PASS",
+        "seconds": 6.7,
+        "layout_warnings": 24
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "shop-freeze-toast",
+        "status": "PASS",
+        "seconds": 7.9,
+        "layout_warnings": 18
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "notes-popup-color",
+        "status": "PASS",
+        "seconds": 6.0,
+        "layout_warnings": 120
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "reader",
+        "status": "PASS",
+        "seconds": 11.0,
+        "layout_warnings": 107
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "journal",
+        "status": "PASS",
+        "seconds": 4.7,
+        "layout_warnings": 80
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "treasury",
+        "status": "PASS",
+        "seconds": 4.5,
+        "layout_warnings": 3
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "settings",
+        "status": "PASS",
+        "seconds": 5.7,
+        "layout_warnings": 162
+      }
+    ]
+  },
+  "rebuild": {
+    "commit": "829f7c37dc12aee45b16f9d867eb6d79e42e0062",
+    "counts": {
+      "PASS": 30
+    },
+    "center_occlusion_warnings": 1622,
+    "cases": [
+      {
+        "profile": "desktop-en",
+        "case": "onboarding",
+        "status": "PASS",
+        "seconds": 9.9,
+        "layout_warnings": 44
+      },
+      {
+        "profile": "desktop-en",
+        "case": "navigation",
+        "status": "PASS",
+        "seconds": 8.3,
+        "layout_warnings": 17
+      },
+      {
+        "profile": "desktop-en",
+        "case": "quest-create-search-complete",
+        "status": "PASS",
+        "seconds": 4.8,
+        "layout_warnings": 14
+      },
+      {
+        "profile": "desktop-en",
+        "case": "dungeon-start-tick",
+        "status": "PASS",
+        "seconds": 6.7,
+        "layout_warnings": 24
+      },
+      {
+        "profile": "desktop-en",
+        "case": "shop-freeze-toast",
+        "status": "PASS",
+        "seconds": 7.7,
+        "layout_warnings": 13
+      },
+      {
+        "profile": "desktop-en",
+        "case": "notes-popup-color",
+        "status": "PASS",
+        "seconds": 5.7,
+        "layout_warnings": 120
+      },
+      {
+        "profile": "desktop-en",
+        "case": "reader",
+        "status": "PASS",
+        "seconds": 8.9,
+        "layout_warnings": 107
+      },
+      {
+        "profile": "desktop-en",
+        "case": "journal",
+        "status": "PASS",
+        "seconds": 4.9,
+        "layout_warnings": 80
+      },
+      {
+        "profile": "desktop-en",
+        "case": "treasury",
+        "status": "PASS",
+        "seconds": 5.8,
+        "layout_warnings": 8
+      },
+      {
+        "profile": "desktop-en",
+        "case": "settings",
+        "status": "PASS",
+        "seconds": 5.8,
+        "layout_warnings": 156
+      },
+      {
+        "profile": "small-id",
+        "case": "onboarding",
+        "status": "PASS",
+        "seconds": 8.6,
+        "layout_warnings": 39
+      },
+      {
+        "profile": "small-id",
+        "case": "navigation",
+        "status": "PASS",
+        "seconds": 8.5,
+        "layout_warnings": 8
+      },
+      {
+        "profile": "small-id",
+        "case": "quest-create-search-complete",
+        "status": "PASS",
+        "seconds": 4.6,
+        "layout_warnings": 11
+      },
+      {
+        "profile": "small-id",
+        "case": "dungeon-start-tick",
+        "status": "PASS",
+        "seconds": 6.6,
+        "layout_warnings": 17
+      },
+      {
+        "profile": "small-id",
+        "case": "shop-freeze-toast",
+        "status": "PASS",
+        "seconds": 9.4,
+        "layout_warnings": 6
+      },
+      {
+        "profile": "small-id",
+        "case": "notes-popup-color",
+        "status": "PASS",
+        "seconds": 5.9,
+        "layout_warnings": 75
+      },
+      {
+        "profile": "small-id",
+        "case": "reader",
+        "status": "PASS",
+        "seconds": 8.9,
+        "layout_warnings": 66
+      },
+      {
+        "profile": "small-id",
+        "case": "journal",
+        "status": "PASS",
+        "seconds": 4.7,
+        "layout_warnings": 72
+      },
+      {
+        "profile": "small-id",
+        "case": "treasury",
+        "status": "PASS",
+        "seconds": 4.4,
+        "layout_warnings": 4
+      },
+      {
+        "profile": "small-id",
+        "case": "settings",
+        "status": "PASS",
+        "seconds": 5.5,
+        "layout_warnings": 144
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "onboarding",
+        "status": "PASS",
+        "seconds": 8.6,
+        "layout_warnings": 49
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "navigation",
+        "status": "PASS",
+        "seconds": 8.2,
+        "layout_warnings": 18
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "quest-create-search-complete",
+        "status": "PASS",
+        "seconds": 4.6,
+        "layout_warnings": 15
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "dungeon-start-tick",
+        "status": "PASS",
+        "seconds": 6.6,
+        "layout_warnings": 23
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "shop-freeze-toast",
+        "status": "PASS",
+        "seconds": 7.6,
+        "layout_warnings": 18
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "notes-popup-color",
+        "status": "PASS",
+        "seconds": 5.5,
+        "layout_warnings": 120
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "reader",
+        "status": "PASS",
+        "seconds": 8.8,
+        "layout_warnings": 107
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "journal",
+        "status": "PASS",
+        "seconds": 5.6,
+        "layout_warnings": 80
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "treasury",
+        "status": "PASS",
+        "seconds": 5.6,
+        "layout_warnings": 1
+      },
+      {
+        "profile": "mobile-ja",
+        "case": "settings",
+        "status": "PASS",
+        "seconds": 6.4,
+        "layout_warnings": 166
+      }
+    ]
+  },
+  "supplemental": {
+    "chromium": "156.0.8078.79",
+    "checks": [
+      "Fingerprint and real registration",
+      "Drawer focus and Back, rank roadmap, achievements and radar",
+      "Oracle next quote and single claim",
+      "Quest create, search, time and category filters, count, reward and undo",
+      "Habit detail, quest editor, schedule dropdown, bulk actions and Escape",
+      "Seven palettes x Dark/Light through UI, draft storage untouched until Apply",
+      "252 language/size/viewport/theme combinations on Status and Quests",
+      "JSON download, restore confirmation, reload and persistence in an isolated browser",
+      "No uncaught JavaScript errors"
+    ],
+    "responsive_combinations": 252
+  },
+  "quest_additional": [
+    "Fingerprint and real registration",
+    "Pointer long-press quest reorder persisted",
+    "One-time Main Quest deadline, archive, undo and delete",
+    "Preset Habit restores the built-in catalog"
+  ],
+  "upgrade_test": "PASS Alpha 2 browser storage loads in R3 without registration; name, progression, completed quest and appearance match"
+}
