@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-    <link rel="stylesheet" href="style.css?v=daily-usability1">
+    <link rel="stylesheet" href="style.css?v=fontstability1">
     <style>
         .death-stat-grid {
             display: grid;
@@ -106,7 +106,7 @@
     <link rel="stylesheet" href="v973_cosmetics.css?v=9.7.8">
     <link rel="stylesheet" href="system_dialog_viewer.css?v=performance1">
     <link rel="stylesheet" href="rpg_habit_analytics.css?v=1">
-<link rel="stylesheet" href="rpg_unified.css?v=quality3a1">
+<link rel="stylesheet" href="rpg_unified.css?v=timeslot2">
 </head>
 <body>
     <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
@@ -820,12 +820,12 @@
             </div>
 
             <!-- Time-of-Day Sub-tabs (Pagi / Siang / Sore / Malam) -->
-            <div id="quick-time-filters" class="flex gap-1-5" style="overflow-x: auto; padding-bottom: 2px;">
-                <button type="button" onclick="setTimeSlotFilter('ALL')" id="time-filter-ALL" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: rgba(168,85,247,0.22); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.5); white-space: nowrap;" data-i18n="time_all">🕒 Semua Waktu</button>
-                <button type="button" onclick="setTimeSlotFilter('Pagi')" id="time-filter-Pagi" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" data-i18n="time_morning">🌅 Pagi</button>
-                <button type="button" onclick="setTimeSlotFilter('Siang')" id="time-filter-Siang" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" data-i18n="time_afternoon">☀️ Siang</button>
-                <button type="button" onclick="setTimeSlotFilter('Sore')" id="time-filter-Sore" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" data-i18n="time_evening">🌇 Sore</button>
-                <button type="button" onclick="setTimeSlotFilter('Malam')" id="time-filter-Malam" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" data-i18n="time_night">🌙 Malam</button>
+            <div id="quick-time-filters" class="flex gap-1-5" style="padding-bottom: 2px;">
+                <button type="button" onclick="setTimeSlotFilter('ALL')" id="time-filter-ALL" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: rgba(168,85,247,0.22); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.5); white-space: nowrap;" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">🕒</span><span class="time-slot-label" lang="id">Semua</span><span class="time-slot-label" lang="en">All</span><span class="time-slot-label" lang="ja">すべて</span></button>
+                <button type="button" onclick="setTimeSlotFilter('Pagi')" id="time-filter-Pagi" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">🌅</span><span class="time-slot-label" lang="id">Pagi</span><span class="time-slot-label" lang="en">Morning</span><span class="time-slot-label" lang="ja">朝</span></button>
+                <button type="button" onclick="setTimeSlotFilter('Siang')" id="time-filter-Siang" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">☀️</span><span class="time-slot-label" lang="id">Siang</span><span class="time-slot-label" lang="en">Afternoon</span><span class="time-slot-label" lang="ja">昼</span></button>
+                <button type="button" onclick="setTimeSlotFilter('Sore')" id="time-filter-Sore" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">🌇</span><span class="time-slot-label" lang="id">Sore</span><span class="time-slot-label" lang="en">Evening</span><span class="time-slot-label" lang="ja">夕方</span></button>
+                <button type="button" onclick="setTimeSlotFilter('Malam')" id="time-filter-Malam" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">🌙</span><span class="time-slot-label" lang="id">Malam</span><span class="time-slot-label" lang="en">Night</span><span class="time-slot-label" lang="ja">夜</span></button>
             </div>
 
             <!-- Completion Status Filter Tabs (Semua | Aktif | Selesai) -->
@@ -1964,17 +1964,17 @@
                     <button type="button" onclick="setAppFontScale('small')" id="font-scale-small"
                         class="font-scale-btn font-display"
                         style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #334155; background: #020617; font-size: 11px; font-weight: 700; color: #cbd5e1;">
-                        Kecil (90%)
+                        Kecil
                     </button>
                     <button type="button" onclick="setAppFontScale('normal')" id="font-scale-normal"
                         class="font-scale-btn font-display"
                         style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #06b6d4; background: #083344; font-size: 11px; font-weight: 700; color: #67e8f9;">
-                        Normal (100%)
+                        Normal
                     </button>
                     <button type="button" onclick="setAppFontScale('large')" id="font-scale-large"
                         class="font-scale-btn font-display"
                         style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #334155; background: #020617; font-size: 11px; font-weight: 700; color: #cbd5e1;">
-                        Besar (115%)
+                        Besar
                     </button>
                 </div>
             </div>
@@ -2122,7 +2122,7 @@
     <script src="v87_treasury.js?v=interaction1"></script>
     <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
     <script src="rpg_stability.js?v=rc2"></script>
-    <script src="app.js?v=quickaccess2"></script>
+    <script src="app.js?v=fontstability1"></script>
     <script src="v7_lore.js?v=daily-lore2"></script>
     <script src="v7_raid.js?v=identity1"></script>
     <script src="v7_chronicle.js?v=9.0"></script>

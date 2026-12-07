@@ -7045,9 +7045,9 @@ function saveCurrentGrimoireBookmark() {
 // 13. PENGATURAN FONT DINAMIS
 // ==========================================
 const FONT_SCALES = {
-    small: '13.5px',
+    small: '14.25px',
     normal: '15px',
-    large: '17.25px'
+    large: '15.75px'
 };
 
 const FONT_FAMILIES = {
@@ -8282,9 +8282,9 @@ function finishFingerprintUnlock() {
             'PENGATURAN FONT': 'FONT SETTINGS',
             '✕ Tutup': '✕ Close',
             'Ukuran Teks Aplikasi': 'App Text Size',
-            'Kecil (90%)': 'Small (90%)',
-            'Normal (100%)': 'Normal (100%)',
-            'Besar (115%)': 'Large (115%)',
+            'Kecil': 'Small',
+            'Normal': 'Normal',
+            'Besar': 'Large',
             'Gaya Huruf Judul (RPG Style)': 'Heading Font Style (RPG Style)',
             'Tegas': 'Bold Tactical',
             '🌐 Bahasa Antarmuka (Language)': '🌐 Interface Language',
@@ -8534,9 +8534,9 @@ function finishFingerprintUnlock() {
             'PENGATURAN FONT': 'フォント設定',
             '✕ Tutup': '✕ 閉じる',
             'Ukuran Teks Aplikasi': 'アプリ文字サイズ',
-            'Kecil (90%)': '小 (90%)',
-            'Normal (100%)': '標準 (100%)',
-            'Besar (115%)': '大 (115%)',
+            'Kecil': '小',
+            'Normal': '標準',
+            'Besar': '大',
             'Gaya Huruf Judul (RPG Style)': '見出しフォントスタイル',
             'Tegas': 'ボールド',
             '🌐 Bahasa Antarmuka (Language)': '🌐 表示言語 (Language)',
