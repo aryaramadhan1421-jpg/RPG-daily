@@ -779,17 +779,12 @@ function paintVictory(w,p) {
     }
 function openAppearance() {
     syncRankFrames();
-    if(typeof switchTab==='function')switchTab('shop');
-    const details=document.getElementById('v7-appearance-details');
-    if(details)details.open=true;
+    window.R3Navigation?.openShopPage('appearance');
     renderShopExchange();
-    const area=details||document.getElementById('v7-hunter-appearance');
-    if(area&&typeof area.scrollIntoView==='function')area.scrollIntoView({behavior:'smooth',block:'center'});
 }
 
 function collapseAppearance() {
-    const details=document.getElementById('v7-appearance-details');
-    if(details) details.open=false;
+    window.R3Navigation?.openShopPage('store');
 }
 
     // V9.7.2: a shared, purely visual weapon renderer. The grip is at (0,0).
@@ -879,14 +874,38 @@ function v977OpenPicker(slot){
 }
 function renderAppearance() {
     syncRankFrames();
-    const root=document.getElementById('v7-hunter-appearance');if(!root)return;
-    const v=state();applyCosmetics();
-    const frame=getCosmetic(v.cosmetics.equipped.frame),aura=getCosmetic(v.cosmetics.equipped.aura),weapon=getCosmetic(v.cosmetics.equipped.weapon),fingerprint=getCosmetic(v.cosmetics.equipped.fingerprint);
-    const visuals={frame:v973Portrait(frame),aura:`<div class="v977-aura-stage"><div class="v7-replay-hunter v977-aura-avatar" data-v977-avatar>${v973HunterMarkup().replaceAll('v7-hunter-armor','v977-avatar-armor').replaceAll('v7-hunter-cloak','v977-avatar-cloak')}</div></div>`,weapon:cosmeticArt(weapon||{kind:'weapons',css:'#67e8f9'}),fingerprint:v973AuthPreview()};
-    const cards=v977Slots().map(([kind,slot,title,defaultName])=>{const item=getCosmetic(v.cosmetics.equipped[slot]);return `<div class="v977-slot-card" data-v977-card="${slot}"><span class="v977-category">${esc(title)}</span><div class="v977-slot-art" aria-hidden="true">${visuals[slot]}</div><button type="button" class="v977-slot-button" data-v977-slot="${slot}" aria-haspopup="dialog" aria-label="${esc(t('Pilih ','Choose ','選択：')+title+' · '+(item?.name||defaultName))}"><span>${esc(item?.name||defaultName)}</span><span aria-hidden="true">›</span></button></div>`;}).join('');
-    root.innerHTML=`${hunterSelector()}<p class="v977-hint">${esc(t('Ketuk kartu untuk mengganti kosmetik.','Tap a card to change cosmetics.','カードをタップして装飾を変更。'))}</p><div class="v977-slot-grid">${cards}</div><div class="v7-appearance-footer"><span>${esc(t('Kosmetik tidak menambah statistik atau damage.','Cosmetics never boost stats or damage.','見た目だけの変更です。'))}</span><button type="button" class="v7-raid-btn" onclick="V7Raid.collapseAppearance()">${esc(t('Tutup Koleksi','Close Collection','コレクションを閉じる'))}</button></div>`;
-    v973FillPortrait(root);v976PaintPreview(root,fingerprint);v973PaintHunter(root.querySelector('[data-v977-avatar]'),aura,weapon);
-    root.onclick=e=>{const card=e.target.closest?.('[data-v977-card]');if(!card||!root.contains(card))return;/* Button clicks already have global audio feedback. */if(!e.target.closest('button'))try{SoundFX.playClick();}catch(_){}v977OpenPicker(card.dataset.v977Card);};
+    const root = document.getElementById('v7-hunter-appearance');
+    if (!root) return;
+    const equipped = state().cosmetics.equipped;
+    const frame = getCosmetic(equipped.frame);
+    const aura = getCosmetic(equipped.aura);
+    const rank = document.getElementById('player-rank-badge');
+    const portraitName = document.querySelector('#player-portrait-render .r3-evolution-status-img')?.alt.split(' · ')[0];
+    const name = portraitName || gameState.player.name;
+    const icons = { frame: 'shield', aura: 'star', weapon: 'sword', fingerprint: 'shield' };
+    const icon = (kind, size = 18) => `<svg class="icon" width="${size}" height="${size}" aria-hidden="true"><use href="#r3-icon-${kind}"/></svg>`;
+    const rows = v977Slots().map(([, slot, title, defaultName]) => {
+        const item = getCosmetic(equipped[slot]);
+        return `<button type="button" class="ma-link-row" data-v977-card="${slot}" data-v977-slot="${slot}" aria-haspopup="dialog">${icon(icons[slot])}<span><strong>${esc(title)}</strong><small>${esc(item?.name || defaultName)}</small></span>${icon('chevron', 14)}</button>`;
+    }).join('');
+    root.innerHTML = `<section class="r3-surface ma-appearance-profile">
+        <h3>${t('Profil status','Status profile','ステータスプロフィール')}</h3>
+        ${v973Portrait(frame)}
+        <div class="ma-appearance-caption"><strong>${esc(name)}</strong><small>${esc(rank?.dataset.fullRank || rank?.textContent.trim() || '')}</small></div>
+        <button type="button" class="ma-page-back" onclick="openAvatarModal()">${t('Pilih avatar & evolusi','Choose avatar & evolution','アバターと進化を選ぶ')}</button>
+        <button type="button" class="ma-link-row" onclick="document.getElementById('avatar-upload-input').click()">${icon('person')}<span>${t('Unggah foto','Upload photo','写真をアップロード')}</span>${icon('chevron', 14)}</button>
+    </section>
+    <section class="r3-surface ma-appearance-cosmetics">
+        <h3>${t('Kosmetik','Cosmetics','装飾')}</h3>
+        ${rows}
+        <details class="ma-appearance-style"><summary>${t('Tampilan pertarungan','Battle appearance','戦闘時の外観')}</summary>${hunterSelector()}</details>
+    </section>`;
+    v973FillPortrait(root);
+    v973Overlay(root.querySelector('.v973-portrait'), aura, 'aura');
+    root.onclick = event => {
+        const card = event.target.closest('[data-v977-card]');
+        if (card) v977OpenPicker(card.dataset.v977Card);
+    };
 }
     function lore(b,i) {
         const lang = typeof v6UiLang === 'function' ? v6UiLang() : 'id';

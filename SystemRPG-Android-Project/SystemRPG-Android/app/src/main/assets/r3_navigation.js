@@ -4,7 +4,45 @@
     const trigger = document.getElementById('ma-menu-button');
     const close = document.getElementById('ma-menu-close');
     const text = {
+        deepFocus: ['Deep Focus Raid','Deep Focus Raid','ディープ集中レイド'],
+        focusGate: ['Gerbang Dungeon','Instant Dungeon Gate','ダンジョンゲート'],
+        focusQuest: ['Tautkan quest fokus (opsional)','Link a focus quest (optional)','集中クエストを関連付ける（任意）'],
+        ambientFocus: ['Audio fokus','Ambient focus','集中用サウンド'],
+        dungeonLibraries: ['Perpustakaan','Libraries','ライブラリ'],
+        pdfLibrary: ['Perpustakaan PDF','PDF Library','PDFライブラリ'],
+        pdfLibrarySub: ['Dokumen yang telah diimpor','Your imported documents','インポートしたドキュメント'],
+        importPdf: ['＋ Impor PDF','＋ Import PDF','＋ PDFをインポート'],
+        searchShop: ['Cari item toko','Search shop','ショップを検索'],
+        systemShop: ['Toko Sistem','System Shop','システムショップ'],
+        survivalShop: ['Toko Survival','Survival Shop','サバイバルショップ'],
+        shopPotions: ['Ramuan pemulihan','Recovery potions','回復ポーション'],
+        shopPotionsHint: ['Pulihkan HP secara instan','Instant HP recovery','すぐにHPを回復'],
+        personalRewards: ['Hadiah Pribadi','Personal Rewards','個人報酬'],
+        equipmentShop: ['Toko Perlengkapan','Equipment Shop','装備ショップ'],
+        cosmeticsLuxury: ['Kosmetik & Koleksi','Cosmetics & Luxury','装飾とコレクション'],
+        mysteryChest: ['Peti Misteri','Mystery Chest','ミステリーチェスト'],
+        rewardOdds: ['Peluang hadiah','Reward odds','報酬の確率'],
+        purchaseHistory: ['Riwayat Pembelian','Purchase History','購入履歴'],
+        newReward: ['Hadiah pribadi baru','New personal reward','個人報酬を追加'],
+        equipmentSub: ['Pasang perlengkapan · efek pasif','Equip owned items · passive buffs','所持アイテムを装備・パッシブ効果'],
+        appearanceSub: ['Sesuaikan Hunter kamu','Personalize your Hunter','ハンターをカスタマイズ'],
+        activeSlots: ['Slot aktif','Active slots','アクティブスロット'],
+        ownedEquipment: ['Perlengkapan dimiliki','Owned equipment','所持装備'],
+        modernTypography: ['Modern UI · tipografi konsisten', 'Modern UI · consistent typography', 'Modern UI · 統一された書体'],
         treasuryCalculator: ['Kalkulator belanja', 'Shopping Calculator', '買い物電卓'],
+        treasuryVault: ['Brankas Keuangan', 'Treasury Vault', '財務金庫'],
+        treasuryBalance: ['Saldo', 'Balance', '残高'],
+        treasuryIncome: ['Pemasukan', 'Income', '収入'],
+        treasuryExpense: ['Pengeluaran', 'Expense', '支出'],
+        treasuryRecord: ['Catat transaksi', 'Record transaction', '取引を記録'],
+        treasuryTransactions: ['Transaksi', 'Transactions', '取引'],
+        treasuryCashflow: ['Dasbor arus kas', 'Cashflow dashboard', '収支ダッシュボード'],
+        treasuryType: ['Jenis arus kas', 'Cashflow type', '収支区分'],
+        treasuryCategory: ['Kategori', 'Category', 'カテゴリ'],
+        treasuryManage: ['Kelola kategori', 'Manage categories', 'カテゴリ管理'],
+        treasuryAddCategory: ['Tambah kategori', 'Add category', 'カテゴリを追加'],
+        treasuryDetails: ['Rincian transaksi', 'Transaction details', '取引詳細'],
+        treasuryDate: ['Tanggal', 'Date', '日付'],
         menu: ['Menu sistem', 'System menu', 'システムメニュー'],
         close: ['Tutup', 'Close', '閉じる'],
         settings: ['Pengaturan sistem', 'System Settings', 'システム設定'],
@@ -97,12 +135,92 @@
         target.scrollIntoView({ block: 'nearest' });
     }
 
+    function showShopPage(name) {
+        const pages = Array.from(document.querySelectorAll('[data-shop-page]'));
+        const target = pages.find(page => page.dataset.shopPage === name);
+        if (!target) return false;
+        pages.forEach(page => page.classList.toggle('hidden', page !== target));
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        return true;
+    }
+
+    function openShopPage(name) {
+        switchTab('shop', true);
+        showShopPage(name);
+        document.querySelector(`[data-shop-page="${name}"] h2`)?.focus({ preventScroll: true });
+    }
+
+    const treasury = document.getElementById('tab-treasury');
+    const txType = document.getElementById('tx-type');
+    const txCategory = document.getElementById('tx-category');
+    const categories = treasury.querySelector('.ma-tx-categories');
+    const txTypeButtons = treasury.querySelectorAll('[data-ma-tx-type]');
+    const calculator = document.getElementById('ma-treasury-calculator');
+    const treasuryPages = treasury.querySelectorAll('[data-treasury-page]');
+
+    function showTreasuryPage(name, focus = true) {
+        if (calculator.open) calculator.close();
+        treasuryPages.forEach(page => page.classList.toggle('hidden', page.dataset.treasuryPage !== name));
+        if (focus) {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            const target = treasury.querySelector('[data-treasury-page]:not(.hidden) h2');
+            target.tabIndex = -1;
+            target.focus({ preventScroll: true });
+        }
+    }
+
+    function syncTreasuryEditor() {
+        txTypeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.maTxType === txType.value)));
+        const options = Array.from(txCategory.options).filter(option => !option.value.startsWith('__v871_'));
+        const signature = JSON.stringify(options.map(option => [option.value, option.textContent]));
+        if (categories.dataset.options !== signature) {
+            categories.replaceChildren(...options.map(option => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.dataset.maTxCategory = option.value;
+                const match = option.textContent.match(/^(\p{Extended_Pictographic}\S*)\s+(.+)$/u);
+                const symbol = document.createElement('span');
+                symbol.setAttribute('aria-hidden', 'true');
+                symbol.textContent = match?.[1] || '▤';
+                const title = document.createElement('small');
+                title.textContent = match?.[2] || option.textContent;
+                button.append(symbol, title);
+                return button;
+            }));
+            categories.dataset.options = signature;
+        }
+        categories.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.maTxCategory === txCategory.value)));
+    }
+
+    treasury.addEventListener('click', event => {
+        const page = event.target.closest('[data-ma-treasury]');
+        if (page) showTreasuryPage(page.dataset.maTreasury);
+        const type = event.target.closest('[data-ma-tx-type]');
+        if (type) {
+            txType.value = type.dataset.maTxType;
+            txType.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        const category = event.target.closest('[data-ma-tx-category]');
+        if (category) {
+            txCategory.value = category.dataset.maTxCategory;
+            txCategory.dispatchEvent(new Event('change', { bubbles: true }));
+            syncTreasuryEditor();
+        }
+    });
+
     const routes = {
         growth: () => reveal('status', 'v7-growth-section', () => {
             if (document.getElementById('v7-growth-details').hidden) V7Growth.toggle();
         }),
-        appearance: () => reveal('shop', 'v7-appearance-details'),
-        equipment: () => reveal('shop', 'rpg98-equip-heading'),
+        appearance: () => openShopPage('appearance'),
+        equipment: () => openShopPage('equipment'),
+        shop: () => openShopPage('store'),
+        equipmentShop: () => {
+            openShopPage('store');
+            const catalog = document.getElementById('ma-equipment-catalog');
+            catalog.open = true;
+            catalog.scrollIntoView({ block: 'start' });
+        },
         rank: () => openRankRoadmapModal(),
         titles: () => openTitlesModal(),
         oracle: () => reveal('status', 'quick-oracle-card'),
@@ -110,7 +228,7 @@
         journal: () => V6.openJournal(),
         notes: () => RPGUnified.openNotes(),
         sanctuary: () => document.querySelector('#v82-sanctuary-entry [data-v8-sanctuary]')?.click(),
-        shadow: () => reveal('dungeon', 'v96-shadow', () => switchDungeonSubMode('focus', true)),
+        shadow: () => reveal('dungeon', 'v96-shadow', () => switchDungeonSubMode('shadow', true)),
         academy: () => reveal('dungeon', 'v89-academy-nav', () => switchDungeonSubMode('flashcard', true)),
         library: () => V6.openLibrary(),
         themes: () => revealSettings('v94-theme-title'),
@@ -134,7 +252,7 @@
         }
         document.getElementById('r3-menu-name').textContent = document.getElementById('player-name-display').textContent;
         document.getElementById('r3-menu-rank').textContent =
-            `${label('levelShort')} ${document.getElementById('player-level').textContent} · ${document.getElementById('player-rank-badge').textContent.trim()}`;
+            `${label('levelShort')} ${document.getElementById('player-level').textContent} · ${(document.getElementById('player-rank-badge').dataset.fullRank || document.getElementById('player-rank-badge').textContent.trim())}`;
     }
 
     trigger.addEventListener('click', () => {
@@ -146,7 +264,7 @@
         SoundFX.playClick();
         menu.close();
     });
-    const openDisclosures = ':is(.r3-quest-tools,.r3-schedule-menu,.r3-quest-row-actions)[open]';
+    const openDisclosures = ':is(.r3-quest-tools,.r3-schedule-menu,.r3-quest-row-actions,.ma-store-actions)[open]';
     document.addEventListener('click', event => {
         const button = event.target.closest('[data-r3-route]');
         if (button) {
@@ -163,12 +281,34 @@
         });
     });
     window.R3Navigation = {
+        openShopPage,
+        showShopPage,
+        showTreasuryPage,
+        syncTreasuryEditor,
         back() {
-            const open = document.querySelector(openDisclosures);
-            if (!open || open.closest('.hidden')) return false;
-            open.open = false;
-            open.querySelector('summary').focus({ preventScroll: true });
-            return true;
+            if (calculator.open) {
+                calculator.close();
+                return true;
+            }
+            const open = Array.from(document.querySelectorAll(openDisclosures)).find(node => !node.closest('.hidden'));
+            if (open) {
+                open.open = false;
+                open.querySelector('summary').focus({ preventScroll: true });
+                return true;
+            }
+            const dungeon = document.querySelector('#tab-dungeon:not(.hidden) [data-dungeon-page]:not(.hidden)');
+            if (dungeon && dungeon.dataset.dungeonPage !== 'gateway') {
+                return switchDungeonSubMode(dungeon.dataset.dungeonPage === 'pdf' ? 'focus' : 'gateway');
+            }
+            if (document.querySelector('#tab-shop:not(.hidden) [data-shop-page]:not([data-shop-page="store"]):not(.hidden)')) {
+                openShopPage('store');
+                return true;
+            }
+            if (!treasury.classList.contains('hidden') && treasury.querySelector('[data-treasury-page="record"]:not(.hidden)')) {
+                showTreasuryPage('summary');
+                return true;
+            }
+            return false;
         }
     };
     window.addEventListener('system-language-changed', localize);

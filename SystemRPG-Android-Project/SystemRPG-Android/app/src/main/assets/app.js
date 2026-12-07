@@ -675,7 +675,7 @@ const CYBER_AVATARS_CATALOG = [
 ];
 
 const DEFAULT_STATE = {
-    uiTheme: 'cobalt',
+    uiTheme: 'cursed',
     reminders: {enabled:true, times:{}, lastFired:{}},
     player: {
         name: '',
@@ -2539,7 +2539,10 @@ function renderStatus(questOnly=false) {
     document.getElementById('player-level').textContent = p.level;
 
     const rankBadge = document.getElementById('player-rank-badge');
-    rankBadge.textContent = rank.title;
+    rankBadge.textContent = rank.rankCode === 'NATIONAL' ? 'National' : rank.rankCode.replace('-RANK', '-Rank');
+    rankBadge.dataset.fullRank = rank.title;
+    rankBadge.title = rank.title;
+    rankBadge.setAttribute('aria-label', rank.title);
     rankBadge.style.cssText = `font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; cursor: pointer; ${rank.style}`;
     // Rank frames are earned immediately on rank-up, not bought with Crystals.
     // Reconcile entitlements only when Rank actually changed; the operation is idempotent.
@@ -2561,11 +2564,13 @@ function renderStatus(questOnly=false) {
             const lvlPct = Math.min(1, p.level / Math.max(1, rank.next.minLevel));
             const statPct = Math.min(1, rank.avgStat / Math.max(1, rank.next.minAvgStat));
             const pctRank = Math.min(99, Math.max(8, Math.round(((lvlPct + statPct) / 2) * 100)));
-            rankNextLabel.textContent = statusText('rankNext', {rank:rank.next.rankCode, level:rank.next.minLevel, stat:rank.next.minAvgStat});
-            rankTargetLvl.textContent = `Lv.${p.level}/${rank.next.minLevel} • Stat ${rank.avgStat}/${rank.next.minAvgStat}`;
+            rankNextLabel.textContent = v6Text('Rank berikutnya', 'Next rank', '次のランク') + ' · ' + (rank.next.rankCode === 'NATIONAL' ? 'National' : rank.next.rankCode.replace('-RANK', ''));
+            rankNextLabel.title = statusText('rankNext', {rank:rank.next.rankCode, level:rank.next.minLevel, stat:rank.next.minAvgStat});
+            rankTargetLvl.textContent = `Lv. ${p.level}/${rank.next.minLevel} · Stat ${rank.avgStat}/${rank.next.minAvgStat}`;
             rankProgBar.style.width = `${pctRank}%`;
         } else {
             rankNextLabel.textContent = statusText('rankMax');
+            rankNextLabel.removeAttribute('title');
             rankTargetLvl.textContent = `Lv.${p.level} • Avg Stat ${rank.avgStat}`;
             rankProgBar.style.width = '100%';
         }
@@ -3665,27 +3670,51 @@ function renderQuests(questOnly=false) {
 function equipmentText(item) { const legacy={rel_chronos:['24h: +15% EXP, +10% INT XP','24時間：EXP +15%、INT XP +10%'],rel_grimoire:['24h: +12% EXP, +15% INT/WIS XP','24時間：EXP +12%、INT/WIS XP +15%'],rel_dumbbell:['24h: +25% STR XP, +10 Max HP','24時間：STR XP +25%、最大HP +10'],rel_coin_pouch:['24h: +20% Gold, +15% CHR XP','24時間：ゴールド +20%、CHR XP +15%']}; return item.descriptions ? v6Text(...item.descriptions) : v6Text(item.buffDesc,...(legacy[item.id]||[item.buffDesc,item.buffDesc])); }
 function equipmentSlot(slot) { return {'Tome/Tool':v6Text('Armor / Tome','Armor / Tome','防具・書物'),'Accessory':v6Text('Aksesori / Sepatu','Accessory / Boots','装飾・靴'),'Relic':v6Text('Kalung / Relic','Necklace / Relic','首飾り・レリック')}[slot] || slot; }
 function renderArmory() {
-    const slotsEl=document.getElementById('armory-active-slots'),listEl=document.getElementById('armory-relic-list'),countEl=document.getElementById('armory-equipped-count'),summaryEl=document.getElementById('armory-passive-summary');
-    if(!slotsEl||!listEl)return;
+    const slotsEl = document.getElementById('armory-active-slots');
+    const listEl = document.getElementById('armory-relic-list');
+    const ownedEl = document.getElementById('armory-owned-list');
+    const countEl = document.getElementById('armory-equipped-count');
+    const summaryEl = document.getElementById('armory-passive-summary');
+    if (!slotsEl || !listEl || !ownedEl) return;
     syncArmoryExpirations();
-    const {owned,equipped,expiresAt}=gameState.armory, slots=['Tome/Tool','Accessory','Relic'];
-    const T=v6Text, escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const life=r=>r.permanent?T('Permanen','Permanent','永久'):T('Sisa ','Left ','残り ')+formatRemainingRelicTime(expiresAt[r.id]);
-    if(countEl)countEl.textContent=slots.filter(s=>owned.includes(equipped[s])).length+' / 3';
-    const heading=document.getElementById('rpg98-equip-heading'),hint=document.getElementById('rpg98-equip-hint');
-    if(heading)heading.textContent=T('⚔️ HUNTER EQUIPMENT','⚔️ HUNTER EQUIPMENT','⚔️ ハンター装備');
-    if(hint)hint.textContent=T('Beli sekali, miliki selamanya. Maks. 3 slot aktif. Relic lama berlaku sampai habis.','Buy once, own forever. Up to 3 active slots. Old relics retain their expiry.','一度購入すれば永久所持。最大3枠。旧レリックは期限まで有効。');
-    slotsEl.innerHTML=slots.map(slot=>{const r=ARMORY_RELICS_CATALOG.find(x=>x.id===equipped[slot]&&owned.includes(x.id));return `<div class="rpg98-equipment-slot"><small>${escape(equipmentSlot(slot))}</small>${r?`<button type="button" onclick="toggleEquipRelic('${r.id}')" aria-label="${escape(T('Lepas','Unequip','外す')+' '+r.name)}"><span>${r.icon}</span><b>${escape(r.name.replace(' (24 Jam)',''))}</b><small>${escape(life(r))} · ${T('Lepas','Unequip','外す')}</small></button>`:`<span>◇</span><small>${T('Kosong','Empty','空き')}</small>`}</div>`;}).join('');
-    const buffs=getRelicPassiveBonuses(),parts=[];
-    if(buffs.xpBonus)parts.push(`+${Math.round(buffs.xpBonus*100)}% EXP`);
-    if(buffs.goldBonus)parts.push(`+${Math.round(buffs.goldBonus*100)}% Gold`);
-    if(buffs.bonusMaxHp)parts.push(`+${buffs.bonusMaxHp} Max HP`);
-    if(buffs.damageReduction)parts.push(T('Penalti HP','HP penalty','HPペナルティ')+` −${Math.round(buffs.damageReduction*100)} pp`);
-    if(buffs.shopDiscount)parts.push(T('Diskon','Discount','割引')+` +${Math.round(buffs.shopDiscount*100)} pp`);
-    for(const [k,n] of Object.entries(buffs.statMult))if(n)parts.push(`+${Math.round(n*100)}% ${k} XP`);
-    if(summaryEl)summaryEl.textContent=parts.length?T('Efek aktif: ','Active effects: ','有効な効果：')+parts.join(' • '):T('Belum ada equipment aktif.','No active equipment.','装備なし。');
-    const rows=ARMORY_RELICS_CATALOG.filter(r=>r.permanent||owned.includes(r.id));
-    listEl.innerHTML=rows.map(r=>{const has=owned.includes(r.id),on=has&&equipped[r.slot]===r.id,cost=getDiscountedShopCost(r.cost);return `<div class="rpg98-equipment-row" data-equipped="${on}"><span class="rpg98-equipment-icon">${r.icon}</span><div><b>${escape(r.name.replace(' (24 Jam)',''))}</b><small>${escape(equipmentSlot(r.slot))} · ${escape(r.permanent?T('Permanen','Permanent','永久'):life(r))}</small><p>${escape(equipmentText(r))}</p></div><button type="button" class="v7-raid-btn" onclick="${has?'toggleEquipRelic':'buyArmoryRelic'}('${r.id}')" ${has?'':window.RPGStability.purchaseAttrs(gameState.player.gold,cost)}>${has?(on?T('Lepas','Unequip','外す'):T('Pasang','Equip','装備')):`${cost} G`}</button></div>`;}).join('');
+    const { owned, equipped, expiresAt } = gameState.armory;
+    const slots = ['Tome/Tool', 'Accessory', 'Relic'];
+    const T = v6Text;
+    const life = item => item.permanent ? T('Permanen','Permanent','永久')
+        : T('Sisa ','Left ','残り ') + formatRemainingRelicTime(expiresAt[item.id]);
+    const current = slot => ARMORY_RELICS_CATALOG.find(item => item.id === equipped[slot] && owned.includes(item.id));
+    countEl.textContent = slots.filter(current).length + ' / 3';
+    slotsEl.innerHTML = slots.map((slot, index) => {
+        const item = current(slot);
+        return `<div class="ma-store-row"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#r3-icon-${['book','shield','star'][index]}"/></svg>
+            <div><strong>${escapeHtml(equipmentSlot(slot))}</strong><p>${item ? escapeHtml(item.name) : T('Kosong','Empty','空き')}</p></div>
+            ${item ? `<button type="button" class="r3-button" onclick="toggleEquipRelic('${item.id}')">${T('Lepas','Unequip','外す')}</button>` : `<small>${T('Slot','Slot','枠')} ${index+1}</small>`}
+        </div>`;
+    }).join('');
+    const buffs = getRelicPassiveBonuses();
+    const parts = [];
+    if (buffs.xpBonus) parts.push(`+${Math.round(buffs.xpBonus*100)}% EXP`);
+    if (buffs.goldBonus) parts.push(`+${Math.round(buffs.goldBonus*100)}% Gold`);
+    if (buffs.bonusMaxHp) parts.push(`+${buffs.bonusMaxHp} Max HP`);
+    if (buffs.damageReduction) parts.push(T('Penalti HP','HP penalty','HPペナルティ')+` −${Math.round(buffs.damageReduction*100)} pp`);
+    if (buffs.shopDiscount) parts.push(T('Diskon','Discount','割引')+` +${Math.round(buffs.shopDiscount*100)} pp`);
+    for (const [stat, value] of Object.entries(buffs.statMult)) if (value) parts.push(`+${Math.round(value*100)}% ${stat} XP`);
+    summaryEl.textContent = parts.length ? parts.join(' · ') : T('Belum ada equipment aktif','No active equipment','装備なし');
+    const row = (item, action) => `<article class="ma-store-row">
+        <span class="ma-catalog-icon" aria-hidden="true">${item.icon}</span>
+        <div><h4>${escapeHtml(item.name)}</h4><p>${escapeHtml(equipmentSlot(item.slot))} · ${escapeHtml(life(item))}</p>
+        <p>${escapeHtml(equipmentText(item))}</p></div>${action}</article>`;
+    listEl.innerHTML = ARMORY_RELICS_CATALOG.filter(item => item.permanent).map(item => {
+        const cost = getDiscountedShopCost(item.cost);
+        if (owned.includes(item.id)) return row(item, `<small>${T('Dimiliki','Owned','所持済み')}</small>`);
+        return row(item, `<button type="button" class="r3-button" onclick="buyArmoryRelic('${item.id}')"
+            ${window.RPGStability.purchaseAttrs(gameState.player.gold,cost)}>${cost} G</button>`);
+    }).join('');
+    ownedEl.innerHTML = ARMORY_RELICS_CATALOG.filter(item => owned.includes(item.id)).map(item => {
+        const active = equipped[item.slot] === item.id;
+        return row(item, `<button type="button" class="r3-button" onclick="toggleEquipRelic('${item.id}')">
+            ${active ? T('Lepas','Unequip','外す') : T('Pasang','Equip','装備')}</button>`);
+    }).join('') || `<p class="ma-empty">${T('Belum ada equipment','No owned equipment','装備を持っていません')}</p>`;
 }
 function equipmentCommit(mutator){
     const before=JSON.stringify(gameState),hp=gameState.player.hp;
@@ -4108,7 +4137,7 @@ function clearShopSearch() {
 // V9.7: date-keyed quotas, independent of the clearable purchase journal.
 function v97Duration(n){n=Math.max(0,Math.round(Number(n)||0));const h=Math.floor(n/60),m=n%60;return (h?`${h}${v6Text('j','h','時間')}`:'')+(h&&m&&v6UiLang()!=='ja'?' ':'')+(m||!h?`${m}${v6Text('m','m','分')}`:'');}
 function v97ShiftDate(key,n){const d=new Date(key+'T12:00:00');d.setDate(d.getDate()+n);return formatDateKey(d);}
-function v97FreezeWeek(key){return v97ShiftDate(key,-((new Date(key+'T12:00:00').getDay()+6)%7));}
+function v97FreezeWeek(key = formatDateKey(new Date())){return v97ShiftDate(key,-((new Date(key+'T12:00:00').getDay()+6)%7));}
 const V97_FREEZE_WEEKLY_LIMIT=2;
 function v97FreezePurchaseCount(key=formatDateKey(new Date())){
     const raw=gameState.v97Freeze?.purchases?.[v97FreezeWeek(key)];
@@ -4196,15 +4225,28 @@ function v6ShopDescription(item){
  if(item.desc!==defaults[item.id])return item.desc||'';
  return t[l]||item.desc;
 }
-const shopBaseFoldState={survival:true,personal:false};
+const shopBaseFoldState={survival:true,personal:false,potion:false};
 let shopBaseWasSearching=false;
 function renderShop() {
-    if(enforceFixedSurvivalItems())saveState(); // Recover any older customized base prices.
-    const container = document.getElementById('shop-list');
-    if(!shopBaseWasSearching)container.querySelectorAll('details[data-base-shop]').forEach(d=>shopBaseFoldState[d.dataset.baseShop]=d.open);
-    const searching=!!shopSearchQuery;
-    shopBaseWasSearching=searching;
-    container.innerHTML = '';
+    if (enforceFixedSurvivalItems()) saveState();
+    const searching = !!shopSearchQuery;
+    const allSurvival = document.getElementById('ma-survival-items');
+    const personal = document.getElementById('ma-personal-items');
+    const potions = document.getElementById('ma-shop-potions');
+    const folds = { survival: allSurvival.closest('details'), personal: personal.closest('details'), potion: potions };
+    for (const [category, fold] of Object.entries(folds)) {
+        if (!shopBaseWasSearching) shopBaseFoldState[category] = fold.open;
+        fold.open = searching || shopBaseFoldState[category];
+    }
+    const survivalLists = {
+        shield: document.getElementById('ma-survival-shields'),
+        potion: document.getElementById('ma-survival-potions'),
+        elixir: document.getElementById('ma-survival-elixirs')
+    };
+    for (const list of [...Object.values(survivalLists), personal]) {
+        list.replaceChildren();
+    }
+    shopBaseWasSearching = searching;
 
     // Update status & label harga tombol Gacha (150 Gold)
     const gachaBtn = document.getElementById('btn-open-gacha');
@@ -4222,101 +4264,61 @@ function renderShop() {
         return item.title.toLowerCase().includes(shopSearchQuery) || (item.desc || '').toLowerCase().includes(shopSearchQuery);
     });
 
-    if (filteredShop.length === 0) {
-        container.innerHTML = `<div class="system-card text-center" style="padding: 1.25rem; color: var(--text-muted); font-size: 0.75rem;">${v6Text('Tidak ada item Shop yang cocok dengan pencarian.','No Shop items match your search.','検索条件に一致するショップアイテムがありません。')}</div>`;
-        renderRedeemHistory();
-        if(window.V7Raid?.renderShopExchange)window.V7Raid.renderShopExchange();
-        return;
-    }
-
     const MAX_STREAK_SHIELDS = 2;
-
-    const survivalTypes=new Set(['potion','elixir','shield']);
-    const orderedShop=[...filteredShop.filter(item=>survivalTypes.has(item.type)),...filteredShop.filter(item=>!survivalTypes.has(item.type))];
-    let lastCategory=null,categoryList=null;
-    orderedShop.forEach(item => {
-        const category=survivalTypes.has(item.type)?'survival':'personal';
-        if(category!==lastCategory){
-            const fold=document.createElement('details');fold.className='v81-shop-fold v81-base-fold';fold.dataset.baseShop=category;fold.open=searching||shopBaseFoldState[category];
-            const heading=document.createElement('summary');heading.className='v7-shop-heading v72-shop-category font-display';
-            heading.textContent=category==='survival'?v6Text('🧪 SURVIVAL SHOP','🧪 SURVIVAL SHOP','🧪 サバイバルショップ'):v6Text('🎁 PERSONAL REWARD','🎁 PERSONAL REWARD','🎁 個人報酬');
-            fold.appendChild(heading);categoryList=document.createElement('div');categoryList.className='v7-shop-list';fold.appendChild(categoryList);container.appendChild(fold);lastCategory=category;
-        }
+    filteredShop.forEach(item => {
+        const survival = Object.prototype.hasOwnProperty.call(survivalLists, item.type);
+        const categoryList = survival ? survivalLists[item.type] : personal;
         const finalCost = getDiscountedShopCost(item.cost);
         const hasDiscount = finalCost < item.cost;
-        const isPotion = item.type === 'potion' || item.type === 'elixir';
-        const isElixir = item.type === 'elixir';
         const isShield = item.type === 'shield';
         const currentShields = gameState.player.shields || 0;
         const isShieldMaxed = isShield && currentShields >= MAX_STREAK_SHIELDS;
         const isShieldWeekly = isShield && v97FreezeBought();
         const canAfford = !isShieldMaxed && !isShieldWeekly && (window.RPGStability.affordable(gameState.player.gold,finalCost));
 
-        const iconBoxStyle = isElixir
-            ? 'background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.45); color: #34d399;'
-            : (isPotion 
-                ? 'background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.4); color: #fb7185;'
-                : (isShield 
-                    ? 'background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.4); color: #38bdf8;'
-                    : 'background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.4); color: #fbbf24;'));
-
-        const iconSvg = isElixir
-            ? `<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>`
-            : (isPotion
-                ? `<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>`
-                : (isShield
-                    ? `<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`
-                    : `<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>`));
-
-        const buyBtnStyle = canAfford
-            ? 'background: var(--amber-500); color: #020617;'
-            : 'background: var(--bg-slate-800); color: #64748b; border: 1px solid #334155;';
-
-        if(category==='survival'){
-            const card=document.createElement('div');card.className='system-card ec-survival-card'+(isShield?' ec-freeze-card':' ec-potion-card');
-            const title=isShield?'Streak Freeze':item.title.replace(/\s*\(\+\d+% Max HP\)$/, '');
-            const desc=isShield?v6Text('Melindungi streak saat target harian tidak tercapai.','Protects your streak for one missed day.','目標を達成できなかった日のストリークを1日保護します。'):v6ShopDescription(item);
-            const blocked=isShieldWeekly||isShieldMaxed;
-            const buy=`<button type="button" class="font-display ec-buy-original" style="${buyBtnStyle}" ${blocked?'disabled':''} ${window.RPGStability.purchaseAttrs(gameState.player.gold,finalCost)} onclick="buyShopItem('${item.id}')">${isShieldWeekly?v6Text('KUOTA HABIS','QUOTA USED','上限'):isShieldMaxed?v6Text('MAKS','MAX','上限'):`<span>${finalCost.toLocaleString()} G${hasDiscount?` <s>${item.cost.toLocaleString()}</s>`:''}</span><small>${v6Text('Beli','Buy','購入')}</small>`}</button>`;
-            card.innerHTML=`<div class="ec-survival-head"><div class="ec-survival-icon" style="${iconBoxStyle}">${iconSvg}</div><div class="ec-survival-copy"><h4>${escapeHtml(title)}</h4><p>${escapeHtml(desc)}</p></div>${isShield?'':buy}</div>
-            ${isShield?`<div class="ec-freeze-stats"><div><small>${v6Text('Stok dimiliki','Owned','所持数')}</small><strong>${currentShields} / ${MAX_STREAK_SHIELDS}</strong></div><div><small>${v6Text('Beli minggu ini','Weekly purchases','今週の購入')}</small><strong>${v97FreezePurchaseCount()} / ${V97_FREEZE_WEEKLY_LIMIT}</strong></div></div><div class="ec-freeze-bottom"><p class="ec-freeze-clock" data-freeze-week="${v97FreezeWeek(formatDateKey(new Date()))}">${escapeHtml(v97FreezeRestock())}</p>${buy}</div>`:''}`;
-            categoryList.appendChild(card);return;
-        }
-        const card = document.createElement('div');
-        card.className = 'system-card flex items-center justify-between gap-2';
-        card.style.cssText = 'padding: 0.875rem; border-radius: 0.75rem;';
+        const blocked = isShieldWeekly || isShieldMaxed;
+        const title = isShield ? 'Streak Freeze' : item.title.replace(/\s*\(\+\d+% Max HP\)$/, '');
+        const desc = isShield
+            ? v6Text(`Stok ${currentShields}/${MAX_STREAK_SHIELDS} · 2/minggu`, `Stock ${currentShields}/${MAX_STREAK_SHIELDS} · 2 per week`, `所持 ${currentShields}/${MAX_STREAK_SHIELDS} · 週2個`)
+            : v6ShopDescription(item);
+        const price = isShieldWeekly ? v6Text('Kuota habis','Quota reached','上限')
+            : isShieldMaxed ? v6Text('Stok penuh','Stock full','所持上限')
+            : `${finalCost.toLocaleString(statusLocale())} G`;
+        const detail = hasDiscount && !blocked ? ` <s>${item.cost} G</s>` : '';
+        const badge = survival ? 'shield' : 'star';
+        const editable = !isFixedSurvivalItem(item.id);
+        const actions = editable ? `<details class="ma-store-actions">
+            <summary aria-label="${v6Text('Aksi item','Item actions','アイテム操作')}">⋯</summary>
+            <button type="button" onclick="openEditShopModal('${item.id}')">${v6Text('Edit item','Edit item','編集')}</button>
+            ${['s2','s4'].includes(item.id) ? '' : `<button type="button" onclick="deleteShopItem('${item.id}')">${v6Text('Hapus item','Delete item','削除')}</button>`}
+        </details>` : '';
+        const card = document.createElement('article');
+        card.className = `ma-store-row${isShield ? ' ec-freeze-card' : ''}`;
         card.innerHTML = `
-            <div class="flex items-center gap-2-5 min-w-0">
-                <div style="width: 2.65rem; height: 2.65rem; border-radius: 0.75rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; ${iconBoxStyle}">
-                    ${iconSvg}
-                </div>
-                <div class="min-w-0">
-                    <h4 class="truncate" style="font-size: 0.875rem; font-weight: 700; color: #f1f5f9;">${escapeHtml(item.title)}</h4>
-                    <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">${escapeHtml(v6ShopDescription(item))}</p>${isShield?`<p class="v97-freeze-quota">${v6Text('Beli minggu ini','Purchases this week','今週の購入')}: ${v97FreezePurchaseCount()}/${V97_FREEZE_WEEKLY_LIMIT} · ${v6Text('Pakai 7 hari','Used in 7 days','7日間の使用')}: ${v97FreezeUses()}<br>${v6Text('Freeze otomatis selama stok tersedia. Kuota beli reset Senin.','Freeze works automatically while stock lasts. Purchase quota resets Monday.','在庫がある限り自動で保護します。購入枠は月曜更新。')}<br><span data-freeze-week="${v97FreezeWeek(formatDateKey(new Date()))}">${escapeHtml(v97FreezeRestock())}</span></p>`:''}
-                    ${isShield ? `<span class="font-display" style="display: inline-block; margin-top: 3px; font-size: 10px; font-weight: 700; color: ${isShieldMaxed ? '#fbbf24' : '#38bdf8'};">${v6Text('Stok Dimiliki','Owned','所持数')}: ${currentShields} / ${MAX_STREAK_SHIELDS}${isShieldMaxed ? ' (' + v6Text('MAKS','MAX','上限') + ')' : ''}</span>` : ''}
-                </div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-                <button onclick="buyShopItem('${item.id}')" ${isShieldMaxed||isShieldWeekly ? 'disabled' : ''} class="font-display" ${window.RPGStability.purchaseAttrs(gameState.player.gold,finalCost)}
-                    style="padding: 0.5rem 0.65rem; border-radius: 0.75rem; font-weight: 700; font-size: 0.75rem; display: flex; flex-direction: column; align-items: center; ${buyBtnStyle}">
-                    ${isShieldWeekly?`<span>${v6Text('KUOTA HABIS','QUOTA USED','上限')}</span>`:isShieldMaxed
-                        ? `<span>${v6Text('MAKS','MAX','上限')}</span><span style="font-size: 9px; opacity: 0.8;">2 / 2</span>`
-                        : `<span>${finalCost} G${hasDiscount ? ` <span style="text-decoration: line-through; opacity: 0.65; font-size: 9px;">${item.cost}</span>` : ''}</span>
-                           <span style="font-size: 9px; text-transform: uppercase; opacity: 0.85;">${v6Text('Beli','Buy','購入')}</span>`
-                    }
-                </button>
-                ${isFixedSurvivalItem(item.id)?'':`<button onclick="openEditShopModal('${item.id}')" style="color: #94a3b8; padding: 4px;" title="${v6Text('Edit Item','Edit Item','アイテムを編集')}">
-                    <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                </button>`}
-                ${!isFixedSurvivalItem(item.id) && !['s2','s4'].includes(item.id) ? `
-                <button onclick="deleteShopItem('${item.id}')" style="color: #64748b; padding: 4px;" title="${v6Text('Hapus Item','Delete Item','アイテムを削除')}">
-                    <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </button>
-                ` : ''}
-            </div>
+            <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#r3-icon-${badge}"/></svg>
+            <div><h4>${escapeHtml(title)}</h4><p>${escapeHtml(desc)}</p>
+            ${isShield ? `<p data-freeze-week="${v97FreezeWeek()}">${v97FreezeRestock()}</p>` : ''}</div>
+            <button type="button" class="r3-button ec-buy-original" ${blocked ? 'disabled' : ''}
+                ${window.RPGStability.purchaseAttrs(gameState.player.gold,finalCost)}
+                onclick="buyShopItem('${item.id}')">${price}${detail}</button>
+            ${actions}
         `;
         categoryList.appendChild(card);
     });
+    potions.hidden = !survivalLists.potion.childElementCount;
+    const emptyMessage = searching
+        ? v6Text('Item tidak ditemukan','No matching items','一致するアイテムがありません')
+        : v6Text('Belum ada item','No items yet','アイテムはまだありません');
+    const survivalEmpty = document.getElementById('ma-survival-empty');
+    survivalEmpty.hidden = Object.values(survivalLists).some(list => list.childElementCount);
+    survivalEmpty.textContent = emptyMessage;
+    if (!personal.childElementCount) {
+        const empty = document.createElement('p');
+        empty.className = 'ma-empty';
+        empty.textContent = emptyMessage;
+        personal.appendChild(empty);
+    }
+    v97RefreshFreezeClock();
     renderRedeemHistory();
     if(window.V7Raid?.renderShopExchange)window.V7Raid.renderShopExchange();
 }
@@ -4447,6 +4449,7 @@ function scrollToRedeemHistory() {
     SoundFX.playClick();
     const card = document.getElementById('redeem-history-card');
     if (card) {
+        card.open = true;
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 }
@@ -5331,7 +5334,6 @@ function confirmResetData() {
 // ==========================================
 // 9. NAVIGATION & VISUAL HELPERS
 // ==========================================
-let dungeonOpenedByUser = false;
 function switchTab(tabName, silentTutorial = false) {
     if(!silentTutorial&&window.rpgPauseGuideForTab?.(tabName)===false)return;
     if(tabName!=='dungeon')window.V89Academy?.stopSpeech();
@@ -5339,11 +5341,9 @@ function switchTab(tabName, silentTutorial = false) {
     if (!silentTutorial) SoundFX.playClick();
     document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
     document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-    // First ordinary Dungeon visit starts in Focus; later visits keep the chosen mode.
-    if(tabName==='dungeon'&&!silentTutorial&&!dungeonOpenedByUser){
-        dungeonOpenedByUser=true;
-        if(document.getElementById('dungeon-mode-focus')?.classList.contains('hidden')) switchDungeonSubMode('focus',true);
-    }
+    if (!silentTutorial && tabName === 'dungeon') switchDungeonSubMode('gateway', true);
+    if (!silentTutorial && tabName === 'shop') window.R3Navigation?.showShopPage('store');
+    if (!silentTutorial && tabName === 'treasury') window.R3Navigation?.showTreasuryPage('summary', false);
     if(questViewsDirty&&tabName!=='quests')renderAll();
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -6210,6 +6210,7 @@ function updateTreasuryCategoryOptions() {
     catEl.dataset.v871Category=catEl.value;
     if(window.V87Treasury?.manageCategories){for(const [value,label] of [["__v871_add",v6Text("＋ Tambah kategori","＋ Add category","＋ カテゴリ追加")],["__v871_manage",v6Text("⚙ Kelola kategori","⚙ Manage categories","⚙ カテゴリ管理")]]){const o=document.createElement("option");o.value=value;o.textContent=label;catEl.append(o);}}
     window.V87Treasury?.suggest();
+    window.R3Navigation?.syncTreasuryEditor();
 }
 
 function calcInput(val) { V87Treasury.calcInput(val); }
@@ -6340,6 +6341,7 @@ function renderTreasury() {
     const amountLabel = document.getElementById('tx-amount-label');
     if (currencyLabel) currencyLabel.textContent = treasuryUi('currency');
     if (amountLabel) amountLabel.textContent = treasuryUi('amount');
+    document.getElementById('ma-treasury-currency').textContent = currency;
     const currencyNote = document.getElementById('tr-currency-note');
     if (currencyNote) currencyNote.textContent = `${treasuryUi('filter')} ${currency} · ${treasuryUi('note')}`;
     const autoTitle = document.getElementById('tr-auto-insights-title');
@@ -6398,7 +6400,7 @@ function renderTreasury() {
     if (elOut) elOut.textContent = V87Treasury.money(outMinor,currency);
     if (elNet) {
         elNet.textContent = V87Treasury.money(inMinor-outMinor,currency);
-        elNet.style.color = net >= 0 ? '#22d3ee' : '#fb7185';
+        elNet.classList.toggle('is-negative', net < 0);
     }
 
     const sumFlow = totalIn + totalOut;
@@ -6859,8 +6861,8 @@ window.systemReaderBack=()=>{
     if(menu?.open){menu.close();return true;}
     const settings=document.getElementById('font-settings-modal');
     if(settings&&!settings.classList.contains('hidden')){closeFontSettingsModal();return true;}
-    if (window.R3Navigation?.back()) return true;
-    return typeof V6!=='undefined'&&V6.back();
+    if (typeof V6 !== 'undefined' && V6.back()) return true;
+    return window.R3Navigation?.back() ?? false;
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.systemReaderBack()){e.preventDefault();e.stopImmediatePropagation();}});
 async function handleGrimoirePdfUpload(e) {
@@ -7104,8 +7106,8 @@ function applySavedFontSettings() {
 
     document.documentElement.style.setProperty('--app-font-scale', FONT_SCALES[scaleKey] || '15px');
     document.documentElement.dataset.rpgTextScale=scaleKey;
-    document.documentElement.dataset.r3Font = famKey;
-    document.documentElement.style.setProperty('--app-display-font', FONT_FAMILIES[famKey] || "'Orbitron', sans-serif");
+    document.documentElement.dataset.r3Font = 'clean';
+    document.documentElement.style.setProperty('--app-display-font', 'Inter, Arial, sans-serif');
 
     const btnInactive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-line); background: var(--v941-panel); font-size: 11px; font-weight: 700; color: var(--text-main);';
     const btnActive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-a); background: var(--v941-accent-surface); font-size: 11px; font-weight: 700; color: var(--v941-a);';
@@ -9227,10 +9229,14 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     }
     function switchAndHighlightFeature(tabName, targetSelectors, dungeonSubmode) {
         const request = ++tutorialSpotlightRequest;
-        const changingTab=tabName&&activeTab()!==tabName;const changingMode=tabName==='dungeon'&&dungeonSubmode&&document.getElementById('dungeon-mode-'+dungeonSubmode)?.classList.contains('hidden');
+        const targetPage = targetSelectors
+            .map(selector => document.querySelector(selector)?.closest('[data-dungeon-page]')?.dataset.dungeonPage)
+            .find(Boolean);
+        if (tabName === 'dungeon' && targetPage) dungeonSubmode = targetPage;
+        const changingTab=tabName&&activeTab()!==tabName;const changingMode=tabName==='dungeon'&&dungeonSubmode&&document.querySelector(`[data-dungeon-page="${dungeonSubmode}"]`)?.classList.contains('hidden');
         clearTutorialSpotlight(!!(changingTab||changingMode));
         if (tabName&&activeTab()!==tabName) try { quiet(()=>switchTab(tabName,true)); } catch (_) {}
-        if (tabName === 'dungeon' && dungeonSubmode && document.getElementById('dungeon-mode-'+dungeonSubmode)?.classList.contains('hidden')) try { quiet(()=>switchDungeonSubMode(dungeonSubmode,true)); } catch (_) {}
+        if (tabName === 'dungeon' && dungeonSubmode && document.querySelector(`[data-dungeon-page="${dungeonSubmode}"]`)?.classList.contains('hidden')) try { quiet(()=>switchDungeonSubMode(dungeonSubmode,true)); } catch (_) {}
         // Custom panels are not native <details>; open via their existing controllers.
         if(targetSelectors.includes('#v7-growth-toggle')){
             const button=document.getElementById('v7-growth-toggle');
@@ -9337,7 +9343,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        "#v6-journal-entry",
+        ".r3-growth-links [data-r3-route=journal]",
         "#history-log-list"
       ],
       "icon": "📓",
@@ -9826,7 +9832,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        "#v6-journal-entry",
+        ".r3-growth-links [data-r3-route=journal]",
         "#history-log-list"
       ],
       "icon": "📓",
@@ -10315,7 +10321,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        "#v6-journal-entry",
+        ".r3-growth-links [data-r3-route=journal]",
         "#history-log-list"
       ],
       "icon": "📓",
@@ -11221,44 +11227,26 @@ function applyFlashcardLanguage() {
     }
 }
 
-function switchDungeonSubMode(mode, silentTutorial = false) {
-    if(mode!=='flashcard')window.V89Academy?.stopSpeech();
-    if(window.V7Raid && window.V7Raid.cancelBattle)window.V7Raid.cancelBattle();
-    if (!silentTutorial && typeof SoundFX !== 'undefined' && SoundFX.playClick) SoundFX.playClick();
-    const focusPane = document.getElementById('dungeon-mode-focus');
-    const fcPane = document.getElementById('dungeon-mode-flashcard');
-    const btnFocus = document.getElementById('dungeon-subtab-focus');
-    const btnFc = document.getElementById('dungeon-subtab-flashcard');
-    const weeklyPane = document.getElementById('dungeon-mode-weekly');
-    const btnWeekly = document.getElementById('dungeon-subtab-weekly');
-    if (!focusPane || !fcPane) return;
-    btnFocus?.setAttribute('aria-pressed', String(mode !== 'flashcard' && mode !== 'weekly'));
-    btnFc?.setAttribute('aria-pressed', String(mode === 'flashcard'));
-    btnWeekly?.setAttribute('aria-pressed', String(mode === 'weekly'));
-    if (weeklyPane) weeklyPane.classList.add('hidden');
-    if (btnWeekly) btnWeekly.style.cssText = 'padding: 0.55rem 0.25rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);';
+function switchDungeonSubMode(mode, silent = false) {
+    const pages = Array.from(document.querySelectorAll('[data-dungeon-page]'));
+    const target = pages.find(page => page.dataset.dungeonPage === mode);
+    if (!target) return false;
 
-    if (mode === 'weekly') {
-        focusPane.classList.add('hidden');
-        fcPane.classList.add('hidden');
-        if (weeklyPane) weeklyPane.classList.remove('hidden');
-        if (btnWeekly) btnWeekly.style.cssText = 'padding: 0.55rem 0.25rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: rgba(168,85,247,0.24); color: #e9d5ff; border: 1px solid rgba(168,85,247,0.55);';
-        if (btnFc) btnFc.style.cssText = 'padding: 0.55rem 0.5rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);';
-        if (btnFocus) btnFocus.style.cssText = 'padding: 0.55rem 0.5rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);';
-        if (window.V7Raid) window.V7Raid.render();
-    } else if (mode === 'flashcard') {
-        focusPane.classList.add('hidden');
-        fcPane.classList.remove('hidden');
-        if (btnFc) btnFc.style.cssText = 'padding: 0.55rem 0.5rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: rgba(6,182,212,0.24); color: #67e8f9; border: 1px solid rgba(34,211,238,0.55);';
-        if (btnFocus) btnFocus.style.cssText = 'padding: 0.55rem 0.5rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);';
+    if (mode !== 'flashcard') window.V89Academy?.stopSpeech();
+    window.V7Raid?.cancelBattle();
+    if (!silent) SoundFX.playClick();
+    pages.forEach(page => page.classList.toggle('hidden', page !== target));
+    if (mode === 'weekly') window.V7Raid?.render();
+    if (mode === 'flashcard') {
         renderFlashcardUI();
         window.V89Academy?.refresh();
-    } else {
-        fcPane.classList.add('hidden');
-        focusPane.classList.remove('hidden');
-        if (btnFocus) btnFocus.style.cssText = 'padding: 0.55rem 0.5rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: rgba(168,85,247,0.24); color: #e9d5ff; border: 1px solid rgba(168,85,247,0.55);';
-        if (btnFc) btnFc.style.cssText = 'padding: 0.55rem 0.5rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);';
     }
+    if (mode === 'pdf') void renderGrimoireRecent();
+    if (!silent) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        target.querySelector('h2')?.focus({ preventScroll: true });
+    }
+    return true;
 }
 
 function setFlashcardDeck(lang) {
@@ -11891,8 +11879,8 @@ const V6 = (() => {
  const moods=[['Very Happy','🤩'],['Happy','😊'],['Neutral','😐'],['Sad','😔'],['Stressed','😣']];
  let journalDirty=false;
  async function confirmDiscard(){return !journalDirty || await SystemDialog.ask(ui('Perubahan jurnal belum disimpan. Buang perubahan?','Journal changes are unsaved. Discard changes?','日記の変更が保存されていません。破棄しますか？'));}
- function openJournal(){if(!saveArticleDraft())return;if(window.V85Journal){articleId=null;journalDate=null;V85Journal.open(date());show(ui('HUNTER JOURNAL','HUNTER JOURNAL','ハンター日記'));return;}journalDate=date();journalDirty=false;renderJournal();show('HUNTER JOURNAL');}
- function openJournalAt(day){if(!saveArticleDraft())return;if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return;if(window.V85Journal){articleId=null;journalDate=null;V85Journal.open(day);show(ui('HUNTER JOURNAL','HUNTER JOURNAL','ハンター日記'));return;}journalDate=day;journalDirty=false;renderJournal();show('HUNTER JOURNAL');}
+ function openJournal(){if(!saveArticleDraft())return;if(window.V85Journal){articleId=null;journalDate=null;V85Journal.open(date());show(ui('Jurnal Hunter','Hunter Journal','ハンター日記'));return;}journalDate=date();journalDirty=false;renderJournal();show('HUNTER JOURNAL');}
+ function openJournalAt(day){if(!saveArticleDraft())return;if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return;if(window.V85Journal){articleId=null;journalDate=null;V85Journal.open(day);show(ui('Jurnal Hunter','Hunter Journal','ハンター日記'));return;}journalDate=day;journalDirty=false;renderJournal();show('HUNTER JOURNAL');}
  function renderJournal(){
   journalDirty=false;
   const records=read(JKEY,{}),data=records[journalDate]||{},dates=Object.keys(records).sort().reverse();
@@ -11917,7 +11905,7 @@ const V6 = (() => {
   renderJournal();document.getElementById('v6-save-status').textContent='✓ Journal saved'+reward;
   if(typeof renderHistory==='function')renderHistory();
  }
- function openLibrary(){if(!saveArticleDraft())return;if(window.V85Journal?.isActive()&&!V85Journal.close())return;articleId=null;filter='All';renderLibrary();show(v7LibraryT('KNOWLEDGE LIBRARY','KNOWLEDGE LIBRARY','知識ライブラリー'));requestAnimationFrame(()=>{const overlay=document.getElementById('v6-overlay');if(overlay)overlay.scrollTop=0;const content=document.getElementById('v6-body');if(content)content.scrollTop=0;});}
+ function openLibrary(){if(!saveArticleDraft())return;if(window.V85Journal?.isActive()&&!V85Journal.close())return;articleId=null;filter='All';renderLibrary();show(v7LibraryT('Perpustakaan Pengetahuan','Knowledge Library','知識ライブラリー'));requestAnimationFrame(()=>{const overlay=document.getElementById('v6-overlay');if(overlay)overlay.scrollTop=0;const content=document.getElementById('v6-body');if(content)content.scrollTop=0;});}
  function completedChapters(p,n){
   // Older saves stored only a high-water mark, not individual completions.
   if(Array.isArray(p.completedChapters))return [...new Set(p.completedChapters.filter(i=>Number.isInteger(i)&&i>=0&&i<n))].sort((a,b)=>a-b);
@@ -11927,7 +11915,7 @@ const V6 = (() => {
  function bookmarkSvg(marked){return `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="${marked?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>`;}
  function renderLibrary(){
   articleId=null;articleSave=null;updateReaderHeader();
-  document.getElementById('v6-heading').textContent=v7LibraryT('KNOWLEDGE LIBRARY','KNOWLEDGE LIBRARY','知識ライブラリー');
+  document.getElementById('v6-heading').textContent=v7LibraryT('Perpustakaan Pengetahuan','Knowledge Library','知識ライブラリー');
   const progress=read(LKEY,{}),cats=['All','__bookmarked',...new Set(articles.map(a=>a[2]))],label=(a,b,c)=>esc(v7LibraryT(a,b,c));
   const recentlyRead=articles.map(a=>({a,p:progress[a[0]]||{}})).filter(x=>x.p.updatedAt).sort((x,y)=>String(y.p.updatedAt).localeCompare(String(x.p.updatedAt)))[0];
   let continueBox='';
@@ -11946,7 +11934,7 @@ const V6 = (() => {
   articleId=id;articleSave=null;const p=read(LKEY,{})[id]||{},chapters=(V6_CONTENT_LOCALES.chapters[id]?.[v6UiLang()]||CHAPTERS[id]),idx=Math.min(chapters.length-1,Math.max(0,Number(chapterOverride == null ? p.currentChapter : chapterOverride)||0)),c=chapters[idx];
   const completed=completedChapters(p,chapters.length);
   if(p.currentChapter!==idx||!p.updatedAt)updateArticle({currentChapter:idx});
-  document.getElementById('v6-heading').textContent=v7LibraryT('KNOWLEDGE LIBRARY','KNOWLEDGE LIBRARY','知識ライブラリー');
+  document.getElementById('v6-heading').textContent=v7LibraryT('Perpustakaan Pengetahuan','Knowledge Library','知識ライブラリー');
   const chapterMarks=Array.isArray(p.chapterMarks)?p.chapterMarks.filter(n=>Number.isInteger(n)&&n>=0&&n<chapters.length):[];
   const label=(id,en,ja)=>esc(v7LibraryT(id,en,ja));
   const inlineSources=id==='human-connection'?c.paragraphs.filter(x=>/^(Sumber:|Source:|出典：)/.test(x)):[],mainParagraphs=c.paragraphs.filter(x=>!inlineSources.includes(x));
@@ -12004,7 +11992,7 @@ const V6 = (() => {
  }
  function updateArticle(patch){const all=read(LKEY,{});all[articleId]={...all[articleId],...patch,updatedAt:new Date().toISOString()};return write(LKEY,all);}
  window.addEventListener('pagehide',()=>saveArticleDraft());document.addEventListener('visibilitychange',()=>{if(document.hidden)saveArticleDraft();});
- return {openJournal,openJournalAt,openLibrary,openArticle,close,back,refreshLanguage:()=>{if(document.getElementById('v6-overlay')?.classList.contains('hidden'))return;if(window.V85Journal?.isActive()){V85Journal.render();document.getElementById('v6-heading').textContent=ui('HUNTER JOURNAL','HUNTER JOURNAL','ハンター日記');return;}if(articleId){openArticle(articleId,undefined,true);}else if(document.getElementById('v6-category')){renderLibrary();}else{localizeOverlay();}}};
+ return {openJournal,openJournalAt,openLibrary,openArticle,close,back,refreshLanguage:()=>{if(document.getElementById('v6-overlay')?.classList.contains('hidden'))return;if(window.V85Journal?.isActive()){V85Journal.render();document.getElementById('v6-heading').textContent=ui('Jurnal Hunter','Hunter Journal','ハンター日記');return;}if(articleId){openArticle(articleId,undefined,true);}else if(document.getElementById('v6-category')){renderLibrary();}else{localizeOverlay();}}};
 })();
 
 window.addEventListener('system-language-changed',()=>{if(typeof renderShop==='function')renderShop();if(typeof renderOracle==='function')renderOracle();});
@@ -12210,7 +12198,7 @@ function v941ResetPreview(sound){v941Draft=null;v941SyncPreview();v941Message(v6
 function v941Choose(theme){if(!ALLOWED_THEMES.includes(theme))return;v941Draft={...(v941Draft||v941Saved()),theme};v941SyncPreview();v941Message(v6Text('Pratinjau saja — belum disimpan.','Preview only — not saved.','プレビューのみ（未保存）。'));SoundFX.playClick();}
 function v941ChooseMode(mode){if(!['dark','light'].includes(mode))return;v941Draft={...(v941Draft||v941Saved()),mode};v941SyncPreview();v941Message(v6Text('Pratinjau saja — belum disimpan.','Preview only — not saved.','プレビューのみ（未保存）。'));SoundFX.playClick();}
 function v941Commit(){if(!v941Draft)return;const d={...v941Draft};if(v94SetAppearance(d.theme,d.mode)){v941Draft=null;v941SyncPreview();v941Message(v6Text('Tema berhasil diterapkan.','Theme applied.','テーマを適用しました。'));}else{v941SyncPreview();v941Message(v6Text('Gagal menyimpan. Tema lama dipertahankan.','Save failed. Previous theme retained.','保存できませんでした。以前のテーマを保持します。'));}}
-function v941Localize(){const words={"v941-settings-title":['PENGATURAN SYSTEM','SYSTEM SETTINGS','システム設定'],"v94-theme-title":['Tampilan & Tema','Appearance & Theme','表示とテーマ'],"v941-font-title":['Font & ukuran teks','Font & text size','フォントと文字サイズ'],"v941-lang-title":['Bahasa','Language','言語'],"v941-help-title":['Panduan aplikasi','Help & guide','ヘルプとガイド'],"v941-data-title":['Backup & data','Backup & data','バックアップとデータ'],"v941-preview-label":['PRATINJAU','PREVIEW','プレビュー'],"v941-close-label":['✕ Tutup','✕ Close','✕ 閉じる'],"v941-cancel":['Batal','Cancel','キャンセル'],"v941-apply":['Terapkan tema','Apply theme','テーマを適用']};for(const [id,a] of Object.entries(words)){const el=document.getElementById(id);const s=v6Text(...a);if(el&&el.textContent!==s)el.textContent=s;}v941SyncPreview();}
+function v941Localize(){const words={"v941-settings-title":['Pengaturan Sistem','System Settings','システム設定'],"v94-theme-title":['Tampilan & Tema','Appearance & Theme','表示とテーマ'],"v941-font-title":['Ukuran teks','Text size','文字サイズ'],"v941-lang-title":['Bahasa','Language','言語'],"v941-help-title":['Panduan aplikasi','Help & guide','ヘルプとガイド'],"v941-data-title":['Backup & data','Backup & data','バックアップとデータ'],"v941-preview-label":['PRATINJAU','PREVIEW','プレビュー'],"v941-close-label":['✕ Tutup','✕ Close','✕ 閉じる'],"v941-cancel":['Batal','Cancel','キャンセル'],"v941-apply":['Terapkan tema','Apply theme','テーマを適用']};for(const [id,a] of Object.entries(words)){const el=document.getElementById(id);const s=v6Text(...a);if(el&&el.textContent!==s)el.textContent=s;}v941SyncPreview();}
 window.addEventListener('system-language-changed',()=>{v941Localize();v941Message(v941Draft?v6Text('Pratinjau saja — belum disimpan.','Preview only — not saved.','プレビューのみ（未保存）。'):v6Text('Pilih tema dan mode untuk melihat pratinjau.','Select a theme and mode to preview.','テーマとモードを選んでプレビューします。'));});
 document.addEventListener('DOMContentLoaded',()=>{v941Localize();v941ResetPreview(false);},{once:true});v941Localize();
 

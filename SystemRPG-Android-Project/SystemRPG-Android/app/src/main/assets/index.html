@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <script>try{if(window.AndroidBridge?.skipNotesAwakeningAudio?.())document.documentElement.classList.add('native-notes-entry')}catch(_){}</script>
-    <style>html.native-notes-entry #system-splash-screen{visibility:hidden!important;pointer-events:none!important}</style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#07090e">
+    <meta name="theme-color" content="#101014">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,100 +13,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="icon-512.png">
     <link rel="apple-touch-icon" href="icon-512.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Orbitron:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-
-    <link rel="stylesheet" href="style.css?v=r3">
-    <style>
-        .death-stat-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.55rem;
-            margin-top: 0.9rem;
-            text-align: left;
-        }
-        .death-stat-card {
-            min-width: 0;
-            padding: 0.65rem 0.7rem;
-            border-radius: 0.75rem;
-            background: linear-gradient(145deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
-            border: 1px solid rgba(148, 163, 184, 0.22);
-            display: grid;
-            grid-template-columns: auto 1fr;
-            column-gap: 0.45rem;
-            align-items: center;
-        }
-        .death-stat-icon {
-            grid-row: span 2;
-            font-size: 1.1rem;
-        }
-        .death-stat-label {
-            font-size: 0.58rem;
-            letter-spacing: 0.08em;
-            color: #94a3b8;
-            font-weight: 800;
-        }
-        .death-stat-card strong {
-            font-size: 0.78rem;
-            color: #f8fafc;
-            line-height: 1.35;
-            overflow-wrap: anywhere;
-        }
-        .death-hint {
-            margin-top: 0.8rem;
-            padding: 0.65rem 0.75rem;
-            border-radius: 0.7rem;
-            background: rgba(127, 29, 29, 0.2);
-            border: 1px solid rgba(248, 113, 113, 0.3);
-            color: #fca5a5;
-            font-size: 0.65rem;
-            line-height: 1.45;
-            font-weight: 700;
-        }
-        @media (max-width: 360px) {
-            .death-stat-grid {
-                gap: 0.35rem;
-            }
-            .death-stat-card {
-                padding: 0.55rem;
-            }
-            .death-stat-card strong {
-                font-size: 0.7rem;
-            }
-        }
-        .death-cinematic-overlay {
-            position: fixed; inset: 0; z-index: 10050; display: flex; align-items: center; justify-content: center;
-            overflow: hidden; background: radial-gradient(ellipse at center, rgba(70, 8, 18, .88), rgba(2, 3, 8, .98) 68%);
-            opacity: 0; animation: deathSceneIn .35s ease-out forwards; pointer-events: none;
-        }
-        .death-cinematic-vignette {
-            position: absolute; inset: -20%; background: radial-gradient(ellipse, transparent 15%, rgba(0,0,0,.92) 72%);
-            animation: deathPulse 1.2s ease-in-out infinite alternate;
-        }
-        .death-cinematic-content { position: relative; z-index: 1; width: min(92vw, 520px); padding: 1.5rem; text-align: center; }
-        .death-cinematic-kicker { color: #fca5a5; font: 800 .65rem Orbitron, sans-serif; letter-spacing: .22em; opacity: 0; animation: deathTextIn .45s .15s forwards; }
-        .death-cinematic-main { margin: .7rem 0; color: #fff; font: 900 clamp(2.8rem, 13vw, 5.5rem) Orbitron, sans-serif; letter-spacing: .08em; text-shadow: 0 0 12px #ef4444, 0 0 38px rgba(220,38,38,.8); opacity: 0; transform: scale(1.35); animation: deathTitleSlam .65s .35s cubic-bezier(.2,.8,.2,1) forwards; }
-        .death-cinematic-sub { color: #fda4af; font: 700 .65rem Rajdhani, sans-serif; letter-spacing: .18em; opacity: 0; animation: deathTextIn .4s .8s forwards; }
-        .death-cinematic-resurrect { margin-top: 1.5rem; color: #67e8f9; font: 800 .78rem Orbitron, sans-serif; letter-spacing: .12em; opacity: 0; text-shadow: 0 0 18px rgba(34,211,238,.85); }
-        .death-cinematic-overlay.is-resurrecting { background: radial-gradient(ellipse at center, rgba(8, 75, 100, .82), rgba(2, 3, 8, .98) 72%); transition: background .5s ease; }
-        .death-cinematic-overlay.is-resurrecting .death-cinematic-main { color: #a5f3fc; text-shadow: 0 0 15px #06b6d4, 0 0 42px rgba(6,182,212,.85); }
-        .death-cinematic-overlay.is-resurrecting .death-cinematic-resurrect { animation: deathTextIn .55s ease forwards; }
-        .death-cinematic-overlay.is-fading { opacity: 0; transition: opacity .35s ease; }
-        @keyframes deathSceneIn { to { opacity: 1; } }
-        @keyframes deathPulse { from { transform: scale(1); opacity: .65; } to { transform: scale(1.08); opacity: 1; } }
-        @keyframes deathTextIn { to { opacity: 1; } }
-        @keyframes deathTitleSlam { 60% { opacity: 1; transform: scale(.94); } 100% { opacity: 1; transform: scale(1); } }
-        @media (prefers-reduced-motion: reduce) { .death-cinematic-overlay *, .death-cinematic-overlay { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
-    </style>
-    <link rel="stylesheet" href="v941_theme.css?v=9.4.1">
-    <link rel="stylesheet" href="v96_productivity.css?v=hunter-focus2">
-    <link rel="stylesheet" href="v97_refinement.css?v=lofi-hotfix1-immersive1">
-    <link rel="stylesheet" href="v973_cosmetics.css?v=9.7.8">
-    <link rel="stylesheet" href="system_dialog_viewer.css?v=performance1">
-    <link rel="stylesheet" href="rpg_habit_analytics.css?v=1">
-<link rel="stylesheet" href="rpg_unified.css?v=r3">
-    <link rel="stylesheet" href="r3_design.css?v=r3-fidelity-4-evolution">
+    <link rel="stylesheet" href="modern_awakening.css?v=prototype-first">
 </head>
 <body>
     <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
@@ -180,7 +86,7 @@
     </svg>
 
     <!-- Top Header -->
-    <header class="hunter-hud r3-header">
+    <header class="hunter-hud r3-header ma-clean">
         <button type="button" id="ma-menu-button" class="r3-icon-button" aria-label="Menu" aria-haspopup="dialog" aria-controls="ma-menu">
             <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-menu"/></svg>
         </button>
@@ -223,32 +129,32 @@
 
         <!-- ==================== TAB 1: STATUS ==================== -->
         <section id="tab-status" class="tab-content r3-status">
-            <section id="quick-oracle-card" class="r3-oracle r3-surface" aria-labelledby="r3-oracle-heading">
-                <div class="r3-oracle-heading">
-                    <h2 id="r3-oracle-heading" translate="no" data-r3-text="oracle">✦ System Oracle</h2>
-                    <button type="button" class="r3-icon-button" onclick="nextOracleQuote()" data-r3-label="nextQuote"><svg class="icon" width="14" height="14" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
-                </div>
-                <p id="oracle-quote-text"></p>
-                <div class="r3-oracle-meta">
+            <details id="quick-oracle-card" class="r3-oracle r3-surface ma-clean" aria-labelledby="r3-oracle-heading">
+                <summary class="ma-oracle-summary"><span class="r3-oracle-heading">
+                    <strong id="r3-oracle-heading" translate="no" data-r3-text="oracle">✦ System Oracle</strong>
+                    <svg class="icon ma-oracle-chevron" width="14" height="14" aria-hidden="true"><use href="#r3-icon-chevron"/></svg>
+                </span>
+                <span id="oracle-quote-text"></span>
+                <span class="r3-oracle-meta">
                     <span id="oracle-quote-author"></span>
                     <span aria-hidden="true">·</span>
                     <span id="oracle-context-tag"></span>
-                </div>
-                <div class="r3-oracle-actions">
+                </span>
+                </summary><div class="r3-oracle-actions"><button type="button" class="r3-button" onclick="nextOracleQuote()" data-r3-text="nextQuote">Next quote</button>
                         <button type="button" class="r3-button" onclick="openAddQuoteModal()" translate="no" data-r3-text="addQuote">+ Kutipan</button>
                         <button type="button" class="r3-button" id="btn-claim-oracle" onclick="claimDailyOracle()"></button>
                 </div>
-            </section>
-            <div class="r3-scoreboard">
+            </details>
+            <div class="r3-scoreboard ma-clean">
                 <div class="r3-score r3-score-streak"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#r3-icon-fire"/></svg><div><b><span id="r3-score-streak">0</span></b><small translate="no" data-r3-text="streak">Day streak</small></div></div>
                 <div class="r3-score r3-score-shields"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#r3-icon-shield"/></svg><div><b><span id="r3-score-shields">0</span> / 2</b><small translate="no" data-r3-text="shields">Freeze shield</small></div></div>
                 <div class="r3-score r3-score-gold"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#r3-icon-coin"/></svg><div><b><span id="r3-score-gold">0</span></b><small translate="no" data-r3-text="gold">Gold</small></div></div>
                 <div class="r3-score r3-score-crystals"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#r3-icon-crystal"/></svg><div><b><span id="r3-score-crystals">0</span></b><small translate="no" data-r3-text="crystals">Raid Crystals</small></div></div>
             </div>
-            <h2 class="r3-status-title" translate="no" data-r3-text="hunterStatus">Hunter Status</h2>
+            <h2 class="r3-status-title ma-clean" translate="no" data-r3-text="hunterStatus">Hunter Status</h2>
 
             <!-- Player Identity Card -->
-            <div id="quick-identity-card" class="r3-surface r3-profile">
+            <div id="quick-identity-card" class="r3-surface r3-profile ma-clean">
                 <div class="r3-profile-head">
                     <div class="r3-profile-person">
                         <button type="button" onclick="openAvatarModal()" id="player-portrait-btn" class="r3-portrait" title="Klik untuk ganti Avatar / Foto Hunter" aria-label="Klik untuk ganti Avatar / Foto Hunter">
@@ -285,7 +191,7 @@
                         <span style="color: var(--text-muted);">Title:</span>
                         <span id="active-title-name" class="font-display truncate" style="font-weight: 700; color: #fcd34d;">Shadow Candidate</span>
                     </div>
-                    <div class="flex items-center gap-1 shrink-0">
+                    <div class="ma-title-actions flex items-center gap-1 shrink-0">
                         <button type="button" onclick="cycleActiveTitle()" class="font-display" style="font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 4px 8px; border-radius: 0.5rem; background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45);" title="Langsung ganti ke gelar berikutnya yang sudah terbuka">
                             Ganti Title (<span id="unlocked-titles-count">1</span>/<span id="total-titles-count">14</span>)
                         </button>
@@ -344,7 +250,7 @@
 
 
                     <!-- 3 Key Analytics Metrics -->
-                    <div class="r3-metrics">
+                    <div class="r3-metrics ma-clean">
                         <div class="r3-metric">
                             <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-fire"/></svg>
                             <span id="metric-longest-streak" class="font-display" style="font-size: 0.875rem; font-weight: 800; color: #fb923c;">0 Hari</span>
@@ -363,7 +269,7 @@
                     </div>
 
             <!-- 4 Core RPG Stats -->
-            <div class="r3-surface r3-attributes">
+            <div class="r3-surface r3-attributes ma-clean">
                 <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
                     <h3 class="font-display flex items-center gap-1-5" style="font-weight: 700; font-size: 0.875rem; text-transform: uppercase; color: var(--cyan-400);">
                         <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
@@ -497,8 +403,10 @@
                 </div>
             </div>
 
-            <h2 class="r3-section-title" translate="no" data-r3-text="growth">Hunter Growth</h2>
-            <div class="r3-growth-links r3-surface">
+            <h2 class="r3-section-title ma-clean" translate="no" data-r3-text="growth">Hunter Growth</h2>
+            <div class="r3-growth-links r3-surface ma-clean">
+                <button type="button" data-r3-route="growth"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-chart"/></svg><span translate="no" data-r3-text="growth">Hunter Growth</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
+                <button type="button" data-r3-route="habit"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-quest"/></svg><span translate="no" data-r3-text="habit">Habit Tracker & History</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
                 <button type="button" data-r3-route="journal"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-book"/></svg><span translate="no" data-r3-text="journal">Hunter Journal</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
                 <button type="button" data-r3-route="notes"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-quest"/></svg><span translate="no" data-r3-text="notes">Hunter Notes</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
             </div>
@@ -587,18 +495,7 @@
                     <div id="history-log-list" class="scroll-box space-y-1-5"></div>
                 </div>
             </div>
-            <div class="v97-personal">            <div class="system-card v6-entry v6-entry-spotlight" id="v6-journal-entry">
-                <div class="v6-entry-copy">
-                    <span class="v6-entry-badge">📓 Daily Reflection</span>
-                    <strong>Hunter Journal</strong>
-                    <p>Mood · Reflection · Tomorrow's Goal · Memory Archive</p>
-                </div>
-                <div class="v6-entry-actions">
-                    <button type="button" onclick="V6.openJournal()">Buka Journal →</button>
-                </div>
-            </div>
-
-            <section class="system-card v6-entry v6-entry-spotlight" id="ref-notes-entry"><div class="v6-entry-copy"><strong id="ref-notes-title">Hunter Notes</strong><p id="ref-notes-description">Catatan & checklist</p></div><div class="v6-entry-actions"><button type="button" id="ref-notes-open" onclick="RPGUnified.openNotes()">Buka Notes →</button></div></section>
+            <div class="v97-personal">
 <section class="system-card v8-section" id="v82-sanctuary-entry"></section>
 </div>
             <details class="system-card v82-status-group" id="v82-settings">
@@ -677,7 +574,7 @@
 
         <!-- ==================== TAB 2: QUESTS ==================== -->
         <section id="tab-quests" class="tab-content hidden r3-quest-board">
-            <div class="r3-quest-heading">
+            <div class="r3-quest-heading ma-clean">
                 <div>
                     <p translate="no" data-r3-text="questIntro">Make today count</p>
                     <h2 translate="no" data-r3-text="questBoard">Quest Board</h2>
@@ -700,7 +597,7 @@
                 <span id="daily-combo-label" class="font-display" style="font-weight: 800; color: #fcd34d;">-</span>
             </div>
 
-            <section class="r3-surface r3-daily" aria-labelledby="r3-daily-label">
+            <section class="r3-surface r3-daily ma-clean" aria-labelledby="r3-daily-label">
                 <div class="r3-daily-heading">
                     <div>
                         <h3 id="r3-daily-label" translate="no" data-r3-text="dailyHabits">Daily habits</h3>
@@ -826,7 +723,7 @@
             </form>
 
             <!-- Search Bar Quest -->
-            <div class="r3-quest-search">
+            <div class="r3-quest-search ma-clean">
                 <svg class="icon r3-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="text" id="quest-search-input" oninput="handleQuestSearch(this.value)" placeholder="Search quests..." aria-label="Search quests..." class="input-cyber" style="padding-left: 2.1rem; padding-right: 2rem; font-size: 0.75rem;">
                 <button type="button" id="btn-clear-quest-search" onclick="clearQuestSearch()" class="hidden r3-clear-search" data-r3-label="clearSearch">✕</button>
@@ -839,7 +736,7 @@
             </div>
 
             <!-- Category Filter Pills -->
-            <div class="r3-quest-categories">
+            <div class="r3-quest-categories ma-clean">
                 <button type="button" onclick="setQuestFilter('ALL')" id="filter-ALL" aria-pressed="true" class="quest-filter-btn font-display">Semua</button>
                 <button type="button" onclick="setQuestFilter('Daily Quest')" id="filter-Daily Quest" aria-pressed="false" translate="no" data-fixed-quest-label class="quest-filter-btn font-display">Daily</button>
                 <button type="button" onclick="setQuestFilter('Main Quest')" id="filter-Main Quest" aria-pressed="false" translate="no" data-fixed-quest-label class="quest-filter-btn font-display">Main</button>
@@ -847,7 +744,7 @@
             </div>
 
             <!-- Time-of-Day Sub-tabs (Pagi / Siang / Sore / Malam) -->
-            <div id="quick-time-filters" class="r3-quest-time">
+            <div id="quick-time-filters" class="r3-quest-time ma-clean">
                 <button type="button" onclick="setTimeSlotFilter('ALL')" id="time-filter-ALL" aria-pressed="true" class="time-filter-btn font-display" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">🕒</span><span class="time-slot-label" lang="id">Semua</span><span class="time-slot-label" lang="en">All</span><span class="time-slot-label" lang="ja">すべて</span></button>
                 <button type="button" onclick="setTimeSlotFilter('Pagi')" id="time-filter-Pagi" aria-pressed="false" class="time-filter-btn font-display" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">🌅</span><span class="time-slot-label" lang="id">Pagi</span><span class="time-slot-label" lang="en">Morning</span><span class="time-slot-label" lang="ja">朝</span></button>
                 <button type="button" onclick="setTimeSlotFilter('Siang')" id="time-filter-Siang" aria-pressed="false" class="time-filter-btn font-display" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">☀️</span><span class="time-slot-label" lang="id">Siang</span><span class="time-slot-label" lang="en">Afternoon</span><span class="time-slot-label" lang="ja">昼</span></button>
@@ -855,11 +752,11 @@
                 <button type="button" onclick="setTimeSlotFilter('Malam')" id="time-filter-Malam" aria-pressed="false" class="time-filter-btn font-display" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">🌙</span><span class="time-slot-label" lang="id">Malam</span><span class="time-slot-label" lang="en">Night</span><span class="time-slot-label" lang="ja">夜</span></button>
             </div>
 
-            <div class="r3-quest-list-title">
+            <div class="r3-quest-list-title ma-clean">
                 <h3 id="r3-quest-list-heading">Today's quests</h3>
                 <span id="r3-quest-count"></span>
             </div>
-            <div class="r3-quest-filter-footer">
+            <div class="r3-quest-filter-footer ma-clean">
             <!-- Completion Status Filter Tabs -->
             <div class="r3-quest-status">
                 <button type="button" onclick="setQuestStatusFilter('ALL')" id="status-filter-ALL" aria-pressed="true" class="status-filter-btn font-display" translate="no" data-r3-text="all">Semua</button>
@@ -880,72 +777,55 @@
 
             <!-- Quest List Container -->
 
-            <div id="quest-list" class="r3-quest-list" aria-labelledby="r3-quest-list-heading"></div>
+            <div id="quest-list" class="r3-quest-list ma-clean" aria-labelledby="r3-quest-list-heading"></div>
         </section>
 
-        <!-- ==================== TAB 3: DUNGEON (FOCUS TIMER) ==================== -->
-        <section id="tab-dungeon" class="tab-content hidden space-y-4">
-            <div class="r3-module-heading"><h2 data-r3-text="dungeonHeading">Dungeon</h2></div>
-            <div class="r3-dungeon-gateway">
+        <section id="tab-dungeon" class="tab-content hidden">
+            <section class="r3-dungeon-gateway ma-page ma-clean" data-dungeon-page="gateway">
+                <header class="ma-page-heading">
+                    <p class="ma-page-kicker">SYSTEM RPG</p>
+                    <h2><span translate="no" data-r3-text="dungeonHeading">Dungeon</span></h2>
+
+                </header>
                 <div class="r3-gateway-hero"><img src="bosses/dragon.webp" alt="" loading="lazy"><div><small data-r3-text="gatewayEyebrow">TRAIN · FOCUS · CONQUER</small><h3 data-r3-text="gatewayTitle">Dungeon Gateway</h3><p data-r3-text="gatewaySubtitle">Choose your next challenge.</p></div></div>
                 <div class="r3-gateway-links" role="group" data-r3-label="gatewayTitle">
-                    <button type="button" id="dungeon-subtab-focus" onclick="switchDungeonSubMode('focus')" aria-pressed="true"><span class="r3-gateway-icon"><svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="r3-gateway-copy"><b data-r3-text="gatewayFocus">Focus &amp; Grimoire</b><small data-r3-text="gatewayFocusHint">Focus Raid · Lofi · PDF Library</small></span><svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-                    <button type="button" id="dungeon-subtab-flashcard" onclick="switchDungeonSubMode('flashcard')" aria-pressed="false"><span class="r3-gateway-icon"><svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg></span><span class="r3-gateway-copy"><b data-r3-text="gatewayAcademy">Hunter Academy</b><small data-r3-text="gatewayAcademyHint">Vocabulary · Kanji · Quiz</small></span><svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-                    <button type="button" id="dungeon-subtab-weekly" onclick="switchDungeonSubMode('weekly')" aria-pressed="false"><img src="bosses/dragon.webp" alt="" loading="lazy"><span class="r3-gateway-copy"><b id="v7-weekly-boss-tab-label" data-r3-text="gatewayBoss">Weekly Boss</b><small data-r3-text="gatewayBossHint">Battle · Raid Crystals</small></span><svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+                    <button type="button" id="dungeon-subtab-focus" onclick="switchDungeonSubMode('focus')"><span class="r3-gateway-icon"><svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="r3-gateway-copy"><b data-r3-text="gatewayFocus">Focus &amp; Grimoire</b><small data-r3-text="gatewayFocusHint">Focus Raid · Lofi · PDF Library</small></span><svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+                    <button type="button" id="dungeon-subtab-flashcard" onclick="switchDungeonSubMode('flashcard')"><span class="r3-gateway-icon"><svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg></span><span class="r3-gateway-copy"><b data-r3-text="gatewayAcademy">Hunter Academy</b><small data-r3-text="gatewayAcademyHint">Vocabulary · Kanji · Quiz</small></span><svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+                    <button type="button" id="dungeon-subtab-weekly" onclick="switchDungeonSubMode('weekly')"><img src="bosses/dragon.webp" alt="" loading="lazy"><span class="r3-gateway-copy"><b id="v7-weekly-boss-tab-label" data-r3-text="gatewayBoss">Weekly Boss</b><small data-r3-text="gatewayBossHint">Battle · Raid Crystals</small></span><svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
                 </div>
-            </div>
+            </section>
 
-            <div id="dungeon-mode-weekly" class="hidden space-y-3">
-                <div id="v7-raid-content" aria-live="polite"></div>
-            </div>
-
-            <!-- WRAPPER KONTEN FOCUS RAID & GRIMOIRE -->
-            <div id="dungeon-mode-focus" class="space-y-4">
-
-                <div class="system-card text-center r3-focus-card" style="padding: 1.25rem; border-color: rgba(168,85,247,0.35);">
-                    <div class="flex items-center justify-center gap-2" style="margin-bottom: 0.75rem;">
-                        <span class="font-display" style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px; background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.35); color: #d8b4fe; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">
-                            <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/></svg>
-                            Instant Dungeon Gate
-                        </span>
+            <section id="dungeon-mode-focus" class="ma-page ma-clean hidden" data-dungeon-page="focus">
+                <header class="ma-page-heading">
+                    <p class="ma-page-kicker">SYSTEM RPG</p>
+                    <h2><span translate="no" data-r3-text="dungeonHeading">Dungeon</span></h2>
+                    <p><span translate="no" data-r3-text="gatewayFocus">Focus & Grimoire</span></p>
+                </header>
+                <button type="button" class="ma-page-back" onclick="switchDungeonSubMode(&#39;gateway&#39;)">‹ <span translate="no" data-r3-text="gatewayTitle">Dungeon Gateway</span></button>
+                <div class="r3-surface r3-focus-card">
+                    <div class="ma-focus-heading">
+                        <h3><span translate="no" data-r3-text="deepFocus">Deep Focus Raid</span></h3>
                         <span id="wakelock-status-badge" class="hidden font-display" style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 9999px; background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.4); color: #34d399; font-size: 10px; font-weight: 700; text-transform: uppercase;">
                             <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                             SCREEN ON
                         </span>
                     </div>
-
-                    <h2 class="font-display" style="font-weight: 700; font-size: 1.5rem; color: #fff;">DEEP FOCUS RAID</h2>
-                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; max-width: 20rem; margin-left: auto; margin-right: auto; line-height: 1.5;">
-                        Masuki gerbang fokus. Layar otomatis tetap menyala & jangan menyerah sebelum waktu habis untuk klaim <span style="color: #67e8f9;">+INT</span>, <span style="color: #67e8f9;">XP</span>, dan <span style="color: #fcd34d;">Gold</span>!
-                    </p>
-
-                    <!-- Circular Timer Display -->
-                    <div class="r3-focus-timer" style="margin: 1.25rem auto; position: relative; width: 12rem; height: 12rem; display: flex; align-items: center; justify-content: center;">
-                        <svg style="width: 100%; height: 100%; transform: rotate(-90deg);" viewBox="0 0 100 100">
-                            <circle cx="50" cy="50" r="44" stroke="#1e293b" stroke-width="6" fill="transparent" />
-                            <circle id="dungeon-progress-ring" cx="50" cy="50" r="44" stroke="#9d4edd" stroke-width="6" fill="transparent"
-                                stroke-dasharray="276.46" stroke-dashoffset="0" stroke-linecap="round" style="transition: stroke-dashoffset 0.3s ease;" />
-                        </svg>
-                        <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-                            <span id="dungeon-timer-text" class="font-display" style="font-weight: 800; font-size: 2.25rem; color: #fff;">25:00</span>
-                            <span id="dungeon-status-label" class="font-display" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--purple-400); margin-top: 4px;">GATE READY</span>
-                        </div>
-                    </div>
+                    <p class="ma-focus-caption"><span translate="no" data-r3-text="focusGate">Instant Dungeon Gate</span></p>
 
                     <!-- Mode Selector + Custom Minutes -->
                     <div id="dungeon-mode-selector" class="space-y-2" style="margin-top: 1rem;">
-                        <div class="flex flex-wrap justify-center gap-1-5">
+                        <div class="ma-focus-durations">
                             <button type="button" onclick="selectDungeonDuration(600, 45, 35, '10m')" id="mode-10m" aria-pressed="false" class="font-display" style="padding: 6px 10px; border-radius: 0.75rem; font-size: 0.75rem; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid #334155;">
-                                10m (Rank-E)
+                                10m
                             </button>
                             <button type="button" onclick="selectDungeonDuration(1500, 100, 80, '25m')" id="mode-25m" aria-pressed="true" class="font-display" style="padding: 6px 10px; border-radius: 0.75rem; font-size: 0.75rem; font-weight: 700; background: rgba(168,85,247,0.2); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.5);">
-                                25m (Rank-C)
+                                25m
                             </button>
                             <button type="button" onclick="selectDungeonDuration(2700, 190, 150, '45m')" id="mode-45m" aria-pressed="false" class="font-display" style="padding: 6px 10px; border-radius: 0.75rem; font-size: 0.75rem; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid #334155;">
-                                45m (Rank-B)
+                                45m
                             </button>
                             <button type="button" onclick="selectDungeonDuration(3600, 260, 210, '60m')" id="mode-60m" aria-pressed="false" class="font-display" style="padding: 6px 10px; border-radius: 0.75rem; font-size: 0.75rem; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid #334155;">
-                                60m (Rank-A)
+                                60m
                             </button>
                         </div>
 
@@ -958,18 +838,16 @@
                         </div>
 
                         <!-- Link Optional Quest -->
-                        <div class="text-left" style="background: rgba(2,6,23,0.65); border: 1px solid var(--bg-slate-800); border-radius: 0.75rem; padding: 0.5rem;">
-                            <label style="display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: #67e8f9; margin-bottom: 4px;">
-                                🎯 Tautkan Quest Fokus (Opsional — Auto-Selesai saat Clear)
-                            </label>
-                            <select id="dungeon-linked-quest" class="input-cyber" style="font-size: 0.75rem; padding: 0.4rem 0.5rem;">
+                        <details class="ma-focus-field">
+                            <summary id="ma-focus-quest-label" translate="no" data-r3-text="focusQuest">Link a focus quest (optional)</summary>
+                            <select id="dungeon-linked-quest" class="input-cyber" aria-labelledby="ma-focus-quest-label">
                                 <option value="">-- Fokus Umum (+INT saja) --</option>
                             </select>
-                        </div>
+                        </details>
                     </div>
 
                     <!-- Offline Ambient Sound Selector (Web Audio API) -->
-                    <div style="margin-top: 0.75rem; background: rgba(2,6,23,0.75); border: 1px solid var(--bg-slate-800); border-radius: 0.75rem; padding: 0.5rem;">
+                    <details class="ma-focus-field"><summary><span translate="no" data-r3-text="ambientFocus">Ambient focus</span></summary>
                         <div class="flex items-center justify-between" style="font-size: 10px; color: var(--text-muted); margin-bottom: 0.375rem; padding: 0 2px;">
                             <span class="font-display uppercase" style="font-weight: 700; color: #c084fc;">Ambient Fokus</span>
                             <span id="ambient-active-label" style="color: var(--cyan-400); font-weight: 600;">Mode: Hening</span>
@@ -985,23 +863,36 @@
                                 🌧️ Suara Hujan
                             </button>
                         </div>
+                    </details>
+
+                    <!-- Circular Timer Display -->
+                    <div class="r3-focus-timer">
+                        <svg style="width: 100%; height: 100%; transform: rotate(-90deg);" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="44" stroke="#1e293b" stroke-width="6" fill="transparent" />
+                            <circle id="dungeon-progress-ring" cx="50" cy="50" r="44" stroke="#9d4edd" stroke-width="6" fill="transparent"
+                                stroke-dasharray="276.46" stroke-dashoffset="0" stroke-linecap="round" style="transition: stroke-dashoffset 0.3s ease;" />
+                        </svg>
+                        <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                            <span id="dungeon-timer-text" class="font-display" style="font-weight: 800; font-size: 2.25rem; color: #fff;">25:00</span>
+                            <span id="dungeon-status-label" class="font-display" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--purple-400); margin-top: 4px;">GATE READY</span>
+                        </div>
                     </div>
 
                     <!-- Potential Rewards Preview -->
                     <div style="background: rgba(2,6,23,0.85); border: 1px solid var(--bg-slate-800); border-radius: 0.75rem; padding: 0.75rem; margin-bottom: 1rem;" class="flex justify-around items-center r3-focus-rewards">
                         <div class="text-center">
-                            <span style="font-size: 10px; color: var(--text-muted); display: block; text-transform: uppercase;">Reward XP</span>
+                            <span style="font-size: 10px; color: var(--text-muted); display: block; text-transform: uppercase;">XP</span>
                             <span id="dungeon-reward-xp" class="font-display" style="font-weight: 700; font-size: 0.875rem; color: var(--cyan-400);">+100 XP</span>
                         </div>
                         <div style="height: 1.5rem; width: 1px; background: var(--bg-slate-800);"></div>
                         <div class="text-center">
-                            <span style="font-size: 10px; color: var(--text-muted); display: block; text-transform: uppercase;">Reward Gold</span>
+                            <span style="font-size: 10px; color: var(--text-muted); display: block; text-transform: uppercase;">Gold</span>
                             <span id="dungeon-reward-gold" class="font-display" style="font-weight: 700; font-size: 0.875rem; color: var(--amber-400);">+80 Gold</span>
                         </div>
                         <div style="height: 1.5rem; width: 1px; background: var(--bg-slate-800);"></div>
                         <div class="text-center">
-                            <span style="font-size: 10px; color: var(--text-muted); display: block; text-transform: uppercase;">Stat Bonus</span>
-                            <span class="font-display" style="font-weight: 700; font-size: 0.875rem; color: var(--purple-400);">+30 INT XP</span>
+                            <span style="font-size: 10px; color: var(--text-muted); display: block; text-transform: uppercase;">INT XP</span>
+                            <span class="font-display" style="font-weight: 700; font-size: 0.875rem; color: var(--purple-400);">30</span>
                         </div>
                     </div>
 
@@ -1017,10 +908,7 @@
                         </button>
                     </div>
                 </div>
-
-                <details class="v96-section" id="v96-shadow"><summary><span id="v96-shadow-title">Shadow Conquest</span><button type="button" class="v96-btn v96-shadow-add" data-v96="new-shadow" id="v96-shadow-add" aria-label="New target">＋</button></summary><div id="v96-shadow-content" class="v96-content"></div><p class="v96-status" id="v96-shadow-status" role="status"></p></details>
-
-                    <!-- ANIME LOFI 1-HOUR STUDY RADIO (DUNGEON) -->
+                <!-- ANIME LOFI 1-HOUR STUDY RADIO (DUNGEON) -->
                     <div class="r3-focus-lofi" style="width: 100%; display: block; margin-top: 0.5rem; margin-bottom: 0.5rem; padding: 0.875rem; border-radius: 0.75rem; border: 1px solid rgba(168, 85, 247, 0.45); background: rgba(15, 23, 42, 0.88); box-shadow: inset 0 0 16px rgba(168, 85, 247, 0.08);">
                         <div class="flex items-center justify-between gap-2" style="margin-bottom: 0.625rem;">
                             <div class="flex items-center gap-2 min-w-0">
@@ -1070,54 +958,27 @@
                         <section class="v8-section" id="v8-music"></section>
                         <audio id="lofi-local-audio-player" loop class="hidden"></audio>
                     </div>
+                <section class="r3-surface ma-link-group">
+                    <h3><span translate="no" data-r3-text="dungeonLibraries">Libraries</span></h3>
+                    <button type="button" class="ma-link-row" onclick="switchDungeonSubMode('pdf')"><svg class="icon" width="19" height="19" aria-hidden="true"><use href="#r3-icon-book"/></svg><span translate="no" data-r3-text="pdfLibrary">PDF Library</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
+                    <button type="button" class="ma-link-row" id="v6-library-entry" data-r3-route="library"><svg class="icon" width="19" height="19" aria-hidden="true"><use href="#r3-icon-book"/></svg><span translate="no" data-r3-text="library">Knowledge Library</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
+                </section>
+            </section>
 
-                <!-- ANCIENT GRIMOIRE READER (PDF READER WHILE RAIDING) -->
-                <div class="system-card space-y-3" style="border-color: rgba(192, 132, 252, 0.45);">
-                    <div id="quick-grimoire-heading" class="flex items-center justify-between gap-2" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
-                        <div class="flex items-center gap-1-5">
-                            <span style="font-size: 1rem;">📖</span>
-                            <div>
-                                <h3 class="font-display" style="font-weight: 700; font-size: 0.875rem; text-transform: uppercase; color: #d8b4fe;">ANCIENT GRIMOIRE READER</h3>
-                                <p style="font-size: 10px; color: var(--text-muted);">Baca PDF materi belajar/buku sambil Dungeon Raid berjalan</p>
-                            </div>
-                        </div>
-                        <label for="grimoire-pdf-input" class="font-display shadow-neon-purple" style="cursor: pointer; background: rgba(168,85,247,0.22); color: #e9d5ff; border: 1px solid rgba(192,132,252,0.5); font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 0.65rem; white-space: nowrap;">
-                            📂 Buka PDF
-                        </label>
-                        <input type="file" id="grimoire-pdf-input" accept="application/pdf,.pdf" multiple onchange="handleGrimoirePdfUpload(event)" class="hidden">
-                    </div>
-
-                    <section id="grimoire-recent" class="v96-section" translate="no" aria-labelledby="grimoire-recent-heading"><strong id="grimoire-recent-heading">PDF Library</strong><div class="immersive-library-filter"><input id="grimoire-search" type="search" placeholder="Search books…" aria-label="Search books"><select id="grimoire-filter" aria-label="Filter books"><option value="all">All books</option><option value="favorite">Favorites</option><option value="finished">Finished</option></select></div><div id="grimoire-recent-list"></div><p id="grimoire-recent-status" role="status"></p></section>
-                    <!-- Active PDF Controls & Canvas -->
-                    <div id="grimoire-reader-workspace" class="hidden space-y-2-5" role="dialog" aria-modal="true" aria-label="PDF Reader" translate="no">
-                        <button type="button" id="grimoire-quick-mark" aria-label="Bookmark" onclick="grimoireToggleMark()">☆</button>
-                        <div id="grimoire-toolbar" translate="no"><div class="immersive-title"><button type="button" id="grimoire-close-reader" onclick="grimoireShowControls(false)">Close menu ×</button><strong id="grimoire-file-title"></strong></div><div class="immersive-navigation"><button onclick="changeGrimoirePage(-1)">‹</button><form onsubmit="event.preventDefault();jumpGrimoirePage()"><label id="grimoire-jump-label" for="grimoire-page-number">Page</label> <input id="grimoire-page-number" type="number" min="1" max="1" value="1" inputmode="numeric"><span id="grimoire-page-total">/ 1</span><button id="grimoire-page-go">Go</button></form><button onclick="changeGrimoirePage(1)">›</button></div><input id="grimoire-slider" type="range" min="1" max="1" value="1" aria-label="Page" oninput="document.getElementById('grimoire-page-number').value=this.value" onchange="jumpGrimoirePage()"><div class="immersive-navigation"><button onclick="zoomGrimoire(-.2)">−</button><button id="grimoire-fit-page" onclick="grimoireFit('page')">Fit Page</button><button id="grimoire-fit-width" onclick="grimoireFit('width')">Fit Width</button><button onclick="zoomGrimoire(.2)">+</button><span id="grimoire-zoom-label">100%</span></div><select id="grimoire-marks" aria-label="Bookmarks" onchange="if(this.value){document.getElementById('grimoire-page-number').value=this.value;jumpGrimoirePage();}"></select><p id="grimoire-text-hint" role="status"></p><button type="button" id="grimoire-exit-reader" onclick="closeGrimoireReader()">Exit PDF Reader</button></div>
-                        <p id="grimoire-reader-status" role="status"></p>
-                        <div id="grimoire-viewport" class="pdf-viewport-box">
-                            <div id="grimoire-page-stage">
-                                <div id="grimoire-page-surface">
-                                    <canvas id="grimoire-pdf-canvas"></canvas>
-                                    <div id="grimoire-text-layer" class="grimoire-text-layer" translate="no"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <button id="grimoire-counter" type="button" onclick="grimoireShowControls(!document.getElementById('grimoire-reader-workspace').classList.contains('immersive-controls'))">1 / 1</button>
-                    </div>
-
-                    <div id="grimoire-empty-hint" translate="no" style="background: rgba(2,6,23,0.65); border: 1px dashed #334155; border-radius: 0.75rem; padding: 0.85rem; text-align: center; font-size: 11px; color: var(--text-muted);">Pilih file .PDF dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir disimpan otomatis untuk PDF dalam riwayat bacaan.</div>
-                </div>
-        <div class="system-card v6-entry" id="v6-library-entry"><div><strong>📚 KNOWLEDGE LIBRARY</strong><p>The Hunter's Knowledge Archive · Artikel & Catatan</p></div><button type="button" onclick="V6.openLibrary()">Buka Library →</button></div>
-            </div>
-
-            <!-- KONTEN FLASHCARD STUDY MODE -->
-            <div id="dungeon-mode-flashcard" class="hidden space-y-3">
+            <section id="dungeon-mode-flashcard" class="ma-page ma-clean hidden" data-dungeon-page="flashcard">
+                <header class="ma-page-heading">
+                    <p class="ma-page-kicker">SYSTEM RPG</p>
+                    <h2><span translate="no" data-r3-text="academy">Hunter Academy</span></h2>
+                    <p><span translate="no" data-r3-text="gatewayAcademyHint">Vocabulary · Kanji · Quiz</span></p>
+                </header>
+                <button type="button" class="ma-page-back" onclick="switchDungeonSubMode(&#39;gateway&#39;)">‹ <span translate="no" data-r3-text="gatewayTitle">Dungeon Gateway</span></button>
                 <section class="system-card v89-academy-nav" id="v89-academy-nav"></section>
                 <div id="v89-study" class="space-y-3">
                 <!-- Header & Deck Switcher -->
                 <div class="system-card space-y-3" style="border-color: rgba(34,211,238,0.45);">
                     <div class="flex items-center justify-between gap-2">
                         <div>
-                            <span class="font-display" style="font-size: 10px; font-weight: 800; color: #22d3ee; letter-spacing: 0.08em;">DUNGEON MEMORY TRIAL</span>
+
                             <h2 class="font-display" style="font-size: 1.15rem; font-weight: 800; color: #fff;" data-fc-i18n="fc_title">FLASHCARD ARENA</h2>
                         </div>
                         <div class="flex items-center gap-1-5">
@@ -1251,32 +1112,118 @@
                 </div>
                 </div>
                 <section id="v89-academy-panel" class="system-card v89-academy" hidden></section>
-            </div>
+            </section>
+            <section id="dungeon-mode-weekly" class="ma-page ma-clean hidden" data-dungeon-page="weekly">
+                <header class="ma-page-heading">
+                    <p class="ma-page-kicker">SYSTEM RPG</p>
+                    <h2><span translate="no" data-r3-text="gatewayBoss">Weekly Boss</span></h2>
+                    <p><span translate="no" data-r3-text="gatewayBossHint">Battle · Raid Crystals</span></p>
+                </header>
+                <button type="button" class="ma-page-back" onclick="switchDungeonSubMode(&#39;gateway&#39;)">‹ <span translate="no" data-r3-text="gatewayTitle">Dungeon Gateway</span></button>
+                <div id="v7-raid-content" aria-live="polite"></div>
+            </section>
+
+            <section id="dungeon-mode-pdf" class="ma-page ma-clean hidden" data-dungeon-page="pdf">
+                <header class="ma-page-heading">
+                    <p class="ma-page-kicker">SYSTEM RPG</p>
+                    <h2><span translate="no" data-r3-text="pdfLibrary">PDF Library</span></h2>
+                    <p><span translate="no" data-r3-text="pdfLibrarySub">Your imported documents</span></p>
+                </header>
+                <button type="button" class="ma-page-back" onclick="switchDungeonSubMode(&#39;focus&#39;)">‹ <span translate="no" data-r3-text="gatewayFocus">Focus & Grimoire</span></button>
+                <!-- ANCIENT GRIMOIRE READER (PDF READER WHILE RAIDING) -->
+                <div class="r3-surface ma-pdf-collection">
+                    <div id="quick-grimoire-heading" class="flex items-center justify-between gap-2" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                        <label for="grimoire-pdf-input" class="r3-button ma-pdf-import" style="cursor: pointer; background: rgba(168,85,247,0.22); color: #e9d5ff; border: 1px solid rgba(192,132,252,0.5); font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 0.65rem; white-space: nowrap;">
+                            <span translate="no" data-r3-text="importPdf">＋ Import PDF</span>
+                        </label>
+                        <input type="file" id="grimoire-pdf-input" accept="application/pdf,.pdf" multiple onchange="handleGrimoirePdfUpload(event)" class="hidden">
+                    </div>
+
+                    <section id="grimoire-recent" class="v96-section" translate="no" aria-labelledby="grimoire-recent-heading"><strong id="grimoire-recent-heading">PDF Library</strong><div class="immersive-library-filter"><input id="grimoire-search" type="search" placeholder="Search books…" aria-label="Search books"><select id="grimoire-filter" aria-label="Filter books"><option value="all">All books</option><option value="favorite">Favorites</option><option value="finished">Finished</option></select></div><div id="grimoire-recent-list"></div><p id="grimoire-recent-status" role="status"></p></section>
+                    <!-- Active PDF Controls & Canvas -->
+                    <div id="grimoire-reader-workspace" class="hidden space-y-2-5" role="dialog" aria-modal="true" aria-label="PDF Reader" translate="no">
+                        <button type="button" id="grimoire-quick-mark" aria-label="Bookmark" onclick="grimoireToggleMark()">☆</button>
+                        <div id="grimoire-toolbar" translate="no"><div class="immersive-title"><button type="button" id="grimoire-close-reader" onclick="grimoireShowControls(false)">Close menu ×</button><strong id="grimoire-file-title"></strong></div><div class="immersive-navigation"><button onclick="changeGrimoirePage(-1)">‹</button><form onsubmit="event.preventDefault();jumpGrimoirePage()"><label id="grimoire-jump-label" for="grimoire-page-number">Page</label> <input id="grimoire-page-number" type="number" min="1" max="1" value="1" inputmode="numeric"><span id="grimoire-page-total">/ 1</span><button id="grimoire-page-go">Go</button></form><button onclick="changeGrimoirePage(1)">›</button></div><input id="grimoire-slider" type="range" min="1" max="1" value="1" aria-label="Page" oninput="document.getElementById('grimoire-page-number').value=this.value" onchange="jumpGrimoirePage()"><div class="immersive-navigation"><button onclick="zoomGrimoire(-.2)">−</button><button id="grimoire-fit-page" onclick="grimoireFit('page')">Fit Page</button><button id="grimoire-fit-width" onclick="grimoireFit('width')">Fit Width</button><button onclick="zoomGrimoire(.2)">+</button><span id="grimoire-zoom-label">100%</span></div><select id="grimoire-marks" aria-label="Bookmarks" onchange="if(this.value){document.getElementById('grimoire-page-number').value=this.value;jumpGrimoirePage();}"></select><p id="grimoire-text-hint" role="status"></p><button type="button" id="grimoire-exit-reader" onclick="closeGrimoireReader()">Exit PDF Reader</button></div>
+                        <p id="grimoire-reader-status" role="status"></p>
+                        <div id="grimoire-viewport" class="pdf-viewport-box">
+                            <div id="grimoire-page-stage">
+                                <div id="grimoire-page-surface">
+                                    <canvas id="grimoire-pdf-canvas"></canvas>
+                                    <div id="grimoire-text-layer" class="grimoire-text-layer" translate="no"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button id="grimoire-counter" type="button" onclick="grimoireShowControls(!document.getElementById('grimoire-reader-workspace').classList.contains('immersive-controls'))">1 / 1</button>
+                    </div>
+
+                    <div id="grimoire-empty-hint" translate="no" style="background: rgba(2,6,23,0.65); border: 1px dashed #334155; border-radius: 0.75rem; padding: 0.85rem; text-align: center; font-size: 11px; color: var(--text-muted);">Pilih file .PDF dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir disimpan otomatis untuk PDF dalam riwayat bacaan.</div>
+                </div>
+            </section>
+
+            <section id="dungeon-mode-shadow" class="ma-page ma-clean hidden" data-dungeon-page="shadow">
+                <header class="ma-page-heading">
+                    <p class="ma-page-kicker">SYSTEM RPG</p>
+                    <h2><span translate="no" data-r3-text="shadow">Shadow Conquest</span></h2>
+
+                </header>
+                <button type="button" class="ma-page-back" onclick="switchDungeonSubMode(&#39;gateway&#39;)">‹ <span translate="no" data-r3-text="gatewayTitle">Dungeon Gateway</span></button>
+                <details class="v96-section" id="v96-shadow"><summary><span id="v96-shadow-title">Shadow Conquest</span><button type="button" class="v96-btn v96-shadow-add" data-v96="new-shadow" id="v96-shadow-add" aria-label="New target">＋</button></summary><div id="v96-shadow-content" class="v96-content"></div><p class="v96-status" id="v96-shadow-status" role="status"></p></details>
+            </section>
 
         </section>
 
-        <!-- ==================== TAB 4: SHOP ==================== -->
-        <section id="tab-shop" class="tab-content hidden space-y-4">
-            <div class="flex items-center justify-between gap-2 r3-shop-heading">
-                <div>
-                    <h2 class="font-display" style="font-weight: 700; font-size: 1.25rem; color: #fff;">SYSTEM SHOP</h2>
-                    <p style="font-size: 0.75rem; color: var(--text-muted);">Tukarkan Gold dengan Potion atau Reward Dunia Nyata</p>
-                </div>
-                <div class="flex items-center gap-1-5 shrink-0">
-                    <button type="button" onclick="scrollToRedeemHistory()" class="font-display flex items-center gap-1" style="background: var(--bg-slate-900); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); font-weight: 700; font-size: 0.75rem; padding: 0.5rem 0.625rem; border-radius: 0.75rem;" title="Lihat Riwayat Redeem Shop">
-                        <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                        Riwayat (<span id="header-redeem-count">0</span>)
-                    </button>
-                    <button type="button" onclick="toggleShopForm()" class="font-display shadow-neon-gold flex items-center gap-1" style="background: var(--amber-500); color: #020617; font-weight: 700; font-size: 0.75rem; padding: 0.5rem 0.75rem; border-radius: 0.75rem;">
-                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                        Item Baru
-                    </button>
-                </div>
+        <section id="tab-shop" class="tab-content hidden">
+            <section class="ma-page ma-clean" data-shop-page="store">
+                <header class="ma-page-heading">
+                    <p class="ma-page-kicker">SYSTEM RPG</p>
+                    <div class="ma-panel-title">
+                        <h2><span translate="no" data-r3-text="systemShop">System Shop</span></h2>
+                        <details class="ma-shop-search">
+                            <summary data-r3-label="searchShop"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></summary>
+            <!-- Search Bar Shop -->
+            <div style="position: relative;">
+                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="shop-search-input" oninput="handleShopSearch(this.value)" placeholder="Cari reward atau item di Shop..." class="input-cyber" style="padding-left: 2.1rem; padding-right: 2rem; font-size: 0.75rem;">
+                <button type="button" id="btn-clear-shop-search" onclick="clearShopSearch()" class="hidden" style="position: absolute; right: 0.65rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.75rem;">✕</button>
             </div>
 
-            <div class="r3-shop-balance" aria-label="Shop balance" data-r3-label="shopBalance"><div><small data-r3-text="shopBalance">Your balance</small><strong><span id="r3-shop-gold">0</span> <small data-r3-text="gold">Gold</small></strong></div><div><small data-r3-text="crystals">Raid Crystals</small><b id="r3-shop-crystals">0</b></div></div>
-            <!-- Add Custom Reward Form -->
-            <form id="shop-form" onsubmit="handleAddShopItem(event)" class="hidden system-card space-y-3 modal-enter" style="border-color: rgba(251,191,36,0.45);">
+
+                        </details>
+                    </div>
+
+                </header>
+                <div class="r3-shop-balance">
+                    <div><small><span translate="no" data-r3-text="gold">Gold</span></small><strong id="r3-shop-gold">0</strong></div>
+                    <div><small><span translate="no" data-r3-text="crystals">Raid Crystals</span></small><strong id="r3-shop-crystals">0</strong></div>
+                </div>
+                <!-- Add Custom Reward Form -->
+
+
+            <!-- Shop Items Container -->
+            <div id="shop-list" class="ma-shop-catalog">
+                    <details class="r3-surface ma-shop-panel" data-base-shop="survival" open>
+                        <summary class="ma-shop-fold-heading" translate="no" data-r3-text="survivalShop">Survival Shop</summary>
+                        <div id="ma-survival-items">
+                            <div id="ma-survival-shields"></div>
+                            <details id="ma-shop-potions" class="ma-potion-list">
+                                <summary class="ma-store-row">
+                                    <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#r3-icon-shield"/></svg>
+                                    <span><strong translate="no" data-r3-text="shopPotions">Recovery potions</strong><small translate="no" data-r3-text="shopPotionsHint">Instant HP recovery</small></span>
+                                    <svg class="icon" width="14" height="14" aria-hidden="true"><use href="#r3-icon-chevron"/></svg>
+                                </summary>
+                                <div id="ma-survival-potions"></div>
+                            </details>
+                            <div id="ma-survival-elixirs"></div>
+                            <p id="ma-survival-empty" class="ma-empty" hidden></p>
+                        </div>
+                    </details>
+                    <details class="r3-surface ma-shop-panel" data-base-shop="personal">
+                        <summary class="ma-shop-fold-heading" translate="no" data-r3-text="personalRewards">Personal Rewards</summary>
+                        <div id="ma-reward-controls"><button type="button" onclick="toggleShopForm()" class="r3-button">
+                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span translate="no" data-r3-text="newReward">New personal reward</span>
+                    </button></div>
+                        <form id="shop-form" onsubmit="handleAddShopItem(event)" class="hidden system-card space-y-3 modal-enter" style="border-color: rgba(251,191,36,0.45);">
                 <div class="flex justify-between items-center" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
                     <span class="font-display" style="font-weight: 700; font-size: 0.875rem; color: var(--amber-400); text-transform: uppercase;">Tambah Reward Kustom</span>
                     <button type="button" onclick="toggleShopForm()" style="color: var(--text-muted);">
@@ -1307,93 +1254,40 @@
                     SIMPAN KE SHOP
                 </button>
             </form>
+                        <div id="ma-personal-items"></div>
+                    </details>
+                </div>
 
-            <!-- Search Bar Shop -->
-            <div style="position: relative;">
-                <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input type="text" id="shop-search-input" oninput="handleShopSearch(this.value)" placeholder="Cari reward atau item di Shop..." class="input-cyber" style="padding-left: 2.1rem; padding-right: 2rem; font-size: 0.75rem;">
-                <button type="button" id="btn-clear-shop-search" onclick="clearShopSearch()" class="hidden" style="position: absolute; right: 0.65rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.75rem;">✕</button>
-            </div>
 
-            <!-- Shop Items Container -->
-            <div id="shop-list" class="space-y-2-5"></div>
-
-            <div id="v72-gold-collection" aria-label="Hunter Gold Collection"></div>
+                <details class="r3-surface ma-shop-panel" id="ma-equipment-catalog">
+                    <summary class="ma-shop-fold-heading"><span translate="no" data-r3-text="equipmentShop">Equipment Shop</span></summary>
+                    <div id="armory-relic-list"></div>
+                </details>
+                <details class="r3-surface ma-shop-panel" id="ma-cosmetics-catalog">
+                    <summary class="ma-shop-fold-heading"><span translate="no" data-r3-text="cosmeticsLuxury">Cosmetics & Luxury</span></summary>
+                    <div id="v72-gold-collection" aria-label="Hunter Gold Collection"></div>
             <!-- Raid Cosmetics use the same Shop catalog visual language as Gold items. -->
             <div id="v7-shop-exchange" aria-label="Raid Cosmetics items"></div>
-
-            <!-- V7 Cosmetics manager: Shop-owned view; equipment remains in v7Raid save. -->
-            <details id="v7-appearance-details" class="system-card v7-hunter-appearance-panel v7-appearance-details">
-                <summary class="v7-appearance-heading" aria-controls="v7-hunter-appearance">
-                    <div>
-                        <h3 id="v7-appearance-heading" class="font-display">✨ PENAMPILAN HUNTER</h3>
-                        <p id="v7-appearance-subtitle">Atur Frame, Aura, Pedang, dan Fingerprint</p>
-                    </div>
-                    <span class="v7-appearance-label" id="v7-appearance-label">KOLEKSI ▾</span>
-                </summary>
-                <div id="v7-hunter-appearance" aria-live="polite"></div>
-            </details>
-
-            <!-- Section Divider 2: Armory / Relics & Passive Buffs (3 Active Slots) -->
-            <div class="system-card space-y-3 r3-equipment-panel" style="border-color: rgba(34,211,238,0.45); background: linear-gradient(135deg, rgba(15,19,31,0.96), rgba(14,35,58,0.92));">
-                <div class="flex items-center justify-between gap-2" style="border-bottom: 1px solid rgba(34,211,238,0.25); padding-bottom: 0.5rem;">
-                    <div>
-                        <h3 class="font-display" style="font-size: 0.875rem; font-weight: 800; color: #67e8f9; text-transform: uppercase;" id="rpg98-equip-heading">⚔️ HUNTER EQUIPMENT</h3>
-                        <p id="rpg98-equip-hint" style="font-size: 10px; color: #94a3b8;">Beli sekali, miliki selamanya. Maks. 3 slot aktif.</p>
-                    </div>
-                    <span id="armory-equipped-count" class="font-display shrink-0" style="font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 9999px; background: rgba(6,182,212,0.18); color: #22d3ee; border: 1px solid rgba(34,211,238,0.45);">0 / 3 Slot</span>
-                </div>
-
-                <!-- 3 Active Equipment Slots -->
-                <div class="grid grid-cols-3 gap-2" id="armory-active-slots">
-                    <!-- Populated by renderArmory() -->
-                </div>
-
-                <!-- Active Passive Buffs Summary Strip -->
-                <div id="armory-passive-summary" style="font-size: 10px; color: #cbd5e1; background: rgba(2,6,23,0.65); border: 1px solid rgba(51,65,85,0.75); border-radius: 0.55rem; padding: 0.45rem 0.6rem;">
-                    Belum ada Relic terpasang. Pasang Relic di bawah untuk mengaktifkan efek pasif!
-                </div>
-
-                <!-- Relic Catalog List -->
-                <details class="v81-shop-fold"><summary class="v7-shop-heading font-display" id="v81-relic-catalog-title">Katalog Equipment</summary><div id="armory-relic-list" class="space-y-2"></div></details>
-            </div>
-
-            <!-- Mystery Chest Gacha Banner -->
-            <div class="system-card space-y-2-5 shadow-neon-purple r3-shop-chest" style="border-color: rgba(168,85,247,0.55); background: linear-gradient(135deg, rgba(15,19,31,0.96), rgba(46,16,101,0.75));">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2-5 min-w-0">
-                        <div style="width: 2.75rem; height: 2.75rem; border-radius: 0.75rem; background: rgba(168,85,247,0.2); border: 1px solid rgba(192,132,252,0.55); display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0;">
-                            🎁
-                        </div>
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-1-5">
-                                <h4 class="font-display truncate" style="font-size: 0.875rem; font-weight: 800; color: #e9d5ff;">MYSTERY SYSTEM CHEST</h4>
-                                <span class="font-display" style="font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 4px; background: rgba(251,191,36,0.2); color: #fcd34d; border: 1px solid rgba(251,191,36,0.45);">GACHA</span>
-                            </div>
-                            <p style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Uji keberuntungan: XP, HP, Streak Shield, atau Jackpot Gold!</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div style="background: rgba(2,6,23,0.65); border: 1px solid rgba(168,85,247,0.28); border-radius: 0.65rem; padding: 0.45rem 0.6rem; font-size: 10px; color: #94a3b8; line-height: 1.45;">
+                </details>
+<!-- Mystery Chest Gacha Banner -->
+            <section class="r3-surface ma-shop-panel r3-shop-chest">
+                    <h3><span translate="no" data-r3-text="mysteryChest">Mystery Chest</span></h3>
+                <details class="ma-chest-odds"><summary><span translate="no" data-r3-text="rewardOdds">Reward odds</span></summary>
                     <span style="color: #94a3b8; font-weight: 700;">Common (50%):</span> XP / Cashback G / HP •
                     <span style="color: #38bdf8; font-weight: 700;">Rare (30%):</span> Bonus XP / +210 G / +50% HP •
                     <span style="color: #c084fc; font-weight: 700;">Epic (15%):</span> Shield / All Stats / +300 G •
                     <span style="color: #fbbf24; font-weight: 700;">Legendary (5%):</span> Jackpot hingga 500 G + Full HP!
-                </div>
+                </details>
 
                 <button type="button" id="btn-open-gacha" onclick="openMysteryGacha()" class="w-full font-display flex items-center justify-center gap-2 shadow-neon-purple" style="background: linear-gradient(to right, #9333ea, #06b6d4); color: #fff; font-weight: 800; font-size: 0.8125rem; padding: 0.65rem; border-radius: 0.75rem;">
                     <span>🎲 BUKA PETI MISTERI (150 GOLD)</span>
                 </button>
-            </div>
-
-            <!-- Riwayat Redeem / Penukaran Reward -->
-            <div id="redeem-history-card" class="system-card space-y-3" style="border-color: rgba(245, 158, 11, 0.28); margin-top: 1rem;">
+            </section>
+<!-- Riwayat Redeem / Penukaran Reward -->
+            <details id="redeem-history-card" class="r3-surface ma-shop-panel">
+                <summary class="ma-shop-fold-heading"><span translate="no" data-r3-text="purchaseHistory">Purchase History</span><span id="header-redeem-count" class="ma-fold-count">0</span></summary>
                 <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
-                    <h3 class="font-display flex items-center gap-1-5" style="font-weight: 700; font-size: 0.875rem; text-transform: uppercase; color: var(--amber-400);">
-                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                        Riwayat Redeem
-                    </h3>
+
                     <div class="flex items-center gap-2">
                         <span id="redeem-count-badge" class="font-display" style="font-size: 11px; font-weight: 700; color: #fcd34d; background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); padding: 2px 8px; border-radius: 9999px;">0x Klaim</span>
                         <button type="button" id="btn-clear-redeem" onclick="clearRedeemHistory()" class="hidden" style="font-size: 10px; color: var(--text-muted); text-decoration: underline;" title="Bersihkan semua riwayat redeem">
@@ -1402,24 +1296,64 @@
                     </div>
                 </div>
                 <div id="redeem-history-list" class="scroll-box space-y-1-5"></div>
-            </div>
+            </details>
+            </section>
+            <section class="ma-page ma-clean hidden" data-shop-page="equipment">
+                <header class="ma-page-heading">
+                    <p class="ma-page-kicker">SYSTEM RPG</p>
+                    <h2><span translate="no" data-r3-text="equipment">Hunter Equipment</span></h2>
+                    <p><span translate="no" data-r3-text="equipmentSub">Equip owned items · passive buffs</span></p>
+                </header>
+                <section class="r3-surface ma-shop-panel">
+                    <div class="ma-panel-title"><h3><span translate="no" data-r3-text="activeSlots">Active slots</span></h3><span id="armory-equipped-count">0 / 3</span></div>
+                    <div id="armory-active-slots"></div>
+                    <p id="armory-passive-summary"></p>
+                </section>
+                <section class="r3-surface ma-shop-panel">
+                    <h3><span translate="no" data-r3-text="ownedEquipment">Owned equipment</span></h3>
+                    <div id="armory-owned-list"></div>
+                </section>
+                <button type="button" class="r3-button r3-primary ma-page-back" data-r3-route="equipmentShop"><span translate="no" data-r3-text="equipmentShop">Equipment Shop</span></button>
+            </section>
+            <section class="ma-page ma-clean hidden" data-shop-page="appearance">
+                <header class="ma-page-heading">
+                    <p class="ma-page-kicker">SYSTEM RPG</p>
+                    <h2><span translate="no" data-r3-text="appearance">Hunter Appearance</span></h2>
+                    <p><span translate="no" data-r3-text="appearanceSub">Personalize your Hunter</span></p>
+                </header>
+                <section id="v7-appearance-details" class="ma-appearance">
+                    <div id="v7-hunter-appearance" aria-live="polite"></div>
+                </section>
+                <button type="button" class="ma-page-back" data-r3-route="shop">‹ <span translate="no" data-r3-text="systemShop">System Shop</span></button>
+            </section>
         </section>
 
         <!-- ==================== TAB 5: TREASURY (KEUANGAN + KALKULATOR + ANALITIK) ==================== -->
-        <section id="tab-treasury" class="tab-content hidden space-y-4 r3-personal-treasury">
-            <div class="flex items-center justify-between gap-2 r3-treasury-heading">
-                <div>
-                    <h2 class="font-display" style="font-weight: 700; font-size: 1.25rem; color: #fff;">TREASURY VAULT</h2>
-                    <p style="font-size: 0.75rem; color: var(--text-muted);">Catat arus kas & kalkulator jajan (+10 XP & +10 WIS XP, maks 3x/hari)</p>
-                </div>
-                <span id="treasury-rpg-quota-badge" class="font-display shrink-0" style="font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 9999px; background: rgba(168,85,247,0.2); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.45);">
-                    Bonus RPG: 0/3 Hari Ini
-                </span>
-            </div>
+        <section id="tab-treasury" class="tab-content hidden r3-personal-treasury">
+            <section class="ma-page" data-treasury-page="summary">
+                <header class="ma-page-heading ma-clean">
+                    <p class="ma-page-kicker">SYSTEM RPG</p>
+                    <h2 translate="no" data-r3-text="treasuryVault">Treasury Vault</h2>
+                </header>
 
-            <!-- R3 personal: period and balance -->
-            <div class="system-card space-y-3 r3-treasury-balance">
-                <p id="tr-currency-note" class="treasury-currency-note">Ringkasan untuk IDR · Tidak ada konversi otomatis</p>
+                <section class="r3-surface ma-treasury-panel ma-clean">
+                    <h3><span translate="no" data-r3-text="treasuryBalance">Balance</span> · <span id="ma-treasury-currency">IDR</span></h3>
+                    <strong id="tr-net-balance" class="ma-treasury-net">Rp 0</strong>
+                    <div class="ma-treasury-totals">
+                        <div><small translate="no" data-r3-text="treasuryIncome">Income</small><strong id="tr-total-income">Rp 0</strong></div>
+                        <div><small translate="no" data-r3-text="treasuryExpense">Expense</small><strong id="tr-total-expense">Rp 0</strong></div>
+                    </div>
+                    <button type="button" class="ma-page-back" data-ma-treasury="record">＋ <span translate="no" data-r3-text="treasuryRecord">Record transaction</span></button>
+                </section>
+
+                <section class="r3-surface ma-treasury-panel">
+                    <h3 translate="no" data-r3-text="treasuryTransactions">Transactions</h3>
+                    <div id="tr-transaction-list" class="space-y-1-5"></div>
+                </section>
+
+                <details class="r3-surface ma-treasury-panel r3-treasury-dashboard" open>
+                    <summary translate="no" data-r3-text="treasuryCashflow">Cashflow dashboard</summary>
+                    <p id="tr-currency-note" class="treasury-currency-note"></p>
                 <!-- Period Mode selector; legacy labels retained for localization -->
                 <label class="ref-period"><span id="ref-period-label">Periode</span><select id="ref-period-mode" class="input-cyber" onchange="setTreasuryPeriodMode(this.value)"></select></label>
                 <div class="hidden" aria-hidden="true">
@@ -1437,27 +1371,90 @@
                     <select id="tr-filter-year" onchange="renderTreasury()" class="hidden input-cyber font-display" style="max-width: 8rem; font-size: 0.75rem; padding: 0.35rem 0.5rem;"></select><button type="button" class="v86-btn" id="ref-period-next" onclick="RPGUnified.shiftPeriod(1)" aria-label="Next">›</button>
                 </div>
 
-                <!-- Summary Cards -->
-                <div class="grid grid-cols-3 gap-1-5 text-center r3-treasury-totals">
-                    <div style="background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); border-radius: 0.65rem; padding: 0.55rem 0.35rem;">
-                        <span style="font-size: 10px; color: #6ee7b7; display: block;">Pemasukan</span>
-                        <span id="tr-total-income" class="font-display" style="font-size: 0.75rem; font-weight: 800; color: #34d399;">Rp 0</span>
+                <!-- Income vs Expense Ratio Bar -->
+                <div class="space-y-1">
+                    <div class="flex justify-between" style="font-size: 11px;">
+                        <span style="color: #34d399; font-weight: 700;">Rasio Masuk: <span id="tr-ratio-in-pct">50%</span></span>
+                        <span style="color: #fb7185; font-weight: 700;">Keluar: <span id="tr-ratio-out-pct">50%</span></span>
                     </div>
-                    <div style="background: rgba(244,63,94,0.12); border: 1px solid rgba(244,63,94,0.35); border-radius: 0.65rem; padding: 0.55rem 0.35rem;">
-                        <span style="font-size: 10px; color: #fda4af; display: block;">Pengeluaran</span>
-                        <span id="tr-total-expense" class="font-display" style="font-size: 0.75rem; font-weight: 800; color: #fb7185;">Rp 0</span>
-                    </div>
-                    <div style="background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.35); border-radius: 0.65rem; padding: 0.55rem 0.35rem;">
-                        <span style="font-size: 10px; color: #67e8f9; display: block;">Selisih Bersih</span>
-                        <span id="tr-net-balance" class="font-display" style="font-size: 0.75rem; font-weight: 800; color: #22d3ee;">Rp 0</span>
+                    <div style="width: 100%; height: 0.6rem; background: #1e293b; border-radius: 9999px; overflow: hidden; display: flex;">
+                        <div id="tr-ratio-in-bar" style="width: 50%; height: 100%; background: #10b981; transition: width 0.4s ease;"></div>
+                        <div id="tr-ratio-out-bar" style="width: 50%; height: 100%; background: #f43f5e; transition: width 0.4s ease;"></div>
                     </div>
                 </div>
 
-            </div>
+                <!-- Expense Breakdown by Category -->
+                <div style="padding-top: 0.4rem; border-top: 1px solid rgba(30,41,59,0.85);">
+                    <div id="unified-finance-tabs" class="unified-tabs" role="group"></div>
+                    <div id="tr-category-breakdown" class="space-y-1-5"></div>
+                </div>
 
-            <!-- Interactive Calculator Card -->
-            <details class="system-card r3-treasury-calc" style="border-color: rgba(34, 211, 238, 0.38);">
-                <summary data-r3-text="treasuryCalculator" translate="no">Shopping Calculator</summary>
+                </details>
+            <details class="treasury-auto-panel unified-insights" id="tr-auto-insights">
+                <summary class="treasury-auto-summary">
+                    <span id="tr-auto-insights-title">📊 Ringkasan Keuangan Otomatis</span>
+                    <span id="tr-auto-insights-hint">Dihitung dari transaksi, tanpa pengisian manual</span>
+                </summary>
+                <div id="tr-auto-insights-body" class="treasury-auto-body"></div>
+            </details>
+
+            </section>
+
+            <section class="ma-page ma-clean hidden" data-treasury-page="record">
+                <header class="ma-page-heading">
+                    <p class="ma-page-kicker">SYSTEM RPG</p>
+                    <h2 translate="no" data-r3-text="treasuryRecord">Record transaction</h2>
+                </header>
+                <div class="ma-tx-types" role="group" data-r3-label="treasuryType">
+                    <button type="button" data-ma-tx-type="expense" aria-pressed="true"><span translate="no" data-r3-text="treasuryExpense">Expense</span> −</button>
+                    <button type="button" data-ma-tx-type="income" aria-pressed="false"><span translate="no" data-r3-text="treasuryIncome">Income</span> ＋</button>
+                </div>
+                <select id="tx-type" onchange="updateTreasuryCategoryOptions()" hidden><option value="expense">Expense</option><option value="income">Income</option></select>
+                <h3 id="ma-tx-category-heading" translate="no" data-r3-text="treasuryCategory">Category</h3>
+                <div class="ma-tx-categories" role="group" aria-labelledby="ma-tx-category-heading"></div>
+                <select id="tx-category" hidden></select>
+                <details class="r3-surface ma-treasury-panel ma-tx-manage">
+                    <summary translate="no" data-r3-text="treasuryManage">Manage categories</summary>
+                    <button type="button" class="r3-button" onclick="V87Treasury.manageCategories(true)" translate="no" data-r3-text="treasuryAddCategory">Add category</button>
+                    <button type="button" class="r3-button" onclick="V87Treasury.manageCategories()" translate="no" data-r3-text="treasuryManage">Manage categories</button>
+                </details>
+            <form onsubmit="handleAddTreasuryTx(event)" class="r3-surface ma-tx-form">
+                <h3 translate="no" data-r3-text="treasuryDetails">Transaction details</h3>
+                <div class="ma-tx-fields">
+                    <div>
+                        <label id="tx-amount-label" for="tx-amount">Nominal</label>
+                        <div class="treasury-amount-pair">
+                            <input type="text" id="tx-amount" inputmode="decimal" autocomplete="off" required placeholder="1.250.000" oninput="handleTreasuryAmountInput(this, event)" class="input-cyber">
+                            <select id="tx-currency" aria-label="Mata uang" onchange="setTreasuryCurrency(this.value)" class="input-cyber" style="font-size:0.72rem; min-width:0;">
+                                <option value="IDR">IDR</option><option value="USD">USD</option><option value="JPY">JPY</option><option value="AUD">AUD</option><option value="SGD">SGD</option>
+                            </select>
+                        </div>
+                        <span id="tx-currency-label" class="treasury-currency-assist">Mata Uang</span><small id="v87-number-hint" class="v86-note" style="display:block;margin-top:4px">Titik = ribuan</small>
+                    </div>
+                    <button type="button" class="r3-button ma-tx-calc" aria-haspopup="dialog" onclick="document.getElementById('ma-treasury-calculator').showModal()" translate="no" data-r3-text="treasuryCalculator">Shopping Calculator</button>
+                    <label for="tx-date" translate="no" data-r3-text="treasuryDate">Date</label>
+                    <input type="date" id="tx-date" required class="input-cyber">
+                </div>
+
+                <div>
+                    <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;" id="v87-note-label" for="tx-note">Catatan / Keterangan (opsional)</label>
+                    <input type="text" id="tx-note" maxlength="500" placeholder="Contoh: Makan siang ayam geprek / Gaji bulanan" class="input-cyber" style="font-size: 0.75rem;">
+                </div>
+
+                <div id="v87-suggestions" class="v86-tools"></div><details class="v87-compact" id="v87-quick"><summary id="v87-quick-title">Transaksi favorit</summary><div id="v87-quick-body"></div></details><button type="submit" id="v87-submit" class="ma-page-back">
+                    SIMPAN TRANSAKSI (+10 XP & +10 WIS)
+                </button><div id="ref-undo-box" class="ref-undo hidden" role="status"><span id="ref-undo-message"></span><button type="button" id="v87-undo" class="v86-btn hidden" onclick="V87Treasury.undo()">Undo</button><button type="button" id="ref-undo-dismiss" class="v86-btn" onclick="V87Treasury.dismissUndo()" aria-label="Close">×</button></div>
+            </form>
+
+                <span id="treasury-rpg-quota-badge" class="ma-tx-quota"></span>
+                <button type="button" class="ma-page-back" data-ma-treasury="summary">‹ <span translate="no" data-r3-text="treasuryVault">Treasury Vault</span></button>
+            </section>
+
+            <dialog id="ma-treasury-calculator" class="r3-surface r3-treasury-calc ma-tx-dialog" aria-labelledby="ma-tx-calc-title">
+                <div class="ma-tx-dialog-head">
+                    <h3 id="ma-tx-calc-title" translate="no" data-r3-text="treasuryCalculator">Shopping Calculator</h3>
+                    <button type="button" onclick="this.closest('dialog').close()" data-r3-label="close">×</button>
+                </div>
                 <div class="space-y-2-5 r3-treasury-calc-body">
                 <div class="flex items-center justify-between">
                     <span class="font-display" style="font-size: 11px; font-weight: 700; color: var(--cyan-400); text-transform: uppercase;">🧮 Kalkulator Jajan & Belanja</span>
@@ -1498,107 +1495,20 @@
                     <button type="button" onclick="calcEquals()" class="font-display" style="background: rgba(30,41,59,0.95); border: 1px solid #475569; color: #fff; font-weight: 800; font-size: 1rem; padding: 0.6rem; border-radius: 0.65rem;">
                         =
                     </button>
-                    <button type="button" id="v87-apply" onclick="applyCalcToNominal()" disabled class="font-display shadow-neon-blue" style="grid-column: span 2; background: linear-gradient(to right, #06b6d4, #10b981); color: #020617; font-weight: 800; font-size: 0.75rem; padding: 0.6rem; border-radius: 0.65rem;">
+                    <button type="button" id="v87-apply" onclick="this.closest('dialog').close(); applyCalcToNominal()" disabled class="font-display shadow-neon-blue" style="grid-column: span 2; background: linear-gradient(to right, #06b6d4, #10b981); color: #020617; font-weight: 800; font-size: 0.75rem; padding: 0.6rem; border-radius: 0.65rem;">
                         ✓ PAKAI NOMINAL
                     </button>
                 </div>
                 </div>
 
             <details class="system-card v87-compact" id="v87-calc-history"><summary id="v87-calc-history-title">Riwayat perhitungan</summary><div id="v87-calc-history-body"></div></details>
-            </details>
-
-            <!-- Record Cashflow Transaction Form -->
-            <form onsubmit="handleAddTreasuryTx(event)" class="system-card space-y-3 r3-treasury-form" style="border-color: rgba(251, 191, 36, 0.35);">
-                <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.45rem;">
-                    <span class="font-display" style="font-size: 0.8125rem; font-weight: 700; color: var(--amber-400); text-transform: uppercase;">💸 Catat Transaksi Keuangan</span>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Jenis Arus Kas</label>
-                        <select id="tx-type" onchange="updateTreasuryCategoryOptions()" class="input-cyber" style="font-size: 0.75rem;">
-                            <option value="expense">📤 Pengeluaran (-)</option>
-                            <option value="income">📥 Pemasukan (+)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Tanggal</label>
-                        <input type="date" id="tx-date" required class="input-cyber" style="font-size: 0.75rem; padding: 0.45rem 0.5rem;">
-                    </div>
-                </div>
-
-                <div class="v871-tx-fields">
-                    <div>
-                        <label id="tx-amount-label" for="tx-amount" style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Nominal</label>
-                        <div class="treasury-amount-pair">
-                            <input type="text" id="tx-amount" inputmode="decimal" autocomplete="off" required placeholder="1.250.000" oninput="handleTreasuryAmountInput(this, event)" class="input-cyber font-display" style="color: #fcd34d; font-weight: 700; min-width: 0;">
-                            <select id="tx-currency" aria-label="Mata uang" onchange="setTreasuryCurrency(this.value)" class="input-cyber" style="font-size:0.72rem; min-width:0;">
-                                <option value="IDR">IDR</option><option value="USD">USD</option><option value="JPY">JPY</option><option value="AUD">AUD</option><option value="SGD">SGD</option>
-                            </select>
-                        </div>
-                        <span id="tx-currency-label" class="treasury-currency-assist">Mata Uang</span><small id="v87-number-hint" class="v86-note" style="display:block;margin-top:4px">Titik = ribuan</small>
-                    </div>
-                    <div>
-                        <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Kategori</label>
-                        <select id="tx-category" class="input-cyber" style="font-size: 0.75rem;"></select>
-                    </div>
-                </div>
-
-                <div>
-                    <label style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;" id="v87-note-label">Catatan / Keterangan (opsional)</label>
-                    <input type="text" id="tx-note" maxlength="500" placeholder="Contoh: Makan siang ayam geprek / Gaji bulanan" class="input-cyber" style="font-size: 0.75rem;">
-                </div>
-
-                <div id="v87-suggestions" class="v86-tools"></div><details class="v87-compact" id="v87-quick"><summary id="v87-quick-title">Transaksi favorit</summary><div id="v87-quick-body"></div></details><button type="submit" id="v87-submit" class="w-full font-display shadow-neon-gold" style="background: linear-gradient(to right, #f59e0b, #f97316); color: #020617; font-weight: 800; font-size: 0.8125rem; padding: 0.65rem; border-radius: 0.75rem;">
-                    SIMPAN TRANSAKSI (+10 XP & +10 WIS)
-                </button><div id="ref-undo-box" class="ref-undo hidden" role="status"><span id="ref-undo-message"></span><button type="button" id="v87-undo" class="v86-btn hidden" onclick="V87Treasury.undo()">Undo</button><button type="button" id="ref-undo-dismiss" class="v86-btn" onclick="V87Treasury.dismissUndo()" aria-label="Close">×</button></div>
-            </form>
-
-            <!-- Cashflow Analytics Dashboard -->
-            <div class="system-card space-y-3 r3-treasury-dashboard">
-                <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
-                    <h3 class="font-display" style="font-weight: 700; font-size: 0.875rem; text-transform: uppercase; color: var(--cyan-400);">📊 Dashboard Arus Kas</h3>
-                </div>
-
-                <!-- Transaction List -->
-                <div style="padding-top: 0.4rem; border-top: 1px solid rgba(30,41,59,0.85);">
-                    <p class="font-display" style="font-size: 11px; font-weight: 700; color: #67e8f9; text-transform: uppercase; margin-bottom: 0.4rem;">Daftar Transaksi Periode Ini</p>
-                    <div id="tr-transaction-list" class="space-y-1-5"></div>
-                </div>
-                <!-- Income vs Expense Ratio Bar -->
-                <div class="space-y-1">
-                    <div class="flex justify-between" style="font-size: 11px;">
-                        <span style="color: #34d399; font-weight: 700;">Rasio Masuk: <span id="tr-ratio-in-pct">50%</span></span>
-                        <span style="color: #fb7185; font-weight: 700;">Keluar: <span id="tr-ratio-out-pct">50%</span></span>
-                    </div>
-                    <div style="width: 100%; height: 0.6rem; background: #1e293b; border-radius: 9999px; overflow: hidden; display: flex;">
-                        <div id="tr-ratio-in-bar" style="width: 50%; height: 100%; background: #10b981; transition: width 0.4s ease;"></div>
-                        <div id="tr-ratio-out-bar" style="width: 50%; height: 100%; background: #f43f5e; transition: width 0.4s ease;"></div>
-                    </div>
-                </div>
-
-                <!-- Expense Breakdown by Category -->
-                <div style="padding-top: 0.4rem; border-top: 1px solid rgba(30,41,59,0.85);">
-                    <div id="unified-finance-tabs" class="unified-tabs" role="group"></div>
-                    <div id="tr-category-breakdown" class="space-y-1-5"></div>
-                </div>
-
-            <!-- Read-only insights: no extra budget or savings form. -->
-            <details class="treasury-auto-panel unified-insights" id="tr-auto-insights">
-                <summary class="treasury-auto-summary">
-                    <span id="tr-auto-insights-title">📊 Ringkasan Keuangan Otomatis</span>
-                    <span id="tr-auto-insights-hint">Dihitung dari transaksi, tanpa pengisian manual</span>
-                </summary>
-                <div id="tr-auto-insights-body" class="treasury-auto-body"></div>
-            </details>
-
-            </div>
+            </dialog>
         </section>
 
     </main>
 
     <!-- Bottom Navigation Bar -->
-    <nav class="r3-navigation" data-r3-label="navigation">
+    <nav class="r3-navigation ma-clean" data-r3-label="navigation">
         <div class="nav-inner">
             <button type="button" onclick="switchTab('status')" id="nav-status" class="nav-btn active" aria-current="page">
                 <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#r3-icon-shield"/></svg>
@@ -2026,21 +1936,16 @@
     </div>
 
     <!-- MODAL PENGATURAN FONT -->
-    <div id="font-settings-modal" class="hidden modal-backdrop" style="z-index: 70;">
-        <div class="system-card w-full modal-enter space-y-3 v941-settings" style="border-color: rgba(6, 182, 212, 0.6); padding: 1.25rem; background: #0f172a;">
-            <div class="flex items-center justify-between gap-2" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.625rem;">
-                <h3 class="font-display flex items-center gap-1-5" style="font-size: 0.875rem; font-weight: 700; color: var(--cyan-400);">
-                    <span>⚙️</span>
-                    <span id="v941-settings-title">PENGATURAN SYSTEM</span>
-                </h3>
-                <button type="button" onclick="closeFontSettingsModal()"
-                    class="font-display"
-                    style="background: var(--bg-slate-800); color: #cbd5e1; border: 1px solid #334155; border-radius: 0.5rem; padding: 0.3rem 0.65rem; font-size: 0.75rem; font-weight: 700;">
-                    <span id="v941-close-label">✕ Tutup</span>
-                </button>
+    <div id="font-settings-modal" class="hidden modal-backdrop" style="z-index:70" role="dialog" aria-modal="true" aria-labelledby="v941-settings-title">
+        <div class="system-card w-full modal-enter v941-settings ma-settings">
+            <div class="ma-settings-head">
+                <div>
+                    <p>SYSTEM RPG</p>
+                    <h3 id="v941-settings-title">System Settings</h3>
+                </div>
+                <button type="button" class="r3-button" onclick="closeFontSettingsModal()" data-r3-label="close">×</button>
             </div>
-
-<details class="v941-setting-group" open><summary><span>🎨</span><span id="v94-theme-title">Tampilan & Tema</span><small id="v941-current"></small></summary><div class="v941-setting-content">
+<details class="v941-setting-group" open><summary><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-palette"/></svg><span id="v94-theme-title">Tampilan & Tema</span><small id="v941-current"></small></summary><div class="v941-setting-content">
 <div class="r3-theme-mode" role="group" aria-labelledby="v94-mode-label">
     <span id="v94-mode-label">Mode tampilan</span>
     <button type="button" class="r3-button" id="v94-dark" data-r3-theme-mode="dark" onclick="v941ChooseMode('dark')">Gelap</button>
@@ -2085,8 +1990,10 @@
 </div>
 <div class="v941-preview" id="v941-preview" data-theme="cyber" data-mode="dark" data-v941-preview><div class="v941-preview-header"><strong>SYSTEM RPG</strong><small id="v941-preview-label">PRATINJAU</small></div><div class="v941-preview-status"><b>D-RANK · LV. 24</b><div class="v941-preview-bar"><i></i></div></div><div class="v941-preview-quests"><div data-hunter-stat="STR">⚔ STR</div><div data-hunter-stat="INT">✦ INT</div><div data-hunter-stat="WIS">📖 WIS</div><div data-hunter-stat="CHR">◆ CHR</div></div></div>
 <div class="v941-apply-row"><button type="button" id="v941-cancel" onclick="v941ResetPreview(true)">Batal</button><button type="button" id="v941-apply" onclick="v941Commit()">Terapkan tema</button></div><p id="v941-theme-note" role="status" aria-live="polite"></p></div></details>
-            <div>
-                <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.45rem; font-weight: 600;">Ukuran Teks Aplikasi</label>
+
+            <details class="v941-setting-group">
+                <summary><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-edit"/></svg><span id="v941-font-title">Text size</span></summary>
+                <div class="v941-setting-content">
                 <div class="grid grid-cols-3 gap-1-5">
                     <button type="button" onclick="setAppFontScale('small')" id="font-scale-small"
                         class="font-scale-btn font-display"
@@ -2104,37 +2011,12 @@
                         Besar
                     </button>
                 </div>
-            </div>
 
-            <div>
-                <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.45rem; font-weight: 600;">Gaya Huruf Judul (RPG Style)</label>
-                <div class="grid grid-cols-2 gap-1-5">
-                    <button type="button" onclick="setAppFontFamily('cyber')" id="font-fam-cyber"
-                        class="font-fam-btn font-display"
-                        style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #06b6d4; background: #083344; font-size: 11px; font-weight: 700; color: #67e8f9;">
-                        Cyber RPG
-                    </button>
-                    <button type="button" onclick="setAppFontFamily('clean')" id="font-fam-clean"
-                        class="font-fam-btn font-display"
-                        style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #334155; background: #020617; font-size: 11px; font-weight: 700; color: #cbd5e1;">
-                        Clean UI
-                    </button>
-                    <button type="button" onclick="setAppFontFamily('tactical')" id="font-fam-tactical"
-                        class="font-fam-btn font-display"
-                        style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #334155; background: #020617; font-size: 11px; font-weight: 700; color: #cbd5e1;">
-                        Tegas
-                    </button>
-                    <button type="button" onclick="setAppFontFamily('modern')" id="font-fam-modern" class="font-fam-btn font-display">
-                        Modern RPG
-                    </button>
                 </div>
-            </div>
-
-
-            <div style="border-top: 1px solid var(--bg-slate-800); padding-top: 0.75rem;">
-                <label id="lbl-lang-setting" style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.45rem; font-weight: 600;">
-                    🌐 Bahasa Antarmuka (Language)
-                </label>
+            </details>
+            <details class="v941-setting-group">
+                <summary><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-person"/></svg><span id="v941-lang-title">Language</span></summary>
+                <div class="v941-setting-content">
                 <div class="grid grid-cols-3 gap-1-5">
                     <button type="button" onclick="setAppLanguage('id')" id="lang-btn-id"
                         class="app-lang-btn font-display"
@@ -2152,18 +2034,23 @@
                         🇯🇵 日本語
                     </button>
                 </div>
-            </div>
 
-
-            <div style="margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid #1e293b;">
+                </div>
+            </details>
+            <details class="v941-setting-group">
+                <summary><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-book"/></svg><span id="v941-help-title">Help &amp; guide</span></summary>
+                <div class="v941-setting-content">
                 <button type="button" id="r3-tutorial-entry" onclick="if (typeof closeFontSettingsModal === 'function') { closeFontSettingsModal(); } else { const fm = document.getElementById('font-settings-modal'); if (fm) fm.classList.add('hidden'); } if (typeof openTutorialModal === 'function') { openTutorialModal(0); }"
                     style="width: 100%; padding: 0.65rem; border-radius: 0.6rem; border: 1px solid rgba(34, 211, 238, 0.5); background: rgba(8, 51, 68, 0.65); color: #67e8f9; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; position: relative; z-index: 20;">
                     📖 BANTUAN & PANDUAN HUNTER (TUTORIAL)
                 </button>
-            </div>
 
+                </div>
+            </details>
+            <details class="v941-setting-group">
+                <summary><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-cloud"/></svg><span id="v941-data-title">Backup &amp; data</span></summary>
+                <div class="v941-setting-content">
             <div id="sysrpg-backup-settings" class="daily-backup" translate="no">
-                <h3 data-backup-label="title">🛡️ BACKUP &amp; RESTORE</h3>
                 <div id="v91-backup-box" class="daily-backup-card" hidden>
                     <div class="daily-backup-row"><div><strong data-backup-label="auto">Automatic Backup</strong><p id="daily-backup-state" role="status"></p></div><button type="button" id="daily-backup-switch" role="switch" aria-checked="false" onclick="dailyBackupToggle()" aria-label="Automatic Backup"><span></span></button></div>
                     <div id="daily-backup-summary" hidden><p class="daily-backup-muted" data-backup-label="last">Last successful backup</p><p id="daily-backup-last">—</p><p id="pdf-auto-backup-status" role="status" translate="no"></p><p id="v91-backup-status" role="status"></p></div>
@@ -2183,6 +2070,9 @@
                 <div class="daily-backup-slots"><p class="daily-backup-muted" data-backup-label="slots">Local Save Slots</p><div><button type="button" onclick="sysrpgOpenSaveCenter()" data-backup-label="save">Save Game</button><button type="button" onclick="sysrpgOpenLoadCenter()" data-backup-label="load">Load Game</button></div></div>
             </div>
 
+
+                </div>
+            </details>
         </div>
     </div>
 
@@ -2234,13 +2124,25 @@
     </div>
 
     <!-- ==================== JAVASCRIPT LOGIC ==================== -->
-<div id="v6-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Hunter Archive"><div class="v6-panel"><header class="v6-panel-header"><button type="button" id="v6-header-back" onclick="V6.back()" aria-label="Kembali">← Kembali</button><button type="button" id="v6-header-close" onclick="V6.close()" hidden aria-label="Tutup Library">×</button><strong id="v6-heading">HUNTER ARCHIVE</strong><div id="v6-mini-hud" class="v6-mini-hud" aria-label="SYSTEM RPG HUD">
+    <div id="v6-overlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="v6-heading">
+        <div class="v6-panel">
+            <header class="v6-panel-header ma-archive-header">
+                <div class="ma-archive-controls">
+                    <button type="button" id="v6-header-back" onclick="V6.back()" aria-label="Kembali">← Kembali</button>
+                    <button type="button" id="v6-header-close" onclick="V6.close()" hidden aria-label="Tutup Library">×</button>
+                    <div id="v6-mini-hud" class="v6-mini-hud" aria-label="SYSTEM RPG HUD">
 <span title="Gold">🪙 <b id="v6-archive-gold">0</b></span>
 <span title="Streak">🔥 <b id="v6-archive-streak">0</b></span>
 <span id="v6-archive-shield" class="hidden" title="Streak Freeze">🛡️ <b id="v6-archive-shields">0</b></span>
 <button type="button" id="v6-archive-audio" onclick="toggleV6ArchiveAudio()" aria-label="Sound">🔊</button>
 <button type="button" id="v6-archive-settings" onclick="openV6ArchiveSettings()" aria-label="Settings">⚙️</button>
-</div></header><div id="v6-body"></div></div></div>
+</div>
+                </div>
+                <h2 id="v6-heading">Hunter Archive</h2>
+            </header>
+            <div id="v6-body"></div>
+        </div>
+    </div>
     <div id="hunter-health-guide-modal" class="hidden hunter-guide-backdrop" role="dialog" aria-modal="true" aria-labelledby="hunter-health-guide-heading">
         <div class="hunter-guide-card"><div class="hunter-guide-top"><strong id="hunter-health-guide-heading">HUNTER SURVIVAL GUIDE</strong><button type="button" onclick="closeHunterHealthGuide()" aria-label="Close guide">✕</button></div><div id="hunter-health-guide-content"></div><button type="button" onclick="closeHunterHealthGuide()" id="hunter-health-close">Tutup</button></div>
     </div>
@@ -2249,12 +2151,12 @@
     <script src="v8_core.js?v=8.9"></script>
     <script src="v7_quality.js?v=performance1"></script>
     <script src="v84_history.js?v=performance1"></script>
-    <script src="v87_treasury.js?v=interaction1"></script>
+    <script src="v87_treasury.js?v=r329"></script>
     <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
     <script src="rpg_stability.js?v=rc2"></script>
-    <script src="app.js?v=r3-fidelity-4-evolution"></script>
+    <script src="app.js?v=prototype-first"></script>
     <script src="v7_lore.js?v=daily-lore2"></script>
-    <script src="v7_raid.js?v=r3-fidelity-2"></script>
+    <script src="v7_raid.js?v=r329"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
     <script src="v7_motivation.js?v=identity1"></script>
     <script src="v7_growth.js?v=r3-fidelity-4-evolution"></script>
@@ -2270,7 +2172,7 @@
     <script src="v96_productivity.js?v=hunter-focus2"></script>
     <script src="rpg_habit_analytics.js?v=1"></script>
 <script src="rpg_unified.js?v=quickaccess1"></script>
-    <script src="r3_navigation.js?v=r3-fidelity-3-personal"></script>
+    <script src="r3_navigation.js?v=prototype-first"></script>
     <script src="r3_evolution.js?v=r3-fidelity-4-evolution"></script>
 </body>
 </html>
