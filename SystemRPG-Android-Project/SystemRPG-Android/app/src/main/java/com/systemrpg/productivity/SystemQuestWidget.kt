@@ -38,9 +38,9 @@ class SystemQuestWidget : AppWidgetProvider() {
     }
     companion object {
         const val PREF = "SystemRpgQuestWidgetV96"
-        const val ACTION_OPEN = "com.systemrpg.productivity.OPEN_QUEST_WIDGET"
+        const val ACTION_OPEN = "com.systemrpg.productivity.alpha.OPEN_QUEST_WIDGET"
         const val EXTRA_SLOT = "quest_slot_v96"
-        private const val ACTION_FILTER = "com.systemrpg.productivity.QUEST_WIDGET_FILTER"
+        private const val ACTION_FILTER = "com.systemrpg.productivity.alpha.QUEST_WIDGET_FILTER"
         private val SLOTS = arrayOf("ALL", "Pagi", "Siang", "Sore", "Malam")
         fun put(context: Context, raw: String): Boolean {
             if (raw.length > 500000) return false
@@ -74,14 +74,14 @@ class SystemQuestWidget : AppWidgetProvider() {
             val fg=Color.parseColor(if(light) "#172554" else "#E2E8F0")
             val accent=if(light) Color.parseColor("#075985") else WidgetHistory.accent(theme)
             views.setInt(R.id.q96_root,"setBackgroundColor",Color.parseColor(if(light) "#F1F5F9" else "#0F172A"))
-            views.setTextViewText(R.id.q96_title,tr("QUEST","QUEST","クエスト")); views.setTextColor(R.id.q96_title,accent)
+            views.setTextViewText(R.id.q96_title,tr("ALPHA QUEST","ALPHA QUEST","Alpha クエスト")); views.setTextColor(R.id.q96_title,accent)
             val fallback=when(slot){"Pagi"->tr("Pagi","Morning","朝");"Siang"->tr("Siang","Midday","昼");"Sore"->tr("Sore","Afternoon","午後");"Malam"->tr("Malam","Night","夜");else->tr("Semua","All","すべて")}
             views.setTextViewText(R.id.q96_filter,(list?.optString("label")?.takeIf{it.isNotBlank()}?:fallback)+" ▾");views.setTextColor(R.id.q96_filter,fg)
             views.setTextViewText(R.id.q96_count,if(current) "$done/$total" else "—");views.setTextColor(R.id.q96_count,fg)
             views.setProgressBar(R.id.q96_progress,total.coerceAtLeast(1),done.coerceIn(0,total.coerceAtLeast(1)),false)
             val adapter=Intent(context,QuestWidgetRowsService::class.java).apply {
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id)
-                this.data=Uri.parse("systemrpg://quest-widget/$id")
+                this.data=Uri.parse("systemrpg-alpha://quest-widget/$id")
             }
             views.setRemoteAdapter(R.id.q97_list,adapter)
             views.setEmptyView(R.id.q97_list,R.id.q97_empty)

@@ -17,13 +17,13 @@
 
     <application
         android:allowBackup="true"
-        android:label="System RPG"
-        android:icon="@drawable/ic_launcher"
+        android:label="SYSTEM RPG Alpha"
+        android:icon="@drawable/ic_launcher_alpha"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
 
         <activity
-            android:name=".MainActivity"
+            android:name="com.systemrpg.productivity.MainActivity"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize"
             android:enableOnBackInvokedCallback="false"
@@ -36,7 +36,7 @@
         </activity>
 
         <receiver
-            android:name=".ReminderReceiver"
+            android:name="com.systemrpg.productivity.ReminderReceiver"
             android:enabled="true"
             android:exported="true">
             <intent-filter>
@@ -46,14 +46,14 @@
             </intent-filter>
         </receiver>
 
-        <receiver android:name=".FocusAlarmReceiver" android:exported="false" />
-        <service android:name=".HunterMusicService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <receiver android:name="com.systemrpg.productivity.FocusAlarmReceiver" android:exported="false" />
+        <service android:name="com.systemrpg.productivity.HunterMusicService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
 
         <!-- Widget 1: Streak & 7-Day Tracker (4x2) -->
         <receiver
-            android:name=".SystemWidgetProvider"
+            android:name="com.systemrpg.productivity.SystemWidgetProvider"
             android:exported="true"
-            android:label="SYSTEM RPG Streak (4x2)">
+            android:label="SYSTEM RPG Alpha Streak (4x2)">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -64,9 +64,9 @@
 
         <!-- Widget 2: Mini Stats & HP Bar (2x2) -->
         <receiver
-            android:name=".SystemMiniStatsWidget"
+            android:name="com.systemrpg.productivity.SystemMiniStatsWidget"
             android:exported="true"
-            android:label="SYSTEM RPG Stats &amp; HP (2x2)">
+            android:label="SYSTEM RPG Alpha Stats &amp; HP (2x2)">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -75,16 +75,16 @@
                 android:resource="@xml/widget_mini_info" />
         </receiver>
 
-        <service android:name=".QuestWidgetRowsService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
-        <receiver android:name=".SystemNotesWidget" android:exported="false" android:label="SYSTEM RPG Notes (2x2)">
+        <service android:name="com.systemrpg.productivity.QuestWidgetRowsService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
+        <receiver android:name="com.systemrpg.productivity.SystemNotesWidget" android:exported="false" android:label="SYSTEM RPG Alpha Notes (2x2)">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_notes_info" />
         </receiver>
-        <receiver android:name=".SystemNotesShortcutWidget" android:exported="false" android:label="Hunter Notes (1x1)">
+        <receiver android:name="com.systemrpg.productivity.SystemNotesShortcutWidget" android:exported="false" android:label="Hunter Notes Alpha (1x1)">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_notes_shortcut_info" />
         </receiver>
-        <receiver android:name=".SystemQuestWidget" android:exported="false" android:label="SYSTEM RPG Quest (4x3)">
+        <receiver android:name="com.systemrpg.productivity.SystemQuestWidget" android:exported="false" android:label="SYSTEM RPG Alpha Quest (4x3)">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quest_info_v96" />
         </receiver>

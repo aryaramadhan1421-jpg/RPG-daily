@@ -42,16 +42,16 @@ object FocusNotification {
 
     private const val ID=88201
     private const val LEGACY_COMPLETION_ID=88202
-    private const val CHANNEL="rpg_focus_timer_v88"
-    private const val CLEAR="rpg_focus_clear_v88"
+    private const val CHANNEL="rpg_alpha_focus_timer_v88"
+    private const val CLEAR="rpg_alpha_focus_clear_v88"
     private fun prefs(c:Context)=c.getSharedPreferences("rpg_focus_v88",Context.MODE_PRIVATE)
     private fun manager(c:Context)=requireNotNull(c.getSystemService(NotificationManager::class.java))
     private fun alarm(c:Context)=requireNotNull(c.getSystemService(AlarmManager::class.java))
     private fun pi(c:Context)=PendingIntent.getBroadcast(c,ID,Intent(c,FocusAlarmReceiver::class.java),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     private fun launch(c:Context)=PendingIntent.getActivity(c,ID,Intent(c,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     private fun text(l:String,id:String,en:String,ja:String)=when(l){"en"->en;"ja"->ja;else->id}
-    private const val SILENT_CLEAR="dungeon_clear_silent_v98"
-    private fun channels(c:Context){if(Build.VERSION.SDK_INT>=26){manager(c).createNotificationChannel(NotificationChannel(CHANNEL,"Dungeon timer",NotificationManager.IMPORTANCE_LOW));manager(c).createNotificationChannel(NotificationChannel(CLEAR,"Dungeon clear",NotificationManager.IMPORTANCE_DEFAULT));manager(c).createNotificationChannel(NotificationChannel(SILENT_CLEAR,"Dungeon clear (silent)",NotificationManager.IMPORTANCE_LOW).apply{setSound(null,null);enableVibration(false)})}}
+    private const val SILENT_CLEAR="dungeon_alpha_clear_silent_v98"
+    private fun channels(c:Context){if(Build.VERSION.SDK_INT>=26){manager(c).createNotificationChannel(NotificationChannel(CHANNEL,"Alpha · Dungeon timer",NotificationManager.IMPORTANCE_LOW));manager(c).createNotificationChannel(NotificationChannel(CLEAR,"Alpha · Dungeon clear",NotificationManager.IMPORTANCE_DEFAULT));manager(c).createNotificationChannel(NotificationChannel(SILENT_CLEAR,"Alpha · Dungeon clear (silent)",NotificationManager.IMPORTANCE_LOW).apply{setSound(null,null);enableVibration(false)})}}
     @Suppress("DEPRECATION") private fun builder(c:Context,ch:String)=if(Build.VERSION.SDK_INT>=26)Notification.Builder(c,ch) else Notification.Builder(c)
     @Synchronized fun start(c:Context,s:JSONObject):Boolean {
         val id=s.getString("id");val end=s.getLong("end");val seconds=s.getInt("seconds");val lang=s.optString("lang","id")
@@ -77,7 +77,7 @@ object FocusNotification {
         if(remaining<=0)return false
         val finishTime=android.text.format.DateFormat.getTimeFormat(c).format(java.util.Date(end))
         val b=builder(c,CHANNEL).setSmallIcon(R.drawable.ic_launcher)
-            .setContentTitle("SYSTEM RPG · Deep Focus Raid")
+            .setContentTitle("SYSTEM RPG Alpha · Deep Focus Raid")
             .setContentText(text(lang,"Selesai pukul $finishTime","Ends at $finishTime","終了時刻 $finishTime"))
             .setWhen(end).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(launch(c))
         // Keep the timer card until the alarm replaces it. Show a fixed end time to avoid negative countdowns.
@@ -144,8 +144,8 @@ object FocusNotification {
         val notificationSilent=silent || outcome=="foreground" || outcome=="silent"
         channels(c)
         val b=builder(c,if(notificationSilent)SILENT_CLEAR else CLEAR).setSmallIcon(R.drawable.ic_launcher)
-            .setContentTitle("DUNGEON CLEAR!")
-            .setContentText(text(lang,"Waktu fokus selesai. Buka SYSTEM RPG untuk memproses reward.","Focus timer finished. Open SYSTEM RPG to process rewards.","集中時間終了。アプリを開いて報酬を処理してください。"))
+            .setContentTitle("ALPHA · DUNGEON CLEAR!")
+            .setContentText(text(lang,"Waktu fokus selesai. Buka SYSTEM RPG Alpha untuk memproses reward.","Focus timer finished. Open SYSTEM RPG Alpha to process rewards.","集中時間終了。アプリを開いて報酬を処理してください。"))
             .setAutoCancel(true).setContentIntent(launch(c))
         if(Build.VERSION.SDK_INT<26&&!notificationSilent)b.setDefaults(Notification.DEFAULT_SOUND)
         return try {

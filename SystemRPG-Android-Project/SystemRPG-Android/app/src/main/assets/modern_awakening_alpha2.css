@@ -1,0 +1,195 @@
+/* SYSTEM RPG — Modern Awakening Alpha 2 / Core Hunter Interface.
+   Scoped presentation only. Keep existing theme tokens, state, and animation handlers. */
+:root[data-theme][data-mode] :is(#tab-status,#tab-quests) {
+    --ma2-inset: var(--v941-raised,var(--v941-card));
+    --ma2-selected: var(--v941-accent-surface,var(--v941-card));
+    --ma2-success: #86d7b2;
+    --ma2-gold: #efc476;
+    --ma2-hp: #ec9baa;
+    --ma2-int: #8ed5e8;
+    --ma2-wis: #c6b4f4;
+    --ma2-line: var(--v941-line);
+    --ma2-muted: var(--text-muted);
+}
+:root[data-mode="light"] :is(#tab-status,#tab-quests) {
+    --ma2-success:#176346;--ma2-gold:#805008;--ma2-hp:#a03250;
+    --ma2-int:#17657c;--ma2-wis:#6544a3;
+}
+/* Status: keep Oracle first, profile cosmetics on the original button. */
+:root[data-theme][data-mode] #tab-status > :is(#quick-oracle-card,#quick-identity-card,.ma2-attributes,#v7-growth-section,#unified-history-content) {
+    padding:clamp(12px,3.5vw,18px);min-width:0;
+}
+:root[data-theme][data-mode] #quick-oracle-card {
+    border-inline-start:3px solid var(--v941-a)!important;
+}
+#quick-oracle-card > div {flex-wrap:wrap;gap:8px;}
+#quick-oracle-card > div:first-child > div:first-child {flex:1 1 150px;min-width:0;flex-wrap:wrap;}
+#quick-oracle-card > div:first-child > div:last-child {margin-inline-start:auto;flex-wrap:wrap;}
+:root[data-theme][data-mode] #quick-oracle-card > div:first-child > div:first-child > span:first-child {
+    background:transparent!important;border:0!important;color:var(--v941-a)!important;padding:0!important;
+    font-size:.82rem!important;letter-spacing:.045em!important;
+}
+:root[data-theme][data-mode] #quick-oracle-card #oracle-context-tag {color:var(--ma2-muted)!important;letter-spacing:0;}
+:root[data-theme][data-mode] #quick-oracle-card #oracle-quote-text {
+    color:var(--text-main)!important;font-size:1rem!important;line-height:1.55;overflow-wrap:anywhere;margin:.5rem 0;
+}
+:root[data-theme][data-mode] #quick-oracle-card #oracle-quote-author {color:var(--ma2-muted)!important;min-width:0;overflow-wrap:anywhere;flex:1 1 90px;}
+:root[data-theme][data-mode] #quick-oracle-card button {
+    min-height:36px;white-space:normal;border-radius:9px!important;padding:6px 9px!important;
+    background:var(--ma2-inset)!important;border:1px solid var(--ma2-line)!important;color:var(--text-main)!important;
+}
+:root[data-theme][data-mode] #quick-oracle-card #btn-claim-oracle:not(:disabled) {
+    background:var(--ma2-selected)!important;color:var(--v941-a)!important;border-color:var(--v941-a)!important;
+}
+#quick-oracle-card #btn-claim-oracle {max-width:100%;overflow-wrap:anywhere;margin-inline-start:auto;min-height:40px;}
+#quick-oracle-card #btn-claim-oracle:disabled {opacity:.75;}
+/* CSS grid guarantees the name column can contract without shrinking the portrait. */
+#quick-identity-card > .ma2-identity-head {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(50px,auto);align-items:center;gap:8px;
+}
+#quick-identity-card .ma2-identity-person {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;min-width:0;}
+#quick-identity-card .ma2-identity-person > div {min-width:0;}
+#quick-identity-card #player-portrait-btn {width:clamp(64px,18vw,82px)!important;height:clamp(64px,18vw,82px)!important;justify-self:center;}
+#quick-identity-card #player-portrait-render {transform-origin:center center;}
+/* Do not override any frame, aura, sword transforms or overflow rules. */
+:root[data-theme][data-mode] #quick-identity-card #player-name-display {
+    font-size:1.3rem!important;color:var(--text-main)!important;line-height:1.22;min-width:0;overflow-wrap:anywhere;
+}
+#quick-identity-card #player-name-display + button {flex:0 0 30px;min-height:34px;}
+#quick-identity-card div:has(> #player-name-display) {align-items:center;gap:3px;min-width:0;}
+#quick-identity-card #player-job-display {color:var(--ma2-muted)!important;overflow-wrap:anywhere;}
+:root[data-theme][data-mode] #quick-identity-card #quick-level-block {min-width:0;max-width:100%;padding:6px 4px;}
+:root[data-theme][data-mode] #quick-identity-card #player-level {font-size:1.8rem!important;color:var(--v941-a)!important;text-shadow:none!important;overflow-wrap:anywhere;}
+#quick-identity-card #player-rank-badge {font-size:.76rem!important;white-space:normal;line-height:1.3;overflow-wrap:anywhere!important;}
+#quick-identity-card div:has(> #player-rank-badge) {align-items:center;flex-wrap:wrap;}
+:root[data-theme][data-mode] #quick-identity-card div:has(> #active-title-name) {flex-wrap:wrap;gap:4px;}
+#quick-identity-card > div:has(#active-title-name) {flex-wrap:wrap;gap:8px;}
+#quick-identity-card #active-title-name {white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;color:var(--ma2-gold)!important;}
+#quick-identity-card > div:has(#active-title-name) > div:last-child {flex-wrap:wrap;max-width:100%;margin-inline-start:auto;}
+:root[data-theme][data-mode] #quick-identity-card > div:has(#active-title-name) button {
+    color:var(--ma2-gold)!important;background:var(--ma2-inset)!important;border-color:var(--ma2-line)!important;min-height:34px;white-space:normal;
+}
+:root[data-theme][data-mode] #quick-identity-card :is(#hp-text,#xp-text) {color:var(--text-main)!important;white-space:normal;overflow-wrap:anywhere;min-width:0;text-align:end;flex:0 1 auto;}
+#quick-identity-card div:has(> #hp-text),#quick-identity-card div:has(> #xp-text) {flex-wrap:wrap;gap:4px;}
+#quick-identity-card #hp-text,#quick-identity-card #xp-text,#quick-identity-card #player-level {font-variant-numeric:tabular-nums;}
+:root[data-theme][data-mode] #tab-status :is(.progress-track,.progress-track-sm),:root[data-theme][data-mode] #tab-quests :is(.progress-track,.progress-track-sm) {
+    background:var(--ma2-inset)!important;border:1px solid var(--ma2-line)!important;border-radius:999px;box-shadow:none!important;
+}
+:root[data-theme][data-mode] #quick-identity-card .progress-track {height:9px;}
+:root[data-theme][data-mode] #quick-identity-card #hp-bar {background:linear-gradient(90deg,#b34b65,#e77f94)!important;}
+:root[data-theme][data-mode] #quick-identity-card #xp-bar {background:var(--v941-a)!important;}
+:root[data-theme][data-mode] #quick-identity-card div[onclick="openRankRoadmapModal()"] {background:var(--ma2-inset)!important;border-color:var(--ma2-line)!important;border-radius:11px;padding:10px!important;}
+:root[data-theme][data-mode] #quick-identity-card :is(#rank-next-label,#rank-target-lvl) {color:var(--text-main)!important;}
+/* Radar preserves original coordinates, points, four stat labels and metrics. */
+:root[data-theme][data-mode] #tab-status .ma2-attributes > div:first-child {flex-wrap:wrap;gap:6px;border-color:var(--ma2-line)!important;}
+:root[data-theme][data-mode] #tab-status :is(.ma2-attributes,#unified-history-content) h3 {text-transform:none!important;font-size:1rem!important;line-height:1.35;color:var(--text-main)!important;}
+:root[data-theme][data-mode] #tab-status .ma2-radar {background:var(--ma2-inset)!important;border-color:var(--ma2-line)!important;border-radius:13px;padding:10px!important;}
+#tab-status .ma2-radar > div:first-child {flex-wrap:wrap;}
+#tab-status .ma2-radar > div:first-child > div {margin-inline-start:auto;max-width:100%;flex-wrap:wrap;}
+:root[data-theme][data-mode] #tab-status .ma2-radar > div:first-child > div {background:transparent!important;border:0!important;}
+:root[data-theme][data-mode] #tab-status #radar-mode-subtitle {color:var(--ma2-muted)!important;white-space:normal;overflow-wrap:anywhere;min-width:0;flex:1 1 120px;}
+#tab-status #stats-radar-svg {max-width:300px!important;overflow:visible;}
+#stats-radar-svg > :is(polygon:not([id]),line) {stroke:var(--ma2-muted);opacity:.5;}
+#stats-radar-svg #radar-data-poly {fill:var(--v941-a);fill-opacity:.23;stroke:var(--v941-a);filter:none;}
+#stats-radar-svg > circle {filter:none;}
+#stats-radar-svg :is(#radar-lbl-STR,#node-STR) {fill:var(--ma2-hp);}
+#stats-radar-svg :is(#radar-lbl-INT,#node-INT) {fill:var(--ma2-int);}
+#stats-radar-svg :is(#radar-lbl-WIS,#node-WIS) {fill:var(--ma2-wis);}
+#stats-radar-svg :is(#radar-lbl-CHR,#node-CHR) {fill:var(--ma2-gold);}
+:root[data-theme][data-mode] #tab-status .ma2-metrics {grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
+:root[data-theme][data-mode] #tab-status .ma2-metrics > div {background:var(--v941-card)!important;border-color:var(--ma2-line)!important;padding:7px 4px!important;min-width:0;overflow-wrap:anywhere;border-radius:9px;}
+:root[data-theme][data-mode] #tab-status .ma2-metrics > div > span:first-child {color:var(--ma2-muted)!important;text-transform:none!important;line-height:1.35;font-size:.75rem!important;}
+:root[data-theme][data-mode] #tab-status :is(#metric-longest-streak,#metric-dungeon-hours,#metric-weekly-rate) {color:var(--text-main)!important;font-size:1rem!important;font-variant-numeric:tabular-nums;}
+:root[data-theme][data-mode] #tab-status .ma2-attributes .stat-box {background:var(--ma2-inset)!important;border-color:var(--ma2-line)!important;border-radius:12px;min-width:0;}
+#tab-status .ma2-attributes .stat-box > div:first-child {flex-wrap:wrap;gap:6px;}
+#tab-status .ma2-attributes .stat-box > div:first-child > div {min-width:0;overflow-wrap:anywhere;}
+/* Growth and Habit: restyle existing expandable panels, preserve native hidden state. */
+:root[data-theme][data-mode] #tab-status :is(#unified-habits,#v7-growth-section) {background:var(--v941-card)!important;border:1px solid var(--ma2-line)!important;border-radius:var(--ma-card-radius);box-shadow:var(--ma-shadow)!important;}
+:root[data-theme][data-mode] #tab-status #unified-habits {padding:12px;}
+:root[data-theme][data-mode] #tab-status :is(.rpg98-growth-card,.rpg98-growth-metric,.v7-growth-row,.rpg98-insight,#v96-habit-content .v96-card) {background:var(--ma2-inset)!important;border-color:var(--ma2-line)!important;border-radius:12px;min-width:0;overflow-wrap:anywhere;}
+:root[data-theme][data-mode] #tab-status :is(.rpg98-growth-metric b,.rpg98-growth-card h3) {color:var(--text-main)!important;font-variant-numeric:tabular-nums;}
+#tab-status #unified-history-content > div {min-width:0;}
+#tab-status #unified-history-content > div:has(#active-date-label) {flex-wrap:wrap;gap:8px;}
+:root[data-theme][data-mode] #tab-status #unified-history-content > div:has(#active-date-label) {background:var(--ma2-inset)!important;border-color:var(--ma2-line)!important;}
+#tab-status #active-date-label {white-space:normal!important;overflow-wrap:anywhere;color:var(--text-main)!important;}
+#tab-status #unified-history-content #custom-date-picker {max-width:100%;min-width:0;min-height:36px;}
+#tab-status #habit-heatmap {grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;}
+#tab-status #habit-heatmap > * {min-width:0;border-radius:8px;}
+#tab-status #history-log-list {overflow-wrap:anywhere;}
+/* Existing full-screen Habit Analytics is used from quest titles and Status. */
+:root[data-mode="light"] #ha-dialog {--ha-accent:#17657c;}
+:root[data-mode="light"] #ha-dialog .ha-card {--ha-accent:#17657c;}
+:root[data-mode="light"] #ha-dialog .ha-purple {--ha-accent:#6544a3;}
+:root[data-mode="light"] #ha-dialog .ha-green {--ha-accent:#176346;}
+:root[data-mode="light"] #ha-dialog .ha-gold {--ha-accent:#805008;}
+:root[data-mode="light"] #ha-dialog .ha-pink {--ha-accent:#a03250;}
+:root[data-mode="light"] #ha-dialog .ha-metric:nth-child(2) b {color:#176346;}
+:root[data-mode="light"] #ha-dialog .ha-metric:nth-child(3) b,:root[data-mode="light"] #ha-dialog .ha-metric:nth-child(4) b {color:#805008;}
+/* Quest Board: all actions stay available; neutral cards, attribute accent only. */
+:root[data-theme][data-mode] #tab-quests .v7-quest-board-header h2 {color:var(--text-main)!important;font-size:1.4rem!important;letter-spacing:0!important;text-transform:none!important;}
+#tab-quests .v7-quest-board-header > div:first-child {min-width:0;overflow-wrap:anywhere;}
+:root[data-theme][data-mode] #tab-quests .v7-quest-board-actions :is(button,.v7-bulk-toggle) {background:var(--ma2-inset)!important;border:1px solid var(--ma2-line)!important;color:var(--text-main)!important;box-shadow:none!important;border-radius:11px!important;min-height:48px;}
+:root[data-theme][data-mode] #tab-quests .v7-quest-board-actions button[onclick="toggleQuestForm()"] {background:var(--ma2-selected)!important;border-color:var(--v941-a)!important;color:var(--v941-a)!important;}
+:root[data-theme][data-mode] #tab-quests .ma2-daily-progress {padding:14px!important;border-inline-start:3px solid var(--v941-a)!important;}
+#tab-quests .ma2-daily-progress > div:first-child {flex-wrap:wrap;gap:5px;align-items:center;}
+:root[data-theme][data-mode] #tab-quests #daily-target-header {text-transform:none!important;color:var(--ma2-muted)!important;font-size:.9rem!important;}
+:root[data-theme][data-mode] #tab-quests #daily-progress-text {color:var(--text-main)!important;font-size:1.02rem!important;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0;}
+:root[data-theme][data-mode] #tab-quests .ma2-daily-progress .progress-track {height:10px!important;}
+:root[data-theme][data-mode] #tab-quests #quest-search-input {min-height:44px;font-size:.9rem!important;background:var(--ma2-inset)!important;border-color:var(--ma2-line)!important;color:var(--text-main)!important;}
+#tab-quests #quest-search-input::placeholder {color:var(--ma2-muted);opacity:1;}
+#tab-quests #btn-clear-quest-search:not(.hidden) {min-width:32px;min-height:36px;}
+:root[data-theme][data-mode] :is(#tab-quests :is(.quest-filter-btn,.time-filter-btn,.status-filter-btn,.day-filter-btn),#tab-status :is(#radar-toggle-all,#radar-toggle-7d)) {
+    background:var(--ma2-inset)!important;color:var(--ma2-muted)!important;border:1px solid var(--ma2-line)!important;border-radius:10px!important;
+    min-width:0;min-height:38px;box-shadow:none!important;text-shadow:none!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:anywhere;letter-spacing:0!important;
+}
+:root[data-theme][data-mode] :is(#tab-quests :is(.quest-filter-btn,.time-filter-btn,.status-filter-btn,.day-filter-btn),#tab-status :is(#radar-toggle-all,#radar-toggle-7d))[aria-pressed="true"] {
+    background:var(--ma2-selected)!important;border-color:var(--v941-a)!important;color:var(--v941-a)!important;
+}
+#tab-quests #quick-time-filters {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;overflow:visible;}
+#tab-quests #quick-time-filters .time-filter-btn {min-height:46px;min-width:0;width:100%;padding-inline:2px!important;}
+#tab-quests #quick-time-filters .time-slot-label {white-space:normal;overflow-wrap:anywhere;word-break:normal;max-width:100%;text-align:center;}
+#tab-quests #quick-time-filters .time-slot-icon {font-size:1rem;}
+:root[data-theme][data-mode] #tab-quests .ma2-quest-card {background:var(--v941-card)!important;opacity:1!important;border-inline-start:3px solid var(--quest-color,var(--v941-a))!important;padding:12px!important;align-items:flex-start;min-width:0;gap:8px;}
+:root[data-theme][data-mode] #tab-quests .ma2-quest-card.ma2-quest-done {border-inline-start-color:var(--ma2-success)!important;}
+#tab-quests .ma2-quest-card > div:first-of-type {min-width:0;gap:8px;}
+:root[data-theme][data-mode] #tab-quests .ma2-quest-check {width:34px!important;height:34px!important;border-radius:10px!important;}
+:root[data-theme][data-mode] #tab-quests .ma2-quest-check[aria-pressed="true"] {color:var(--ma2-success)!important;border-color:var(--ma2-success)!important;background:var(--ma2-inset)!important;}
+:root[data-theme][data-mode] #tab-quests .ma2-quest-title {font-size:1rem!important;font-weight:650!important;line-height:1.4;color:var(--text-main)!important;overflow-wrap:anywhere;}
+:root[data-theme][data-mode] #tab-quests .ma2-quest-done .ma2-quest-title {color:var(--ma2-muted)!important;}
+:root[data-theme][data-mode] #tab-quests .ma2-quest-meta {gap:4px;margin-bottom:6px!important;}
+:root[data-theme][data-mode] #tab-quests .ma2-quest-meta > span:not(.v941-stat-chip) {background:var(--ma2-inset)!important;color:var(--ma2-muted)!important;border-color:var(--ma2-line)!important;border-radius:6px;white-space:normal;overflow-wrap:anywhere;max-width:100%;}
+:root[data-theme][data-mode] #tab-quests .ma2-quest-meta .v941-stat-chip {border-radius:6px;white-space:normal;overflow-wrap:anywhere;max-width:100%;}
+#tab-quests .ma2-quest-rewards {gap:8px;}
+:root[data-theme][data-mode] #tab-quests .ma2-quest-rewards > span:first-child {color:var(--v941-a)!important;}
+:root[data-theme][data-mode] #tab-quests .ma2-quest-rewards > span:last-child {color:var(--ma2-gold)!important;}
+#tab-quests .ma2-quest-actions {flex-wrap:wrap;max-width:76px;justify-content:flex-end;gap:3px;}
+:root[data-theme][data-mode] #tab-quests .ma2-quest-actions button {width:34px;min-height:34px;border:1px solid var(--ma2-line);border-radius:9px;background:var(--ma2-inset)!important;color:var(--ma2-muted)!important;display:grid;place-items:center;}
+:root[data-theme][data-mode] #tab-quests .ma2-quest-actions button[onclick^="deleteQuest"] {color:var(--ma2-hp)!important;}
+:root[data-theme][data-mode] #tab-quests .ma2-quest-card .rpg-count-panel {background:var(--ma2-inset)!important;border-color:var(--ma2-line)!important;border-radius:10px;}
+:root[data-theme][data-mode] #tab-quests .ma2-quest-card .rpg-count-controls > span {color:var(--text-main)!important;}
+:root[data-theme][data-mode] #tab-quests .ma2-quest-card .rpg-count-buttons button {background:var(--v941-card)!important;color:var(--text-main)!important;border-color:var(--ma2-line)!important;min-height:38px;}
+#tab-quests .ma2-quest-card button:disabled {cursor:not-allowed;opacity:.48;}
+:is(#tab-status,#tab-quests) button:focus-visible {outline:2px solid var(--v941-a);outline-offset:2px;}
+@media(max-width:360px){
+    #quick-identity-card > .ma2-identity-head {grid-template-columns:minmax(0,1fr) minmax(44px,auto);gap:5px;}
+    #quick-identity-card .ma2-identity-person {gap:8px;}
+    #quick-identity-card #player-portrait-btn {width:60px!important;height:60px!important;}
+    #tab-quests .ma2-quest-actions {max-width:34px;flex-direction:column;}
+    #tab-quests .ma2-quest-card {gap:6px;}
+    #tab-quests .ma2-quest-card > div:first-of-type {gap:6px;}
+    #tab-status .ma2-metrics {gap:4px;}
+}
+
+/* The title is the primary reading line; metadata and reward stay visible. */
+#tab-quests .ma2-quest-card div:has(> .ma2-quest-title) {display:flex;flex-direction:column;align-items:stretch;min-width:0;}
+#tab-quests .ma2-quest-title {order:-1;margin-bottom:5px;}
+#tab-quests .ma2-quest-meta {margin-bottom:3px!important;}
+/* Match the original 14-day heatmap semantics, including the selected-day ring. */
+#tab-status #habit-heatmap button {min-height:44px;overflow-wrap:anywhere;}
+#tab-status #habit-heatmap button > span {max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+/* Light Emerald/Monarch accent text on a tinted chip is below 4.5:1.
+   Keep the accent border and selected fill; use the existing readable foreground. */
+:root[data-theme][data-mode="light"] #tab-quests :is(.quest-filter-btn,.time-filter-btn,.status-filter-btn,.day-filter-btn)[aria-pressed="true"],
+:root[data-theme][data-mode="light"] #tab-status :is(#radar-toggle-all,#radar-toggle-7d)[aria-pressed="true"],
+:root[data-theme][data-mode="light"] #quick-oracle-card #btn-claim-oracle:not(:disabled),
+:root[data-theme][data-mode="light"] #tab-quests .v7-quest-board-actions button[onclick="toggleQuestForm()"] {color:var(--text-main)!important;}

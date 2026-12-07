@@ -16,6 +16,8 @@ import java.security.MessageDigest
 
 /** User-selected shared folder; internal atomic save remains authoritative. */
 class LegacyBackup(private val context: Context) {
+    private val alphaFolderName="SYSTEM RPG Alpha Backup"
+    private val snapshotPrefix="SYSTEM-RPG-Alpha-auto-"
     private val prefs=context.getSharedPreferences("v91_external_backup", Context.MODE_PRIVATE)
     private val worker=Executors.newSingleThreadScheduledExecutor()
     @Volatile private var pending: Pair<String,String>?=null
@@ -31,10 +33,29 @@ class LegacyBackup(private val context: Context) {
         cr.query(uri,arrayOf(DC.Document.COLUMN_DOCUMENT_ID,DC.Document.COLUMN_DISPLAY_NAME,DC.Document.COLUMN_SIZE),null,null,null)?.use{c->while(c.moveToNext()){result.add(Triple(DC.buildDocumentUriUsingTree(tree,c.getString(0)),c.getString(1)?:"",if(c.isNull(2)) -1L else c.getLong(2)))}}?:error("Folder unavailable")
         return result
     }
+    // Never write or prune snapshots in the user-selected parent folder.
+    @Synchronized private fun alphaRoot(tree:Uri,create:Boolean):Uri? {
+        checkAccess(tree)
+        val parent=DC.buildDocumentUriUsingTree(tree,DC.getTreeDocumentId(tree))
+        return namedDirectory(tree,parent,alphaFolderName,create)
+    }
+    private fun namedDirectory(tree:Uri,parent:Uri,name:String,create:Boolean):Uri? {
+        val cr=context.contentResolver
+        val matches=children(tree,parent).filter{it.second==name}
+        require(matches.size<=1){"Ambiguous backup directory"}
+        if(matches.isNotEmpty()) {
+            val uri=matches.single().first
+            require(cr.getType(uri)==DC.Document.MIME_TYPE_DIR){"Backup path is not a directory"}
+            return uri
+        }
+        if(!create)return null
+        val uri=DC.createDocument(cr,parent,DC.Document.MIME_TYPE_DIR,name)?:error("Backup directory unavailable")
+        require(cr.getType(uri)==DC.Document.MIME_TYPE_DIR){"Backup directory unavailable"}
+        return uri
+    }
     private fun pdfFolder(tree:Uri,create:Boolean):Uri? {
-        checkAccess(tree);val root=DC.buildDocumentUriUsingTree(tree,DC.getTreeDocumentId(tree));val cr=context.contentResolver
-        val found=children(tree,root).firstOrNull{it.second=="PDF Library"}?.first
-        return found?:if(create) DC.createDocument(cr,root,DC.Document.MIME_TYPE_DIR,"PDF Library")?:error("PDF folder unavailable") else null
+        val root=alphaRoot(tree,create)?:return null
+        return namedDirectory(tree,root,"PDF Library Alpha",create)
     }
     private fun hex(bytes:ByteArray)=bytes.joinToString(""){"%02x".format(it.toInt() and 255)}
     private fun prefix(key:String):String {require(key.isNotBlank()&&key.length<=256);return hex(MessageDigest.getInstance("SHA-256").digest(key.toByteArray(Charsets.UTF_8)))}
@@ -73,7 +94,7 @@ class LegacyBackup(private val context: Context) {
         out.put("selected",selected!=null)
         if(selected!=null){val uri=Uri.parse(selected);val access=runCatching{checkAccess(uri);true}.getOrDefault(false);out.put("access",access)
             val folder=runCatching{DC.getTreeDocumentId(uri)}.getOrDefault("")
-            out.put("folder",folder);out.put("last",prefs.getString("last", "")?:"")
+            out.put("folder",if(folder.isBlank())alphaFolderName else "$folder/$alphaFolderName");out.put("last",prefs.getString("last", "")?:"")
         };return out.toString()
     }
     @Synchronized fun select(uri:Uri){verifiedPdf.clear();pdfAbort();pdfReadClose();prefs.edit().apply { if(prefs.getString("tree",null)!=uri.toString()) remove("last");putString("tree",uri.toString()) }.apply();pending=null;lastWrite=0L;status="Auto backup · …"}
@@ -94,8 +115,8 @@ class LegacyBackup(private val context: Context) {
     private fun write(tree:Uri,raw:String){
         val payload=JSONObject(raw);require(payload.getString("format")=="system-rpg-v6-backup"&&payload.getInt("version")==1)
         val game=JSONObject(payload.getJSONObject("storage").getString("system_rpg_productivity_offline_v2"));game.getJSONObject("player");game.getJSONArray("quests")
-        val cr=context.contentResolver;val root=DC.buildDocumentUriUsingTree(tree,DC.getTreeDocumentId(tree))
-        val name="SYSTEM-RPG-auto-"+SimpleDateFormat("yyyy-MM-dd_HHmmss_SSS",Locale.US).format(Date())+".json"
+        val cr=context.contentResolver;val root=alphaRoot(tree,true)?:error("Alpha backup directory unavailable")
+        val name=snapshotPrefix+SimpleDateFormat("yyyy-MM-dd_HHmmss_SSS",Locale.US).format(Date())+".json"
         val dest=DC.createDocument(cr,root,"application/json",name)?:error("create")
         val bytes=raw.toByteArray(Charsets.UTF_8)
         try {
@@ -106,10 +127,10 @@ class LegacyBackup(private val context: Context) {
         } catch(e:Exception){try{DC.deleteDocument(cr,dest)}catch(_:Exception){};throw e}
         status="Auto backup · $name";prefs.edit().putString("last",name).apply()
         // Keep latest two overall and one snapshot per day for seven distinct days.
-        val children=DC.buildChildDocumentsUriUsingTree(tree,DC.getTreeDocumentId(tree))
+        val children=DC.buildChildDocumentsUriUsingTree(tree,DC.getDocumentId(root))
         val entries=mutableListOf<Pair<String,String>>()
-        cr.query(children,arrayOf(DC.Document.COLUMN_DOCUMENT_ID,DC.Document.COLUMN_DISPLAY_NAME),null,null,null)?.use { c -> while(c.moveToNext()){val n=c.getString(1)?:continue;if(n.matches(Regex("SYSTEM-RPG-auto-[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{6}_[0-9]{3}\\.json")))entries.add(n to c.getString(0))} }
-        val sorted=entries.sortedByDescending{it.first};val keep=sorted.take(2).map{it.second}.toMutableSet();keep.addAll(sorted.distinctBy{it.first.take(26)}.take(7).map{it.second})
+        cr.query(children,arrayOf(DC.Document.COLUMN_DOCUMENT_ID,DC.Document.COLUMN_DISPLAY_NAME),null,null,null)?.use { c -> while(c.moveToNext()){val n=c.getString(1)?:continue;if(n.matches(Regex(Regex.escape(snapshotPrefix)+"[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{6}_[0-9]{3}\\.json")))entries.add(n to c.getString(0))} }
+        val sorted=entries.sortedByDescending{it.first};val keep=sorted.take(2).map{it.second}.toMutableSet();keep.addAll(sorted.distinctBy{it.first.take(snapshotPrefix.length+10)}.take(7).map{it.second})
         sorted.filter{it.second !in keep}.forEach{try{DC.deleteDocument(cr,DC.buildDocumentUriUsingTree(tree,it.second))}catch(_:Exception){}}
     }
 }

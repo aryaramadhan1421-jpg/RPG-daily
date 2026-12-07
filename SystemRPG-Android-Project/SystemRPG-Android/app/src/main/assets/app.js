@@ -2649,6 +2649,8 @@ function setRadarChartMode(mode) {
     const btnAll = document.getElementById('radar-toggle-all');
     const btn7d = document.getElementById('radar-toggle-7d');
     if (btnAll && btn7d) {
+        btnAll.setAttribute('aria-pressed', String(mode === 'ALL'));
+        btn7d.setAttribute('aria-pressed', String(mode !== 'ALL'));
         if (mode === 'ALL') {
             btnAll.style.cssText = 'font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 0.4rem; background: rgba(6,182,212,0.25); color: #67e8f9; border: 1px solid rgba(34,211,238,0.5);';
             btn7d.style.cssText = 'font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 0.4rem; background: transparent; color: #94a3b8; border: 1px solid transparent;';
@@ -3469,6 +3471,13 @@ function qualityQuestFilters(){for(const key of ['Daily Quest','Main Quest','Bos
 window.addEventListener('system-language-changed',qualityQuestFilters);
 function renderQuests(questOnly=false) {
     qualityQuestFilters();
+    // Alpha 2: visual state only; filtering and rewards continue to use the original variables.
+    for (const [selector, activeId] of [
+        ['.quest-filter-btn', `filter-${currentQuestFilter}`],
+        ['.time-filter-btn', `time-filter-${currentTimeSlotFilter}`],
+        ['.status-filter-btn', `status-filter-${currentQuestStatusFilter}`],
+        ['.day-filter-btn', `day-filter-${currentQuestDayFilter}`]
+    ]) document.querySelectorAll(selector).forEach(btn => btn.setAttribute('aria-pressed', String(btn.id === activeId)));
     const container = document.getElementById('quest-list');
     container.innerHTML = '';
 
@@ -3588,7 +3597,8 @@ function renderQuests(questOnly=false) {
 
         const slot = inferQuestTimeSlot(q);
         const card = document.createElement('div');
-        card.className = 'system-card flex items-center justify-between gap-2';
+        card.className = 'system-card flex items-center justify-between gap-2 ma2-quest-card';
+        card.classList.toggle('ma2-quest-done', !!isDone);
         if(isCount)card.classList.add('rpg-count-card');
         if(!q.archivedAt)card.dataset.questOrderId = String(q.id);
         card.dataset.questSortGroup=questSortGroup(q);
@@ -3624,31 +3634,31 @@ function renderQuests(questOnly=false) {
 
         card.innerHTML = `
             <div class="flex items-start gap-2-5 flex-1 min-w-0">
-                <button ${q.v8Tier||offDay||archivedLocked?'disabled aria-disabled="true"':''} onclick="toggleQuest('${q.id}')" title="${isDone ? 'Klik untuk batalkan (Undo)' : 'Centang selesai penuh'}"
+                <button class="ma2-quest-check" aria-pressed="${!!isDone}" ${q.v8Tier||offDay||archivedLocked?'disabled aria-disabled="true"':''} onclick="toggleQuest('${q.id}')" title="${isDone ? 'Klik untuk batalkan (Undo)' : 'Centang selesai penuh'}"
                     style="margin-top: 2px; width: 1.5rem; height: 1.5rem; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; ${checkBtnStyle}">
                     <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
                 </button>
                 <div class="min-w-0 flex-1">
                     <div ${(q.category==='Daily Quest'||offDay||archivedLocked)?'':`onclick="toggleQuest('${q.id}')" style="cursor: pointer;"`}>
-                        <div class="flex flex-wrap items-center gap-1" style="margin-bottom: 4px;">
+                        <div class="flex flex-wrap items-center gap-1 ma2-quest-meta" style="margin-bottom: 4px;">
                             <span class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; ${catStyles[q.category] || ''}">${qualityQuestLabel(q.category)}</span>
                             <span class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(30,41,59,0.85); color: #cbd5e1; border: 1px solid #334155;">${slotIcons[slot] || slot}</span>
                             <span class="font-display v941-stat-chip" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; ${statStyles[q.stat] || ''}">+${getQuestStatXpGain(q)} ${q.stat} XP</span>
                             ${isCount ? `<span class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.4);">🔢 Hitungan</span>` : ''}
                         </div>
-                        <p ${isLocalizedQuestTitle(q)?'':'data-user-quest-title translate="no"'} class="${isDone ? 'line-through' : ''}" style="font-size: 0.875rem; font-weight: 500; color: ${isDone ? '#94a3b8' : '#f1f5f9'}; line-height: 1.35;">${escapeHtml(window.RPGStability?.questTitle(q)||q.title)}</p>${q.repeatType==='once'?`<small>${v6Text('Sekali','One-time','一回限り')}${q.deadline?' · '+escapeHtml(q.deadline)+(q.deadline<getCurrentGameDateKey()&&!q.completed?' · '+v6Text('Terlambat','Overdue','期限超過'):''):''}${q.archivedAt?' · '+escapeHtml(q.archivedAt):''}</small>`:q.repeatType==='recurring'?`<small>${v6Text('Berulang','Recurring','繰り返し')}</small>`:''}
+                        <p ${isLocalizedQuestTitle(q)?'':'data-user-quest-title translate="no"'} class="ma2-quest-title ${isDone ? 'line-through' : ''}" style="font-size: 0.875rem; font-weight: 500; color: ${isDone ? '#94a3b8' : '#f1f5f9'}; line-height: 1.35;">${escapeHtml(window.RPGStability?.questTitle(q)||q.title)}</p>${q.repeatType==='once'?`<small>${v6Text('Sekali','One-time','一回限り')}${q.deadline?' · '+escapeHtml(q.deadline)+(q.deadline<getCurrentGameDateKey()&&!q.completed?' · '+v6Text('Terlambat','Overdue','期限超過'):''):''}${q.archivedAt?' · '+escapeHtml(q.archivedAt):''}</small>`:q.repeatType==='recurring'?`<small>${v6Text('Berulang','Recurring','繰り返し')}</small>`:''}
                     </div>
                     ${offDay?`<small class="rpg981-offday-label">${v6Text('Tidak dijadwalkan hari ini','Not scheduled today','本日の予定外')}</small>`:''}
                     ${priority?'<small>'+escapeHtml(priority)+'</small>':''}
                     ${steps.length?'<small> · '+steps.filter(step=>step.done).length+'/'+steps.length+' '+v6Text('langkah','steps','手順')+'</small>':''}
                     ${V8Core.questControls(q)}
-                    <div class="flex flex-wrap items-center gap-3 font-display" style="margin-top: 6px; font-size: 11px; font-weight: 700;">
+                    <div class="flex flex-wrap items-center gap-3 font-display ma2-quest-rewards" style="margin-top: 6px; font-size: 11px; font-weight: 700;">
                         <span style="color: var(--cyan-400);">+${q.xp} XP</span>
                         <span style="color: var(--amber-400);">+${q.gold} Gold</span>
                     </div>
                 </div>
             </div>
-            <div class="flex items-center gap-1 shrink-0">
+            <div class="flex items-center gap-1 shrink-0 ma2-quest-actions">
                 <button onclick="openEditQuestModal('${q.id}')" style="color: #94a3b8; padding: 5px;" title="Edit Quest">
                     <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 </button>
@@ -12263,7 +12273,7 @@ window.showHunterRegistration=function(){
  const native=!!bridge?.chooseExternalBackup;let selected=false,access=false,folder='',last='',raw='';try{selected=!!bridge?.autoBackupEnabled?.();raw=bridge?.externalBackupStatus?.()||'';const d=JSON.parse(bridge?.externalBackupDetails?.()||'{}');access=selected&&(d.access??!raw.includes('ERROR (Folder permission lost)'));folder=d.folder||'';last=d.last||'';}catch(_){}
  box.hidden=!native;const toggle=E('daily-backup-switch');toggle.setAttribute('aria-checked',String(selected));toggle.setAttribute('aria-label',T(...labels.auto));
  const error=selected?(window.v91PhotoBackupError|| (raw.includes('ERROR')?T('Backup gagal. Periksa akses folder dan ruang penyimpanan.','Backup failed. Check folder access and available storage.','バックアップに失敗しました。フォルダ権限と空き容量を確認してください。'):'')):'';const state=E('daily-backup-state');state.dataset.state=error||selected&&!access?'error':selected?'active':'off';state.textContent=error||selected&&!access?T('Periksa backup','Check backup','バックアップを確認'):selected?T('Aktif','Active','有効'):T('Belum aktif','Not enabled','未設定');
- E('daily-backup-summary').hidden=!selected;E('daily-backup-folder').textContent=folder||'—';const stamp=(last||raw).match(/SYSTEM-RPG-auto-(\d{4}-\d{2}-\d{2})_(\d{2})(\d{2})(\d{2})_/);E('daily-backup-last').textContent=stamp?stamp[1]+' · '+stamp[2]+':'+stamp[3]+':'+stamp[4]:'—';E('v91-backup-status').textContent=error;E('v91-backup-status').hidden=!error;E('v91-backup-enable').textContent=selected?T('Ganti folder','Change folder','フォルダ変更'):T('Pilih folder','Choose folder','フォルダ選択');E('v91-backup-now').hidden=!native||!access;E('v91-backup-now').disabled=!access;
+ E('daily-backup-summary').hidden=!selected;E('daily-backup-folder').textContent=folder||'—';const stamp=(last||raw).match(/SYSTEM-RPG-(?:Alpha-)?auto-(\d{4}-\d{2}-\d{2})_(\d{2})(\d{2})(\d{2})_/);E('daily-backup-last').textContent=stamp?stamp[1]+' · '+stamp[2]+':'+stamp[3]+':'+stamp[4]:'—';E('v91-backup-status').textContent=error;E('v91-backup-status').hidden=!error;E('v91-backup-enable').textContent=selected?T('Ganti folder','Change folder','フォルダ変更'):T('Pilih folder','Choose folder','フォルダ選択');E('v91-backup-now').hidden=!native||!access;E('v91-backup-now').disabled=!access;
  };
  window.dailyBackupToggle=async function(){if(!window.AndroidBridge?.chooseExternalBackup)return;if(window.AndroidBridge.autoBackupEnabled?.()){if(await SystemDialog.ask(T('Nonaktifkan backup otomatis? File cadangan tidak dihapus.','Disable automatic backup? Existing backup files are kept.','自動バックアップを無効にしますか？既存のファイルは保持されます。')))window.v91DisableBackup();}else window.v91ChooseBackup();};
  window.dailyBackupOpen=function(force){const e=E('daily-backup-destinations');if(!e)return;e.hidden=typeof force==='boolean'?!force:!e.hidden;window.dailyBackupRefresh();};

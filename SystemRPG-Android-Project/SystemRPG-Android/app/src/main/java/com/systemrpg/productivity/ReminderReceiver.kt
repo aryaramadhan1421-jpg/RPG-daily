@@ -190,7 +190,7 @@ class ReminderReceiver : BroadcastReceiver() {
         val fresh = lastUpdated == todayStr && prefs.getString("progressDate", "") == todayStr
         val noQuests = fresh && prefs.getInt("totalCount", -1) == 0
         val rest = listOf("Tidak ada quest terjadwal. Nikmati waktu istirahat.", "No quests scheduled. Enjoy your rest.", "本日のクエスト予定はありません。ゆっくり休もう。")[langIndex]
-        val unknown = listOf("Buka SYSTEM RPG untuk melihat progres hari ini.", "Open SYSTEM RPG to check today's progress.", "SYSTEM RPGを開いて今日の進捗を確認しよう。")[langIndex]
+        val unknown = listOf("Buka SYSTEM RPG Alpha untuk melihat progres hari ini.", "Open SYSTEM RPG Alpha to check today's progress.", "SYSTEM RPG Alphaを開いて今日の進捗を確認しよう。")[langIndex]
         val completedBank = listOf(
             listOf("Semua misi selesai. Nikmati waktu istirahat.", "All missions complete. Enjoy your rest.", "全任務達成。ゆっくり休もう。"),
             listOf("Hargai usaha hari ini.", "Celebrate your effort today.", "今日の努力を認めよう。"),
@@ -222,16 +222,16 @@ class ReminderReceiver : BroadcastReceiver() {
             return
         }
 
-        val channelId = "system_rpg_channel"
+        val channelId = "system_rpg_alpha_channel"
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 channelId,
-                "SYSTEM RPG Reminder",
+                "SYSTEM RPG Alpha Reminder",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Notifikasi pop-up pengingat Daily Quest SYSTEM RPG"
+                description = "Notifikasi pop-up pengingat Daily Quest SYSTEM RPG Alpha"
                 enableVibration(true)
                 enableLights(true)
             }
@@ -250,7 +250,7 @@ class ReminderReceiver : BroadcastReceiver() {
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(title)
+            .setContentTitle("Alpha · $title")
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)

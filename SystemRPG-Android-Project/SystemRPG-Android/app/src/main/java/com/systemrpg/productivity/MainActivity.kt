@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
     private var lastNotificationAccess: Boolean? = null
     private var lastExactAlarmAccess: Boolean? = null
-    private val CHANNEL_ID = "system_rpg_channel"
+    private val CHANNEL_ID = "system_rpg_alpha_channel"
 
     private var academyTts: TextToSpeech? = null
     @Volatile private var academyVoices: Map<String, Voice> = emptyMap()
@@ -216,13 +216,13 @@ class MainActivity : ComponentActivity() {
     }
 
     @Volatile private var quickNotesRequested = false
-    private val notesShortcutAction = "com.systemrpg.productivity.QUICK_NOTES"
+    private val notesShortcutAction = "com.systemrpg.productivity.alpha.QUICK_NOTES"
     private var shortcutLanguage: String? = null
     private fun isNotesEntry(request: Intent?): Boolean = request?.action in setOf(notesShortcutAction, SystemNotesWidget.ACTION_OPEN, SystemNotesWidget.ACTION_NEW)
 
     private fun notesRoute(mode: String, id: String, noteId: String = "") = Intent(this, MainActivity::class.java).apply {
         action = notesShortcutAction
-        data = Uri.parse("systemrpg://quick-notes/$id")
+        data = Uri.parse("systemrpg-alpha://quick-notes/$id")
         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
         putExtra("notesMode", mode)
         if (mode == "note") putExtra("notesId", noteId)
@@ -236,7 +236,7 @@ class MainActivity : ComponentActivity() {
             val entries = listOf("open" to "Hunter Notes", "new" to tr("Catatan baru", "New Note", "新規メモ"), "checklist" to tr("Checklist baru", "New Checklist", "新規チェックリスト"))
             val shortcuts = entries.mapIndexed { index, (mode, label) ->
                 val id = "notes-$mode"
-                android.content.pm.ShortcutInfo.Builder(this, id).setShortLabel(label).setRank(index)
+                android.content.pm.ShortcutInfo.Builder(this, id).setShortLabel("A · $label").setRank(index)
                     .setIcon(android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_notes_shortcut))
                     .setIntent(notesRoute(mode, id)).build()
             }
@@ -261,7 +261,7 @@ class MainActivity : ComponentActivity() {
             val route = notesRoute(mode, id, noteId)
             runOnUiThread {
                 try {
-                    val info = android.content.pm.ShortcutInfo.Builder(this@MainActivity, id).setShortLabel(label).setIntent(route)
+                    val info = android.content.pm.ShortcutInfo.Builder(this@MainActivity, id).setShortLabel("A · $label").setIntent(route)
                         .setIcon(android.graphics.drawable.Icon.createWithResource(this@MainActivity, R.drawable.ic_notes_shortcut)).build()
                     if (!manager.requestPinShortcut(info, null)) android.widget.Toast.makeText(this@MainActivity, tr("Pintasan tidak tersedia", "Shortcut unavailable", "ショートカットを利用できません"), android.widget.Toast.LENGTH_SHORT).show()
                 } catch (_: Exception) { android.widget.Toast.makeText(this@MainActivity, tr("Pintasan gagal", "Shortcut failed", "ショートカットの作成に失敗"), android.widget.Toast.LENGTH_SHORT).show() }
@@ -318,7 +318,7 @@ class MainActivity : ComponentActivity() {
                     if (pendingV86Csv != null) { file.delete(); csvToast(lang, false); return@runOnUiThread }
                     pendingV86Csv = file
                     pendingV86Lang = lang
-                    try { csvLauncher.launch(filename.replace(Regex("[^a-zA-Z0-9_.-]"), "_").take(100)) }
+                    try { csvLauncher.launch(("Alpha_"+filename).replace(Regex("[^a-zA-Z0-9_.-]"), "_").take(100)) }
                     catch (_: Exception) { pendingV86Csv = null; file.delete(); csvToast(lang, false) }
                 }
                 true
@@ -337,7 +337,7 @@ class MainActivity : ComponentActivity() {
                     if (pendingV84Backup != null) { file.delete(); backupToast(lang, false); return@runOnUiThread }
                     pendingV84Backup = file
                     pendingV84Lang = lang
-                    try { backupLauncher.launch(filename.replace(Regex("[^a-zA-Z0-9_.-]"), "_").take(100)) }
+                    try { backupLauncher.launch(("Alpha_"+filename).replace(Regex("[^a-zA-Z0-9_.-]"), "_").take(100)) }
                     catch (_: Exception) { pendingV84Backup = null; file.delete(); backupToast(lang, false) }
                 }
                 true
@@ -356,11 +356,11 @@ class MainActivity : ComponentActivity() {
                         val values=android.content.ContentValues().apply{
                             put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME,name)
                             put(android.provider.MediaStore.MediaColumns.MIME_TYPE,"image/png")
-                            put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,"Pictures/SYSTEM RPG")
+                            put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,"Pictures/SYSTEM RPG Alpha")
                             put(android.provider.MediaStore.MediaColumns.IS_PENDING,1)
                         }
                         val uri=contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values)?:error("Gallery unavailable")
-                        try{(contentResolver.openOutputStream(uri)?:error("output")).use{it.write(bytes)};contentResolver.update(uri,android.content.ContentValues().apply{put(android.provider.MediaStore.MediaColumns.IS_PENDING,0)},null,null);android.widget.Toast.makeText(this@MainActivity,"PNG · Pictures/SYSTEM RPG",android.widget.Toast.LENGTH_SHORT).show()}catch(e:Exception){contentResolver.delete(uri,null,null);throw e}
+                        try{(contentResolver.openOutputStream(uri)?:error("output")).use{it.write(bytes)};contentResolver.update(uri,android.content.ContentValues().apply{put(android.provider.MediaStore.MediaColumns.IS_PENDING,0)},null,null);android.widget.Toast.makeText(this@MainActivity,"PNG · Pictures/SYSTEM RPG Alpha",android.widget.Toast.LENGTH_SHORT).show()}catch(e:Exception){contentResolver.delete(uri,null,null);throw e}
                     }else{pendingV8Report=bytes;reportLauncher.launch(name)}
                 } catch (_: Exception) {
                     pendingV8Report = null
@@ -433,9 +433,9 @@ class MainActivity : ComponentActivity() {
                     return@runOnUiThread
                 }
                 val words = when (language) {
-                    "id" -> arrayOf("Alarm & pengingat", "Aktifkan izin di halaman SYSTEM RPG berikutnya agar pengingat dan Dungeon tepat waktu. Setelah itu, tekan Kembali.", "Lanjut", "Nanti")
-                    "ja" -> arrayOf("アラームとリマインダー", "次のSYSTEM RPG設定で許可すると通知を定刻に受け取れます。設定後は戻るボタンを押してください。", "続ける", "後で")
-                    else -> arrayOf("Alarms & reminders", "Enable access on the next SYSTEM RPG settings screen for timely reminders and Dungeon alerts. Then press Back.", "Continue", "Later")
+                    "id" -> arrayOf("Alarm & pengingat", "Aktifkan izin di halaman SYSTEM RPG Alpha berikutnya agar pengingat dan Dungeon tepat waktu. Setelah itu, tekan Kembali.", "Lanjut", "Nanti")
+                    "ja" -> arrayOf("アラームとリマインダー", "次のSYSTEM RPG Alpha設定で許可すると通知を定刻に受け取れます。設定後は戻るボタンを押してください。", "続ける", "後で")
+                    else -> arrayOf("Alarms & reminders", "Enable access on the next SYSTEM RPG Alpha settings screen for timely reminders and Dungeon alerts. Then press Back.", "Continue", "Later")
                 }
                 try {
                     android.app.AlertDialog.Builder(this@MainActivity).setTitle(words[0]).setMessage(words[1])
@@ -793,10 +793,10 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "SYSTEM RPG Reminder",
+                "SYSTEM RPG Alpha Reminder",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Notifikasi pop-up pengingat Daily Quest SYSTEM RPG"
+                description = "Notifikasi pop-up pengingat Daily Quest SYSTEM RPG Alpha"
                 enableVibration(true)
                 enableLights(true)
             }
@@ -896,7 +896,7 @@ class MainActivity : ComponentActivity() {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(title)
+            .setContentTitle("Alpha · $title")
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -1084,7 +1084,7 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        const val ACTION_MIDNIGHT_WIDGET_RESET = "com.systemrpg.productivity.ACTION_MIDNIGHT_WIDGET_RESET"
+        const val ACTION_MIDNIGHT_WIDGET_RESET = "com.systemrpg.productivity.alpha.ACTION_MIDNIGHT_WIDGET_RESET"
         const val REQ_CODE_MIDNIGHT_RESET = 1099
 
         fun refreshAllAppWidgets(context: Context) {

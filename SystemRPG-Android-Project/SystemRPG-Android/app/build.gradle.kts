@@ -8,12 +8,12 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.systemrpg.productivity"
+        applicationId = "com.systemrpg.productivity.alpha"
         minSdk = 23
         targetSdk = 35
         val runNumber = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
         versionCode = runNumber
-        versionName = "1.0.$runNumber"
+        versionName = "1.0.$runNumber-alpha"
     }
 
     signingConfigs {
@@ -26,10 +26,9 @@ android {
     }
 
     buildTypes {
-        // Keep the experimental V7 debug app separate from a Hunter's installed V6.
+        // Both build types use the dedicated Alpha application ID. Use signed release for upgrades.
         getByName("debug") {
-            applicationIdSuffix = ".v7preview"
-            versionNameSuffix = "-v7preview"
+            versionNameSuffix = "-debug"
         }
         getByName("release") {
             signingConfig = signingConfigs.getByName("release")

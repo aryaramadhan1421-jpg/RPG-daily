@@ -16,8 +16,8 @@ class SystemNotesWidget : AppWidgetProvider() {
         ids.forEach { update(context,manager,it) }
     }
     companion object {
-        const val ACTION_OPEN="com.systemrpg.productivity.OPEN_NOTES_WIDGET"
-        const val ACTION_NEW="com.systemrpg.productivity.NEW_NOTE_WIDGET"
+        const val ACTION_OPEN="com.systemrpg.productivity.alpha.OPEN_NOTES_WIDGET"
+        const val ACTION_NEW="com.systemrpg.productivity.alpha.NEW_NOTE_WIDGET"
         fun updateAllWidgets(context:Context) {
             val manager=AppWidgetManager.getInstance(context)
             manager.getAppWidgetIds(ComponentName(context,SystemNotesWidget::class.java)).forEach { update(context,manager,it) }
@@ -33,11 +33,11 @@ class SystemNotesWidget : AppWidgetProvider() {
             val views=RemoteViews(context.packageName,R.layout.system_notes_widget)
             views.setInt(R.id.notes_widget_root,"setBackgroundResource",if(light) R.drawable.widget_notes_light else R.drawable.widget_bg_cyber)
             if(light){views.setInt(R.id.notes_widget_open,"setBackgroundResource",R.drawable.widget_notes_light);views.setInt(R.id.notes_widget_new,"setBackgroundResource",R.drawable.widget_notes_light)}
-            views.setTextViewText(R.id.notes_widget_title,tr("HUNTER NOTES","HUNTER NOTES","ハンターメモ"));views.setTextColor(R.id.notes_widget_title,accent)
+            views.setTextViewText(R.id.notes_widget_title,tr("ALPHA NOTES","ALPHA NOTES","Alpha メモ"));views.setTextColor(R.id.notes_widget_title,accent)
             views.setTextViewText(R.id.notes_widget_open,tr("Buka Notes","Open Notes","メモを開く"));views.setTextColor(R.id.notes_widget_open,fg)
             views.setTextViewText(R.id.notes_widget_new,tr("＋ Catatan baru","＋ New Note","＋ 新規メモ"));views.setTextColor(R.id.notes_widget_new,accent)
             fun action(name:String):PendingIntent {
-                val request=Intent(context,MainActivity::class.java).apply {action=name;data=Uri.parse("systemrpg://notes-widget/$id/$name");flags=Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP}
+                val request=Intent(context,MainActivity::class.java).apply {action=name;data=Uri.parse("systemrpg-alpha://notes-widget/$id/$name");flags=Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP}
                 return PendingIntent.getActivity(context,id,request,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             }
             views.setOnClickPendingIntent(R.id.notes_widget_open,action(ACTION_OPEN));views.setOnClickPendingIntent(R.id.notes_widget_new,action(ACTION_NEW));views.setOnClickPendingIntent(R.id.notes_widget_title,action(ACTION_OPEN))

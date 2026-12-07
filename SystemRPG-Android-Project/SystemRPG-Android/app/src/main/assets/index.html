@@ -108,6 +108,7 @@
     <link rel="stylesheet" href="rpg_habit_analytics.css?v=1">
 <link rel="stylesheet" href="rpg_unified.css?v=profiledungeon1">
     <link rel="stylesheet" href="modern_awakening.css?v=alpha1">
+    <link rel="stylesheet" href="modern_awakening_alpha2.css?v=alpha2">
 </head>
 <body>
     <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
@@ -238,8 +239,8 @@
 
             <!-- Player Identity Card -->
             <div id="quick-identity-card" class="system-card">
-                <div class="flex items-start justify-between gap-3">
-                    <div class="flex items-center gap-3">
+                <div class="flex items-start justify-between gap-3 ma2-identity-head">
+                    <div class="flex items-center gap-3 ma2-identity-person">
                         <button type="button" onclick="openAvatarModal()" id="player-portrait-btn" style="position: relative; width: 3.75rem; height: 3.75rem; border-radius: 0.85rem; background: linear-gradient(135deg, rgba(6,182,212,0.22), rgba(147,51,234,0.25)); border: 1.5px solid rgba(34,211,238,0.65); display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; padding: 0;" class="shadow-neon-blue shrink-0" title="Klik untuk ganti Avatar / Foto Hunter" aria-label="Klik untuk ganti Avatar / Foto Hunter">
                             <div id="player-portrait-render" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
                                 <svg class="icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
@@ -338,7 +339,7 @@
 
 
             <!-- 4 Core RPG Stats -->
-            <div class="system-card space-y-3">
+            <div class="system-card space-y-3 ma2-attributes">
                 <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
                     <h3 class="font-display flex items-center gap-1-5" style="font-weight: 700; font-size: 0.875rem; text-transform: uppercase; color: var(--cyan-400);">
                         <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
@@ -348,12 +349,12 @@
                 </div>
 
                 <!-- Analytics & Radar Chart SVG (All-Time vs Last 7 Days) -->
-                <div class="space-y-2-5" style="padding: 0.65rem; background: rgba(2,6,23,0.72); border-radius: 0.75rem; border: 1px solid rgba(34,211,238,0.25);">
+                <div class="space-y-2-5 ma2-radar" style="padding: 0.65rem; background: rgba(2,6,23,0.72); border-radius: 0.75rem; border: 1px solid rgba(34,211,238,0.25);">
                     <div class="flex items-center justify-between gap-2">
                         <span id="radar-mode-subtitle" class="font-display" style="font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">Distribusi Atribut Hunter</span>
                         <div class="flex items-center gap-1" style="background: rgba(15,23,42,0.95); padding: 2px; border-radius: 0.5rem; border: 1px solid #334155;">
-                            <button type="button" id="radar-toggle-all" onclick="setRadarChartMode('ALL')" class="font-display" style="font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 0.4rem; background: rgba(6,182,212,0.25); color: #67e8f9; border: 1px solid rgba(34,211,238,0.5);">All-Time</button>
-                            <button type="button" id="radar-toggle-7d" onclick="setRadarChartMode('7D')" class="font-display" style="font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 0.4rem; background: transparent; color: #94a3b8; border: 1px solid transparent;">Last 7 Days</button>
+                            <button type="button" id="radar-toggle-all" aria-pressed="true" onclick="setRadarChartMode('ALL')" class="font-display" style="font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 0.4rem; background: rgba(6,182,212,0.25); color: #67e8f9; border: 1px solid rgba(34,211,238,0.5);">All-Time</button>
+                            <button type="button" id="radar-toggle-7d" aria-pressed="false" onclick="setRadarChartMode('7D')" class="font-display" style="font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 0.4rem; background: transparent; color: #94a3b8; border: 1px solid transparent;">Last 7 Days</button>
                         </div>
                     </div>
 
@@ -386,7 +387,7 @@
                     </div>
 
                     <!-- 3 Key Analytics Metrics -->
-                    <div class="grid grid-cols-3 gap-1-5" style="padding-top: 2px;">
+                    <div class="grid grid-cols-3 gap-1-5 ma2-metrics" style="padding-top: 2px;">
                         <div style="background: rgba(15,23,42,0.85); border: 1px solid rgba(251,146,60,0.35); border-radius: 0.6rem; padding: 0.45rem 0.35rem; text-align: center;">
                             <span style="display: block; font-size: 9px; color: #94a3b8; text-transform: uppercase;">🔥 Longest Streak</span>
                             <span id="metric-longest-streak" class="font-display" style="font-size: 0.875rem; font-weight: 800; color: #fb923c;">0 Hari</span>
@@ -691,7 +692,7 @@
             </div>
 
             <!-- Daily Quest Progress Summary Bar -->
-            <div class="system-card" style="padding: 0.75rem; border-radius: 0.75rem;">
+            <div class="system-card ma2-daily-progress" style="padding: 0.75rem; border-radius: 0.75rem;">
                 <div class="flex justify-between" style="font-size: 0.75rem; margin-bottom: 4px;">
                     <span id="daily-target-header" class="font-display" style="font-weight: 700; color: #67e8f9; text-transform: uppercase;">Daily Habit (Target Streak)</span>
                     <span id="daily-progress-text" class="font-display" style="font-weight: 700; color: #fff;">0 / 0 (0%)</span>
@@ -816,32 +817,32 @@
 
             <!-- Category Filter Pills -->
             <div class="grid grid-cols-4 gap-1-5" style="padding-bottom: 2px;">
-                <button type="button" onclick="setQuestFilter('ALL')" id="filter-ALL" class="quest-filter-btn font-display" style="padding: 6px 4px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: rgba(6,182,212,0.2); color: #67e8f9; border: 1px solid rgba(6,182,212,0.4);">Semua</button>
-                <button type="button" onclick="setQuestFilter('Daily Quest')" id="filter-Daily Quest" translate="no" data-fixed-quest-label class="quest-filter-btn font-display" style="padding: 6px 4px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);">Daily</button>
-                <button type="button" onclick="setQuestFilter('Main Quest')" id="filter-Main Quest" translate="no" data-fixed-quest-label class="quest-filter-btn font-display" style="padding: 6px 4px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);">Main</button>
-                <button type="button" onclick="setQuestFilter('Boss Fight')" id="filter-Boss Fight" translate="no" data-fixed-quest-label class="quest-filter-btn font-display" style="padding: 6px 4px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);">Boss</button>
+                <button type="button" onclick="setQuestFilter('ALL')" id="filter-ALL" aria-pressed="true" class="quest-filter-btn font-display" style="padding: 6px 4px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: rgba(6,182,212,0.2); color: #67e8f9; border: 1px solid rgba(6,182,212,0.4);">Semua</button>
+                <button type="button" onclick="setQuestFilter('Daily Quest')" id="filter-Daily Quest" aria-pressed="false" translate="no" data-fixed-quest-label class="quest-filter-btn font-display" style="padding: 6px 4px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);">Daily</button>
+                <button type="button" onclick="setQuestFilter('Main Quest')" id="filter-Main Quest" aria-pressed="false" translate="no" data-fixed-quest-label class="quest-filter-btn font-display" style="padding: 6px 4px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);">Main</button>
+                <button type="button" onclick="setQuestFilter('Boss Fight')" id="filter-Boss Fight" aria-pressed="false" translate="no" data-fixed-quest-label class="quest-filter-btn font-display" style="padding: 6px 4px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);">Boss</button>
             </div>
 
             <!-- Time-of-Day Sub-tabs (Pagi / Siang / Sore / Malam) -->
             <div id="quick-time-filters" class="flex gap-1-5" style="padding-bottom: 2px;">
-                <button type="button" onclick="setTimeSlotFilter('ALL')" id="time-filter-ALL" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: rgba(168,85,247,0.22); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.5); white-space: nowrap;" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">🕒</span><span class="time-slot-label" lang="id">Semua</span><span class="time-slot-label" lang="en">All</span><span class="time-slot-label" lang="ja">すべて</span></button>
-                <button type="button" onclick="setTimeSlotFilter('Pagi')" id="time-filter-Pagi" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">🌅</span><span class="time-slot-label" lang="id">Pagi</span><span class="time-slot-label" lang="en">Morning</span><span class="time-slot-label" lang="ja">朝</span></button>
-                <button type="button" onclick="setTimeSlotFilter('Siang')" id="time-filter-Siang" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">☀️</span><span class="time-slot-label" lang="id">Siang</span><span class="time-slot-label" lang="en">Afternoon</span><span class="time-slot-label" lang="ja">昼</span></button>
-                <button type="button" onclick="setTimeSlotFilter('Sore')" id="time-filter-Sore" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">🌇</span><span class="time-slot-label" lang="id">Sore</span><span class="time-slot-label" lang="en">Evening</span><span class="time-slot-label" lang="ja">夕方</span></button>
-                <button type="button" onclick="setTimeSlotFilter('Malam')" id="time-filter-Malam" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">🌙</span><span class="time-slot-label" lang="id">Malam</span><span class="time-slot-label" lang="en">Night</span><span class="time-slot-label" lang="ja">夜</span></button>
+                <button type="button" onclick="setTimeSlotFilter('ALL')" id="time-filter-ALL" aria-pressed="true" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: rgba(168,85,247,0.22); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.5); white-space: nowrap;" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">🕒</span><span class="time-slot-label" lang="id">Semua</span><span class="time-slot-label" lang="en">All</span><span class="time-slot-label" lang="ja">すべて</span></button>
+                <button type="button" onclick="setTimeSlotFilter('Pagi')" id="time-filter-Pagi" aria-pressed="false" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">🌅</span><span class="time-slot-label" lang="id">Pagi</span><span class="time-slot-label" lang="en">Morning</span><span class="time-slot-label" lang="ja">朝</span></button>
+                <button type="button" onclick="setTimeSlotFilter('Siang')" id="time-filter-Siang" aria-pressed="false" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">☀️</span><span class="time-slot-label" lang="id">Siang</span><span class="time-slot-label" lang="en">Afternoon</span><span class="time-slot-label" lang="ja">昼</span></button>
+                <button type="button" onclick="setTimeSlotFilter('Sore')" id="time-filter-Sore" aria-pressed="false" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">🌇</span><span class="time-slot-label" lang="id">Sore</span><span class="time-slot-label" lang="en">Evening</span><span class="time-slot-label" lang="ja">夕方</span></button>
+                <button type="button" onclick="setTimeSlotFilter('Malam')" id="time-filter-Malam" aria-pressed="false" class="time-filter-btn font-display" style="padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;" translate="no" data-fixed-quest-label><span class="time-slot-icon" aria-hidden="true">🌙</span><span class="time-slot-label" lang="id">Malam</span><span class="time-slot-label" lang="en">Night</span><span class="time-slot-label" lang="ja">夜</span></button>
             </div>
 
             <!-- Completion Status Filter Tabs (Semua | Aktif | Selesai) -->
             <div class="grid grid-cols-3 gap-1-5" style="padding-bottom: 2px;">
-                <button type="button" onclick="setQuestStatusFilter('ALL')" id="status-filter-ALL" class="status-filter-btn font-display" style="padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.45);">Semua</button>
-                <button type="button" onclick="setQuestStatusFilter('ACTIVE')" id="status-filter-ACTIVE" class="status-filter-btn font-display" style="padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);" data-i18n="status_active">Aktif (Belum)</button>
-                <button type="button" onclick="setQuestStatusFilter('DONE')" id="status-filter-DONE" class="status-filter-btn font-display" style="padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);" data-i18n="status_done">Selesai</button>
+                <button type="button" onclick="setQuestStatusFilter('ALL')" id="status-filter-ALL" aria-pressed="true" class="status-filter-btn font-display" style="padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.45);">Semua</button>
+                <button type="button" onclick="setQuestStatusFilter('ACTIVE')" id="status-filter-ACTIVE" aria-pressed="false" class="status-filter-btn font-display" style="padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);" data-i18n="status_active">Aktif (Belum)</button>
+                <button type="button" onclick="setQuestStatusFilter('DONE')" id="status-filter-DONE" aria-pressed="false" class="status-filter-btn font-display" style="padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);" data-i18n="status_done">Selesai</button>
             </div>
 
             <!-- Schedule Day Mode Toggle (Hari Ini vs Semua Jadwal) -->
             <div class="grid grid-cols-2 gap-1-5" style="padding-bottom: 2px;">
-                <button type="button" onclick="setQuestDayFilter('TODAY')" id="day-filter-TODAY" data-i18n="filter_day_today" class="day-filter-btn font-display" style="padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: rgba(251,191,36,0.2); color: #fcd34d; border: 1px solid rgba(251,191,36,0.45);">📅 Jadwal Hari Ini</button>
-                <button type="button" onclick="setQuestDayFilter('ALL')" id="day-filter-ALL" data-i18n="filter_day_all" class="day-filter-btn font-display" style="padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);">🗓️ Semua Jadwal</button>
+                <button type="button" onclick="setQuestDayFilter('TODAY')" id="day-filter-TODAY" aria-pressed="true" data-i18n="filter_day_today" class="day-filter-btn font-display" style="padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: rgba(251,191,36,0.2); color: #fcd34d; border: 1px solid rgba(251,191,36,0.45);">📅 Jadwal Hari Ini</button>
+                <button type="button" onclick="setQuestDayFilter('ALL')" id="day-filter-ALL" aria-pressed="false" data-i18n="filter_day_all" class="day-filter-btn font-display" style="padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);">🗓️ Semua Jadwal</button>
             </div>
 
             <!-- Quest List Container -->
@@ -2152,7 +2153,7 @@
     <script src="v87_treasury.js?v=interaction1"></script>
     <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
     <script src="rpg_stability.js?v=rc2"></script>
-    <script src="app.js?v=profiledungeon1"></script>
+    <script src="app.js?v=profiledungeon1-alpha2"></script>
     <script src="v7_lore.js?v=daily-lore2"></script>
     <script src="v7_raid.js?v=identity1"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
