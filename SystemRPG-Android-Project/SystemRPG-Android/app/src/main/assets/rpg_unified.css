@@ -108,57 +108,6 @@ button[data-shop-insufficient] { opacity:.58!important; box-shadow:none!importan
 /* Update 3: compact archive and scoped reader controls */
 .ec-archive-heading,.ec-library-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.ec-archive-heading{margin:14px 0 6px}.ec-archive-heading h3,.ec-book-heading h3,.ec-compact-continue h3{margin:0!important;min-width:0;overflow-wrap:anywhere}.ec-library-filter{margin:0 0 10px!important}.ec-library-filter select{width:100%!important;max-width:none!important;flex:1}.ec-library-row .v6-action{flex:none;margin:0!important;max-width:55%;white-space:normal;overflow-wrap:anywhere}.ec-library-row .v6-muted{min-width:0;overflow-wrap:anywhere;margin:0!important}.ec-book-heading .ec-book-mark{float:none;display:grid;place-items:center;flex:none;min-width:40px;min-height:40px;margin:0;padding:6px}.ec-book-mark svg,#v7-bookmark-chapter svg{display:block;margin:auto}.ec-book-mark[aria-pressed=true],#ec-reader-controls button[aria-pressed=true]{color:var(--v941-a,#38bdf8)}.ec-library-book>p,.ec-compact-continue>p{margin:7px 0!important}.ec-compact-continue{padding:12px!important}.ec-compact-continue>strong{display:block;margin-bottom:5px;color:var(--v941-a,#38bdf8)}.ec-reading-status{text-align:center!important;font-size:.85rem!important;line-height:1.4!important;margin:12px 0!important;color:var(--text-main,#cbd5e1)}.ec-reading-status.is-complete{color:#22a06b;font-weight:600}#ec-reader-toc button svg{vertical-align:middle;width:14px;height:14px}#v6-overlay.ref-journal-active .v6-panel-header{width:100%!important;max-width:none!important;box-sizing:border-box;align-self:stretch}#v6-overlay.ref-journal-active #v6-body{width:100%;box-sizing:border-box}
 
-/* Design restoration: original flex rows and pill geometry; only local text fit. */
-#quick-identity-card>div:first-child>div:first-child{min-width:0}
-#quick-identity-card>div:first-child>div:first-child>div{min-width:0}
-#quick-level-block{flex:none;min-width:max-content}
-#quick-level-block>*{white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important}
-#quick-time-filters{flex-wrap:nowrap;overflow-x:auto}
-#quick-time-filters .time-filter-btn{flex:0 0 auto;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important}
-#quick-oracle-card>div:first-child>div:first-child{min-width:0}
-#quick-oracle-card>div:first-child>div:last-child{flex:none}
-#quick-oracle-card button[onclick="openAddQuoteModal()"]{white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important}
-#oracle-context-tag,#oracle-quote-author{min-width:0;word-break:normal;overflow-wrap:normal!important}
-#btn-claim-oracle{flex:0 1 auto;min-width:0;max-width:100%;word-break:normal!important;overflow-wrap:normal!important}
+/* Grimoire compact header. */
 #quick-grimoire-heading>div{min-width:0}
 #quick-grimoire-heading>label{flex:none;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important}
-/* Keep the compact original label sizes in these dense headers, not the global scale. */
-:is(#quick-identity-card,#quick-oracle-card,#quick-grimoire-heading) [style*="font-size: 10px"]{font-size:10px!important}
-:is(#quick-identity-card,#quick-oracle-card,#quick-grimoire-heading) [style*="font-size: 11px"]{font-size:11px!important}
-#quick-identity-card [style*="font-size: 9px"]{font-size:9px!important}
-
-/* Visual consistency RC1: scoped identity and time-filter fit. */
-#quick-time-filters{width:100%;min-width:0;box-sizing:border-box}
-#quick-time-filters .time-filter-btn{flex:1 0 auto;min-width:max-content;text-align:center;padding-inline:clamp(4px,1.25vw,10px)!important;letter-spacing:normal!important}
-#quick-identity-card>div:first-child{align-items:center;gap:clamp(6px,2vw,12px)}
-#quick-identity-card>div:first-child>div:first-child{flex:1 1 auto;gap:clamp(8px,2.5vw,12px)}
-#quick-identity-card #player-portrait-btn{flex:0 0 auto;align-self:center;aspect-ratio:1;box-sizing:border-box}
-#quick-identity-card #player-portrait-render{transform-origin:center center}
-#quick-identity-card #player-portrait-btn>.v973-layer-frame{transform-origin:center center;pointer-events:none}
-#quick-level-block{min-width:3.5rem;flex:0 0 auto;text-align:center;padding-inline:3px;box-sizing:border-box;align-self:center}
-#quick-level-block #player-level{display:block;font-variant-numeric:tabular-nums;line-height:1.15}
-#quick-identity-card #player-name-display,#quick-identity-card #player-job-display{overflow-wrap:anywhere;min-width:0;word-break:normal}
-#quick-identity-card #player-rank-badge{max-width:100%;white-space:normal;overflow-wrap:normal!important;word-break:normal}
-#quick-identity-card #rank-next-label{flex:1 1 100%;min-width:0;overflow-wrap:normal!important;word-break:normal}
-#quick-identity-card #rank-target-lvl{flex:1 1 100%;min-width:0;text-align:right;overflow-wrap:normal!important;word-break:normal}
-#quick-identity-card div:has(> #rank-next-label){flex-wrap:wrap;gap:2px 8px}
-#quick-identity-card :is(#hp-text,#xp-text){flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:6px}
-#quick-identity-card div:has(> #hp-text)>span:first-child{flex-wrap:wrap;min-width:0}
-
-/* Quest time filters: one row, icon above localized label. */
-#quick-time-filters{display:flex;flex-wrap:nowrap;gap:4px;overflow:visible;width:100%;min-width:0;align-items:stretch}
-#quick-time-filters .time-filter-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 auto;min-width:0;min-height:44px;gap:3px;padding:5px 2px!important;box-sizing:border-box;font-size:clamp(10px,.73333rem,11.55px)!important;line-height:1.2!important;letter-spacing:normal!important;white-space:nowrap!important}
-#quick-time-filters .time-slot-icon{font-size:15px;line-height:1.15;flex:none}
-#quick-time-filters .time-slot-label{display:none;white-space:nowrap;word-break:normal;overflow-wrap:normal}
-#quick-time-filters .time-slot-label[lang="id"]{display:block}
-html[lang="en"] #quick-time-filters .time-slot-label,html[lang="ja"] #quick-time-filters .time-slot-label{display:none}
-html[lang="en"] #quick-time-filters .time-slot-label[lang="en"],html[lang="ja"] #quick-time-filters .time-slot-label[lang="ja"]{display:block}
-
-/* Profile stability: keep the rank row's available width independent of text scale. */
-#quick-identity-card #player-portrait-btn{width:56.25px!important;height:56.25px!important}
-#quick-identity-card #quick-level-block{min-width:52.5px;padding-inline:3px}
-#quick-identity-card #player-level{font-size:28.125px!important}
-#quick-identity-card div:has(> #player-rank-badge){gap:5.625px;min-width:0}
-#quick-identity-card #player-rank-badge{font-size:10px!important;line-height:14px;white-space:normal;letter-spacing:normal;flex:0 1 auto;min-width:0;max-width:100%;overflow-wrap:normal!important;word-break:normal!important}
-#quick-identity-card div:has(> #player-rank-badge)>button:not(#player-rank-badge),#quick-identity-card #xp-multiplier-badge{flex:none;white-space:nowrap;line-height:14px;letter-spacing:normal}
-#quick-identity-card #player-rank-badge{flex-shrink:1}

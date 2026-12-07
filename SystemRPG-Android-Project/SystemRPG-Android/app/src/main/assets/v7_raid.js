@@ -1207,8 +1207,11 @@ function renderExchange() {
         }
         syncStaticLabels();
         renderAppearance();
-        const crystalCounter=document.getElementById('header-raid-crystals');
-        if(crystalCounter)crystalCounter.textContent=String(state().raidCrystals);
+        const crystals = String(state().raidCrystals);
+        for (const id of ['header-raid-crystals', 'r3-score-crystals']) {
+            const counter = document.getElementById(id);
+            if (counter) counter.textContent = crystals;
+        }
     }
     function render() {
         // V6 periodically refreshes the UI; do not replace the live battle DOM mid-strike.

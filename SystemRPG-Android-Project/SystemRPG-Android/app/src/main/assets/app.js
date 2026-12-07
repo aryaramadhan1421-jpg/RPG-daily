@@ -1130,14 +1130,14 @@ function renderOracle() {
     const tagEl = document.getElementById('oracle-context-tag');
     const claimBtn = document.getElementById('btn-claim-oracle');
 
-    if (textEl) textEl.textContent = `"${q.text}"`;
-    if (authorEl) authorEl.textContent = `— ${q.author}`;
+    if (textEl) textEl.textContent = `“${q.text}”`;
+    if (authorEl) authorEl.textContent = q.author;
     if (tagEl) {
         const tagLabels = {
-            system: 'DAILY DOCTRINE',
-            focus: 'FOCUS PROTOCOL',
-            recovery: 'IRON RESILIENCE',
-            custom: 'PERSONAL DOCTRINE'
+            system: 'Daily Doctrine',
+            focus: 'Focus Protocol',
+            recovery: 'Iron Resilience',
+            custom: 'Personal Doctrine'
         };
         const labels = {
             id:{system:'PETUAH HARIAN',focus:'MODE FOKUS',recovery:'SEMANGAT BANGKIT',custom:'PETUAH PRIBADI'},
@@ -1751,29 +1751,24 @@ function openRankRoadmapModal() {
     const currentRank = getPlayerRank(curLvl, gameState.player.stats);
 
     listEl.innerHTML = RANKS_CATALOG.map((r) => {
-        const reqLabel = `Lv.${r.minLevel} + Avg Stat ${r.minAvgStat}`;
+        const requirement = v6Text(
+            `Lv. ${r.minLevel} · Rata-rata atribut ${r.minAvgStat}`,
+            `Level ${r.minLevel} · Avg stat ${r.minAvgStat}`,
+            `レベル ${r.minLevel} · 平均能力値 ${r.minAvgStat}`
+        );
         const isUnlocked = curLvl >= r.minLevel && avgStat >= r.minAvgStat;
         const isCurrent = r.minLevel === currentRank.minLevel;
-
-        const cardBorder = isCurrent
-            ? 'background: rgba(168,85,247,0.16); border: 1px solid #c084fc; box-shadow: 0 0 12px rgba(168,85,247,0.2);'
-            : (isUnlocked
-                ? 'background: rgba(15,23,42,0.9); border: 1px solid #334155;'
-                : 'background: rgba(2,6,23,0.65); border: 1px solid #1e293b; opacity: 0.62;');
-
+        const status = isCurrent ? v6Text('Saat ini', 'Current', '現在')
+            : isUnlocked ? v6Text('Diraih', 'Reached', '到達') : v6Text('Terkunci', 'Locked', 'ロック');
         return `
-            <div style="padding: 0.7rem 0.8rem; border-radius: 0.75rem; ${cardBorder}">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-1-5">
-                        <span style="font-size: 0.85rem;">${isCurrent ? '🔥' : (isUnlocked ? '✅' : '🔒')}</span>
-                        <span class="font-display" style="font-weight: 800; font-size: 0.85rem; color: ${r.accentColor};">${r.title.toUpperCase()}</span>
-                    </div>
-                    <span class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 9999px; background: rgba(15,23,42,0.95); color: ${isUnlocked ? '#67e8f9' : '#64748b'}; border: 1px solid #334155;">
-                        ${reqLabel}
-                    </span>
+            <div class="r3-rank-row" data-current="${isCurrent}">
+                <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#r3-icon-shield"/></svg>
+                <div>
+                    <strong>${r.title}</strong>
+                    <small>${requirement}</small>
+                    <small>${r.perkText}</small>
                 </div>
-                <p style="font-size: 11px; color: #cbd5e1; margin-top: 4px;">${r.perkText}</p>
-                ${isCurrent ? `<span class="font-display" style="display: inline-block; margin-top: 4px; font-size: 9px; font-weight: 800; color: #34d399; text-transform: uppercase; letter-spacing: 0.06em;">★ RANK KAMU SAAT INI (AVG STAT: LV.${avgStat})</span>` : ''}
+                <span>${status}</span>
             </div>
         `;
     }).join('');
@@ -2029,7 +2024,6 @@ function statusText(id, params = {}) {
         filterDate: {id: 'Filter Tanggal Ini', en: 'Filter This Date', ja: 'この日付で絞り込む'},
         viewAll: {id: 'Lihat Semua', en: 'View All', ja: 'すべて表示'},
         noQuests: {id: 'Tidak ada misi selesai pada tanggal {date}.', en: 'No quests completed on {date}.', ja: '{date} に完了したクエストはありません。'},
-        dailyTarget: {id: 'Daily Habit (Target Streak ≥ {pct}%)', en: 'Daily Habit (Streak Target ≥ {pct}%)', ja: '毎日の習慣（ストリーク目標 ≥ {pct}%）'},
         passiveStr: {id: 'Pasif: +{value} Max HP (Fisik & Vitality)', en: 'Passive: +{value} Max HP (Physical & Vitality)', ja: 'パッシブ：最大HP +{value}（体力・生命力）'},
         passiveInt: {id: 'Pasif: +{value}% XP (Belajar & Fokus)', en: 'Passive: +{value}% XP (Learning & Focus)', ja: 'パッシブ：経験値 +{value}%（学習・集中力）'},
         passiveWis: {id: 'Pasif: -{value}% Damage Penalti (Mindfulness)', en: 'Passive: -{value}% Penalty Damage (Mindfulness)', ja: 'パッシブ：ペナルティダメージ -{value}%（マインドフルネス）'},
@@ -2525,6 +2519,9 @@ function renderStatus(questOnly=false) {
         }
     }
     document.getElementById('header-streak').textContent = p.streak;
+    document.getElementById('r3-score-streak').textContent = p.streak;
+    document.getElementById('r3-score-shields').textContent = p.shields || 0;
+    document.getElementById('r3-score-gold').textContent = Math.max(0, Math.floor(Number(p.gold) || 0)).toLocaleString(statusLocale());
     const shieldWrap = document.getElementById('header-shield-wrap');
     const shieldCountEl = document.getElementById('header-shields');
     if (shieldWrap && shieldCountEl) {
@@ -3036,26 +3033,12 @@ function toggleShowAllLogs() {
 function setTimeSlotFilter(slot) {
     SoundFX.playClick();
     currentTimeSlotFilter = slot;
-    document.querySelectorAll('.time-filter-btn').forEach(btn => {
-        btn.style.cssText = 'padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800); white-space: nowrap;';
-    });
-    const activeBtn = document.getElementById(`time-filter-${slot}`);
-    if (activeBtn) {
-        activeBtn.style.cssText = 'padding: 5px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: rgba(168,85,247,0.22); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.5); white-space: nowrap;';
-    }
     renderQuests();
 }
 
 function setQuestStatusFilter(status) {
     SoundFX.playClick();
     currentQuestStatusFilter = status;
-    document.querySelectorAll('.status-filter-btn').forEach(btn => {
-        btn.style.cssText = 'padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);';
-    });
-    const activeBtn = document.getElementById(`status-filter-${status}`);
-    if (activeBtn) {
-        activeBtn.style.cssText = 'padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.45);';
-    }
     renderQuests();
 }
 
@@ -3157,13 +3140,6 @@ function readSelectedDays(mode) {
 function setQuestDayFilter(mode) {
     currentQuestDayFilter = mode;
     if (typeof SoundFX !== 'undefined' && SoundFX.playClick) SoundFX.playClick();
-    document.querySelectorAll('.day-filter-btn').forEach(btn => {
-        btn.style.cssText = 'padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);';
-    });
-    const activeBtn = document.getElementById(`day-filter-${mode}`);
-    if (activeBtn) {
-        activeBtn.style.cssText = 'padding: 5px 8px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: rgba(251,191,36,0.2); color: #fcd34d; border: 1px solid rgba(251,191,36,0.45);';
-    }
     renderQuests();
 }
 
@@ -3471,7 +3447,6 @@ function qualityQuestFilters(){for(const key of ['Daily Quest','Main Quest','Bos
 window.addEventListener('system-language-changed',qualityQuestFilters);
 function renderQuests(questOnly=false) {
     qualityQuestFilters();
-    // Alpha 2: visual state only; filtering and rewards continue to use the original variables.
     for (const [selector, activeId] of [
         ['.quest-filter-btn', `filter-${currentQuestFilter}`],
         ['.time-filter-btn', `time-filter-${currentTimeSlotFilter}`],
@@ -3488,7 +3463,7 @@ function renderQuests(questOnly=false) {
     const targetPct = getStreakThresholdPct();
     const dailyHeaderEl = document.getElementById('daily-target-header');
     if (dailyHeaderEl) {
-        dailyHeaderEl.textContent = statusText('dailyTarget', {pct:targetPct});
+        dailyHeaderEl.textContent = v6Text(`Target streak ${targetPct}%`, `Streak target ${targetPct}%`, `ストリーク目標 ${targetPct}%`);
     }
     const evalLabelEl = document.getElementById('eval-threshold-label');
     if (evalLabelEl) {
@@ -3505,11 +3480,11 @@ function renderQuests(questOnly=false) {
     if (dailyTextEl && dailyBarEl) {
         const pct = totalDailyCount > 0 ? Math.floor((doneDailyCount / totalDailyCount) * 100 + 1e-9) : 0;
         const targetMet = totalDailyCount > 0 && doneDailyCount/totalDailyCount >= getStreakThresholdRatio();
-        dailyTextEl.textContent = totalDailyCount ? `${doneDailyCount} / ${totalDailyCount} (${pct}%)${targetMet ? ' 🔥' : ''}` : v6Text('Tidak ada quest terjadwal','No quests scheduled','予定のクエストなし');
+        dailyTextEl.textContent = doneDailyCount;
+        document.getElementById('r3-daily-total').textContent = `/ ${totalDailyCount}`;
+        document.getElementById('r3-daily-percent').textContent = `${pct}%${targetMet ? ' 🔥' : ''}`;
         dailyBarEl.style.width = `${pct}%`;
-        dailyBarEl.style.background = targetMet
-            ? 'linear-gradient(to right, #34d399, #fbbf24)'
-            : 'linear-gradient(to right, #22d3ee, #34d399)';
+        dailyBarEl.classList.toggle('r3-target-met', targetMet);
     }
 
     const incompleteDaily = doneDailyCount < totalDailyCount;
@@ -3522,13 +3497,13 @@ function renderQuests(questOnly=false) {
     const showMainArchive=currentQuestFilter==='Main Quest' && !window.V7Quality?.isManaging();
     if(showMainArchive){
         const archive=document.createElement('details');
-        archive.className='system-card';
+        archive.className='r3-surface r3-archive';
         archive.open=mainArchiveOpen;
         archive.ontoggle=()=>{if(archive.isConnected)mainArchiveOpen=archive.open;};
         const heading=document.createElement('summary');
         heading.textContent=v6Text('Arsip Main Quest','Main Quest Archive','メインクエストの記録');
         archiveList=document.createElement('div');
-        archiveList.className='space-y-2-5';
+        archiveList.className='r3-quest-list';
         archive.append(heading,archiveList);
         container.after(archive);
         archive.id='main-quest-archive';
@@ -3550,11 +3525,22 @@ function renderQuests(questOnly=false) {
     // chronological time slots when All Times is selected. Within a slot the
     // stored manual/preset order is the tie-breaker. NEVER mutate gameState.quests.
     const filtered = orderQuestsForDisplay(matchingQuests);
+    const visibleCount = filtered.filter(q => !q.archivedAt).length;
+    const today = currentQuestDayFilter === 'TODAY';
+    document.getElementById('r3-quest-count').textContent = v6Text(
+        `${visibleCount} quest`, `${visibleCount} ${visibleCount === 1 ? 'quest' : 'quests'}`, `${visibleCount}件`
+    );
+    document.getElementById('r3-quest-list-heading').textContent = today
+        ? v6Text('Quest hari ini', "Today's quests", '今日のクエスト')
+        : v6Text('Daftar quest', 'Quest list', 'クエスト一覧');
+    document.getElementById('r3-quest-schedule-label').textContent = today
+        ? v6Text('Jadwal hari ini', "Today's schedule", '今日の予定')
+        : v6Text('Semua jadwal', 'All schedules', 'すべての予定');
 
     if(archiveList&&!filtered.some(q=>q.archivedAt))archiveList.textContent=v6Text('Arsip kosong.','Archive is empty.','記録はありません。');
     if (filtered.length === 0) {
         container.innerHTML = `
-            <div class="system-card text-center space-y-2" style="padding: 1.5rem; color: var(--text-muted); font-size: 0.75rem;">
+            <div class="r3-quest-empty">
                 <p>${gameState.quests.length?v6Text('Tidak ada quest yang cocok.','No matching quests.','一致するクエストなし。'):v6Text('Belum ada quest. Buat kebiasaan pertamamu.','No quests yet. Create your first habit.','クエストがありません。最初の習慣を作りましょう。')}</p>
                 <button onclick="toggleQuestForm()" style="color: var(--cyan-400); text-decoration: underline; font-weight: 700;">${v6Text('Buat quest','Create quest','クエストを作成')}</button>
             </div>
@@ -3562,26 +3548,12 @@ function renderQuests(questOnly=false) {
         return;
     }
 
-    const statStyles = {
-        STR: 'color: #fb7185; background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.35);',
-        INT: 'color: #22d3ee; background: rgba(6,182,212,0.15); border: 1px solid rgba(6,182,212,0.35);',
-        WIS: 'color: #c084fc; background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.35);',
-        CHR: 'color: #fbbf24; background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.35);'
-    };
-
-    const catStyles = {
-        'Daily Quest': 'color: #67e8f9; border: 1px solid rgba(6,182,212,0.35); background: rgba(8,51,68,0.45);',
-        'Recovery Quest': 'color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45); background: rgba(6,78,59,0.55);',
-        'Main Quest': 'color: #d8b4fe; border: 1px solid rgba(168,85,247,0.35); background: rgba(59,7,100,0.45);',
-        'Boss Fight': 'color: #fda4af; border: 1px solid rgba(244,63,94,0.35); background: rgba(76,5,25,0.45);'
-    };
-
-    const slotIcons = {
-        Pagi: '🌅 Pagi',
-        Siang: '☀️ Siang',
-        Sore: '🌇 Sore',
-        Malam: '🌙 Malam',
-        Fleksibel: '⚡ Fleksibel'
+    const slotLabels = {
+        Pagi: v6Text('Pagi', 'Morning', '朝'),
+        Siang: v6Text('Siang', 'Afternoon', '昼'),
+        Sore: v6Text('Sore', 'Evening', '夕方'),
+        Malam: v6Text('Malam', 'Night', '夜'),
+        Fleksibel: v6Text('Fleksibel', 'Flexible', '自由')
     };
 
     filtered.forEach(q => {
@@ -3597,75 +3569,75 @@ function renderQuests(questOnly=false) {
 
         const slot = inferQuestTimeSlot(q);
         const card = document.createElement('div');
-        card.className = 'system-card flex items-center justify-between gap-2 ma2-quest-card';
-        card.classList.toggle('ma2-quest-done', !!isDone);
+        card.className = 'r3-quest-row';
         if(isCount)card.classList.add('rpg-count-card');
         if(!q.archivedAt)card.dataset.questOrderId = String(q.id);
         card.dataset.questSortGroup=questSortGroup(q);
         card.classList.toggle('rpg981-offday',offDay);
-        card.dataset.hunterStat = ['STR','INT','WIS','CHR'].includes(q.stat)?q.stat:'INT';
+        card.dataset.questAttribute = ['STR','INT','WIS','CHR'].includes(q.stat)?q.stat:'INT';
         card.addEventListener('pointerdown', questSortStart, {passive:true});
         card.addEventListener('contextmenu', event => { if (questSort.active) event.preventDefault(); });
-        card.style.cssText = `padding: 0.875rem; border-radius: 0.75rem; ${isDone ? 'opacity: 0.74; border-color: rgba(16,185,129,0.38);' : ''}`;
-
-        const checkBtnStyle = isDone 
-            ? 'background: rgba(16,185,129,0.22); border: 1px solid #10b981; color: #34d399;' 
-            : 'border: 1px solid var(--quest-color); color: transparent;';
-
         const priority = q.category==='Main Quest' ? window.V96?.priorityLabel(q) : '';
         const steps = q.category==='Main Quest' && Array.isArray(q.v96Plan?.steps) ? q.v96Plan.steps : [];
+        const locked = q.v8Tier || offDay || archivedLocked;
+        const countDisabled = locked ? 'disabled' : '';
+        const title = window.RPGStability?.questTitle(q) || q.title;
         const counterControlsHtml = isCount ? `
-            <div class="rpg-count-panel" style="margin-top: 8px; background: rgba(2,6,23,0.72); border: 1px solid rgba(34,211,238,0.3); border-radius: 0.65rem; padding: 0.45rem 0.6rem;">
-                <div class="rpg-count-controls flex items-center justify-between gap-2" style="margin-bottom: 5px;">
-                    <span class="font-display" style="font-size: 11px; font-weight: 800; color: ${isDone ? '#34d399' : '#67e8f9'};">
-                        📊 Progres: ${curCount} / ${tgtCount} ${escapeHtml(unitLabel)} (${countPct}%)
-                    </span>
-                    <div class="rpg-count-buttons flex items-center gap-1">
-                        <button ${q.v8Tier||offDay||archivedLocked?'disabled':''} type="button" onclick="adjustQuestCount('${q.id}', -${stepCount})" style="padding: 2px 8px; border-radius: 0.4rem; background: #1e293b; border: 1px solid #475569; color: #cbd5e1; font-weight: 800; font-size: 11px;" title="Kurangi hitungan">-${stepCount}</button>
-                        <button ${q.v8Tier||offDay||archivedLocked?'disabled':''} type="button" onclick="adjustQuestCount('${q.id}', ${stepCount})" style="padding: 2px 9px; border-radius: 0.4rem; background: rgba(6,182,212,0.22); border: 1px solid rgba(34,211,238,0.55); color: #67e8f9; font-weight: 800; font-size: 11px;" title="Tambah hitungan">+${stepCount}</button>
-                        <button ${q.v8Tier||offDay||archivedLocked?'disabled':''} type="button" onclick="promptSetQuestCount('${q.id}')" style="padding: 2px 7px; border-radius: 0.4rem; background: rgba(168,85,247,0.2); border: 1px solid rgba(192,132,252,0.45); color: #e9d5ff; font-weight: 700; font-size: 10px;" title="Input angka manual">Set</button>
+            <div class="rpg-count-panel r3-counter">
+                <div class="rpg-count-controls">
+                    <span>${curCount} / ${tgtCount} ${escapeHtml(unitLabel)} (${countPct}%)</span>
+                    <div class="rpg-count-buttons">
+                        <button ${countDisabled} type="button" onclick="adjustQuestCount('${q.id}', -${stepCount})" aria-label="${v6Text('Kurangi hitungan','Decrease count','数を減らす')}">−${stepCount}</button>
+                        <button ${countDisabled} type="button" onclick="adjustQuestCount('${q.id}', ${stepCount})" aria-label="${v6Text('Tambah hitungan','Increase count','数を増やす')}">+${stepCount}</button>
+                        <button ${countDisabled} type="button" onclick="promptSetQuestCount('${q.id}')">${v6Text('Atur','Set','設定')}</button>
                     </div>
                 </div>
                 <div class="progress-track-sm">
-                    <div class="progress-fill" style="width: ${countPct}%; background: ${isDone ? '#10b981' : 'linear-gradient(to right, #06b6d4, #a855f7)'};"></div>
+                    <div class="progress-fill" style="width: ${countPct}%"></div>
                 </div>
             </div>
         ` : '';
-
+        const completionLabel = isDone
+            ? v6Text('Batalkan penyelesaian','Undo completion','完了を取り消す')
+            : v6Text('Selesaikan quest','Complete quest','クエストを完了');
+        const rowToggle = q.category === 'Daily Quest' || offDay || archivedLocked
+            ? ''
+            : `onclick="toggleQuest('${q.id}')"`;
+        const deadline = q.repeatType === 'once'
+            ? `<small>${v6Text('Sekali','One-time','一回限り')}${q.deadline ? ' · ' + escapeHtml(q.deadline) : ''}</small>`
+            : '';
         card.innerHTML = `
-            <div class="flex items-start gap-2-5 flex-1 min-w-0">
-                <button class="ma2-quest-check" aria-pressed="${!!isDone}" ${q.v8Tier||offDay||archivedLocked?'disabled aria-disabled="true"':''} onclick="toggleQuest('${q.id}')" title="${isDone ? 'Klik untuk batalkan (Undo)' : 'Centang selesai penuh'}"
-                    style="margin-top: 2px; width: 1.5rem; height: 1.5rem; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; ${checkBtnStyle}">
-                    <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-                </button>
-                <div class="min-w-0 flex-1">
-                    <div ${(q.category==='Daily Quest'||offDay||archivedLocked)?'':`onclick="toggleQuest('${q.id}')" style="cursor: pointer;"`}>
-                        <div class="flex flex-wrap items-center gap-1 ma2-quest-meta" style="margin-bottom: 4px;">
-                            <span class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; ${catStyles[q.category] || ''}">${qualityQuestLabel(q.category)}</span>
-                            <span class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(30,41,59,0.85); color: #cbd5e1; border: 1px solid #334155;">${slotIcons[slot] || slot}</span>
-                            <span class="font-display v941-stat-chip" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; ${statStyles[q.stat] || ''}">+${getQuestStatXpGain(q)} ${q.stat} XP</span>
-                            ${isCount ? `<span class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.4);">🔢 Hitungan</span>` : ''}
-                        </div>
-                        <p ${isLocalizedQuestTitle(q)?'':'data-user-quest-title translate="no"'} class="ma2-quest-title ${isDone ? 'line-through' : ''}" style="font-size: 0.875rem; font-weight: 500; color: ${isDone ? '#94a3b8' : '#f1f5f9'}; line-height: 1.35;">${escapeHtml(window.RPGStability?.questTitle(q)||q.title)}</p>${q.repeatType==='once'?`<small>${v6Text('Sekali','One-time','一回限り')}${q.deadline?' · '+escapeHtml(q.deadline)+(q.deadline<getCurrentGameDateKey()&&!q.completed?' · '+v6Text('Terlambat','Overdue','期限超過'):''):''}${q.archivedAt?' · '+escapeHtml(q.archivedAt):''}</small>`:q.repeatType==='recurring'?`<small>${v6Text('Berulang','Recurring','繰り返し')}</small>`:''}
+            <button type="button" class="r3-quest-check" aria-pressed="${!!isDone}" ${locked ? 'disabled' : ''}
+                onclick="toggleQuest('${q.id}')" aria-label="${completionLabel}">
+                <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 12 6 6 12-12"/></svg>
+            </button>
+            <div class="r3-quest-main">
+                <div ${rowToggle}>
+                    <p ${isLocalizedQuestTitle(q) ? '' : 'data-user-quest-title translate="no"'} class="r3-quest-title">${escapeHtml(title)}</p>
+                    <div class="r3-quest-meta">
+                        <span>${qualityQuestLabel(q.category, true)}</span><span>·</span>
+                        <span>${slotLabels[slot] || escapeHtml(slot)}</span><span>·</span>
+                        <span class="r3-quest-attribute" title="+${getQuestStatXpGain(q)} ${escapeHtml(q.stat)} XP">${escapeHtml(q.stat)}</span>
                     </div>
-                    ${offDay?`<small class="rpg981-offday-label">${v6Text('Tidak dijadwalkan hari ini','Not scheduled today','本日の予定外')}</small>`:''}
-                    ${priority?'<small>'+escapeHtml(priority)+'</small>':''}
-                    ${steps.length?'<small> · '+steps.filter(step=>step.done).length+'/'+steps.length+' '+v6Text('langkah','steps','手順')+'</small>':''}
-                    ${V8Core.questControls(q)}
-                    <div class="flex flex-wrap items-center gap-3 font-display ma2-quest-rewards" style="margin-top: 6px; font-size: 11px; font-weight: 700;">
-                        <span style="color: var(--cyan-400);">+${q.xp} XP</span>
-                        <span style="color: var(--amber-400);">+${q.gold} Gold</span>
-                    </div>
+                    ${deadline}
                 </div>
+                ${offDay ? `<small class="rpg981-offday-label">${v6Text('Tidak dijadwalkan hari ini','Not scheduled today','本日の予定外')}</small>` : ''}
+                ${priority ? '<small>' + escapeHtml(priority) + '</small>' : ''}
+                ${steps.length ? '<small> · ' + steps.filter(step => step.done).length + '/' + steps.length + ' ' + v6Text('langkah','steps','手順') + '</small>' : ''}
+                ${V8Core.questControls(q)}
             </div>
-            <div class="flex items-center gap-1 shrink-0 ma2-quest-actions">
-                <button onclick="openEditQuestModal('${q.id}')" style="color: #94a3b8; padding: 5px;" title="Edit Quest">
-                    <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                </button>
-                <button onclick="deleteQuest('${q.id}')" style="color: #64748b; padding: 5px;" title="Hapus Quest">
-                    <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                </button>
+            <div class="r3-quest-rewards">
+                <span>+${q.xp} XP</span>
+                <span>+${q.gold} G</span>
             </div>
+            <details class="r3-quest-row-actions">
+                <summary aria-label="${v6Text('Aksi quest','Quest actions','クエスト操作')}"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#r3-icon-more"/></svg></summary>
+                <div class="r3-quest-row-panel">
+                    <small>+${getQuestStatXpGain(q)} ${escapeHtml(q.stat)} XP</small>
+                    <button type="button" onclick="openEditQuestModal('${q.id}')">${v6Text('Edit quest','Edit quest','クエスト編集')}</button>
+                    <button type="button" onclick="deleteQuest('${q.id}')">${v6Text('Hapus quest','Delete quest','クエスト削除')}</button>
+                </div>
+            </details>
         `;
         if(isCount)card.insertAdjacentHTML('beforeend',counterControlsHtml);
         if(q.category==='Daily Quest'){
@@ -3786,13 +3758,6 @@ function toggleShopForm() {
 function setQuestFilter(category) {
     SoundFX.playClick();
     currentQuestFilter = category;
-    document.querySelectorAll('.quest-filter-btn').forEach(btn => {
-        btn.style.cssText = 'padding: 6px 4px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid var(--bg-slate-800);';
-    });
-    const activeBtn = document.getElementById(`filter-${category}`);
-    if (activeBtn) {
-        activeBtn.style.cssText = 'padding: 6px 4px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; background: rgba(6,182,212,0.2); color: #67e8f9; border: 1px solid rgba(6,182,212,0.4);';
-    }
     renderQuests();
 }
 
@@ -5375,13 +5340,13 @@ function switchTab(tabName, silentTutorial = false) {
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.remove('active');
-        btn.style.color = '#64748b';
+        btn.removeAttribute('aria-current');
     });
 
     const activeBtn = document.getElementById(`nav-${tabName}`);
     if (activeBtn) {
         activeBtn.classList.add('active');
-        activeBtn.style.color = 'var(--v941-a, var(--cyan-400))';
+        activeBtn.setAttribute('aria-current', 'page');
     }
 
     // Reset posisi scroll ke paling atas setiap kali berpindah tab
@@ -6886,6 +6851,7 @@ window.systemReaderBack=()=>{
     if(menu?.open){menu.close();return true;}
     const settings=document.getElementById('font-settings-modal');
     if(settings&&!settings.classList.contains('hidden')){closeFontSettingsModal();return true;}
+    if (window.R3Navigation?.back()) return true;
     return typeof V6!=='undefined'&&V6.back();
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.systemReaderBack()){e.preventDefault();e.stopImmediatePropagation();}});
@@ -7130,6 +7096,7 @@ function applySavedFontSettings() {
 
     document.documentElement.style.setProperty('--app-font-scale', FONT_SCALES[scaleKey] || '15px');
     document.documentElement.dataset.rpgTextScale=scaleKey;
+    document.documentElement.dataset.r3Font = famKey;
     document.documentElement.style.setProperty('--app-display-font', FONT_FAMILIES[famKey] || "'Orbitron', sans-serif");
 
     const btnInactive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-line); background: var(--v941-panel); font-size: 11px; font-weight: 700; color: var(--text-main);';
@@ -12219,8 +12186,10 @@ function v941SyncPreview(){
  const actual=v941Saved(), d=v941Draft||actual, preview=document.getElementById('v941-preview');
  if(!preview)return;
  preview.dataset.theme=d.theme;preview.dataset.mode=d.mode;
- const mode=document.getElementById('v94-mode');if(mode)mode.value=d.mode;
- document.querySelectorAll('[data-theme-choice]').forEach(b=>{const yes=b.dataset.themeChoice===d.theme;b.classList.toggle('is-active',yes);b.setAttribute('aria-pressed',String(yes));});
+ document.querySelectorAll('[data-r3-theme-mode]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.r3ThemeMode === d.mode));
+ });
+ document.querySelectorAll('[data-theme-choice]').forEach(b=>{const yes=b.dataset.themeChoice===d.theme;b.classList.toggle('is-active',yes);b.setAttribute('aria-pressed',String(yes));b.dataset.mode=d.mode;});
  const changed=d.theme!==actual.theme||d.mode!==actual.mode;
  const current=document.getElementById('v941-current');if(current){const labelNode=document.querySelector(`[data-theme-choice="${actual.theme}"] .v941-theme-name`)||document.querySelector(`[data-theme-choice="${actual.theme}"] span:nth-child(2)`);const label=(labelNode?.textContent||actual.theme)+' · '+(actual.mode==='light'?v6Text('Terang','Light','ライト'):v6Text('Gelap','Dark','ダーク'));if(current.textContent!==label)current.textContent=label;}
  const apply=document.getElementById('v941-apply'),cancel=document.getElementById('v941-cancel');if(apply)apply.disabled=!changed;if(cancel)cancel.disabled=!changed;
