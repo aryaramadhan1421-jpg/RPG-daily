@@ -217,12 +217,35 @@ class MainActivity : ComponentActivity() {
 
     @Volatile private var quickNotesRequested = false
     private val notesShortcutAction = "com.systemrpg.productivity.QUICK_NOTES"
-    private fun notesPrefs() = getSharedPreferences("SystemRpgNotesShortcut", Context.MODE_PRIVATE)
+    private var shortcutLanguage: String? = null
+    private fun isNotesEntry(request: Intent?): Boolean = request?.action in setOf(notesShortcutAction, SystemNotesWidget.ACTION_OPEN, SystemNotesWidget.ACTION_NEW)
+
+    private fun notesRoute(mode: String, id: String, noteId: String = "") = Intent(this, MainActivity::class.java).apply {
+        action = notesShortcutAction
+        data = Uri.parse("systemrpg://quick-notes/$id")
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        putExtra("notesMode", mode)
+        if (mode == "note") putExtra("notesId", noteId)
+    }
+
+    private fun publishNotesShortcuts(lang: String) {
+        if (Build.VERSION.SDK_INT < 25 || shortcutLanguage == lang) return
+        try {
+            val manager = getSystemService(android.content.pm.ShortcutManager::class.java) ?: return
+            fun tr(i: String, e: String, j: String) = when(lang) { "id" -> i; "ja" -> j; else -> e }
+            val entries = listOf("open" to "Hunter Notes", "new" to tr("Catatan baru", "New Note", "新規メモ"), "checklist" to tr("Checklist baru", "New Checklist", "新規チェックリスト"))
+            val shortcuts = entries.mapIndexed { index, (mode, label) ->
+                val id = "notes-$mode"
+                android.content.pm.ShortcutInfo.Builder(this, id).setShortLabel(label).setRank(index)
+                    .setIcon(android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_notes_shortcut))
+                    .setIntent(notesRoute(mode, id)).build()
+            }
+            if (manager.addDynamicShortcuts(shortcuts)) shortcutLanguage = lang
+        } catch (e: Exception) { android.util.Log.w("SystemRPG", "Notes shortcuts unavailable", e) }
+    }
 
     inner class AndroidBridge {
-        @JavascriptInterface fun notesGateEnabled(): Boolean = notesPrefs().getBoolean("gate", false)
-        @JavascriptInterface fun skipNotesAwakeningAudio(): Boolean = !notesGateEnabled() && (quickNotesRequested || intent?.action == notesShortcutAction)
-        @JavascriptInterface fun setNotesGate(enabled: Boolean): Boolean = notesPrefs().edit().putBoolean("gate", enabled).commit()
+        @JavascriptInterface fun skipNotesAwakeningAudio(): Boolean = quickNotesRequested || isNotesEntry(intent)
         @JavascriptInterface fun finishNotesShortcut() {
             runOnUiThread { if (quickNotesRequested) { quickNotesRequested = false; finishAndRemoveTask() } }
         }
@@ -231,17 +254,11 @@ class MainActivity : ComponentActivity() {
             if (mode == "note" && !noteId.matches(Regex("n_[a-zA-Z0-9_-]{1,80}"))) return false
             val manager = getSystemService(android.content.pm.ShortcutManager::class.java) ?: return false
             if (!manager.isRequestPinShortcutSupported) return false
-            val lang = getSharedPreferences("SystemRpgReminderPrefs", Context.MODE_PRIVATE).getString("language", "en") ?: "en"
+            val lang = WidgetHistory.language(this@MainActivity)
             fun tr(i: String, e: String, j: String) = when(lang) { "id" -> i; "ja" -> j; else -> e }
             val label = when(mode) { "open" -> "Hunter Notes"; "new" -> tr("Catatan baru", "New Note", "新規メモ"); "checklist" -> tr("Checklist baru", "New Checklist", "新規チェックリスト"); else -> tr("Catatan sematan", "Pinned Note", "固定メモ") }
             val id = if (mode == "note") "notes-$noteId" else "notes-$mode"
-            val route = Intent(this@MainActivity, MainActivity::class.java).apply {
-                action = notesShortcutAction
-                data = Uri.parse("systemrpg://quick-notes/$id")
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                putExtra("notesMode", mode)
-                if (mode == "note") putExtra("notesId", noteId)
-            }
+            val route = notesRoute(mode, id, noteId)
             runOnUiThread {
                 try {
                     val info = android.content.pm.ShortcutInfo.Builder(this@MainActivity, id).setShortLabel(label).setIntent(route)
@@ -587,7 +604,13 @@ class MainActivity : ComponentActivity() {
             getSharedPreferences("SystemRpgReminderPrefs", Context.MODE_PRIVATE).edit()
                 .putString("language", lang)
                 .apply()
-            refreshAllAppWidgets(this@MainActivity)
+            if (lang in setOf("id", "en", "ja")) {
+                val prefs = getSharedPreferences(SystemStreakWidget.PREFS_NAME, Context.MODE_PRIVATE)
+                val changed = prefs.getString("uiLanguage", null) != lang
+                if (changed) prefs.edit().putString("uiLanguage", lang).apply()
+                runOnUiThread { publishNotesShortcuts(lang) }
+                if (changed) refreshAllAppWidgets(this@MainActivity)
+            }
         }
 
         // Full state remains a single durable transaction even after WebView's quota is reached.
@@ -726,8 +749,12 @@ class MainActivity : ComponentActivity() {
         }
         @JavascriptInterface fun setWidgetTheme(theme: String, mode: String) {
             val prefs=getSharedPreferences("SystemRpgWidgetPrefs", Context.MODE_PRIVATE)
-            prefs.edit().putString("theme",theme.take(20)).putString("mode",if(mode=="light")"light" else "dark").apply()
+            val safeTheme = theme.take(20)
+            val safeMode = if(mode == "light") "light" else "dark"
+            if (prefs.getString("theme", "cyber") == safeTheme && prefs.getString("mode", "dark") == safeMode) return
+            prefs.edit().putString("theme",safeTheme).putString("mode",safeMode).apply()
             SystemNotesWidget.updateAllWidgets(this@MainActivity)
+            SystemStreakWidget.updateAllWidgets(this@MainActivity)
         }
 
     }
@@ -889,6 +916,7 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.parseColor("#070B14"))
         )
         super.onCreate(savedInstanceState)
+        publishNotesShortcuts(WidgetHistory.language(this))
         try { initAcademyTts() } catch (_: Exception) { academyVoices = emptyMap() }
 
         createHighPriorityNotificationChannel()
@@ -947,9 +975,8 @@ class MainActivity : ComponentActivity() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
                     if (url != "file:///android_asset/index.html") return
-                    view?.evaluateJavascript("window.requestFirstNotificationPermission?.()", null)
+                    if (!isNotesEntry(intent) && !quickNotesRequested) view?.evaluateJavascript("window.requestFirstNotificationPermission?.()", null)
                     if (intent?.action == SystemQuestWidget.ACTION_OPEN) openQuestWidgetPage()
-                    openNotesWidgetPage()
                     openQuickNotesPage()
                 }
             }
@@ -1017,20 +1044,18 @@ class MainActivity : ComponentActivity() {
     private fun openQuickNotesPage() {
         if (!::webView.isInitialized) return
         val request = intent ?: return
-        if (request.action != notesShortcutAction) return
-        val mode = request.getStringExtra("notesMode") ?: return
+        val mode = when(request.action) {
+            SystemNotesWidget.ACTION_OPEN -> "open"
+            SystemNotesWidget.ACTION_NEW -> "new"
+            notesShortcutAction -> request.getStringExtra("notesMode") ?: return
+            else -> return
+        }
         val id = request.getStringExtra("notesId") ?: ""
         if (mode !in setOf("open", "new", "checklist", "note") || mode == "note" && !id.matches(Regex("n_[a-zA-Z0-9_-]{1,80}"))) return
         quickNotesRequested = true
         webView.evaluateJavascript("window.rpgOpenQuickNotes?.(${JSONObject.quote(mode)},${JSONObject.quote(id)}) === true", nullSafeNotesCallback(request))
     }
 
-    private fun openNotesWidgetPage() {
-        if (!::webView.isInitialized) return
-        val request = intent ?: return
-        val mode = when(request.action){SystemNotesWidget.ACTION_OPEN -> "open";SystemNotesWidget.ACTION_NEW -> "new";else -> return}
-        webView.evaluateJavascript("window.rpgOpenNotesWidget?.(${JSONObject.quote(mode)}) === true", nullSafeNotesCallback(request))
-    }
     private fun nullSafeNotesCallback(request: Intent): ValueCallback<String> = ValueCallback { accepted ->
         if(accepted == "true" && intent === request) { request.action=null }
     }
@@ -1038,14 +1063,13 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (quickNotesRequested && intent.action != notesShortcutAction) {
+        if (quickNotesRequested && !isNotesEntry(intent)) {
             webView.evaluateJavascript("window.RPGUnified?.leaveQuickForMain?.() === true") { ok ->
                 if (ok == "true") { quickNotesRequested = false; webView.reload() }
             }
             return
         }
         if (intent.action == SystemQuestWidget.ACTION_OPEN) openQuestWidgetPage()
-        openNotesWidgetPage()
         openQuickNotesPage()
     }
 

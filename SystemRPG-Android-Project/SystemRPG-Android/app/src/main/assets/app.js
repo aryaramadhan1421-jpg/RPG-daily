@@ -5926,7 +5926,7 @@ function syncHomeScreenWidget() {
         const dailyPct = summary.total > 0 ? Math.floor((summary.done / summary.total) * 100 + 1e-9) : 0;
 
        if (typeof window.AndroidBridge.setAppLanguage === 'function') {
-            window.AndroidBridge.setAppLanguage(getReminderLang());
+            window.AndroidBridge.setAppLanguage(v6UiLang());
         }
         window.AndroidBridge.setWidgetTheme?.(gameState.uiTheme||'cyber',gameState.uiMode||'dark');
         if (typeof window.AndroidBridge.updateWidgetDataWithHistory === 'function') {
@@ -7090,7 +7090,6 @@ function openFontSettingsModal() {
             try { return localStorage.getItem(SYSRPG_THEME_KEY) || 'cyber'; } catch (_) { return 'cyber'; }
         })();
     syncThemeChips(savedTheme);
-    window.RPGUnified?.refreshQuickSettings?.();
     v941ResetPreview(false);
     v941Localize();
     const modal = document.getElementById('font-settings-modal');
@@ -7846,7 +7845,6 @@ function unlockSystemSplashScreen() {
     awakeningHaptic('success');
 
     // Resolve a queued Notes deep link while the fingerprint still covers Status.
-    window.rpgFlushNotesWidget?.();
     const splashEl = document.getElementById('system-splash-screen');
     if (splashEl) {
         splashEl.classList.add('unlocked', 'fade-out');
@@ -7962,6 +7960,7 @@ function requestInitialExactAlarm(){
 }
 const offeredAndroidAlertSettings=new Set();
 async function offerAndroidAlertSettings(){
+    if(window.AndroidBridge?.skipNotesAwakeningAudio?.())return;
     const bridge=window.AndroidBridge;
     if(firstAlertPermissionPending()||!bridge?.notificationAccessIssue||!bridge.openNotificationAccessSettings)return;
     const issue=bridge.notificationAccessIssue();
@@ -7974,6 +7973,7 @@ async function offerAndroidAlertSettings(){
     if(await window.SystemDialog.ask(message))bridge.openNotificationAccessSettings(issue);
 }
 function requestFirstNotificationPermission(){
+    if(window.AndroidBridge?.skipNotesAwakeningAudio?.()&&!gameState.hunterRegistrationPending)return false;
     if(firstNotificationPromptPending)return true;
     try { firstNotificationPromptPending=window.AndroidBridge?.requestNotificationPermission?.()===true; }
     catch (error) { console.warn('Notification permission:',error); }
@@ -10926,6 +10926,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         return !gameState.rc2TutorialProgress?.[tab]?.state;
     }
     function tutorialBlocked(){
+        if(window.AndroidBridge?.skipNotesAwakeningAudio?.()||window.RPGUnified?.quickActive?.())return true;
         if(firstAlertPermissionPending()||gameState.hunterRegistrationPending||document.getElementById('hunter-registration')||tutorialIsOpen||!isSplashUnlocking||document.hidden||!fpNativeForeground||gameState.pendingDailyReport||gameState.v88Dungeon)return true;
         return Array.from(document.querySelectorAll('dialog[open],.modal-backdrop:not(.hidden),#v7-motivation-overlay:not(.hidden),#grimoire-reader-workspace:not(.hidden),#v6-overlay:not(.hidden),.v8-overlay:not(.hidden)')).some(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
     }
@@ -12261,23 +12262,13 @@ window.showHunterRegistration=function(){
  window.dailyBackupRefresh();window.addEventListener('system-language-changed',window.dailyBackupRefresh);
 })();
 
-// Native Notes widget requests are held until fingerprint and any mandatory UI are finished.
-(function(){let pending=null,timer=null;
- function schedule(){if(!pending||timer!==null||document.hidden)return;timer=setTimeout(()=>{timer=null;flush();},400);}
- function flush(){if(!pending||document.hidden)return;try{const splash=document.getElementById('system-splash-screen');const blocked=!isSplashUnlocking||!fpNativeForeground||firstAlertPermissionPending()||gameState.hunterRegistrationPending||document.getElementById('hunter-registration')||window.systemTutorialPending?.()||gameState.pendingDailyReport||!!document.getElementById('sysrpg-save-overlay')||Array.from(document.querySelectorAll('dialog[open],.modal-backdrop:not(.hidden),#v7-motivation-overlay:not(.hidden),#v6-overlay:not(.hidden),#grimoire-reader-workspace:not(.hidden),.v8-overlay:not(.hidden)')).some(el=>el.id!=='unified-notes'&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');if(!blocked&&window.RPGUnified?.openNotesWidget?.(pending)){pending=null;return;}}catch(e){console.warn('Notes widget route',e);}schedule();}
- window.rpgFlushNotesWidget=function(){if(timer!==null){clearTimeout(timer);timer=null;}flush();};
- window.rpgOpenNotesWidget=function(mode){if(mode!=='open'&&mode!=='new')return false;pending=mode;if(isSplashUnlocking)window.rpgFlushNotesWidget();else schedule();return true;};
- document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);timer=null;}else schedule();});window.addEventListener('focus',schedule);
-})();
-
 // Everyday Companion: shortcut requests stay in a modal Notes-only session.
 (function(){let request=null,timer=null;
  function schedule(){if(!request||timer!==null||document.hidden)return;timer=setTimeout(()=>{timer=null;run();},250);}
  function run(){if(!request)return;if(document.hidden||!fpNativeForeground){schedule();return;}
   if(gameState.hunterRegistrationPending||firstAlertPermissionPending()||document.getElementById('hunter-registration')){schedule();return;}
-  let gate=true;try{gate=window.AndroidBridge.notesGateEnabled();}catch(_){}
-  if(gate&&!isSplashUnlocking){schedule();return;}
-  if(document.querySelector('dialog[open]:not(#unified-notes)')||tutorialIsOpen||gameState.pendingDailyReport&&isSplashUnlocking){schedule();return;}
+  // Do not dismiss unrelated dialogs or discard unsaved data in a warm session.
+  if(document.querySelector('dialog[open]:not(#unified-notes)')||document.getElementById('sysrpg-save-overlay')||document.body.classList.contains('sysrpg-tutorial-active')){schedule();return;}
   const r=request;if(!window.RPGUnified?.openQuickNotes?.(r.mode,r.id)){schedule();return;}request=null;
   if(!isSplashUnlocking){clearFingerprintHoldTimers();stopAutoSplashFantasyBGM();}
  }

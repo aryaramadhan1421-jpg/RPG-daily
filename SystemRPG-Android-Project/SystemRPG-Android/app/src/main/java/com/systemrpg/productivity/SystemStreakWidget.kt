@@ -40,6 +40,35 @@ class SystemStreakWidget : AppWidgetProvider() {
             }
         }
 
+        private fun calendarIcon(context: Context, mark: Char, today: Boolean, accent: Int): android.graphics.Bitmap {
+            // Small fixed-resolution bitmap: consistent flame and outline across launchers.
+            val bitmap = android.graphics.Bitmap.createBitmap(72, 72, android.graphics.Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(bitmap)
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            paint.color = Color.parseColor("#1E293B")
+            canvas.drawCircle(36f, 36f, 34f, paint)
+            paint.style = android.graphics.Paint.Style.STROKE
+            paint.strokeWidth = if(today) 4f else 2f
+            paint.color = if(today) accent else Color.parseColor("#334155")
+            canvas.drawCircle(36f, 36f, 33f, paint)
+            val icon = when(mark) {
+                '1' -> R.drawable.flame_1
+                '2' -> R.drawable.flame_frozen
+                '3' -> R.drawable.flame_dim_1
+                '4' -> 0
+                else -> if(today) R.drawable.flame_dim_1 else 0
+            }
+            if(icon != 0) {
+                context.getDrawable(icon)?.mutate()?.apply { setBounds(15, 10, 57, 62); draw(canvas) }
+            } else {
+                paint.color = Color.parseColor("#94A3B8")
+                paint.style = android.graphics.Paint.Style.FILL
+                if(mark == '4') canvas.drawRoundRect(25f, 33f, 47f, 39f, 3f, 3f, paint)
+                else canvas.drawCircle(36f, 36f, 4f, paint)
+            }
+            return bitmap
+        }
+
         internal fun updateAppWidget(
             context: Context,
             appWidgetManager: AppWidgetManager,
@@ -58,11 +87,9 @@ class SystemStreakWidget : AppWidgetProvider() {
             val todayIndex=6
             val noQuests=last==today&&weekHistory.getOrNull(todayIndex)=='4'
             
-            // Mengambil target dinamis dari SharedPreferences (default 70 jika belum ada)
-           // Mengambil target dinamis dari SharedPreferences (default 70 jika belum ada)
             // Completion is taken from the date-specific evaluation/current snapshot.
-            val remPrefs = context.getSharedPreferences("SystemRpgReminderPrefs", Context.MODE_PRIVATE)
-            val lang = (remPrefs.getString("language", "id") ?: "id").lowercase()
+            val lang = WidgetHistory.language(context)
+            val accent = WidgetHistory.accent(prefs)
 
             val views = RemoteViews(context.packageName, R.layout.system_streak_widget)
 
@@ -73,6 +100,7 @@ class SystemStreakWidget : AppWidgetProvider() {
             views.setImageViewResource(R.id.widget_flame, if(todayMark=='2') R.drawable.flame_frozen else if(achieved) (if(streak==0) R.drawable.flame_1 else flame) else dimFlame)
             val dayWord = when {
                 lang.startsWith("ja") -> "日連続"
+                lang == "id" -> "HARI"
                 streak == 1 -> "DAY"
                 else -> "DAYS"
             }
@@ -85,24 +113,12 @@ class SystemStreakWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_rank_lv, "$rank • Lv.$level")
             views.setTextColor(R.id.widget_rank_lv,WidgetHistory.accent(prefs))
 
-            val statusText = if(todayMark=='2') when{lang.startsWith("ja")->"ストリーク保護";lang.startsWith("en")->"Streak protected";else->"Streak terlindungi"} else if(noQuests) when{lang.startsWith("ja")->"予定クエストなし";lang.startsWith("en")->"No scheduled quests";else->"Tidak ada quest terjadwal"} else when {
-                lang.startsWith("en") -> if (achieved) {
-                    "Daily Quest: $dailyPct% Clear! • Streak Safe"
-                } else {
-                    "Daily Quest: $dailyPct% Clear!"
-                }
-                lang.startsWith("ja") -> if (achieved) {
-                    "デイリー達成率: $dailyPct% • ストリーク維持"
-                } else {
-                    "デイリー達成率: $dailyPct%"
-                }
-                else -> if (achieved) {
-                    "Daily Quest: $dailyPct% Clear! • Streak Aman"
-                } else {
-                    "Daily Quest: $dailyPct% Clear!"
-                }
+            val statusText = when {
+                todayMark == '2' -> when(lang) { "ja" -> "ストリーク保護"; "id" -> "Streak terlindungi"; else -> "Streak protected" }
+                noQuests -> when(lang) { "ja" -> "予定クエストなし"; "id" -> "Tidak ada quest"; else -> "No scheduled quests" }
+                else -> when(lang) { "ja" -> "デイリー · $dailyPct%"; "id" -> "Quest Harian · $dailyPct%"; else -> "Daily Quest · $dailyPct%" }
             }
-            
+
             views.setTextViewText(R.id.widget_daily_status, statusText)
             views.setTextColor(
                 R.id.widget_daily_status,
@@ -113,9 +129,9 @@ class SystemStreakWidget : AppWidgetProvider() {
             views.setProgressBar(R.id.widget_daily_progress, 100, dailyPct.coerceIn(0, 100), false)
 
             val dayLabels = when {
-                lang.startsWith("en") -> arrayOf("M", "T", "W", "T", "F", "S", "S")
+                lang.startsWith("en") -> arrayOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
                 lang.startsWith("ja") -> arrayOf("月", "火", "水", "木", "金", "土", "日")
-                else -> arrayOf("S", "S", "R", "K", "J", "S", "M")
+                else -> arrayOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
             }
 
             val dayIconIds = intArrayOf(
@@ -127,30 +143,29 @@ class SystemStreakWidget : AppWidgetProvider() {
                 R.id.day_label_3, R.id.day_label_4, R.id.day_label_5, R.id.day_label_6
             )
 
-            val dateCursor=now.clone() as java.util.Calendar
-            dateCursor.add(java.util.Calendar.DAY_OF_YEAR,-6)
+            val dateIds = intArrayOf(R.id.day_date_0, R.id.day_date_1, R.id.day_date_2, R.id.day_date_3, R.id.day_date_4, R.id.day_date_5, R.id.day_date_6)
+            val dateCursor = now.clone() as java.util.Calendar
+            dateCursor.add(java.util.Calendar.DAY_OF_YEAR, -6)
             for (i in 0 until 7) {
-                val dayIndex=(dateCursor.get(java.util.Calendar.DAY_OF_WEEK)+5)%7
-                views.setTextViewText(dayLabelIds[i], dayLabels[dayIndex]+" "+dateCursor.get(java.util.Calendar.DAY_OF_MONTH))
-                dateCursor.add(java.util.Calendar.DAY_OF_YEAR,1)
+                val dayIndex = (dateCursor.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7
                 val mark = weekHistory.getOrNull(i) ?: '0'
-                if (mark == '2' || mark == '3' || mark == '4') {
-                    views.setInt(dayIconIds[i], "setBackgroundResource", R.drawable.day_circle_pending)
-                    views.setTextViewText(dayIconIds[i], when(mark){ '2' -> "❄"; '3' -> "♨"; else -> "–" })
-                    val tint = Color.parseColor(when(mark){ '2' -> "#7DD3FC"; '3' -> "#94A3B8"; else -> "#94A3B8" })
-                    views.setTextColor(dayIconIds[i], tint)
-                    views.setTextColor(dayLabelIds[i], tint)
-                } else if (mark == '1') {
-                    views.setInt(dayIconIds[i], "setBackgroundResource", R.drawable.day_circle_pending)
-                    views.setTextViewText(dayIconIds[i], "🔥")
-                    views.setTextColor(dayIconIds[i], Color.parseColor("#FB923C"))
-                    views.setTextColor(dayLabelIds[i], Color.parseColor("#22D3EE"))
-                } else {
-                    views.setInt(dayIconIds[i], "setBackgroundResource", R.drawable.day_circle_pending)
-                    views.setTextViewText(dayIconIds[i], if(i==6) "♨" else "•")
-                    views.setTextColor(dayIconIds[i], Color.parseColor("#64748B"))
-                    views.setTextColor(dayLabelIds[i], Color.parseColor("#94A3B8"))
+                val isToday = i == todayIndex
+                val color = if(isToday) accent else if(mark == '1') Color.parseColor("#22D3EE") else Color.parseColor("#94A3B8")
+                views.setTextViewText(dayLabelIds[i], dayLabels[dayIndex])
+                views.setTextViewText(dateIds[i], dateCursor.get(java.util.Calendar.DAY_OF_MONTH).toString())
+                views.setTextColor(dayLabelIds[i], color)
+                views.setTextColor(dateIds[i], color)
+                views.setImageViewBitmap(dayIconIds[i], calendarIcon(context, mark, isToday, accent))
+                val meaning = when(mark) {
+                    '1' -> when(lang) { "id" -> "Target tercapai"; "ja" -> "目標達成"; else -> "Target reached" }
+                    '2' -> when(lang) { "id" -> "Freeze"; "ja" -> "保護"; else -> "Protected" }
+                    '3' -> when(lang) { "id" -> "Target tidak tercapai"; "ja" -> "目標未達"; else -> "Target missed" }
+                    '4' -> when(lang) { "id" -> "Tidak ada quest"; "ja" -> "予定なし"; else -> "No scheduled quests" }
+                    else -> when(lang) { "id" -> "Belum ada pencapaian tercatat"; "ja" -> "達成記録なし"; else -> "No completion recorded" }
                 }
+                val dateFormat = java.text.SimpleDateFormat("EEE, d MMM yyyy", java.util.Locale.forLanguageTag(lang))
+                views.setContentDescription(dayIconIds[i], "${dateFormat.format(dateCursor.time)} · $meaning")
+                dateCursor.add(java.util.Calendar.DAY_OF_YEAR, 1)
             }
 
             val intent = Intent(context, MainActivity::class.java).apply {

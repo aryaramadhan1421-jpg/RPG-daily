@@ -80,6 +80,10 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_notes_info" />
         </receiver>
+        <receiver android:name=".SystemNotesShortcutWidget" android:exported="false" android:label="Hunter Notes (1x1)">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_notes_shortcut_info" />
+        </receiver>
         <receiver android:name=".SystemQuestWidget" android:exported="false" android:label="SYSTEM RPG Quest (4x3)">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quest_info_v96" />

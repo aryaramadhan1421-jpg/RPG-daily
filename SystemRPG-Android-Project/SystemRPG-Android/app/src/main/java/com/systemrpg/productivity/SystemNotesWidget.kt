@@ -9,7 +9,6 @@ import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.widget.RemoteViews
-import org.json.JSONObject
 
 /** Quick actions only: never exposes private note content on the launcher. */
 class SystemNotesWidget : AppWidgetProvider() {
@@ -22,11 +21,11 @@ class SystemNotesWidget : AppWidgetProvider() {
         fun updateAllWidgets(context:Context) {
             val manager=AppWidgetManager.getInstance(context)
             manager.getAppWidgetIds(ComponentName(context,SystemNotesWidget::class.java)).forEach { update(context,manager,it) }
+            manager.getAppWidgetIds(ComponentName(context,SystemNotesShortcutWidget::class.java)).forEach { SystemNotesShortcutWidget.update(context,manager,it) }
         }
         private fun update(context:Context, manager:AppWidgetManager,id:Int) {
             val theme=context.getSharedPreferences("SystemRpgWidgetPrefs",Context.MODE_PRIVATE)
-            val p=context.getSharedPreferences(SystemQuestWidget.PREF,Context.MODE_PRIVATE)
-            val lang=runCatching{JSONObject(p.getString("snapshot","{}")?:"{}").optString("lang","en")}.getOrDefault("en")
+            val lang=WidgetHistory.language(context)
             fun tr(i:String,e:String,j:String)=when(lang){"id"->i;"ja"->j;else->e}
             val light=theme.getString("mode","dark")=="light"
             val fg=Color.parseColor(if(light) "#172554" else "#E2E8F0")

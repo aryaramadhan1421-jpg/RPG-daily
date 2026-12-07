@@ -69,5 +69,13 @@ object WidgetHistory {
             buildString { repeat(7) { append(dates[fmt.format(end.time)] ?: '0'); end.add(java.util.Calendar.DAY_OF_YEAR,1) } }
         } catch (_:Exception) { "0000000" }
     }
+    fun language(context: Context): String {
+        val p = context.getSharedPreferences(SystemStreakWidget.PREFS_NAME, Context.MODE_PRIVATE)
+        val saved = p.getString("uiLanguage", null)
+        if (saved in setOf("id", "en", "ja")) return saved!!
+        val snapshot = context.getSharedPreferences(SystemQuestWidget.PREF, Context.MODE_PRIVATE).getString("snapshot", "{}")
+        val old = runCatching { org.json.JSONObject(snapshot ?: "{}").optString("lang") }.getOrDefault("")
+        return if (old in setOf("id", "en", "ja")) old else "en"
+    }
     fun accent(p:android.content.SharedPreferences):Int=android.graphics.Color.parseColor(when(p.getString("theme","cyber")){"solar"->"#FB923C";"crimson"->"#FB7185";"cobalt"->"#7DD3FC";"cursed"->"#C4B5FD";"emerald"->"#6EE7B7";"monarch"->"#FCD34D";else->"#22D3EE"})
 }
