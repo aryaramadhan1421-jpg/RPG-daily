@@ -291,7 +291,7 @@
         rank: () => openRankRoadmapModal(),
         titles: () => openTitlesModal(),
         oracle: () => reveal('status', 'quick-oracle-card'),
-        habit: () => openPersonalPage('habit'),
+        habit: () => { switchTab('status'); requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('unified-history-content')?.scrollIntoView({block:'start',behavior:'auto'}))); },
         analytics: () => openPersonalPage('analytics'),
         journal: () => V6.openJournal(),
         notes: () => RPGUnified.openNotes(),

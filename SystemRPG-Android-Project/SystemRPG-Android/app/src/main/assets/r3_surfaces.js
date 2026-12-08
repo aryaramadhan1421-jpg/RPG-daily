@@ -116,9 +116,9 @@
 
         cancelAnimationFrame(scrollFrame);
         const reset = () => {
-            for (const node of new Set([document.scrollingElement, document.querySelector('main.r3-main'), page])) {
-                node?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-            }
+            const nodes=new Set([document.scrollingElement,document.documentElement,document.body,document.querySelector('main.r3-main'),page]);
+            for(let ancestor=page?.parentElement;ancestor&&ancestor!==document.body;ancestor=ancestor.parentElement){if(ancestor.scrollHeight>ancestor.clientHeight&&/(auto|scroll)/.test(getComputedStyle(ancestor).overflowY))nodes.add(ancestor);}
+            for(const node of nodes){if(node){node.scrollTop=0;node.scrollLeft=0;}}
         };
         reset();
         scrollFrame = requestAnimationFrame(() => {

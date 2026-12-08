@@ -4294,7 +4294,7 @@ function renderShop() {
         card.dataset.r334Item = item.id;
         if (survival) card.classList.add('r334-supply');
         card.innerHTML = `
-            ${item.type==='potion'||item.type==='elixir' ? `<img class="r334-potion-art" alt="" src="r334-potion-${item.id==='s1'?'25':item.id==='s_v871_greater'?'50':item.id==='s_v871_superior'?'75':'100'}.svg">` : `<svg class="icon" width="20" height="20" aria-hidden="true"><use href="#r3-icon-${badge}"/></svg>`}
+            ${item.type==='potion'||item.type==='elixir' ? `<img class="r334-potion-art" alt="" src="r334-potion-${item.id==='s1'?'25':item.id==='s_v871_greater'?'50':item.id==='s_v871_superior'?'75':'100'}.svg">` : isShield ? `<img class="r334-potion-art r336-freeze-art" alt="" src="r336-streak-freeze.svg">` : `<svg class="icon" width="20" height="20" aria-hidden="true"><use href="#r3-icon-${badge}"/></svg>`}
             <div><h4>${escapeHtml(title)}</h4><p>${escapeHtml(desc)}</p>
             ${isShield ? `<p data-freeze-week="${v97FreezeWeek()}">${v97FreezeRestock()}</p>` : ''}</div>
             <button type="button" class="r3-button ec-buy-original" ${blocked ? 'disabled' : ''}
@@ -5336,6 +5336,8 @@ function confirmResetData() {
 // 9. NAVIGATION & VISUAL HELPERS
 // ==========================================
 function switchTab(tabName, silentTutorial = false) {
+    // R336: history lives in Status; keep old navigation calls compatible.
+    if(tabName==='habit')tabName='status';
     if(!silentTutorial&&window.rpgPauseGuideForTab?.(tabName)===false)return;
     if(tabName!=='dungeon')window.V89Academy?.stopSpeech();
     if(window.V7Raid && window.V7Raid.cancelBattle)window.V7Raid.cancelBattle();
