@@ -40,7 +40,7 @@ Equivalent local `assembleDebug` builds used Gradle 8.10.2, Java 17, SDK 35, the
 
 The two packaged logo copies each moved from 455,380-byte PNG to 228,738-byte WebP. Their decoded 8-bit RGBA SHA-256 is `4a269f12158064ae57c9a90082c40c9573403d395059494c1c77dd4764ff31b5`. The APK savings net out additional script and ZIP entries. Audio is about 7.8 MB in source; preserving all audio, existing artwork, fonts and browser support is the constraint on the size target. PWA icon PNGs remain available to existing browsers.
 
-## Final validation and downloads
+## Validation before startup bundling
 
 | Gate | Observed result |
 | --- | --- |
@@ -55,14 +55,9 @@ The two packaged logo copies each moved from 455,380-byte PNG to 228,738-byte We
 
 The signed APK is **15,579,407 bytes**, down from the previous signed Modern Awakening's **15,901,201 bytes**. The same-build-type and same-version-code debug comparison above controls the configuration more tightly. The signed APK SHA-256 is `1a1de5c341f7452782af62b3dbc993c4f07be7722909fcd4d50af89dd7eede4f`. The inner Web ZIP SHA-256 is `f0b02dfe8ac158f472b0c65f61830d28f8a6d7d1c4881c4f28513cea108e8a46`.
 
-- [Signed Alpha APK artifact](https://github.com/aryaramadhan1421-jpg/RPG-daily/actions/runs/48062411789/artifacts/16168880674)
-- [Shared Web preview artifact](https://github.com/aryaramadhan1421-jpg/RPG-daily/actions/runs/48062411820/artifacts/16168204883)
-- [Chromium and media regression evidence](https://github.com/aryaramadhan1421-jpg/RPG-daily/actions/runs/48062411820/artifacts/16169435247)
-- [Draft review](https://github.com/aryaramadhan1421-jpg/RPG-daily/pull/3)
-
 An isolated R8 debug experiment built a **14,516,677-byte** APK. The branch retains its established release/minification configuration. R8 changes the Kotlin/Java code delivered to the WebView and Android OS, so bridge, widget and service behavior needs an on-device gate before adopting that configuration. The 10–12 MB target was not reached. Fonts were retained for browser and language compatibility, and the audio tracks were retained at their existing quality.
 
-## Performance benchmark
+## Previous startup benchmark
 
 The reference and Foundation were alternated for 10 fresh Chromium 156 contexts each at 390 × 844 over local HTTP, after discarding the warm-up pair. External requests were blocked without intercepting individual local requests. The benchmark did not run alongside the build or test suite.
 
@@ -72,11 +67,56 @@ The reference and Foundation were alternated for 10 fresh Chromium 156 contexts 
 | DOMContentLoaded | 1,222.50 ms | 1,363.25 ms | +140.75 ms |
 | Synchronous `renderAll()` | 92.70 ms | 92.96 ms | +0.26 ms |
 
-Cold Chromium startup is slower in this measurement. This is a separate review item from the pre-existing theme flash. Combining only the stylesheets in a scratch copy did not remove the delay. Combining both stylesheet and ordered startup script requests in an isolated six-pair experiment produced medians of 630 vs 684 ms for first paint and 1,249 vs 1,271 ms for DOMContentLoaded. That experiment was a benchmark prototype. The review APK and ZIP retain the tested module loading path. Validate a shared build-time bundle and device cold start before promoting the branch.
+Cold Chromium startup is slower in this measurement. This is a separate review item from the pre-existing theme flash. Combining only the stylesheets in a scratch copy did not remove the delay. Combining both stylesheet and ordered startup script requests in an isolated six-pair experiment produced medians of 630 vs 684 ms for first paint and 1,249 vs 1,271 ms for DOMContentLoaded. That earlier experiment was a benchmark prototype. The version 394 review APK and ZIP used the modular loading path.
+
+## Cold-start continuation
+
+The implementation checkpoint is `09967ca`, relative to the approved modular checkpoint `be8e09c`. Gradle and the Web packager use the same JDK 17 generator. Source `index.html` still uses the individual inputs, with two explicit HTML marker groups. The output concatenates 27 ordered classic scripts into one JS file and three ordered stylesheets into one CSS file. Fingerprinted names derive from the generated content. The early language preflight and later feature integration tags remain in place. The checked-in game, Kotlin, UI, CSS, data and media code is unchanged by this checkpoint aside from the source HTML bundle annotations.
+
+APK debug and the extracted local Web ZIP carry 195 byte-identical assets. The difference from 223 loose entries is explained by the two bundles. The build test validates source order, each bundled member, content hashes, deterministic output and verbatim copying of all other assets. The Web output keeps its relative paths, manifest and offline assets.
+
+| Comparable build | Unbundled Foundation | Bundled Foundation | Savings |
+| --- | ---: | ---: | ---: |
+| Debug APK, version code 394 | 16,337,150 B | 16,324,991 B | 12,159 B |
+| Signed Alpha APK, versions 394 and 395 | 15,579,407 B | 15,563,016 B | 16,391 B |
+| Static Web ZIP | 12,809,335 B | 12,795,780 B | 13,555 B |
+
+A lossless FFmpeg remux of the 19 top-level Ogg files retained their combined size of 7,083,961 bytes. Five PNG compression strategies were evaluated for each of the three manifest icons. The existing PNGs were smaller in every case. Playback, image and offline content bytes stay as they were. The earlier isolated R8 result remains an experiment because native compatibility was not verified. The 10–12 MB target remains open.
+
+### Cold-start measurements after bundling
+
+The comparison rotated the three builds in the same Chromium 156.0.8078.79 session with 10 fresh 390 × 844 contexts per build. One warm-up round was discarded. The benchmark kept real browser performance timing, used a common random seed, served files over localhost, and blocked external requests. No other builds or browser suites ran in parallel. These measurements characterize HTTP startup rather than Android WebView on-device timing.
+
+| Median | Modern Awakening `b6474b2` | Foundation before `be8e09c` | Bundled Foundation `09967ca` |
+| --- | ---: | ---: | ---: |
+| First contentful paint | 658 ms | 798 ms | 678 ms |
+| DOMContentLoaded | 1,307.75 ms | 1,531.25 ms | 1,307.75 ms |
+| Synchronous `renderAll()` | 99.38 ms | 98.35 ms | 98.79 ms |
+| Startup JS requests | 25 | 51 | 25 |
+| Startup CSS requests | 1 | 3 | 1 |
+
+Bundling recovered 120 ms of the 140 ms first-paint difference from Modern Awakening in this run. The bundled median remained 20 ms above the reference. The 90th-percentile first-paint times were 694 ms for Modern Awakening, 928 ms for unbundled Foundation and 716 ms for bundled Foundation. DOMContentLoaded recovered 223.50 ms and matched the reference median. The historical 620 → 720 ms figures came from a separate benchmark run.
+
+### Regression and compatibility after bundling
+
+- The extracted Web ZIP passed all 39 Chromium cases on desktop EN, 320 px ID and 412 px JA. The hosted run passed 39/39 on the prepared assets as well. All packaged JavaScript parsed, the engine checks passed 3/3, and the shared-transform test passed.
+- Both packages passed the legacy streak fixture and restored the game state, journal photo, and PDF bytes/bookmark after the fixture removed its original media.
+- In Chromium, an AndroidBridge stub observed one scan start and stop, a valid save callback, foreground state transitions and native Back dispatch. Kotlin bridge entry points are unchanged. The comparable debug APK has byte-identical `classes.dex`, `resources.arsc` and `AndroidManifest.xml`.
+- Of 42 paired visual captures with a fixed clock and seeded random source, 27 were pixel-identical. The maximum difference was 300 pixels (0.07958%) on the 412 px JA Dungeon Gateway. Both builds had zero horizontal document overflow. Inspection of that pair found the same layout.
+- Android emulator and physical-device checks were unavailable. Managed Chromium blocked the local `file://` navigation attempt. The confirmed bridge behavior uses Chromium over localhost. The Netlify proxy returned HTTP 403 on the read-only availability check, so deployed Web parity remains unverified.
+
+### Final review artifacts
+
+The signed Alpha 395 APK verified with `apksigner` and has the same signing certificate and package ID `com.systemrpg.productivity.alpha` as Alpha 394. The hosted Web ZIP matched the local ZIP byte for byte. All 195 shared files match the signed APK, which also carries its two existing Android-only baseline-profile entries. The runtime build is pinned to `09967ca`.
+
+- [Signed Alpha APK v395](https://github.com/aryaramadhan1421-jpg/RPG-daily/actions/runs/48071105208/artifacts/16171798252) · SHA-256 `4c606e0fa1099bf64d5f7fc43e7b22213ace91da9911cd300f80bdb7e5a02186`
+- [Bundled Web ZIP](https://github.com/aryaramadhan1421-jpg/RPG-daily/actions/runs/48071105317/artifacts/16173520100) · inner ZIP SHA-256 `d4c287c8f97415edf8233a8444626974403da9f2f4bdbccb8139b55ebf58465e`
+- [Hosted QA evidence](https://github.com/aryaramadhan1421-jpg/RPG-daily/actions/runs/48071105317/artifacts/16172506813)
+- [Draft PR #3](https://github.com/aryaramadhan1421-jpg/RPG-daily/pull/3)
 
 ## Review and rollback
 
-Start device review from the signed Alpha build on the review branch. Test fresh install separately from an upgrade, and check package signature and version code before replacing an existing Alpha APK. The stable app has a separate application ID. Export and verify a backup before an upgrade or rollback.
+Use the latest signed Alpha artifact from the continuation for device review. To roll back the bundling change on the draft branch, revert `09967ca` and the continuation report checkpoint while preserving the approved modular base `be8e09c`. Test fresh install separately from an upgrade, and check package signature and version code before replacing an existing Alpha APK. The stable app has a separate application ID. Export and verify a backup before an upgrade or rollback.
 
 To inspect the unmodified runtime, use a detached worktree at `b6474b2`. To withdraw approved changes, revert dependent checkpoints in reverse order on the review branch. Avoid reset/force push, deleting the install, or copying a stable APK over the Alpha installation. A Git rollback does not restore device data.
 

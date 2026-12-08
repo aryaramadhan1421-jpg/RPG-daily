@@ -7,7 +7,7 @@ from statistics import median
 
 from playwright.sync_api import sync_playwright
 
-from foundation_checks import FIXED_TIME, serve
+from foundation_checks import serve
 
 
 def trial(browser, url):
@@ -17,7 +17,6 @@ def trial(browser, url):
             Math.random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 2**32);
         })();""")
         page = ctx.new_page()
-        page.clock.set_fixed_time(FIXED_TIME)
         # Block only remote traffic. Intercepting each localhost file adds
         # automation overhead to the candidate's additional module requests.
         page.route(re.compile(r'^https?://(?!127\.0\.0\.1:)'), lambda route: route.abort())
