@@ -921,8 +921,8 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.parseColor("#070B14")),
-            navigationBarStyle = SystemBarStyle.dark(Color.parseColor("#070B14"))
+            statusBarStyle = SystemBarStyle.dark(Color.parseColor("#101014")),
+            navigationBarStyle = SystemBarStyle.dark(Color.parseColor("#101014"))
         )
         super.onCreate(savedInstanceState)
         publishNotesShortcuts(WidgetHistory.language(this))

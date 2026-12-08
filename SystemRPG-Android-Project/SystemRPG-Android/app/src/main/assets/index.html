@@ -11,11 +11,11 @@
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="SYSTEM RPG" name="apple-mobile-web-app-title"/>
 <title>SYSTEM RPG</title>
-<link href="manifest.json?v=r337" rel="manifest"/>
-<link href="icon-512.png?v=r337" rel="icon" type="image/png"/>
-<link href="icon-512.png?v=r337" rel="apple-touch-icon"/>
+<link href="manifest.json?v=r338" rel="manifest"/>
+<link href="icon-512.png?v=r338" rel="icon" type="image/png"/>
+<link href="icon-512.png?v=r338" rel="apple-touch-icon"/>
 <script>try{const root=document.documentElement;let s=JSON.parse(localStorage.getItem('system_rpg_productivity_offline_v2')||'null')||{};let v=s.uiTheme||localStorage.getItem('sysrpg_theme')||'cursed';v=({cobalt:'cyber',solar:'crimson',monarch:'crimson'})[v]||v;if(!['cursed','cyber','emerald','crimson'].includes(v))v='cursed';root.dataset.theme=v;root.dataset.mode=s.uiMode==='light'?'light':'dark';}catch(_){}</script>
-<link href="modern_awakening.css?v=r337" rel="stylesheet"/>
+<link href="modern_awakening.css?v=r338" rel="stylesheet"/>
 <style id="r334-first-paint">html,body{background:var(--r3-bg,#101014)}</style></head>
 <body>
 <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
@@ -23,7 +23,7 @@
 <div aria-hidden="true" class="rpg-gate-fx"><div class="gate-grid"></div><div class="gate-ring"></div><div class="gate-corners"></div><i class="gate-particle" style="--x:15%;--y:21%;--delay:-0s"></i><i class="gate-particle" style="--x:82%;--y:22%;--delay:-1s"></i><i class="gate-particle" style="--x:10%;--y:50%;--delay:-2s"></i><i class="gate-particle" style="--x:89%;--y:53%;--delay:-3s"></i><i class="gate-particle" style="--x:23%;--y:75%;--delay:-4s"></i><i class="gate-particle" style="--x:78%;--y:78%;--delay:-0s"></i><i class="gate-particle" style="--x:36%;--y:14%;--delay:-1s"></i><i class="gate-particle" style="--x:63%;--y:86%;--delay:-2s"></i></div>
 <!-- Adaptive App Launcher Icon -->
 <div class="launcher-icon-box">
-<img alt="SYSTEM RPG" class="splash-brand-logo" src="system-rpg-logo.png?v=r337"/>
+<img alt="SYSTEM RPG" class="splash-brand-logo" src="system-rpg-logo.png?v=r338"/>
 </div>
 <p class="font-display" style="font-size: 10px; letter-spacing: 0.24em; color: #38bdf8; text-transform: uppercase; font-weight: 700;">
             HUNTER BIOMETRIC GATE
@@ -88,7 +88,7 @@
 <svg aria-hidden="true" class="icon" height="18" width="18"><use href="#r3-icon-menu"></use></svg>
 </button><button aria-label="Back" class="r3-icon-button" data-r3-label="back" hidden="" id="r334-back" type="button"><svg class="icon" fill="none" height="20" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="20"><path d="m15 5-7 7 7 7M8 12h13"></path></svg></button>
 <div class="hunter-hud-brand">
-<img alt="" height="24" src="system-rpg-logo.png?v=r337" width="24"/>
+<img alt="" height="24" src="system-rpg-logo.png?v=r338" width="24"/>
 <h1 class="font-display">SYSTEM RPG</h1>
 </div>
 <button aria-label="Sound" class="r3-icon-button" data-r3-label="audio" id="btn-audio-toggle" onclick="toggleAudio()" title="Toggle Suara HUD" type="button">
@@ -587,12 +587,7 @@
 <svg class="icon r3-search-icon" fill="none" height="14" stroke="currentColor" stroke-width="2.2" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%);" viewbox="0 0 24 24" width="14"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line></svg>
 <input aria-label="Search quests..." class="input-cyber" id="quest-search-input" oninput="handleQuestSearch(this.value)" placeholder="Search quests..." style="padding-left: 2.1rem; padding-right: 2rem; font-size: 0.75rem;" type="text"/>
 <button class="hidden r3-clear-search" data-r3-label="clearSearch" id="btn-clear-quest-search" onclick="clearQuestSearch()" type="button"><svg aria-hidden="true" class="icon" height="16" width="16"><use href="#r3-icon-trash"></use></svg></button>
-<details class="r3-quest-tools">
-<summary data-r3-label="questTools"><svg aria-hidden="true" class="icon" height="16" width="16"><use href="#r3-icon-quest"></use></svg></summary>
-<div class="r3-quest-tools-panel">
-<div class="v7-quest-manager" id="v7-quest-manager"></div>
-</div>
-</details>
+<div class="v7-quest-manager r338-clear-all" id="v7-quest-manager"></div>
 </div>
 <!-- Category Filter Pills -->
 <div class="r3-quest-categories ma-clean">
@@ -1180,7 +1175,7 @@
 <label for="tx-note" id="v87-note-label" style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Catatan / Keterangan (opsional)</label>
 <input class="input-cyber" id="tx-note" maxlength="500" placeholder="Contoh: Makan siang ayam geprek / Gaji bulanan" style="font-size: 0.75rem;" type="text"/>
 </div>
-<div class="v86-tools" id="v87-suggestions"></div><details class="v87-compact" id="v87-quick"><summary id="v87-quick-title">Transaksi favorit</summary><div id="v87-quick-body"></div></details><button class="r3-button r335-save" id="v87-submit" type="submit">
+<div class="v86-tools" id="v87-suggestions"></div><section class="v87-compact" id="v87-quick"><h4 id="v87-quick-title">Transaksi favorit</h4><div id="v87-quick-body"></div></section><button class="r3-button r335-save" id="v87-submit" type="submit">
                     SIMPAN TRANSAKSI (+10 XP &amp; +10 WIS)
                 </button><div class="ref-undo hidden" id="ref-undo-box" role="status"><span id="ref-undo-message"></span><button class="v86-btn hidden" id="v87-undo" onclick="V87Treasury.undo()" type="button">Undo</button><button aria-label="Close" class="v86-btn" id="ref-undo-dismiss" onclick="V87Treasury.dismissUndo()" type="button">×</button></div>
 </form><section class="r3-surface r335-dashboard">
@@ -1629,7 +1624,7 @@
 <!-- MODAL PENGATURAN FONT -->
 <div aria-labelledby="v941-settings-title" aria-modal="true" class="hidden modal-backdrop r337-settings" id="font-settings-modal" role="dialog" style="z-index:70">
 <div class="system-card w-full v941-settings ma-settings r337-settings-shell">
-<div class="r337-setting-top"><button aria-label="Back" id="r337-settings-back" type="button"><svg aria-hidden="true" class="r337-icon" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="20"><path d="M19 12H5m6-6-6 6 6 6"></path></svg></button><strong>SYSTEM RPG</strong><img alt="" height="28" src="system-rpg-logo.png?v=r337" width="28"/></div>
+<div class="r337-setting-top"><button aria-label="Back" id="r337-settings-back" type="button"><svg aria-hidden="true" class="r337-icon" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="20"><path d="M19 12H5m6-6-6 6 6 6"></path></svg></button><strong>SYSTEM RPG</strong><img alt="" height="28" src="system-rpg-logo.png?v=r338" width="28"/></div>
 
 
 
@@ -1669,8 +1664,7 @@
 <span class="v941-theme-name">Crimson Slayer</span>
 <span aria-hidden="true" class="r3-theme-swatches"><i></i><i></i><i></i></span>
 </button></div>
-<div class="v941-preview" data-mode="dark" data-theme="cyber" data-v941-preview="" id="v941-preview"><div class="v941-preview-header"><strong>SYSTEM RPG</strong><small id="v941-preview-label">PRATINJAU</small></div><div class="v941-preview-status"><b>D-RANK · LV. 24</b><div class="v941-preview-bar"><i></i></div></div><div class="v941-preview-quests"><div data-hunter-stat="STR">⚔ STR</div><div data-hunter-stat="INT">✦ INT</div><div data-hunter-stat="WIS">📖 WIS</div><div data-hunter-stat="CHR">◆ CHR</div></div></div>
-<div class="v941-apply-row"><button id="v941-cancel" onclick="v941ResetPreview(true)" type="button">Batal</button><button id="v941-apply" onclick="v941Commit()" type="button">Terapkan tema</button></div><p aria-live="polite" id="v941-theme-note" role="status"></p></div><section class="r337-settings-controls"><h4 id="v941-font-title">Text size</h4><div class="v941-setting-content">
+<p aria-live="polite" id="v941-theme-note" role="status"></p></div><section class="r337-settings-controls"><h4 id="v941-font-title">Text size</h4><div class="v941-setting-content">
 <div class="grid grid-cols-3 gap-1-5">
 <button class="font-scale-btn font-display" id="font-scale-small" onclick="setAppFontScale('small')" style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #334155; background: #020617; font-size: 11px; font-weight: 700; color: #cbd5e1;" type="button">
                         Kecil
@@ -1845,33 +1839,33 @@
 <div class="hunter-guide-card"><div class="hunter-guide-top"><strong id="hunter-health-guide-heading">HUNTER SURVIVAL GUIDE</strong><button aria-label="Close guide" onclick="closeHunterHealthGuide()" type="button">✕</button></div><div id="hunter-health-guide-content"></div><button id="hunter-health-close" onclick="closeHunterHealthGuide()" type="button">Tutup</button></div>
 </div>
 <!-- Safe bulk-quest scheduling must load BEFORE app.js runs day rollover. -->
-<script src="system_dialog_viewer.js?v=r330"></script>
+<script src="system_dialog_viewer.js?v=r338"></script>
 <script src="v8_core.js?v=8.9"></script>
-<script src="v7_quality.js?v=r334"></script>
+<script src="v7_quality.js?v=r338"></script>
 <script src="v84_history.js?v=performance1"></script>
-<script src="v87_treasury.js?v=r329"></script>
+<script src="v87_treasury.js?v=r338"></script>
 <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
 <script src="rpg_stability.js?v=rc2"></script>
-<script src="app.js?v=r337"></script>
+<script src="app.js?v=r338"></script>
 <script src="v7_lore.js?v=daily-lore2"></script>
-<script src="v7_raid.js?v=r337"></script>
+<script src="v7_raid.js?v=r338"></script>
 <script src="v7_chronicle.js?v=9.0"></script>
-<script src="v7_motivation.js?v=r330"></script>
-<script src="v7_growth.js?v=r3-fidelity-4-evolution"></script>
+<script src="v7_motivation.js?v=r338"></script>
+<script src="v7_growth.js?v=r338-fidelity-4-evolution"></script>
 <script src="v8_room.js?v=performance1"></script>
-<script src="v8_ui.js?v=r330"></script>
+<script src="v8_ui.js?v=r338"></script>
 <script src="rpg_writing.js?v=lofi2"></script>
 <script src="v85_journal.js"></script>
-<script src="v86_treasury.js?v=interaction1"></script>
+<script src="v86_treasury.js?v=r338"></script>
 <script src="v89_kanji.js?v=9.0"></script>
-<script src="v89_academy.js"></script>
+<script src="v89_academy.js?v=r338"></script>
 <dialog aria-labelledby="v96-dialog-title" class="v96-dialog" id="v96-dialog"><div class="v96-row"><h3 id="v96-dialog-title"></h3><button class="v96-btn" data-v96="close" id="v96-dialog-close" type="button">Tutup</button></div><div id="v96-dialog-body"></div><p class="v96-status" id="v96-dialog-status" role="status"></p></dialog>
-<script src="v96_productivity.js?v=r331"></script>
-<script src="rpg_habit_analytics.js?v=r336"></script>
-<script src="rpg_unified.js?v=r335"></script>
-<script src="r3_surfaces.js?v=r337"></script>
-<script src="r3_navigation.js?v=r337"></script>
-<script src="r3_evolution.js?v=r333"></script>
-<script src="r337_settings.js?v=r337"></script>
+<script src="v96_productivity.js?v=r338"></script>
+<script src="rpg_habit_analytics.js?v=r338"></script>
+<script src="rpg_unified.js?v=r338"></script>
+<script src="r3_surfaces.js?v=r338"></script>
+<script src="r3_navigation.js?v=r338"></script>
+<script src="r3_evolution.js?v=r338"></script>
+<script src="r337_settings.js?v=r338"></script>
 </body>
 </html>

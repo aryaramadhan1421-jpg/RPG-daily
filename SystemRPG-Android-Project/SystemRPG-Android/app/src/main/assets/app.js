@@ -7125,10 +7125,12 @@ function applySavedFontSettings() {
 
     document.querySelectorAll('.font-scale-btn').forEach(btn => {
         btn.style.cssText = btnInactive;
+        btn.setAttribute('aria-pressed','false');
     });
     const activeScaleBtn = document.getElementById(`font-scale-${scaleKey}`);
     if (activeScaleBtn) {
         activeScaleBtn.style.cssText = btnActive;
+        activeScaleBtn.setAttribute('aria-pressed','true');
     }
 
     document.querySelectorAll('.font-fam-btn').forEach(btn => {
@@ -9508,40 +9510,16 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "tip": "Pilih lagu yang paling nyaman untuk belajar."
     },
     {
-      "tab": "dungeon",
-      "targets": [
-        "#v96-shadow>summary"
-      ],
-      "icon": "🛡️",
-      "title": "Shadow Conquest",
-      "desc": "Buka Shadow Conquest, tekan + jika belum punya target. Pilih satu kebiasaan dan target hari, lalu simpan. Durasi dihitung otomatis.",
-      "tip": "Contoh: atasi bergadang selama 30 hari. Setelah target tercapai, conquest tetap berjalan.",
-      "submode": "focus"
-    },
-    {
-      "tab": "dungeon",
-      "targets": [
-        ".v96-relapse-action",
-        "#v96-shadow>summary"
-      ],
-      "icon": "↻",
-      "title": "Catat relapse",
-      "desc": "Jika relapse, tekan Record Relapse dan isi lima kategori emoji. Tambahkan refleksi opsional. Simpan untuk memulai durasi dari nol.",
-      "tip": "Rekor terbaik dan milestone tetap tersimpan. Contoh refleksi: jauhkan HP sebelum tidur.",
-      "submode": "focus"
-    },
-    {
-      "tab": "dungeon",
-      "targets": [
-        "#v96-shadow details[data-shadow-detail$=\"-progress\"]>summary",
-        "#v96-shadow>summary"
-      ],
-      "icon": "📈",
-      "title": "Relapse Insights",
-      "desc": "Buka Progress & History lalu pilih Insights untuk melihat pola pemicu, emosi, lokasi dan aktivitas. Kalender dan riwayat tersedia di panel yang sama.",
-      "tip": "Analisis hanya menggunakan data yang dicatat untuk conquest tersebut.",
-      "submode": "focus"
-    },
+  "tab": "dungeon",
+  "targets": [
+    "#v96-shadow"
+  ],
+  "icon": "🛡️",
+  "title": "Shadow Conquest",
+  "desc": "Buka Shadow Conquest, tekan Begin Conquest jika belum punya target. Pilih satu kebiasaan dan target hari, lalu simpan. Durasi dihitung otomatis. Jika relapse, tekan Record Relapse dan isi lima kategori emoji. Tambahkan refleksi opsional. Simpan untuk memulai durasi dari nol. Buka Progress & History lalu pilih Insights untuk melihat pola pemicu, emosi, lokasi dan aktivitas. Kalender dan riwayat tersedia di panel yang sama.",
+  "tip": "Contoh: atasi bergadang selama 30 hari. Setelah target tercapai, conquest tetap berjalan.",
+  "submode": "shadow"
+},
     {
       "tab": "dungeon",
       "targets": [
@@ -9999,40 +9977,16 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "tip": "Find a comfortable soundtrack for your sessions."
     },
     {
-      "tab": "dungeon",
-      "targets": [
-        "#v96-shadow>summary"
-      ],
-      "icon": "🛡️",
-      "title": "Shadow Conquest",
-      "desc": "Open Shadow Conquest, tap + if you have no active target. Choose one habit and a day goal, then save. Duration is tracked automatically.",
-      "tip": "Example: avoid staying up late for 30 days. Conquest continues after the goal.",
-      "submode": "focus"
-    },
-    {
-      "tab": "dungeon",
-      "targets": [
-        ".v96-relapse-action",
-        "#v96-shadow>summary"
-      ],
-      "icon": "↻",
-      "title": "Record relapse",
-      "desc": "If a relapse occurs, tap Record Relapse and select all five emoji categories. Add optional reflection, then save to restart the duration.",
-      "tip": "Personal best and milestones remain. Example reflection: put your phone away before bed.",
-      "submode": "focus"
-    },
-    {
-      "tab": "dungeon",
-      "targets": [
-        "#v96-shadow details[data-shadow-detail$=\"-progress\"]>summary",
-        "#v96-shadow>summary"
-      ],
-      "icon": "📈",
-      "title": "Relapse Insights",
-      "desc": "Open Progress & History, then Insights to see trigger, emotion, location and activity patterns. Calendar and History are in the same panel.",
-      "tip": "Insights use only recorded data for that conquest.",
-      "submode": "focus"
-    },
+  "tab": "dungeon",
+  "targets": [
+    "#v96-shadow"
+  ],
+  "icon": "🛡️",
+  "title": "Shadow Conquest",
+  "desc": "Open Shadow Conquest, tap Begin Conquest if you have no active target. Choose one habit and a day goal, then save. Duration is tracked automatically. If a relapse occurs, tap Record Relapse and select all five emoji categories. Add optional reflection, then save to restart the duration. Open Progress & History, then Insights to see trigger, emotion, location and activity patterns. Calendar and History are in the same panel.",
+  "tip": "Example: avoid staying up late for 30 days. Conquest continues after the goal.",
+  "submode": "shadow"
+},
     {
       "tab": "dungeon",
       "targets": [
@@ -10490,40 +10444,16 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "tip": "集中しやすい曲を選びましょう。"
     },
     {
-      "tab": "dungeon",
-      "targets": [
-        "#v96-shadow>summary"
-      ],
-      "icon": "🛡️",
-      "title": "シャドウ・コンクエスト",
-      "desc": "シャドウ・コンクエストを開き、目標がなければ＋を押す。習慣を一つ選び、目標日数を設定し保存。自動計測されます。",
-      "tip": "例：30日間夜更かしを控える。達成後も継続。",
-      "submode": "focus"
-    },
-    {
-      "tab": "dungeon",
-      "targets": [
-        ".v96-relapse-action",
-        "#v96-shadow>summary"
-      ],
-      "icon": "↻",
-      "title": "再発を記録",
-      "desc": "再発したら記録ボタンを押し、5つの絵文字カテゴリを入力。任意の振り返りを追加して保存すると日数がリセット。",
-      "tip": "自己記録と実績は保持。例：寝る前にスマホを離す。",
-      "submode": "focus"
-    },
-    {
-      "tab": "dungeon",
-      "targets": [
-        "#v96-shadow details[data-shadow-detail$=\"-progress\"]>summary",
-        "#v96-shadow>summary"
-      ],
-      "icon": "📈",
-      "title": "再発分析",
-      "desc": "進捗と履歴から分析を選ぶと、きっかけ・感情・場所・行動の傾向がわかります。同じパネルにカレンダーと履歴もあります。",
-      "tip": "分析はその目標に記録したデータのみを使用。",
-      "submode": "focus"
-    },
+  "tab": "dungeon",
+  "targets": [
+    "#v96-shadow"
+  ],
+  "icon": "🛡️",
+  "title": "シャドウ・コンクエスト",
+  "desc": "シャドウ・コンクエストを開き、目標がなければ開始ボタンを押す。習慣を一つ選び、目標日数を設定し保存。自動計測されます。 再発したら記録ボタンを押し、5つの絵文字カテゴリを入力。任意の振り返りを追加して保存すると日数がリセット。 進捗と履歴から分析を選ぶと、きっかけ・感情・場所・行動の傾向がわかります。同じパネルにカレンダーと履歴もあります。",
+  "tip": "例：30日間夜更かしを控える。達成後も継続。",
+  "submode": "shadow"
+},
     {
       "tab": "dungeon",
       "targets": [
@@ -12232,8 +12162,7 @@ var v941Draft;
 function v941Saved(){return {theme:r337Theme(gameState.uiTheme),mode:gameState.uiMode==='light'?'light':'dark'};}
 function v941SyncPreview(){
  const actual=v941Saved(), d=v941Draft||actual, preview=document.getElementById('v941-preview');
- if(!preview)return;
- preview.dataset.theme=d.theme;preview.dataset.mode=d.mode;
+ if(preview){preview.dataset.theme=d.theme;preview.dataset.mode=d.mode;}
  document.querySelectorAll('[data-r3-theme-mode]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.r3ThemeMode === d.mode));
  });
@@ -12243,12 +12172,12 @@ function v941SyncPreview(){
  const apply=document.getElementById('v941-apply'),cancel=document.getElementById('v941-cancel');if(apply)apply.disabled=!changed;if(cancel)cancel.disabled=!changed;
 }
 function v941Message(s){const n=document.getElementById('v941-theme-note');if(n&&n.textContent!==s)n.textContent=s;}
-function v941ResetPreview(sound){v941Draft=null;v941SyncPreview();v941Message(v6Text('Pilih tema dan mode untuk melihat pratinjau.','Select a theme and mode to preview.','テーマとモードを選んでプレビューします。'));if(sound)SoundFX.playClick();}
-function v941Choose(theme){if(!ALLOWED_THEMES.includes(theme))return;v941Draft={...(v941Draft||v941Saved()),theme};v941SyncPreview();v941Message(v6Text('Pratinjau saja — belum disimpan.','Preview only — not saved.','プレビューのみ（未保存）。'));SoundFX.playClick();}
-function v941ChooseMode(mode){if(!['dark','light'].includes(mode))return;v941Draft={...(v941Draft||v941Saved()),mode};v941SyncPreview();v941Message(v6Text('Pratinjau saja — belum disimpan.','Preview only — not saved.','プレビューのみ（未保存）。'));SoundFX.playClick();}
+function v941ResetPreview(sound){v941Draft=null;v941SyncPreview();v941Message(v6Text('Tema dan mode langsung diterapkan.','Theme and mode apply immediately.','テーマとモードはすぐに適用されます。'));if(sound)SoundFX.playClick();}
+function v941Choose(theme){if(!ALLOWED_THEMES.includes(theme))return;v941Draft={...v941Saved(),theme};v941Commit();}
+function v941ChooseMode(mode){if(!['dark','light'].includes(mode))return;v941Draft={...v941Saved(),mode};v941Commit();}
 function v941Commit(){if(!v941Draft)return;const d={...v941Draft};if(v94SetAppearance(d.theme,d.mode)){v941Draft=null;v941SyncPreview();v941Message(v6Text('Tema berhasil diterapkan.','Theme applied.','テーマを適用しました。'));}else{v941SyncPreview();v941Message(v6Text('Gagal menyimpan. Tema lama dipertahankan.','Save failed. Previous theme retained.','保存できませんでした。以前のテーマを保持します。'));}}
 function v941Localize(){const words={"v941-settings-title":['Pengaturan Sistem','System Settings','システム設定'],"v94-theme-title":['Tampilan & Tema','Appearance & Theme','表示とテーマ'],"v941-font-title":['Ukuran teks','Text size','文字サイズ'],"v941-lang-title":['Bahasa','Language','言語'],"v941-help-title":['Panduan aplikasi','Help & guide','ヘルプとガイド'],"v941-data-title":['Backup & data','Backup & data','バックアップとデータ'],"v941-preview-label":['PRATINJAU','PREVIEW','プレビュー'],"v941-close-label":['✕ Tutup','✕ Close','✕ 閉じる'],"v941-cancel":['Batal','Cancel','キャンセル'],"v941-apply":['Terapkan tema','Apply theme','テーマを適用']};for(const [id,a] of Object.entries(words)){const el=document.getElementById(id);const s=v6Text(...a);if(el&&el.textContent!==s)el.textContent=s;}v941SyncPreview();}
-window.addEventListener('system-language-changed',()=>{v941Localize();v941Message(v941Draft?v6Text('Pratinjau saja — belum disimpan.','Preview only — not saved.','プレビューのみ（未保存）。'):v6Text('Pilih tema dan mode untuk melihat pratinjau.','Select a theme and mode to preview.','テーマとモードを選んでプレビューします。'));});
+window.addEventListener('system-language-changed',()=>{v941Localize();v941Message(v941Draft?v6Text('Pratinjau saja — belum disimpan.','Preview only — not saved.','プレビューのみ（未保存）。'):v6Text('Tema dan mode langsung diterapkan.','Theme and mode apply immediately.','テーマとモードはすぐに適用されます。'));});
 document.addEventListener('DOMContentLoaded',()=>{v941Localize();v941ResetPreview(false);},{once:true});v941Localize();
 
 document.getElementById('font-settings-modal')?.addEventListener('click',e=>{if(e.target.closest('.v941-setting-group>summary'))SoundFX.playClick();});

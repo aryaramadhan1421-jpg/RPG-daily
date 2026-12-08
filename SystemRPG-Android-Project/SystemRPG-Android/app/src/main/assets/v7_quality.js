@@ -65,7 +65,7 @@
     const count=pending && pending.changes ? Object.keys(pending.changes).length:0;
     const status=count?`<p class="v7-bulk-pending">🕒 ${count} ${t('perubahan dijadwalkan mulai','changes scheduled for','件の変更：')} ${pending.applyOn} <button type="button" id="v7-bulk-cancel">${t('Batalkan perubahan','Cancel scheduled changes','変更を取り消す')}</button></p>`:'';
     managing=false;selected.clear();
-    host.innerHTML=`<button type="button" id="v7-bulk-toggle" class="v7-bulk-toggle v871-danger" ${gameState.quests.length?'':'disabled'}>🗑 ${t('Hapus Semua','Clear All','すべて削除')}</button>`;
+    host.innerHTML=`<button type="button" id="v7-bulk-toggle" class="v7-bulk-toggle v871-danger" ${gameState.quests.length?'':'disabled'} aria-label="${t('Hapus Semua Quest','Delete All Quests','全クエストを削除')}" title="${t('Hapus Semua Quest','Delete All Quests','全クエストを削除')}"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg></button>`;
     panel.innerHTML=status;panel.hidden=!count;
     host.querySelector('#v7-bulk-toggle').onclick=clearAll;
     const cancel=panel.querySelector('#v7-bulk-cancel');if(cancel)cancel.onclick=async()=>{
