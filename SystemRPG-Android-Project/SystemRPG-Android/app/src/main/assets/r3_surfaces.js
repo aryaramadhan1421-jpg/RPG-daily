@@ -139,7 +139,7 @@
                 return true;
             }
             if (activeSurface.id === 'font-settings-modal') {
-                closeFontSettingsModal();
+                if(!window.R337Settings?.back())closeFontSettingsModal();
                 return true;
             }
             const dismiss = activeSurface.querySelector('[data-r3-dismiss]');

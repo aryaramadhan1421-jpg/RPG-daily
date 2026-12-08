@@ -1392,14 +1392,14 @@ function showPendingDailyReport() {
     if (!document.getElementById('modal-system-msg')) return;
     dailyReportOpen = true;
     const rows = (report.days || []).map(day => {
-        const state = day.status === 'no_quests' ? '➖ No scheduled quests' : day.status === 'protected' ? '🛡️ Shield' : day.status === 'completed' ? '✅' : '❌';
-        return [day.date, `${day.done}/${day.total} (${day.pct}%) ${state}${day.estimated ? ' ⚠️ estimasi (data lama)' : ''} · -${day.damage} HP`, '📅'];
+        const state = day.status === 'no_quests' ? v6Text('➖ Tidak ada quest terjadwal','➖ No scheduled quests','➖ 予定クエストなし') : day.status === 'protected' ? v6Text('🛡️ Terlindungi','🛡️ Protected','🛡️ 保護') : day.status === 'completed' ? '✅' : '❌';
+        return [day.date, `${day.done}/${day.total} (${day.pct}%) ${state}${day.estimated ? v6Text(' ⚠️ estimasi (data lama)',' ⚠️ estimated (legacy data)',' ⚠️ 推定（旧データ）') : ''} · -${day.damage} HP`, '📅'];
     });
-    rows.push(['TOTAL HP LOST', `-${report.damage} HP`, '💔']);
-    rows.push(['CURRENT HP', `${gameState.player.hp}/${gameState.player.maxHp}`, '❤️']);
-    showSystemModal('📊 DAILY SYSTEM REPORT',
-        `${report.days.length} hari dievaluasi. Penalti sudah diterapkan satu kali dan tidak akan dihitung ulang.`,
-        null, {type:'daily', cards:rows, hint:'Tekan OK untuk menandai laporan telah dibaca.'});
+    rows.push([v6Text('TOTAL HP HILANG','TOTAL HP LOST','失ったHP'), `-${report.damage} HP`, '💔']);
+    rows.push([v6Text('HP SAAT INI','CURRENT HP','現在のHP'), `${gameState.player.hp}/${gameState.player.maxHp}`, '❤️']);
+    showSystemModal(v6Text('📊 EVALUASI HARIAN','📊 DAILY EVALUATION','📊 日次評価'),
+        v6Text(`${report.days.length} hari dievaluasi. Penalti hanya diterapkan sekali.`,`${report.days.length} day(s) evaluated. Penalties were applied only once.`,`${report.days.length}日分を評価しました。ペナルティは一度だけ適用されます。`),
+        null, {type:'daily', cards:rows, hint:v6Text('Tekan OK untuk menandai laporan telah dibaca.','Press OK to acknowledge the report.','OKで評価を確認します。')});
 }
 function acknowledgeDailyReport() {
     if (!dailyReportOpen) return;
@@ -6867,7 +6867,7 @@ window.systemReaderBack=()=>{
     const menu=document.getElementById('ma-menu');
     if(menu?.open){window.R3Navigation.closeMenu();return true;}
     const settings=document.getElementById('font-settings-modal');
-    if(settings&&!settings.classList.contains('hidden')){closeFontSettingsModal();return true;}
+    if(settings&&!settings.classList.contains('hidden')){if(!window.R337Settings?.back())closeFontSettingsModal();return true;}
     if (typeof V6 !== 'undefined' && V6.back()) return true;
     return window.R3Navigation?.back() ?? false;
 };
@@ -7059,23 +7059,25 @@ const FONT_FAMILIES = {
 };
 
 const SYSRPG_THEME_KEY = 'sysrpg_theme';
-const ALLOWED_THEMES = ['cyber', 'crimson', 'cobalt', 'solar', 'cursed', 'emerald', 'monarch'];
+const ALLOWED_THEMES = ['cursed', 'cyber', 'emerald', 'crimson'];
+function r337Theme(value){return ALLOWED_THEMES.includes(value)?value:({cobalt:'cyber',solar:'crimson',monarch:'crimson'}[value]||'cursed');}
 
 function syncThemeChips(themeName) {
-    const activeTheme = ALLOWED_THEMES.includes(themeName) ? themeName : 'cyber';
+    const activeTheme = r337Theme(themeName);
     document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
         btn.classList.toggle('is-active', btn.getAttribute('data-theme-choice') === activeTheme);
     });
 }
 
 function v94ApplyTheme(){
-    const root=document.documentElement,chosen=ALLOWED_THEMES.includes(gameState.uiTheme)?gameState.uiTheme:'cyber';
+    const root=document.documentElement,chosen=r337Theme(gameState.uiTheme);
+    gameState.uiTheme=chosen;
     root.dataset.theme=chosen;root.dataset.mode=gameState.uiMode==='light'?'light':'dark';
     if(typeof v941SyncPreview==='function')v941SyncPreview();
 }
 function v94SetAppearance(theme,mode){
     const oldTheme=gameState.uiTheme,oldMode=gameState.uiMode;
-    gameState.uiTheme=ALLOWED_THEMES.includes(theme)?theme:'cyber';gameState.uiMode=mode==='light'?'light':'dark';
+    gameState.uiTheme=r337Theme(theme);gameState.uiMode=mode==='light'?'light':'dark';
     if(saveState()!==true){gameState.uiTheme=oldTheme;gameState.uiMode=oldMode;v94ApplyTheme();return false;}
     try{localStorage.setItem(SYSRPG_THEME_KEY,gameState.uiTheme);}catch(_){}
     v94ApplyTheme();SoundFX.playClick();return true;
@@ -7097,6 +7099,7 @@ function openFontSettingsModal() {
     if (modal) {
         window.R3Surfaces?.syncSettings?.();
         modal.classList.remove('hidden');
+        window.R337Settings?.home();
         modal.scrollTop = 0; // Always open Settings at the top on small screens.
     }
 }
@@ -7158,16 +7161,9 @@ function setAppFontFamily(famKey) {
 }
 
 (function initSystemThemeOnLoad() {
-    let saved = 'cyber';
-    if (typeof gameState !== 'undefined' && gameState.uiTheme && ALLOWED_THEMES.includes(gameState.uiTheme)) {
-        saved = gameState.uiTheme;
-    } else {
-        try {
-            saved = localStorage.getItem(SYSRPG_THEME_KEY) || 'cyber';
-        } catch (_) {}
-    }
-    document.documentElement.setAttribute('data-theme', ALLOWED_THEMES.includes(saved) ? saved : 'cyber');
-    if(!ALLOWED_THEMES.includes(gameState.uiTheme))gameState.uiTheme=ALLOWED_THEMES.includes(saved)?saved:'cyber';
+    let saved=gameState.uiTheme;
+    if(!saved){try{saved=localStorage.getItem(SYSRPG_THEME_KEY);}catch(_){}}
+    gameState.uiTheme=r337Theme(saved);
     v94ApplyTheme();
 })();
 
@@ -12233,7 +12229,7 @@ const v94TimerDisplay=document.getElementById('lofi-timer-display');if(v94TimerD
 
 /* V9.4.1: transactional, local theme preview; never write game data until Apply. */
 var v941Draft;
-function v941Saved(){return {theme:ALLOWED_THEMES.includes(gameState.uiTheme)?gameState.uiTheme:'cyber',mode:gameState.uiMode==='light'?'light':'dark'};}
+function v941Saved(){return {theme:r337Theme(gameState.uiTheme),mode:gameState.uiMode==='light'?'light':'dark'};}
 function v941SyncPreview(){
  const actual=v941Saved(), d=v941Draft||actual, preview=document.getElementById('v941-preview');
  if(!preview)return;
@@ -12290,7 +12286,7 @@ window.showHunterRegistration=function(){
 // Daily usability: single backup action, existing JSON/SAF implementations stay authoritative.
 (function(){
  const E=id=>document.getElementById(id),T=(...a)=>v6Text(...a);
- const labels={title:['🛡️ BACKUP & RESTORE','🛡️ BACKUP & RESTORE','🛡️ バックアップと復元'],auto:['Backup otomatis','Automatic Backup','自動バックアップ'],last:['Backup terakhir berhasil','Last successful backup','最終バックアップ成功'],details:['Detail backup','Backup details','バックアップ詳細'],folder:['Folder backup','Backup folder','保存フォルダ'],nativeHint:['JSON + PDF Library','JSON + PDF Library','JSON + PDF Library'],now:['💾 Backup sekarang','💾 Backup Now','💾 今すぐバックアップ'],destination:['Pilih tujuan backup','Choose backup destination','保存先を選択'],toFolder:['Perbarui folder backup otomatis','Update automatic backup folder','自動バックアップを更新'],export:['Ekspor JSON ke lokasi lain','Export JSON to another location','別の場所にJSONを出力'],cancel:['Batal','Cancel','キャンセル'],restore:['📂 Pulihkan backup','📂 Restore Backup','📂 バックアップ復元'],slots:['Slot penyimpanan lokal','Local Save Slots','ローカルセーブスロット'],save:['Simpan Game','Save Game','セーブ'],load:['Muat Game','Load Game','ロード']};
+ const labels={title:['🛡️ BACKUP & RESTORE','🛡️ BACKUP & RESTORE','🛡️ バックアップと復元'],auto:['Backup otomatis','Automatic Backup','自動バックアップ'],last:['Backup terakhir berhasil','Last successful backup','最終バックアップ成功'],details:['Detail backup','Backup details','バックアップ詳細'],folder:['Folder backup','Backup folder','保存フォルダ'],nativeHint:['JSON + PDF Library','JSON + PDF Library','JSON + PDF Library'],now:['Backup sekarang','Backup Now','今すぐバックアップ'],destination:['Pilih tujuan backup','Choose backup destination','保存先を選択'],toFolder:['Perbarui folder backup otomatis','Update automatic backup folder','自動バックアップを更新'],export:['Ekspor JSON ke lokasi lain','Export JSON to another location','別の場所にJSONを出力'],cancel:['Batal','Cancel','キャンセル'],restore:['Pulihkan backup','Restore Backup','バックアップ復元'],slots:['Slot penyimpanan lokal','Local Save Slots','ローカルセーブスロット'],save:['Simpan Game','Save Game','セーブ'],load:['Muat Game','Load Game','ロード']};
  window.dailyBackupRefresh=function(){const bridge=window.AndroidBridge,box=E('v91-backup-box');if(!box)return;for(const el of document.querySelectorAll('#sysrpg-backup-settings [data-backup-label]')){const words=labels[el.dataset.backupLabel];if(words)el.textContent=T(...words);}
  const native=!!bridge?.chooseExternalBackup;let selected=false,access=false,folder='',last='',raw='';try{selected=!!bridge?.autoBackupEnabled?.();raw=bridge?.externalBackupStatus?.()||'';const d=JSON.parse(bridge?.externalBackupDetails?.()||'{}');access=selected&&(d.access??!raw.includes('ERROR (Folder permission lost)'));folder=d.folder||'';last=d.last||'';}catch(_){}
  box.hidden=!native;const toggle=E('daily-backup-switch');toggle.setAttribute('aria-checked',String(selected));toggle.setAttribute('aria-label',T(...labels.auto));

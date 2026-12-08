@@ -10,19 +10,20 @@
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="SYSTEM RPG" name="apple-mobile-web-app-title"/>
-<title>SYSTEM // Awakening Productivity RPG</title>
-<link href="manifest.json?v=r335" rel="manifest"/>
-<link href="icon-512.png" rel="icon" type="image/png"/>
-<link href="icon-512.png" rel="apple-touch-icon"/>
-<link href="modern_awakening.css?v=r336" rel="stylesheet"/>
-<style id="r334-first-paint">html,body{background:#101014}</style></head>
+<title>SYSTEM RPG</title>
+<link href="manifest.json?v=r337" rel="manifest"/>
+<link href="icon-512.png?v=r337" rel="icon" type="image/png"/>
+<link href="icon-512.png?v=r337" rel="apple-touch-icon"/>
+<script>try{const root=document.documentElement;let s=JSON.parse(localStorage.getItem('system_rpg_productivity_offline_v2')||'null')||{};let v=s.uiTheme||localStorage.getItem('sysrpg_theme')||'cursed';v=({cobalt:'cyber',solar:'crimson',monarch:'crimson'})[v]||v;if(!['cursed','cyber','emerald','crimson'].includes(v))v='cursed';root.dataset.theme=v;root.dataset.mode=s.uiMode==='light'?'light':'dark';}catch(_){}</script>
+<link href="modern_awakening.css?v=r337" rel="stylesheet"/>
+<style id="r334-first-paint">html,body{background:var(--r3-bg,#101014)}</style></head>
 <body>
 <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
 <div aria-labelledby="fp-system-title" aria-modal="true" id="system-splash-screen" role="dialog">
 <div aria-hidden="true" class="rpg-gate-fx"><div class="gate-grid"></div><div class="gate-ring"></div><div class="gate-corners"></div><i class="gate-particle" style="--x:15%;--y:21%;--delay:-0s"></i><i class="gate-particle" style="--x:82%;--y:22%;--delay:-1s"></i><i class="gate-particle" style="--x:10%;--y:50%;--delay:-2s"></i><i class="gate-particle" style="--x:89%;--y:53%;--delay:-3s"></i><i class="gate-particle" style="--x:23%;--y:75%;--delay:-4s"></i><i class="gate-particle" style="--x:78%;--y:78%;--delay:-0s"></i><i class="gate-particle" style="--x:36%;--y:14%;--delay:-1s"></i><i class="gate-particle" style="--x:63%;--y:86%;--delay:-2s"></i></div>
 <!-- Adaptive App Launcher Icon -->
 <div class="launcher-icon-box">
-<img alt="SYSTEM RPG" class="splash-brand-logo" src="system-rpg-logo.png"/>
+<img alt="SYSTEM RPG" class="splash-brand-logo" src="system-rpg-logo.png?v=r337"/>
 </div>
 <p class="font-display" style="font-size: 10px; letter-spacing: 0.24em; color: #38bdf8; text-transform: uppercase; font-weight: 700;">
             HUNTER BIOMETRIC GATE
@@ -87,7 +88,7 @@
 <svg aria-hidden="true" class="icon" height="18" width="18"><use href="#r3-icon-menu"></use></svg>
 </button><button aria-label="Back" class="r3-icon-button" data-r3-label="back" hidden="" id="r334-back" type="button"><svg class="icon" fill="none" height="20" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="20"><path d="m15 5-7 7 7 7M8 12h13"></path></svg></button>
 <div class="hunter-hud-brand">
-<img alt="" height="24" src="system-rpg-logo.png" width="24"/>
+<img alt="" height="24" src="system-rpg-logo.png?v=r337" width="24"/>
 <h1 class="font-display">SYSTEM RPG</h1>
 </div>
 <button aria-label="Sound" class="r3-icon-button" data-r3-label="audio" id="btn-audio-toggle" onclick="toggleAudio()" title="Toggle Suara HUD" type="button">
@@ -970,7 +971,7 @@
 <h2><span data-r3-text="shadow" translate="no">Shadow Conquest</span></h2>
 </header>
 <button class="ma-page-back" onclick="switchDungeonSubMode('gateway')" type="button">‹ <span data-r3-text="gatewayTitle" translate="no">Dungeon Gateway</span></button>
-<details class="v96-section" id="v96-shadow" open=""><summary><span id="v96-shadow-title">Shadow Conquest</span><button aria-label="New target" class="v96-btn v96-shadow-add" data-v96="new-shadow" id="v96-shadow-add" type="button">＋</button></summary><div class="v96-content" id="v96-shadow-content"></div><p class="v96-status" id="v96-shadow-status" role="status"></p></details>
+<details class="v96-section" id="v96-shadow" open=""><summary><span id="v96-shadow-title">Shadow Conquest</span></summary><div class="v96-content" id="v96-shadow-content"></div><p class="v96-status" id="v96-shadow-status" role="status"></p></details>
 </section>
 </section>
 <section class="tab-content ma-page ma-clean hidden" id="tab-equipment">
@@ -1626,64 +1627,50 @@
 </div>
 </div>
 <!-- MODAL PENGATURAN FONT -->
-<div aria-labelledby="v941-settings-title" aria-modal="true" class="hidden modal-backdrop" id="font-settings-modal" role="dialog" style="z-index:70">
-<div class="system-card w-full modal-enter v941-settings ma-settings">
-<div class="ma-settings-head">
-<div>
-<p>SYSTEM RPG</p>
-<h3 id="v941-settings-title">System Settings</h3>
-</div>
-<button class="r3-button" data-r3-label="close" onclick="closeFontSettingsModal()" type="button">×</button>
-</div>
-<details class="v941-setting-group" open=""><summary><svg aria-hidden="true" class="icon" height="18" width="18"><use href="#r3-icon-palette"></use></svg><span id="v94-theme-title">Tampilan &amp; Tema</span><small id="v941-current"></small></summary><div class="v941-setting-content">
-<label class="r331-motion-label"><span data-r3-text="fontStyle">Font style</span><select class="input-cyber" id="r331-font"><option value="clean">Clean UI</option><option value="cyber">Cyber RPG</option><option value="tactical">Bold Tactical</option></select></label><label class="r331-motion-label"><span data-r3-text="motion">Motion</span><select class="input-cyber" id="r331-motion"><option data-r3-text="smooth" value="smooth">Smooth</option><option data-r3-text="immersive" value="immersive">Immersive</option><option data-r3-text="off" value="off">Off</option></select></label>
+<div aria-labelledby="v941-settings-title" aria-modal="true" class="hidden modal-backdrop r337-settings" id="font-settings-modal" role="dialog" style="z-index:70">
+<div class="system-card w-full v941-settings ma-settings r337-settings-shell">
+<div class="r337-setting-top"><button aria-label="Back" id="r337-settings-back" type="button"><svg aria-hidden="true" class="r337-icon" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="20"><path d="M19 12H5m6-6-6 6 6 6"></path></svg></button><strong>SYSTEM RPG</strong><img alt="" height="28" src="system-rpg-logo.png?v=r337" width="28"/></div>
+
+
+
+
+
+
+
+<section id="r337-settings-home"><div class="r337-settings-heading"><p>SYSTEM RPG</p><h3 id="v941-settings-title">System Settings</h3><small data-r337-label="intro" translate="no">Make the System work your way.</small></div><section class="r337-settings-section"><h4 data-r337-label="personalization" translate="no">personalization</h4><div class="r337-nav-list"><button class="r337-setting-link" data-r337-page="appearance" type="button"><span class="r337-icon-tile"><svg aria-hidden="true" class="r337-icon" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="20"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18h-1c-2 0-2-3 0-3h2a2 2 0 0 0 0-4h-2"></path><circle cx="7" cy="10" r="1"></circle><circle cx="12" cy="7" r="1"></circle><circle cx="17" cy="10" r="1"></circle></svg></span><span class="r337-setting-copy"><b data-r337-label="appearance" translate="no">Appearance</b><small data-r337-label="appearanceDesc" translate="no">Theme, font, display &amp; motion</small></span><svg aria-hidden="true" class="r337-icon" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="20"><path d="m9 6 6 6-6 6"></path></svg></button><button class="r337-setting-link" data-r337-page="language" type="button"><span class="r337-icon-tile"><svg aria-hidden="true" class="r337-icon" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="20"><path d="M4 5h10M9 3v3M6 6c0 5 3 8 7 10M13 6c0 5-3 8-7 10M14 21l4-10 4 10M16 17h4"></path></svg></span><span class="r337-setting-copy"><b data-r337-label="language" translate="no">Language</b><small data-r337-label="languageDesc" translate="no">Indonesia, English, 日本語</small></span><svg aria-hidden="true" class="r337-icon" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="20"><path d="m9 6 6 6-6 6"></path></svg></button></div></section><section class="r337-settings-section"><h4 data-r337-label="system" translate="no">system</h4><div class="r337-nav-list"><button class="r337-setting-link" data-r337-page="audio" type="button"><span class="r337-icon-tile"><svg aria-hidden="true" class="r337-icon" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="20"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"></path></svg></span><span class="r337-setting-copy"><b data-r337-label="audio" translate="no">Audio &amp; Feedback</b><small data-r337-label="audioDesc" translate="no">Sound, volume &amp; haptics</small></span><svg aria-hidden="true" class="r337-icon" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="20"><path d="m9 6 6 6-6 6"></path></svg></button><button class="r337-setting-link" data-r337-page="daily" type="button"><span class="r337-icon-tile"><svg aria-hidden="true" class="r337-icon" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="20"><path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6"></path></svg></span><span class="r337-setting-copy"><b data-r337-label="daily" translate="no">Daily System &amp; Reminders</b><small data-r337-label="dailyDesc" translate="no">Streak target &amp; notifications</small></span><svg aria-hidden="true" class="r337-icon" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="20"><path d="m9 6 6 6-6 6"></path></svg></button></div></section><section class="r337-settings-section"><h4 data-r337-label="data" translate="no">data</h4><div class="r337-nav-list"><button class="r337-setting-link" data-r337-page="backup" type="button"><span class="r337-icon-tile"><svg aria-hidden="true" class="r337-icon" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="20"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11-2A5 5 0 0 0 7 18zM12 10v6m-3-3 3 3 3-3"></path></svg></span><span class="r337-setting-copy"><b data-r337-label="backup" translate="no">Backup &amp; Data</b><small data-r337-label="backupDesc" translate="no">Backup, restore &amp; save slots</small></span><svg aria-hidden="true" class="r337-icon" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="20"><path d="m9 6 6 6-6 6"></path></svg></button><button class="r337-setting-link" data-r337-page="help" type="button"><span class="r337-icon-tile"><svg aria-hidden="true" class="r337-icon" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="20"><path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 1-2-1-5-2-9-1zM12 7v14"></path></svg></span><span class="r337-setting-copy"><b data-r337-label="help" translate="no">Help &amp; Guide</b><small data-r337-label="helpDesc" translate="no">Hunter tutorial &amp; survival guide</small></span><svg aria-hidden="true" class="r337-icon" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="20"><path d="m9 6 6 6-6 6"></path></svg></button></div></section></section><section class="r337-settings-page" data-r337-panel="appearance" hidden=""><div class="r337-settings-heading"><p>SYSTEM RPG</p><h3 data-r337-label="appearance" id="v94-theme-title" translate="no">Appearance</h3><small data-r337-label="appearanceDesc" translate="no">Theme, font, display &amp; motion</small></div><div class="v941-setting-content"><p class="r337-current" id="v941-current" role="status"></p>
+
 <div aria-labelledby="v94-mode-label" class="r3-theme-mode" role="group">
 <span id="v94-mode-label">Mode tampilan</span>
 <button class="r3-button" data-r3-theme-mode="dark" id="v94-dark" onclick="v941ChooseMode('dark')" type="button">Gelap</button>
 <button class="r3-button" data-r3-theme-mode="light" id="v94-light" onclick="v941ChooseMode('light')" type="button">Terang</button>
 </div>
 <div class="r3-theme-grid">
-<button class="r3-theme-choice v941-preview" data-mode="dark" data-theme="cyber" data-theme-choice="cyber" onclick="v941Choose('cyber')" type="button">
-<span aria-hidden="true" class="r3-theme-card"><i></i><i></i><i></i></span>
-<span class="v941-theme-name">Cyber Awakening</span>
-<span aria-hidden="true" class="r3-theme-swatches"><i></i><i></i><i></i></span>
-</button>
-<button class="r3-theme-choice v941-preview" data-mode="dark" data-theme="solar" data-theme-choice="solar" onclick="v941Choose('solar')" type="button">
-<span aria-hidden="true" class="r3-theme-card"><i></i><i></i><i></i></span>
-<span class="v941-theme-name">Solar Ascension</span>
-<span aria-hidden="true" class="r3-theme-swatches"><i></i><i></i><i></i></span>
-</button>
-<button class="r3-theme-choice v941-preview" data-mode="dark" data-theme="crimson" data-theme-choice="crimson" onclick="v941Choose('crimson')" type="button">
-<span aria-hidden="true" class="r3-theme-card"><i></i><i></i><i></i></span>
-<span class="v941-theme-name">Crimson Slayer</span>
-<span aria-hidden="true" class="r3-theme-swatches"><i></i><i></i><i></i></span>
-</button>
+
+
+
+
+
+
+
 <button class="r3-theme-choice v941-preview" data-mode="dark" data-theme="cursed" data-theme-choice="cursed" onclick="v941Choose('cursed')" type="button">
 <span aria-hidden="true" class="r3-theme-card"><i></i><i></i><i></i></span>
 <span class="v941-theme-name">Cursed Realm</span>
 <span aria-hidden="true" class="r3-theme-swatches"><i></i><i></i><i></i></span>
-</button>
-<button class="r3-theme-choice v941-preview" data-mode="dark" data-theme="emerald" data-theme-choice="emerald" onclick="v941Choose('emerald')" type="button">
+</button><button class="r3-theme-choice v941-preview" data-mode="dark" data-theme="cyber" data-theme-choice="cyber" onclick="v941Choose('cyber')" type="button">
+<span aria-hidden="true" class="r3-theme-card"><i></i><i></i><i></i></span>
+<span class="v941-theme-name">Midnight Hunter</span>
+<span aria-hidden="true" class="r3-theme-swatches"><i></i><i></i><i></i></span>
+</button><button class="r3-theme-choice v941-preview" data-mode="dark" data-theme="emerald" data-theme-choice="emerald" onclick="v941Choose('emerald')" type="button">
 <span aria-hidden="true" class="r3-theme-card"><i></i><i></i><i></i></span>
 <span class="v941-theme-name">Emerald Guardian</span>
 <span aria-hidden="true" class="r3-theme-swatches"><i></i><i></i><i></i></span>
-</button>
-<button class="r3-theme-choice v941-preview" data-mode="dark" data-theme="monarch" data-theme-choice="monarch" onclick="v941Choose('monarch')" type="button">
+</button><button class="r3-theme-choice v941-preview" data-mode="dark" data-theme="crimson" data-theme-choice="crimson" onclick="v941Choose('crimson')" type="button">
 <span aria-hidden="true" class="r3-theme-card"><i></i><i></i><i></i></span>
-<span class="v941-theme-name">Golden Monarch</span>
+<span class="v941-theme-name">Crimson Slayer</span>
 <span aria-hidden="true" class="r3-theme-swatches"><i></i><i></i><i></i></span>
-</button>
-<button class="r3-theme-choice v941-preview" data-mode="dark" data-theme="cobalt" data-theme-choice="cobalt" onclick="v941Choose('cobalt')" type="button">
-<span aria-hidden="true" class="r3-theme-card"><i></i><i></i><i></i></span>
-<span class="v941-theme-name">Cobalt</span>
-<span aria-hidden="true" class="r3-theme-swatches"><i></i><i></i><i></i></span>
-</button>
-</div>
+</button></div>
 <div class="v941-preview" data-mode="dark" data-theme="cyber" data-v941-preview="" id="v941-preview"><div class="v941-preview-header"><strong>SYSTEM RPG</strong><small id="v941-preview-label">PRATINJAU</small></div><div class="v941-preview-status"><b>D-RANK · LV. 24</b><div class="v941-preview-bar"><i></i></div></div><div class="v941-preview-quests"><div data-hunter-stat="STR">⚔ STR</div><div data-hunter-stat="INT">✦ INT</div><div data-hunter-stat="WIS">📖 WIS</div><div data-hunter-stat="CHR">◆ CHR</div></div></div>
-<div class="v941-apply-row"><button id="v941-cancel" onclick="v941ResetPreview(true)" type="button">Batal</button><button id="v941-apply" onclick="v941Commit()" type="button">Terapkan tema</button></div><p aria-live="polite" id="v941-theme-note" role="status"></p></div></details>
-<details class="v941-setting-group">
-<summary><svg aria-hidden="true" class="icon" height="18" width="18"><use href="#r3-icon-edit"></use></svg><span id="v941-font-title">Text size</span></summary>
-<div class="v941-setting-content">
+<div class="v941-apply-row"><button id="v941-cancel" onclick="v941ResetPreview(true)" type="button">Batal</button><button id="v941-apply" onclick="v941Commit()" type="button">Terapkan tema</button></div><p aria-live="polite" id="v941-theme-note" role="status"></p></div><section class="r337-settings-controls"><h4 id="v941-font-title">Text size</h4><div class="v941-setting-content">
 <div class="grid grid-cols-3 gap-1-5">
 <button class="font-scale-btn font-display" id="font-scale-small" onclick="setAppFontScale('small')" style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #334155; background: #020617; font-size: 11px; font-weight: 700; color: #cbd5e1;" type="button">
                         Kecil
@@ -1695,11 +1682,7 @@
                         Besar
                     </button>
 </div>
-</div>
-</details>
-<details class="v941-setting-group">
-<summary><svg aria-hidden="true" class="icon" height="18" width="18"><use href="#r3-icon-person"></use></svg><span id="v941-lang-title">Language</span></summary>
-<div class="v941-setting-content">
+</div><label class="r331-motion-label"><span data-r3-text="fontStyle">Font style</span><select class="input-cyber" id="r331-font"><option value="clean">Clean UI</option><option value="cyber">Cyber RPG</option><option value="tactical">Bold Tactical</option></select></label><label class="r331-motion-label"><span data-r3-text="motion">Motion</span><select class="input-cyber" id="r331-motion"><option data-r3-text="smooth" value="smooth">Smooth</option><option data-r3-text="immersive" value="immersive">Immersive</option><option data-r3-text="off" value="off">Off</option></select></label></section></section><section class="r337-settings-page" data-r337-panel="language" hidden=""><div class="r337-settings-heading"><p>SYSTEM RPG</p><h3 data-r337-label="language" id="v941-lang-title" translate="no">Language</h3><small data-r337-label="languageDesc" translate="no">Indonesia, English, 日本語</small></div><div class="v941-setting-content">
 <div class="grid grid-cols-3 gap-1-5">
 <button class="app-lang-btn font-display" id="lang-btn-id" onclick="setAppLanguage('id')" style="padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid #06b6d4; background: #083344; font-size: 11px; font-weight: 700; color: #67e8f9;" type="button">
                         🇮🇩 Indo
@@ -1711,44 +1694,7 @@
                         🇯🇵 日本語
                     </button>
 </div>
-</div>
-</details>
-<details class="v941-setting-group" id="r331-audio-settings"><summary><span data-r3-text="audioFeedback">Audio &amp; feedback</span></summary><div class="v941-setting-content"><label class="r331-motion-label"><span data-r3-text="audio">Sound</span><input id="r331-sound" type="checkbox"/></label><label class="r331-motion-label"><span data-r3-text="sfxVolume">Sound effect volume</span><output id="r331-sfx-value">100%</output></label><input aria-label="Sound effect volume" data-r3-label="sfxVolume" id="r331-sfx" max="100" min="0" step="1" type="range"/><label class="r331-motion-label"><span data-r3-text="haptic">Haptic feedback</span><input id="r331-haptic" type="checkbox"/></label></div></details>
-<details class="v941-setting-group">
-<summary><svg aria-hidden="true" class="icon" height="18" width="18"><use href="#r3-icon-book"></use></svg><span id="v941-help-title">Help &amp; guide</span></summary>
-<div class="v941-setting-content">
-<button id="r3-tutorial-entry" onclick="if (typeof closeFontSettingsModal === 'function') { closeFontSettingsModal(); } else { const fm = document.getElementById('font-settings-modal'); if (fm) fm.classList.add('hidden'); } if (typeof openTutorialModal === 'function') { openTutorialModal(0); }" style="width: 100%; padding: 0.65rem; border-radius: 0.6rem; border: 1px solid rgba(34, 211, 238, 0.5); background: rgba(8, 51, 68, 0.65); color: #67e8f9; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; position: relative; z-index: 20;" type="button">
-                    📖 BANTUAN &amp; PANDUAN HUNTER (TUTORIAL)
-                </button>
-</div>
-</details>
-<details class="v941-setting-group">
-<summary><svg aria-hidden="true" class="icon" height="18" width="18"><use href="#r3-icon-cloud"></use></svg><span id="v941-data-title">Backup &amp; data</span></summary>
-<div class="v941-setting-content">
-<div class="daily-backup" id="sysrpg-backup-settings" translate="no">
-<div class="daily-backup-card" hidden="" id="v91-backup-box">
-<div class="daily-backup-row"><div><strong data-backup-label="auto">Automatic Backup</strong><p id="daily-backup-state" role="status"></p></div><button aria-checked="false" aria-label="Automatic Backup" id="daily-backup-switch" onclick="dailyBackupToggle()" role="switch" type="button"><span></span></button></div>
-<div hidden="" id="daily-backup-summary"><p class="daily-backup-muted" data-backup-label="last">Last successful backup</p><p id="daily-backup-last">—</p><p id="pdf-auto-backup-status" role="status" translate="no"></p><p id="v91-backup-status" role="status"></p></div>
-<details id="daily-backup-details"><summary data-backup-label="details">Backup details</summary><p class="daily-backup-muted" data-backup-label="folder">Backup folder</p><p id="daily-backup-folder">—</p><p class="daily-backup-muted" data-backup-label="nativeHint">JSON + PDF Library</p><button id="v91-backup-enable" onclick="v91ChooseBackup()" type="button">Change folder</button></details>
-</div>
-<button class="daily-backup-main" data-backup-label="now" id="daily-backup-now" onclick="dailyBackupOpen()" type="button">💾 Backup Now</button>
-<div class="daily-backup-card" hidden="" id="daily-backup-destinations">
-<strong data-backup-label="destination">Choose backup destination</strong>
-<button data-backup-label="toFolder" id="v91-backup-now" onclick="dailyBackupToFolder()" type="button">Automatic backup folder</button>
-<button data-backup-label="export" onclick="dailyBackupExport()" type="button">Export JSON to another location</button>
-<label class="daily-backup-pdf"><input checked="" id="sysrpg-backup-pdf-files" onchange="SoundFX.playClick()" type="checkbox"/><span id="sysrpg-backup-pdf-label">Include original PDF files</span></label>
-<p class="daily-backup-muted" id="sysrpg-backup-pdf-note"></p>
-<button data-backup-label="cancel" onclick="dailyBackupOpen(false)" type="button">Cancel</button>
-</div>
-<button class="daily-backup-secondary" data-backup-label="restore" onclick="document.getElementById('sysrpg-backup-import').click()" type="button">📂 Restore Backup</button>
-<input accept=".json,application/json" id="sysrpg-backup-import" onchange="sysrpgImportBackup(event)" style="display:none" type="file"/>
-<div class="daily-backup-slots"><p class="daily-backup-muted" data-backup-label="slots">Local Save Slots</p><div><button data-backup-label="save" onclick="sysrpgOpenSaveCenter()" type="button">Save Game</button><button data-backup-label="load" onclick="sysrpgOpenLoadCenter()" type="button">Load Game</button></div></div>
-</div>
-</div>
-</details>
-<details class="v941-setting-group" id="v82-settings">
-<summary><svg aria-hidden="true" class="icon" height="18" width="18"><use href="#r3-icon-shield"></use></svg><span data-r3-text="dailySettings" translate="no">Daily evaluation &amp; reminders</span></summary>
-<div class="v941-setting-content">
+</div></section><section class="r337-settings-page" data-r337-panel="audio" hidden="" id="r331-audio-settings"><div class="r337-settings-heading"><p>SYSTEM RPG</p><h3 data-r337-label="audio" translate="no">Audio &amp; Feedback</h3><small data-r337-label="audioDesc" translate="no">Sound, volume &amp; haptics</small></div><div class="v941-setting-content"><label class="r331-motion-label"><span data-r3-text="audio">Sound</span><input id="r331-sound" type="checkbox"/></label><label class="r331-motion-label"><span data-r3-text="sfxVolume">Sound effect volume</span><output id="r331-sfx-value">100%</output></label><input aria-label="Sound effect volume" data-r3-label="sfxVolume" id="r331-sfx" max="100" min="0" step="1" type="range"/><label class="r331-motion-label"><span data-r3-text="haptic">Haptic feedback</span><input id="r331-haptic" type="checkbox"/></label></div></section><section class="r337-settings-page" data-r337-panel="daily" hidden="" id="v82-settings"><div class="r337-settings-heading"><p>SYSTEM RPG</p><h3 data-r337-label="daily" translate="no">Daily System &amp; Reminders</h3><small data-r337-label="dailyDesc" translate="no">Streak target &amp; notifications</small></div><div class="v941-setting-content">
 <!-- System Simulation & Reset Controls -->
 <div class="system-card space-y-3" style="border-color: rgba(245, 158, 11, 0.25);">
 <div class="flex items-center justify-between">
@@ -1771,7 +1717,7 @@
 <span id="v6-auto-day-description">Pergantian hari dan evaluasi streak berjalan otomatis mengikuti kalender HP. Target harian dikunci sampai besok. Target aman minimal <span id="eval-threshold-label" style="color: #67e8f9; font-weight: 700;">80% Daily Quest</span> selesai. Jika kurang dari target tersebut, HP berkurang &amp; Streak reset (kecuali ada Shield)!</span>
 </p>
 <div class="flex gap-2">
-<div class="v6-auto-day-note">🌅 <strong id="v6-auto-day-title">AUTO DAY ACTIVE</strong><span id="v6-auto-day-subtext">Quest direset otomatis saat tanggal berubah. Laporan harian tersimpan di History; jurnal tetap opsional.</span></div>
+
 <button onclick="openResetModal()" style="background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid #334155; padding: 0.625rem; border-radius: 0.75rem;" title="Reset Data Demo" type="button">
 <svg class="icon" fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
 </button>
@@ -1807,13 +1753,35 @@
                     </button>
 </div>
 </div>
+
+</div></section><section class="r337-settings-page" data-r337-panel="backup" hidden=""><div class="r337-settings-heading"><p>SYSTEM RPG</p><h3 data-r337-label="backup" id="v941-data-title" translate="no">Backup &amp; Data</h3><small data-r337-label="backupDesc" translate="no">Backup, restore &amp; save slots</small></div><div class="v941-setting-content">
+<div class="daily-backup" id="sysrpg-backup-settings" translate="no">
+<div class="daily-backup-card" hidden="" id="v91-backup-box">
+<div class="daily-backup-row"><div><strong data-backup-label="auto" data-r337-icon="cloud">Automatic Backup</strong><p id="daily-backup-state" role="status"></p></div><button aria-checked="false" aria-label="Automatic Backup" id="daily-backup-switch" onclick="dailyBackupToggle()" role="switch" type="button"><span></span></button></div>
+<div hidden="" id="daily-backup-summary"><p class="daily-backup-muted" data-backup-label="last">Last successful backup</p><p id="daily-backup-last">—</p><p id="pdf-auto-backup-status" role="status" translate="no"></p><p id="v91-backup-status" role="status"></p></div>
+<details id="daily-backup-details"><summary data-backup-label="details" data-r337-icon="folder">Backup details</summary><p class="daily-backup-muted" data-backup-label="folder">Backup folder</p><p id="daily-backup-folder">—</p><p class="daily-backup-muted" data-backup-label="nativeHint">JSON + PDF Library</p><button data-r337-icon="folder" id="v91-backup-enable" onclick="v91ChooseBackup()" type="button">Change folder</button></details>
+</div>
+<button class="daily-backup-main" data-backup-label="now" data-r337-icon="archive" id="daily-backup-now" onclick="dailyBackupOpen()" type="button">💾 Backup Now</button>
+<div class="daily-backup-card" hidden="" id="daily-backup-destinations">
+<strong data-backup-label="destination" data-r337-icon="folder">Choose backup destination</strong>
+<button data-backup-label="toFolder" data-r337-icon="folder" id="v91-backup-now" onclick="dailyBackupToFolder()" type="button">Automatic backup folder</button>
+<button data-backup-label="export" data-r337-icon="download" onclick="dailyBackupExport()" type="button">Export JSON to another location</button>
+<label class="daily-backup-pdf"><input checked="" id="sysrpg-backup-pdf-files" onchange="SoundFX.playClick()" type="checkbox"/><span id="sysrpg-backup-pdf-label">Include original PDF files</span></label>
+<p class="daily-backup-muted" id="sysrpg-backup-pdf-note"></p>
+<button data-backup-label="cancel" data-r337-icon="arrow" onclick="dailyBackupOpen(false)" type="button">Cancel</button>
+</div>
+<button class="daily-backup-secondary" data-backup-label="restore" data-r337-icon="restore" onclick="document.getElementById('sysrpg-backup-import').click()" type="button">📂 Restore Backup</button>
+<input accept=".json,application/json" id="sysrpg-backup-import" onchange="sysrpgImportBackup(event)" style="display:none" type="file"/>
+<div class="daily-backup-slots"><p class="daily-backup-muted" data-backup-label="slots">Local Save Slots</p><div><button data-backup-label="save" data-r337-icon="archive" onclick="sysrpgOpenSaveCenter()" type="button">Save Game</button><button data-backup-label="load" data-r337-icon="restore" onclick="sysrpgOpenLoadCenter()" type="button">Load Game</button></div></div>
+</div>
+</div></section><section class="r337-settings-page" data-r337-panel="help" hidden=""><div class="r337-settings-heading"><p>SYSTEM RPG</p><h3 data-r337-label="help" id="v941-help-title" translate="no">Help &amp; Guide</h3><small data-r337-label="helpDesc" translate="no">Hunter tutorial &amp; survival guide</small></div><div class="v941-setting-content">
+<button id="r3-tutorial-entry" onclick="if (typeof closeFontSettingsModal === 'function') { closeFontSettingsModal(); } else { const fm = document.getElementById('font-settings-modal'); if (fm) fm.classList.add('hidden'); } if (typeof openTutorialModal === 'function') { openTutorialModal(0); }" style="width: 100%; padding: 0.65rem; border-radius: 0.6rem; border: 1px solid rgba(34, 211, 238, 0.5); background: rgba(8, 51, 68, 0.65); color: #67e8f9; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; position: relative; z-index: 20;" type="button">
+                    📖 BANTUAN &amp; PANDUAN HUNTER (TUTORIAL)
+                </button><div class="r337-tutorial-categories"><p data-r337-label="tutorialModules" translate="no">Choose a module</p><div class="r337-tutorial-grid"><button type="button" data-r337-tutorial="status"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6"/></svg><span data-r337-label="tutorial-status" translate="no">Status</span></button><button type="button" data-r337-tutorial="quests"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="m8 9 2 2 4-4M8 15h8"/></svg><span data-r337-label="tutorial-quests" translate="no">Quest</span></button><button type="button" data-r337-tutorial="dungeon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 5 1 12 12-4 4L4 8zM21 3l-5 1-4 4m-4 4-4 4 4 4 4-4M14 14l6 6m-4-4 3-3M4 20l4-4"/></svg><span data-r337-label="tutorial-dungeon" translate="no">Dungeon</span></button><button type="button" data-r337-tutorial="shop"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l1 13H3zM8 8V6a4 4 0 0 1 8 0v2"/></svg><span data-r337-label="tutorial-shop" translate="no">Shop</span></button><button type="button" data-r337-tutorial="treasury"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M21 10h-7v6h7M16 13h1"/></svg><span data-r337-label="tutorial-treasury" translate="no">Treasury</span></button></div></div>
 <div class="system-card v6-entry" id="hunter-survival-guide-entry">
 <div><strong>❤️ HUNTER SURVIVAL GUIDE</strong><p data-health-i18n="summary">Aturan HP, penalti, Shield, kematian dan respawn</p></div>
 <button data-health-i18n="open" onclick="openHunterHealthGuide()" type="button">Baca Panduan →</button>
-</div>
-</div>
-</details>
-</div>
+</div></div></section></div>
 </div>
 <!-- Modal Tambah / Edit Flashcard -->
 <div class="hidden modal-backdrop" id="modal-flashcard-editor" style="z-index: 75;">
@@ -1884,9 +1852,9 @@
 <script src="v87_treasury.js?v=r329"></script>
 <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
 <script src="rpg_stability.js?v=rc2"></script>
-<script src="app.js?v=r336"></script>
+<script src="app.js?v=r337"></script>
 <script src="v7_lore.js?v=daily-lore2"></script>
-<script src="v7_raid.js?v=r336"></script>
+<script src="v7_raid.js?v=r337"></script>
 <script src="v7_chronicle.js?v=9.0"></script>
 <script src="v7_motivation.js?v=r330"></script>
 <script src="v7_growth.js?v=r3-fidelity-4-evolution"></script>
@@ -1901,8 +1869,9 @@
 <script src="v96_productivity.js?v=r331"></script>
 <script src="rpg_habit_analytics.js?v=r336"></script>
 <script src="rpg_unified.js?v=r335"></script>
-<script src="r3_surfaces.js?v=r336"></script>
-<script src="r3_navigation.js?v=r336"></script>
+<script src="r3_surfaces.js?v=r337"></script>
+<script src="r3_navigation.js?v=r337"></script>
 <script src="r3_evolution.js?v=r333"></script>
+<script src="r337_settings.js?v=r337"></script>
 </body>
 </html>

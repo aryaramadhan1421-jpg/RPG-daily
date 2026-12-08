@@ -1,10 +1,10 @@
 {
-  "name": "SYSTEM // Awakening Productivity RPG",
-  "short_name": "System RPG",
+  "name": "SYSTEM RPG",
+  "short_name": "SYSTEM RPG",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#07090e",
-  "theme_color": "#07090e",
+  "background_color": "#101014",
+  "theme_color": "#101014",
   "icons": [
     {
       "src": "icon-192.png",
