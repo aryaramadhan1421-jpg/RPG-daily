@@ -5,6 +5,9 @@
     const close = document.getElementById('ma-menu-close');
     const text = {
         back: ['Kembali', 'Back', '戻る'],
+        hudCrystals: ['Kristal','Crystals','結晶'], hudFreeze: ['Freeze','Freeze','シールド'], hudStreak: ['Streak','Streak','連続日数'],
+        cosmeticsHint: ['Jelajahi skin pedang, frame, fingerprint dan aura.','Explore swords, frames, fingerprints and auras.','剣・フレーム・指紋・オーラのコレクション'],
+        cosmeticSwords: ['Skin Pedang','Sword Skins','剣スキン'], cosmeticFrames: ['Bingkai','Frames','フレーム'], cosmeticFingerprints: ['Sidik Jari','Fingerprints','指紋'], cosmeticAuras: ['Aura','Auras','オーラ'],
         todayHabits: ['Habit hari ini','Today’s Habits','今日の習慣'],
         details: ['Lihat detail ›','View details ›','詳細を見る ›'],
         shadowHint: ['Tantangan pribadi · milestone','Personal challenges · milestones','個人の挑戦・節目'],
@@ -154,6 +157,10 @@
         const target = pages.find(page => page.dataset.shopPage === name);
         if (!target) return false;
         pages.forEach(page => page.classList.toggle('hidden', page !== target));
+        const search = document.querySelector('.ma-shop-search');
+        const searchHost = name==='cosmetics' ? document.getElementById('r333-cosmetics-search-host') : document.querySelector('[data-shop-page="store"] .ma-panel-title');
+        if(search && searchHost && search.parentElement!==searchHost) searchHost.append(search);
+        if(name==='cosmetics') { if(search) search.open=true; window.V7Raid?.render(); }
         window.R3Surfaces.resetPageScroll(target);
         return true;
     }
@@ -261,6 +268,7 @@
         appearance: () => openShopPage('appearance'),
         equipment: () => openPersonalPage('equipment'),
         shop: () => openShopPage('store'),
+        cosmetics: () => openShopPage('cosmetics'),
         equipmentShop: () => {
             openShopPage('store');
             const catalog = document.getElementById('ma-equipment-catalog');

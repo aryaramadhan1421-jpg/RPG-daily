@@ -4676,7 +4676,7 @@ function openMysteryGacha() {
     finally{V8Core.batch=false;}
     if(!committed){gameState=JSON.parse(before);mysteryChestBusy=false;spawnFloatingReward(v6Text('Peti gagal disimpan. Gold tidak dipotong.','Chest save failed. No Gold was charged.','宝箱の保存に失敗しました。ゴールドは消費されません。'));return false;}
     // The reward is already committed; animation can safely be interrupted by closing the app.
-    try{SoundFX.playClick();card.style.borderColor='#c084fc';card.style.boxShadow='0 0 20px rgba(168,85,247,0.35)';badge.textContent='SYSTEM GACHA • 150G';badge.style.cssText='font-size:10px;font-weight:800;color:#d8b4fe';icon.innerHTML='<span class="animate-chest-shake">🎁</span>';titleEl.textContent=v6Text('Membuka Peti Misteri...','Opening Mystery Chest...','宝箱を開封中…');titleEl.style.color='#fff';descEl.textContent=v6Text('Hadiah telah tersimpan.','Reward saved.','報酬は保存済みです。');closeBtn.classList.add('hidden');openModal('modal-gacha');renderAll();}catch(e){console.warn('Chest presentation:',e);}
+    try{SoundFX.playClick();card.style.borderColor='#c084fc';card.style.boxShadow='0 0 20px rgba(168,85,247,0.35)';badge.textContent='SYSTEM GACHA • 150G';badge.style.cssText='font-size:10px;font-weight:800;color:#d8b4fe';icon.innerHTML='<img class="r333-chest-art animate-chest-shake" src="mystery-chest.svg" width="160" height="120" alt="">';titleEl.textContent=v6Text('Membuka Peti Misteri...','Opening Mystery Chest...','宝箱を開封中…');titleEl.style.color='#fff';descEl.textContent=v6Text('Hadiah telah tersimpan.','Reward saved.','報酬は保存済みです。');closeBtn.classList.add('hidden');openModal('modal-gacha');renderAll();}catch(e){console.warn('Chest presentation:',e);}
     let revealed=false; const revealChest=()=>{
         if(revealed)return;revealed=true;document.getElementById('r331-skip-chest')?.remove();
         try{const {rarity,rarityStyle,borderCol,glowShadow,emoji,rewardTitle,rewardDesc}=result;card.style.borderColor=borderCol;card.style.boxShadow=glowShadow;badge.textContent=rarity;badge.style.cssText=`display:inline-block;font-size:10px;font-weight:800;letter-spacing:.1em;padding:3px 10px;border-radius:9999px;${rarityStyle}`;icon.textContent=emoji;titleEl.textContent=rewardTitle;titleEl.style.color=borderCol;descEl.textContent=rewardDesc;rewardSound?.();}finally{closeBtn.classList.remove('hidden');mysteryChestBusy=false;}
@@ -9637,7 +9637,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "shop",
       "targets": [
-        "#r3-shop-gold"
+        "#r3-score-gold"
       ],
       "icon": "🪙",
       "title": "Gold",
@@ -9669,6 +9669,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "shop",
       "targets": [
+        "[data-r3-route=\"cosmetics\"]",
         "#v7-hunter-appearance"
       ],
       "icon": "💠",
@@ -10127,7 +10128,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "shop",
       "targets": [
-        "#r3-shop-gold"
+        "#r3-score-gold"
       ],
       "icon": "🪙",
       "title": "Gold",
@@ -10159,6 +10160,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "shop",
       "targets": [
+        "[data-r3-route=\"cosmetics\"]",
         "#v7-hunter-appearance"
       ],
       "icon": "💠",
@@ -10617,7 +10619,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "shop",
       "targets": [
-        "#r3-shop-gold"
+        "#r3-score-gold"
       ],
       "icon": "🪙",
       "title": "ゴールド",
@@ -10649,6 +10651,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "shop",
       "targets": [
+        "[data-r3-route=\"cosmetics\"]",
         "#v7-hunter-appearance"
       ],
       "icon": "💠",

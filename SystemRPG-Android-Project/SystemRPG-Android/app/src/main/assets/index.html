@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="icon-512.png">
     <link rel="apple-touch-icon" href="icon-512.png">
-    <link rel="stylesheet" href="modern_awakening.css?v=r332">
+    <link rel="stylesheet" href="modern_awakening.css?v=r333">
 </head>
 <body>
     <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
@@ -95,12 +95,18 @@
             <img src="system-rpg-logo.png" width="24" height="24" alt="">
             <h1 class="font-display">SYSTEM RPG</h1>
         </div>
-            <button type="button" id="btn-font-settings" onclick="openFontSettingsModal()" class="r3-icon-button" title="Pengaturan Font & Panduan" aria-label="Pengaturan System">
-                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3h4l.7 2.5 2 .9 2.3-1.2 2 3.5-1.8 1.8v2.9l1.8 1.8-2 3.5-2.3-1.2-2 .9L14 21h-4l-.7-2.6-2-.9L5 18.7l-2-3.5 1.8-1.8v-2.9L3 8.7l2-3.5 2.3 1.2 2-.9z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
             <button type="button" id="btn-audio-toggle" onclick="toggleAudio()" class="r3-icon-button" aria-label="Sound" data-r3-label="audio" title="Toggle Suara HUD">
                 <span id="icon-audio-wrap"></span>
             </button>
+            <button type="button" id="btn-font-settings" onclick="openFontSettingsModal()" class="r3-icon-button" title="Pengaturan Font & Panduan" aria-label="Pengaturan System">
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3h4l.7 2.5 2 .9 2.3-1.2 2 3.5-1.8 1.8v2.9l1.8 1.8-2 3.5-2.3-1.2-2 .9L14 21h-4l-.7-2.6-2-.9L5 18.7l-2-3.5 1.8-1.8v-2.9L3 8.7l2-3.5 2.3 1.2 2-.9z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <div class="r3-scoreboard ma-clean r333-hud">
+                <div class="r3-score r3-score-gold"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#r3-icon-coin"/></svg><div><b><span id="r3-score-gold">0</span></b><small translate="no" data-r3-text="gold">Gold</small></div></div>
+                <div class="r3-score r3-score-crystals"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#r3-icon-crystal"/></svg><div><b><span id="r3-score-crystals">0</span></b><small translate="no" data-r3-text="hudCrystals">Crystals</small></div></div>
+                <div class="r3-score r3-score-shields"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#r3-icon-shield"/></svg><div><b><span id="r3-score-shields">0</span> / 2</b><small translate="no" data-r3-text="hudFreeze">Freeze</small></div></div>
+                <div class="r3-score r3-score-streak"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#r3-icon-fire"/></svg><div><b><span id="r3-score-streak">0</span></b><small translate="no" data-r3-text="hudStreak">Streak</small></div></div>
+            </div>
     </header>
     <div data-r3-app-chrome class="r3-compact-hud">
         <div class="flex items-center gap-1-5 hunter-hud-stats">
@@ -131,10 +137,9 @@
 
         <!-- ==================== TAB 1: STATUS ==================== -->
         <section id="tab-status" class="tab-content r3-status">
-            <details id="quick-oracle-card" class="r3-oracle r3-surface ma-clean" aria-labelledby="r3-oracle-heading">
-                <summary class="ma-oracle-summary"><span class="r3-oracle-heading">
+            <section id="quick-oracle-card" class="r3-oracle r3-surface ma-clean" aria-labelledby="r3-oracle-heading">
+                <div class="ma-oracle-summary"><span class="r3-oracle-heading">
                     <strong id="r3-oracle-heading" translate="no" data-r3-text="oracle">✦ System Oracle</strong>
-                    <svg class="icon ma-oracle-chevron" width="14" height="14" aria-hidden="true"><use href="#r3-icon-chevron"/></svg>
                 </span>
                 <span id="oracle-quote-text"></span>
                 <span class="r3-oracle-meta">
@@ -142,17 +147,11 @@
                     <span aria-hidden="true">·</span>
                     <span id="oracle-context-tag"></span>
                 </span>
-                </summary><div class="r3-oracle-actions"><button type="button" class="r3-button" onclick="nextOracleQuote()" data-r3-text="nextQuote">Next quote</button>
+                </div><div class="r3-oracle-actions"><button type="button" class="r3-button" onclick="nextOracleQuote()" data-r3-text="nextQuote">Next quote</button>
                         <button type="button" class="r3-button" onclick="openAddQuoteModal()" translate="no" data-r3-text="addQuote">+ Kutipan</button>
                         <button type="button" class="r3-button" id="btn-claim-oracle" onclick="claimDailyOracle()"></button>
                 </div>
-            </details>
-            <div class="r3-scoreboard ma-clean">
-                <div class="r3-score r3-score-streak"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#r3-icon-fire"/></svg><div><b><span id="r3-score-streak">0</span></b><small translate="no" data-r3-text="streak">Day streak</small></div></div>
-                <div class="r3-score r3-score-shields"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#r3-icon-shield"/></svg><div><b><span id="r3-score-shields">0</span> / 2</b><small translate="no" data-r3-text="shields">Freeze shield</small></div></div>
-                <div class="r3-score r3-score-gold"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#r3-icon-coin"/></svg><div><b><span id="r3-score-gold">0</span></b><small translate="no" data-r3-text="gold">Gold</small></div></div>
-                <div class="r3-score r3-score-crystals"><svg class="icon" width="17" height="17" aria-hidden="true"><use href="#r3-icon-crystal"/></svg><div><b><span id="r3-score-crystals">0</span></b><small translate="no" data-r3-text="crystals">Raid Crystals</small></div></div>
-            </div>
+            </section>
             <h2 class="r3-status-title ma-clean" translate="no" data-r3-text="hunterStatus">Hunter Status</h2>
 
             <!-- Player Identity Card -->
@@ -402,7 +401,6 @@
                 <button type="button" class="r331-heading-link" data-r3-route="habit"><strong data-r3-text="todayHabits">Today's Habits</strong><span data-r3-text="details">View details ›</span></button>
                 <div class="r331-habit-values"><b id="r331-habit-count">—</b><b id="r331-habit-percent">—</b></div>
                 <progress id="r331-habit-progress" max="100" value="0" aria-label="Habit progress"></progress>
-                <div class="r331-shortcuts"><button type="button" data-r3-route="growth" data-r3-text="growth">Hunter Growth</button><button type="button" data-r3-route="analytics" data-r3-text="analytics">Habit Statistics</button><button type="button" data-r3-route="journal" data-r3-text="journal">Hunter Journal</button><button type="button" data-r3-route="notes" data-r3-text="notes">Hunter Notes</button></div>
             </section>
 
         </section>
@@ -1209,15 +1207,10 @@
                     <summary class="ma-shop-fold-heading"><span translate="no" data-r3-text="equipmentShop">Equipment Shop</span></summary>
                     <div id="armory-relic-list"></div>
                 </details>
-                <details class="r3-surface ma-shop-panel" id="ma-cosmetics-catalog">
-                    <summary class="ma-shop-fold-heading"><span translate="no" data-r3-text="cosmeticsLuxury">Cosmetics & Luxury</span></summary>
-                    <div id="v72-gold-collection" aria-label="Hunter Gold Collection"></div>
-            <!-- Raid Cosmetics use the same Shop catalog visual language as Gold items. -->
-            <div id="v7-shop-exchange" aria-label="Raid Cosmetics items"></div>
-                </details>
+                <section class="r3-surface ma-shop-panel r333-cosmetics-entry"><button type="button" class="r333-catalog-entry" data-r3-route="cosmetics"><span data-r3-text="cosmeticsLuxury" translate="no">Cosmetics & Luxury</span><span aria-hidden="true">›</span></button><p data-r3-text="cosmeticsHint" translate="no">Explore swords, frames, fingerprints and auras.</p></section>
 <!-- Mystery Chest Gacha Banner -->
             <section class="r3-surface ma-shop-panel r3-shop-chest">
-                    <h3><span translate="no" data-r3-text="mysteryChest">Mystery Chest</span></h3>
+                    <h3><span translate="no" data-r3-text="mysteryChest">Mystery Chest</span></h3><img class="r333-chest-art" src="mystery-chest.svg" alt="" width="160" height="120">
                 <details class="ma-chest-odds"><summary><span translate="no" data-r3-text="rewardOdds">Reward odds</span></summary>
                     <span style="color: #94a3b8; font-weight: 700;">Common (50%):</span> XP / Cashback G / HP •
                     <span style="color: #38bdf8; font-weight: 700;">Rare (30%):</span> Bonus XP / +210 G / +50% HP •
@@ -1243,6 +1236,20 @@
                 </div>
                 <div id="redeem-history-list" class="scroll-box space-y-1-5"></div>
             </details>
+            </section>
+            <section class="ma-page ma-clean hidden" data-shop-page="cosmetics">
+                <header class="ma-page-heading"><h2 data-r3-text="cosmeticsLuxury" translate="no">Cosmetics & Luxury</h2><button type="button" class="ma-page-back" data-r3-route="shop">‹ <span data-r3-text="back" translate="no">Back</span></button></header>
+                <div id="r333-cosmetics-search-host"></div>
+                <section id="ma-cosmetics-catalog" class="r333-cosmetics-catalog">
+                    <div class="r333-cosmetic-tabs" role="group" aria-label="Cosmetics">
+                       <button type="button" data-cosmetic-kind="weapons" data-r3-text="cosmeticSwords" aria-pressed="true">Sword Skins</button>
+                       <button type="button" data-cosmetic-kind="frames" data-r3-text="cosmeticFrames" aria-pressed="false">Frames</button>
+                       <button type="button" data-cosmetic-kind="fingerprints" data-r3-text="cosmeticFingerprints" aria-pressed="false">Fingerprints</button>
+                       <button type="button" data-cosmetic-kind="auras" data-r3-text="cosmeticAuras" aria-pressed="false">Auras</button>
+                    </div>
+                    <div id="v72-gold-collection" aria-label="Hunter Gold Collection"></div>
+                    <div id="v7-shop-exchange" aria-label="Raid Cosmetics items"></div>
+                </section>
             </section>
             <section class="ma-page ma-clean hidden" data-shop-page="appearance">
                 <header class="ma-page-heading">
@@ -1581,7 +1588,7 @@
 
             <!-- 6 Cyber-Fantasy SVG Avatars Grid -->
             <section id="r3-evolution-picker" translate="no"></section>
-            <details id="r3-classic-avatars"><summary id="r3-classic-label" translate="no">Classic avatars</summary><div id="avatar-preset-grid" class="grid grid-cols-3 gap-2"></div></details>
+            <details id="r3-classic-avatars" hidden inert><summary id="r3-classic-label" translate="no">Classic avatars</summary><div id="avatar-preset-grid" class="grid grid-cols-3 gap-2"></div></details>
 
             <!-- Upload Custom Photo from Gallery -->
             <div style="background: rgba(2,6,23,0.72); border: 1px dashed rgba(34,211,238,0.45); border-radius: 0.75rem; padding: 0.75rem; text-align: center;" class="space-y-2">
@@ -1826,10 +1833,6 @@
             </div>
             <p class="r3-rank-intro" translate="no" data-r3-text="rankDescription">Rank ditentukan oleh level Hunter dan rata-rata atribut.</p>
             <div id="rank-roadmap-list" class="r3-surface r3-rank-list"></div>
-            <div class="r3-rank-actions">
-                <button type="button" class="r3-button" data-r3-route="titles"><span translate="no" data-r3-text="titles">Hunter Titles</span> ›</button>
-                <button type="button" class="r3-button" data-r3-route="growth"><span translate="no" data-r3-text="growth">Hunter Growth</span> ›</button>
-            </div>
             <button type="button" onclick="closeModal('modal-rank-roadmap')" class="w-full font-display" style="background: var(--bg-slate-800); color: #fff; font-weight: 700; padding: 0.55rem; border-radius: 0.75rem; border: 1px solid #475569; font-size: 0.875rem;">
                 TUTUP ROADMAP
             </button>
@@ -2160,9 +2163,9 @@
     <script src="v87_treasury.js?v=r329"></script>
     <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
     <script src="rpg_stability.js?v=rc2"></script>
-    <script src="app.js?v=r332"></script>
+    <script src="app.js?v=r333"></script>
     <script src="v7_lore.js?v=daily-lore2"></script>
-    <script src="v7_raid.js?v=r330"></script>
+    <script src="v7_raid.js?v=r333"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
     <script src="v7_motivation.js?v=r330"></script>
     <script src="v7_growth.js?v=r3-fidelity-4-evolution"></script>
@@ -2177,9 +2180,9 @@
     <dialog id="v96-dialog" class="v96-dialog" aria-labelledby="v96-dialog-title"><div class="v96-row"><h3 id="v96-dialog-title"></h3><button type="button" class="v96-btn" data-v96="close" id="v96-dialog-close">Tutup</button></div><div id="v96-dialog-body"></div><p id="v96-dialog-status" class="v96-status" role="status"></p></dialog>
     <script src="v96_productivity.js?v=r331"></script>
     <script src="rpg_habit_analytics.js?v=1"></script>
-<script src="rpg_unified.js?v=r330"></script>
-    <script src="r3_surfaces.js?v=r332"></script>
-    <script src="r3_navigation.js?v=r331"></script>
-    <script src="r3_evolution.js?v=r331"></script>
+<script src="rpg_unified.js?v=r333"></script>
+    <script src="r3_surfaces.js?v=r333"></script>
+    <script src="r3_navigation.js?v=r333"></script>
+    <script src="r3_evolution.js?v=r333"></script>
 </body>
 </html>

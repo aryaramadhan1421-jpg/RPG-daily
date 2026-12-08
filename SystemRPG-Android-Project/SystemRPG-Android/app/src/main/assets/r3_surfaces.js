@@ -1,6 +1,8 @@
 /* Shared navigation and modal behavior for the Web app and Android WebView. */
 (() => {
     const chrome = [...document.querySelectorAll('body > [data-r3-app-chrome]')];
+    const header = document.querySelector('body > header.r3-header');
+    if(header && typeof ResizeObserver==='function') new ResizeObserver(()=>{const h=Math.ceil(header.getBoundingClientRect().height);if(h)document.documentElement.style.setProperty('--r333-header-height',h+'px');}).observe(header);
     const fullscreen = '#hunter-registration,#system-splash-screen';
     const overlays = [
         fullscreen, 'dialog', '.modal-backdrop', '.hunter-guide-backdrop',
