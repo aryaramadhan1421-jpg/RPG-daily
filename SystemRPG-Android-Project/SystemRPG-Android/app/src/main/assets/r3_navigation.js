@@ -4,8 +4,20 @@
     const trigger = document.getElementById('ma-menu-button');
     const close = document.getElementById('ma-menu-close');
     const text = {
+        statusIntro: ["Setiap hari adalah kesempatan untuk berkembang.", "Every day is a chance to grow.", "毎日が成長のチャンス。"],
+        shopIntro: ["Persiapkan tantangan berikutnya.", "Prepare for your next challenge.", "次の挑戦に備えよう。"],
+        treasuryIntro: ["Kelola sumber daya dunia nyata.", "Manage your real-world resources.", "現実の資産を管理しよう。"],
+        personalSystem: ["Sistem Personal", "Personal System", "パーソナルシステム"],
+        habitHint: ["Pantau konsistensimu", "Track your consistency", "習慣の継続を確認"],
+        journalHint: ["Refleksikan harimu", "Reflect on your day", "一日を振り返る"],
+        notesHint: ["Catat pemikiranmu", "Capture your thoughts", "考えを記録する"],
+        sanctuaryHint: ["Ruang pribadimu", "Your personal space", "自分だけの空間"],
+
         back: ['Kembali', 'Back', '戻る'],
         hudCrystals: ['Kristal','Crystals','結晶'], hudFreeze: ['Freeze','Freeze','シールド'], hudStreak: ['Streak','Streak','連続日数'],
+        survivalHint: ["Persediaan untuk memulihkan dan melindungi Hunter.","Supplies to restore and protect your Hunter.","ハンターの回復と保護に必要な物資。"],
+        personalRewardsHint: ["Tukar Gold untuk hadiah pribadi.","Redeem Gold for personal rewards.","ゴールドを個人の報酬に交換。"],
+        equipmentHint: ["Perlengkapan untuk petualangan berikutnya.","Gear for your next adventure.","次の冒険に備える装備。"],
         cosmeticsHint: ['Jelajahi skin pedang, frame, fingerprint dan aura.','Explore swords, frames, fingerprints and auras.','剣・フレーム・指紋・オーラのコレクション'],
         cosmeticSwords: ['Skin Pedang','Sword Skins','剣スキン'], cosmeticFrames: ['Bingkai','Frames','フレーム'], cosmeticFingerprints: ['Sidik Jari','Fingerprints','指紋'], cosmeticAuras: ['Aura','Auras','オーラ'],
         todayHabits: ['Habit hari ini','Today’s Habits','今日の習慣'],
@@ -47,6 +59,8 @@
         modernTypography: ['Modern UI · tipografi konsisten', 'Modern UI · consistent typography', 'Modern UI · 統一された書体'],
         treasuryCalculator: ['Kalkulator belanja', 'Shopping Calculator', '買い物電卓'],
         treasuryVault: ['Brankas Keuangan', 'Treasury Vault', '財務金庫'],
+        treasuryNet: ["Selisih bersih", "Net Difference", "収支差額"],
+        treasuryPeriodTransactions: ["Transaksi periode ini", "Transactions in this period", "期間内の取引"],
         treasuryBalance: ['Saldo', 'Balance', '残高'],
         treasuryIncome: ['Pemasukan', 'Income', '収入'],
         treasuryExpense: ['Pengeluaran', 'Expense', '支出'],
@@ -124,6 +138,7 @@
         });
         document.querySelectorAll('[data-r3-label]').forEach(node => {
             node.setAttribute('aria-label', label(node.dataset.r3Label));
+            if(node.classList.contains('r334-oracle-icon'))node.title=label(node.dataset.r3Label);
         });
         document.querySelectorAll('[data-r331-placeholder]').forEach(n=>n.placeholder=label(n.dataset.r331Placeholder));
         trigger.setAttribute('aria-label', label('menu'));
@@ -152,23 +167,40 @@
         target.scrollIntoView({ block: 'nearest' });
     }
 
+    let storeScroll = null;
+    const scrollNodes=()=>[...new Set([document.scrollingElement,document.querySelector('main.r3-main')].filter(Boolean))];
+    const snapshotScroll=()=>scrollNodes().map(n=>n.scrollTop);
+    function restoreScroll(values) {
+        if (!values) return;
+        const restore=()=>scrollNodes().forEach((n,i)=>n.scrollTop=values[i]||0);
+        // Run after R3Surfaces' queued reset; no data or DOM rerender.
+        requestAnimationFrame(()=>requestAnimationFrame(restore));
+    }
     function showShopPage(name) {
         const pages = Array.from(document.querySelectorAll('[data-shop-page]'));
         const target = pages.find(page => page.dataset.shopPage === name);
         if (!target) return false;
+        const old=pages.find(page=>!page.classList.contains('hidden'))?.dataset.shopPage;
+        if (old==='store' && name!=='store') storeScroll=snapshotScroll();
+        const returning = old && old!=='store' && name==='store';
         pages.forEach(page => page.classList.toggle('hidden', page !== target));
         const search = document.querySelector('.ma-shop-search');
         const searchHost = name==='cosmetics' ? document.getElementById('r333-cosmetics-search-host') : document.querySelector('[data-shop-page="store"] .ma-panel-title');
         if(search && searchHost && search.parentElement!==searchHost) searchHost.append(search);
         if(name==='cosmetics') { if(search) search.open=true; window.V7Raid?.render(); }
         window.R3Surfaces.resetPageScroll(target);
+        if (returning) {restoreScroll(storeScroll);storeScroll=null;}
+        syncBack();
         return true;
     }
 
     function openShopPage(name) {
         if(name==='equipment') { openPersonalPage('equipment'); return; }
-        rememberTab('shop');
-        switchTab('shop', true);
+        if(document.getElementById('tab-shop').classList.contains('hidden')) {
+            rememberTab('shop');
+            switchTab('shop', true);
+        }
+        if (name==='purchase') { showShopPage('store'); document.getElementById('redeem-history-card')?.scrollIntoView({block:'start'}); return; }
         showShopPage(name);
         document.querySelector(`[data-shop-page="${name}"] h2`)?.focus({ preventScroll: true });
     }
@@ -182,37 +214,15 @@
     const treasuryPages = treasury.querySelectorAll('[data-treasury-page]');
 
     function showTreasuryPage(name, focus = true) {
-        if (calculator.open) calculator.close();
-        treasuryPages.forEach(page => page.classList.toggle('hidden', page.dataset.treasuryPage !== name));
-        if (focus) {
-            const target = treasury.querySelector('[data-treasury-page]:not(.hidden) h2');
-            window.R3Surfaces.resetPageScroll(target.closest('[data-treasury-page]'));
-            target.tabIndex = -1;
-            target.focus({ preventScroll: true });
+        // Both calculator and editor are part of one continuous Treasury page.
+        if (focus && name==='record') {
+            document.getElementById('tx-amount')?.scrollIntoView({block:'center',behavior:'auto'});
         }
+        return true;
     }
 
     function syncTreasuryEditor() {
-        txTypeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.maTxType === txType.value)));
-        const options = Array.from(txCategory.options).filter(option => !option.value.startsWith('__v871_'));
-        const signature = JSON.stringify(options.map(option => [option.value, option.textContent]));
-        if (categories.dataset.options !== signature) {
-            categories.replaceChildren(...options.map(option => {
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.dataset.maTxCategory = option.value;
-                const match = option.textContent.match(/^(\p{Extended_Pictographic}\S*)\s+(.+)$/u);
-                const symbol = document.createElement('span');
-                symbol.setAttribute('aria-hidden', 'true');
-                symbol.textContent = match?.[1] || '▤';
-                const title = document.createElement('small');
-                title.textContent = match?.[2] || option.textContent;
-                button.append(symbol, title);
-                return button;
-            }));
-            categories.dataset.options = signature;
-        }
-        categories.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.maTxCategory === txCategory.value)));
+        // Native selects are the source of truth; no parallel category grid.
     }
 
     treasury.addEventListener('click', event => {
@@ -241,7 +251,8 @@
             tab: previous.id.slice(4),
             dungeon: detail?.dataset.dungeonPage,
             shop: detail?.dataset.shopPage,
-            treasury: detail?.dataset.treasuryPage
+            treasury: detail?.dataset.treasuryPage,
+            scroll: snapshotScroll()
         });
         if (history.length > 30) history.shift();
     }
@@ -254,6 +265,7 @@
         if (previous.shop) showShopPage(previous.shop);
         if (previous.treasury) showTreasuryPage(previous.treasury, false);
         if (previous.tab === 'sanctuary') window.V8?.openSanctuary();
+        restoreScroll(previous.scroll);syncBack();
         return true;
     }
 
@@ -268,6 +280,7 @@
         appearance: () => openShopPage('appearance'),
         equipment: () => openPersonalPage('equipment'),
         shop: () => openShopPage('store'),
+        purchase: () => openShopPage('purchase'),
         cosmetics: () => openShopPage('cosmetics'),
         equipmentShop: () => {
             openShopPage('store');
@@ -344,7 +357,16 @@
             if (!disclosure.contains(event.target) || event.target.closest('button')) disclosure.open = false;
         });
     });
-    window.R3Navigation = {
+    const backButton=document.getElementById('r334-back');
+    function syncBack(){
+        const tab=document.querySelector('.tab-content:not(.hidden)');
+        const mainTabs=['tab-status','tab-quests','tab-dungeon','tab-shop','tab-treasury'];
+        const sub=tab && (!mainTabs.includes(tab.id) || !!tab.querySelector('[data-dungeon-page]:not([data-dungeon-page="gateway"]):not(.hidden),[data-shop-page]:not([data-shop-page="store"]):not(.hidden)'));
+        backButton.hidden=!sub; trigger.hidden=!!sub;
+        document.documentElement.classList.toggle('r334-subpage',!!sub);
+    }
+    backButton.addEventListener('click',()=>{SoundFX.playClick();if(!window.R3Navigation.back())switchTab('status',true);syncBack();});
+    window.R3Navigation = {syncBack,
         openShopPage,
         closeMenu,
         showShopPage,
@@ -352,10 +374,6 @@
         syncTreasuryEditor,
         rememberTab,
         back() {
-            if (calculator.open) {
-                calculator.close();
-                return true;
-            }
             const open = Array.from(document.querySelectorAll(openDisclosures)).find(node => !node.closest('.hidden'));
             if (open) {
                 open.open = false;
@@ -370,13 +388,9 @@
                 openShopPage('store');
                 return true;
             }
-            if (!treasury.classList.contains('hidden') && treasury.querySelector('[data-treasury-page="record"]:not(.hidden)')) {
-                showTreasuryPage('summary');
-                return true;
-            }
             return returnToTab();
         }
     };
     window.addEventListener('system-language-changed', localize);
-    localize();
+    localize();syncBack();
 })();

@@ -4230,7 +4230,7 @@ function renderShop() {
     const allSurvival = document.getElementById('ma-survival-items');
     const personal = document.getElementById('ma-personal-items');
     const potions = document.getElementById('ma-shop-potions');
-    const folds = { survival: allSurvival.closest('details'), personal: personal.closest('details'), potion: potions };
+    const folds = { survival: allSurvival.closest('details'), personal: personal.closest('details') };
     for (const [category, fold] of Object.entries(folds)) {
         if (!shopBaseWasSearching) shopBaseFoldState[category] = fold.open;
         fold.open = searching || shopBaseFoldState[category];
@@ -4291,8 +4291,10 @@ function renderShop() {
         </details>` : '';
         const card = document.createElement('article');
         card.className = `ma-store-row${isShield ? ' ec-freeze-card' : ''}`;
+        card.dataset.r334Item = item.id;
+        if (survival) card.classList.add('r334-supply');
         card.innerHTML = `
-            <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#r3-icon-${badge}"/></svg>
+            ${item.type==='potion'||item.type==='elixir' ? `<img class="r334-potion-art" alt="" src="r334-potion-${item.id==='s1'?'25':item.id==='s_v871_greater'?'50':item.id==='s_v871_superior'?'75':'100'}.svg">` : `<svg class="icon" width="20" height="20" aria-hidden="true"><use href="#r3-icon-${badge}"/></svg>`}
             <div><h4>${escapeHtml(title)}</h4><p>${escapeHtml(desc)}</p>
             ${isShield ? `<p data-freeze-week="${v97FreezeWeek()}">${v97FreezeRestock()}</p>` : ''}</div>
             <button type="button" class="r3-button ec-buy-original" ${blocked ? 'disabled' : ''}
@@ -4446,7 +4448,7 @@ function scrollToRedeemHistory() {
     SoundFX.playClick();
     const card = document.getElementById('redeem-history-card');
     if (card) {
-        card.open = true;
+        window.R3Navigation?.openShopPage('purchase');
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 }
@@ -5359,6 +5361,7 @@ function switchTab(tabName, silentTutorial = false) {
     }
 
     window.R3Surfaces?.resetPageScroll(panel);
+    window.R3Navigation?.syncBack?.();
     if(tabName==='shop')v97RefreshFreezeClock();
     if(!silentTutorial)window.systemResumeFirstTutorial?.();
 }
@@ -6288,6 +6291,7 @@ function updateQuickTxDateButtons() {
     wrap.querySelectorAll('button[data-offset]').forEach(btn => {
         const off = btn.getAttribute('data-offset');
         const active = val === map[off];
+        btn.setAttribute('aria-pressed', String(active));
         btn.style.background = active ? 'rgba(6,182,212,0.22)' : 'rgba(15,23,42,0.85)';
         btn.style.color = active ? '#67e8f9' : '#94a3b8';
         btn.style.borderColor = active ? 'rgba(34,211,238,0.55)' : '#1e293b';
@@ -9484,14 +9488,14 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "dungeon",
       "targets": [
-        "#dungeon-timer-text",
-        "[data-dungeon-page=gateway]"
+        "[data-dungeon-page=gateway] .r3-gateway-links",
+        "#dungeon-subtab-focus"
       ],
       "icon": "⏳",
-      "title": "Dungeon Focus & Audio",
-      "desc": "Gunakan timer fokus untuk belajar atau bekerja. Di Dungeon juga tersedia PDF Reader dan Anime Lo-Fi untuk menemani sesi.",
+      "title": "Dungeon Gateway",
+      "desc": "Pilih salah satu dari empat pintu Dungeon. Focus & Grimoire membuka timer fokus, musik dan PDF. Academy, Weekly Boss dan Shadow Conquest memiliki halaman tersendiri.",
       "tip": "Mengakhiri sesi lebih awal dapat memicu penalti HP.",
-      "submode": "focus"
+      "submode": "gateway"
     },
     {
       "tab": "dungeon",
@@ -9975,14 +9979,14 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "dungeon",
       "targets": [
-        "#dungeon-timer-text",
-        "[data-dungeon-page=gateway]"
+        "[data-dungeon-page=gateway] .r3-gateway-links",
+        "#dungeon-subtab-focus"
       ],
       "icon": "⏳",
-      "title": "Dungeon Focus & Audio",
-      "desc": "Use the focus timer for study or work. Dungeon also includes a PDF reader and Anime Lo-Fi audio.",
+      "title": "Dungeon Gateway",
+      "desc": "Choose one of four Dungeon gateways. Focus & Grimoire opens the timer, music and PDF. Academy, Weekly Boss and Shadow Conquest each have their own page.",
       "tip": "Ending a session early may cause an HP penalty.",
-      "submode": "focus"
+      "submode": "gateway"
     },
     {
       "tab": "dungeon",
@@ -10466,14 +10470,14 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "dungeon",
       "targets": [
-        "#dungeon-timer-text",
-        "[data-dungeon-page=gateway]"
+        "[data-dungeon-page=gateway] .r3-gateway-links",
+        "#dungeon-subtab-focus"
       ],
       "icon": "⏳",
-      "title": "ダンジョン集中モード",
-      "desc": "集中タイマーで勉強や作業。PDFリーダーとアニメLo-Fiも利用できます。",
+      "title": "ダンジョンゲート",
+      "desc": "4つの入口から選びます。集中・魔導書ではタイマー、音楽、PDFが使えます。アカデミー、週間ボス、シャドウ征服はそれぞれ専用ページです。",
       "tip": "途中終了するとHPが減る場合があります。",
-      "submode": "focus"
+      "submode": "gateway"
     },
     {
       "tab": "dungeon",
@@ -11258,6 +11262,7 @@ function switchDungeonSubMode(mode, silent = false) {
     window.V7Raid?.cancelBattle();
     if (!silent) SoundFX.playClick();
     pages.forEach(page => page.classList.toggle('hidden', page !== target));
+    window.R3Navigation?.syncBack?.();
     if (mode === 'weekly') window.V7Raid?.render();
     if (mode === 'flashcard') {
         renderFlashcardUI();
@@ -12318,7 +12323,7 @@ function localizeQuickAccessLabels(lang=v6UiLang()) {
  const hint=document.getElementById('grimoire-empty-hint');
  if(hint)hint.textContent=({id:'Pilih PDF dari perangkat untuk membaca sambil timer fokus berjalan. Posisi terakhir disimpan otomatis.',en:'Choose a PDF from your device to read during the focus timer. Your last reading position is saved automatically.',ja:'端末からPDFを選び、集中タイマー中に読書できます。最後の読書位置は自動保存されます。'})[lang];
  const add=document.querySelector('#quick-oracle-card button[onclick="openAddQuoteModal()"]');
- if(add)add.textContent=({id:'+ Kutipan',en:'+ Quote',ja:'+ 引用'})[lang];
+ if(add){const label=({id:'Tambah kutipan',en:'Add quote',ja:'引用を追加'})[lang];if(add.classList.contains('r334-oracle-icon')){add.setAttribute('aria-label',label);add.title=label;}else add.textContent=({id:'+ Kutipan',en:'+ Quote',ja:'+ 引用'})[lang];}
 }
 localizeQuickAccessLabels();
 window.addEventListener('system-language-changed',()=>{localizeQuickAccessLabels();syncHomeScreenWidget();});

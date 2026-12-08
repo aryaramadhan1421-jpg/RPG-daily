@@ -4497,3 +4497,157 @@ html{scroll-padding-top:var(--r333-header-height,120px);scroll-padding-bottom:84
 /* Nested subpage headings must stay behind the persistent HUD when scrolled. */
 [data-shop-page="cosmetics"]>.ma-page-heading{position:static!important;z-index:auto!important}
 :root[data-theme][data-mode] body>header.r3-header{z-index:40}
+
+/* R334: approved Interface Polish prototype. Local overrides only. */
+:root:not([data-theme]){background:#101014!important;color:#f4f3f7}
+:root:not([data-theme]) body,:root:not([data-theme]) #system-splash-screen{background:#101014!important}
+:root:not([data-theme]) #system-splash-screen {--cyan-400:#aca4f7;--r3-bg:#101014;--r3-accent:#aca4f7;--r3-ink:#f4f3f7;--r3-muted:#a4a3b2}
+#system-splash-screen #fp-system-title{text-shadow:none!important}
+#system-splash-screen #fp-svg-icon{stroke:var(--r3-accent,#aca4f7)!important}
+#system-splash-screen .fingerprint-pad:not([data-skin]){border-color:var(--r3-accent,#aca4f7)}
+.r334-heading,.r3-quest-heading{margin:0 0 4px!important}
+.r334-heading .r3-status-title,.r334-heading h2{font-size:1.73rem!important;line-height:1.2;letter-spacing:-.025em;margin:3px 0 5px!important}
+.r334-page-sub{font-size:.85rem!important;line-height:1.45!important;color:var(--r3-muted)!important;font-weight:400!important;margin:4px 0 0!important;text-transform:none!important}
+.r3-quest-heading .ma-page-kicker{font-size:.72rem;letter-spacing:.08em;margin:0 0 3px}
+:root[data-theme][data-mode] .r3-oracle.ma-clean{padding:12px 14px!important;margin:0!important;gap:0}
+.r3-oracle #oracle-quote-text{display:block;line-height:1.45!important;margin:6px 0!important;font-size:.87rem}
+:root[data-theme][data-mode] .r3-oracle .r3-oracle-actions{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;margin-top:7px!important}
+:root[data-theme][data-mode] .r3-oracle .r3-oracle-actions .r3-button{width:auto!important;flex:0 1 auto!important;min-height:34px!important;padding:5px 8px!important;font-size:.75rem!important;line-height:1.2!important;white-space:normal}
+:root[data-theme][data-mode] .r3-oracle #btn-claim-oracle{grid-column:auto!important;max-width:100%;margin-inline-start:auto}
+.r333-hud .r3-score .r334-resource-icon{width:25px!important;height:25px!important;flex:none;filter:drop-shadow(0 2px 3px #0002)}
+.r333-hud .r3-score{gap:1px;padding:4px 2px}
+.r334-personal{display:grid;gap:9px;margin-top:4px}
+.r334-personal h3{font-size:1.13rem;font-weight:700;margin:0}
+.r334-personal-list{padding:3px 12px!important;display:grid;gap:0}
+.r334-personal-row{display:grid;grid-template-columns:38px minmax(0,1fr) 14px;align-items:center;gap:10px;text-align:start;min-height:58px;width:100%;padding:10px 0;color:var(--r3-ink);background:transparent;border:0;line-height:1.35}
+.r334-personal-row+.r334-personal-row{border-top:1px solid var(--r3-line)}
+.r334-personal-row strong{font-size:.92rem;font-weight:650;overflow-wrap:normal}
+.r334-personal-row small{display:block;font-size:.76rem;margin-top:3px;color:var(--r3-muted)}
+.r334-link-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--r3-raised);color:var(--r3-accent)}
+.r334-personal-row>span:last-child{color:var(--r3-muted);font-size:1.3rem;text-align:end}
+.r334-personal-row:focus-visible{outline:2px solid var(--r3-accent)}
+.r3-quest-row .r3-quest-row-actions{align-self:start!important;position:relative;margin:0!important;transform:none!important}
+.r3-quest-row .r3-quest-row-panel{top:0!important;right:calc(100% + 4px)!important;left:auto!important;max-width:min(63vw,15rem);z-index:10}
+.r3-quest-row .r3-quest-rewards{max-width:none!important;gap:5px 10px!important;justify-content:flex-start!important}
+.r3-quest-row .r3-quest-rewards>span{white-space:nowrap;flex:0 0 auto!important;width:auto!important}
+#v7-bulk-toggle{display:grid!important;place-items:center;min-height:44px;min-width:44px;color:var(--r3-hp)!important}
+#v7-bulk-toggle svg{width:21px;height:21px}
+.r3-shop-balance[hidden]{display:none!important}
+#ma-shop-potions[hidden]{display:none!important}
+#ma-survival-items{display:grid;gap:8px}
+#ma-survival-items .r334-supply{grid-template-columns:48px minmax(0,1fr) auto!important;gap:10px!important;align-items:center;padding:12px 8px!important;border:1px solid var(--r3-line);background:var(--r3-raised);border-radius:13px;margin:6px 0}
+#ma-survival-items .r334-potion-art{width:46px;height:55px;object-fit:contain;display:block}
+#ma-survival-items .r334-supply h4{font-size:.92rem;line-height:1.3;overflow-wrap:normal}
+#ma-survival-items .r334-supply p{font-size:.78rem;line-height:1.4}
+#ma-survival-items .r334-supply .r3-button{max-width:100%;min-height:42px;white-space:normal}
+#r333-cosmetics-search-host .ma-shop-search>summary{display:none!important}
+#r333-cosmetics-search-host .ma-shop-search{display:block;width:100%;margin:0 0 12px}
+#r333-cosmetics-search-host .ma-shop-search input{min-height:42px;width:100%;font-size:.9rem!important}
+#v7-cosmetic-preview-overlay .v973-modal :is(h2,h3,p,button,small,span){font-family:inherit!important;letter-spacing:normal;text-transform:none}
+#v7-cosmetic-preview-overlay .v973-modal{background:var(--r3-panel)!important;color:var(--r3-ink)!important}
+#v7-growth-toast{background:var(--r3-panel,#19191f)!important;color:var(--r3-ink,#f4f3f7)!important;border:1px solid var(--r3-accent,#aca4f7)!important;border-radius:16px;box-shadow:0 12px 34px #0007;isolation:isolate}
+#v7-growth-toast .v7-growth-row{background:var(--r3-raised)!important;border-radius:8px;padding:9px;margin:6px 0}
+#gacha-chest-icon .r333-chest-art{filter:drop-shadow(0 0 13px #e5b86c88);width:145px!important;height:auto}
+.r334-title-page:not(.hidden){display:flex!important;position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;padding:0!important;align-items:stretch!important;justify-content:stretch!important;background:var(--r3-bg,#101014)!important;overflow-y:auto!important}
+.r334-title-page>.system-card{width:100%!important;max-width:640px!important;min-height:100%;height:max-content;max-height:none!important;margin:0 auto!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--r3-bg)!important;padding:16px!important}
+.r334-title-page>.system-card>div:first-child{flex-direction:row-reverse;justify-content:flex-end;gap:12px;min-height:44px}
+.r334-title-page>.system-card>div:first-child>button{min-width:44px;min-height:44px;display:grid;place-items:center}
+.r334-title-page #titles-list{max-height:none!important;overflow:visible!important;padding:0!important}
+#r334-back{grid-area:menu;min-width:34px;min-height:34px}#r334-back[hidden],#ma-menu-button[hidden]{display:none!important}
+html.r334-subpage :is([data-dungeon-page],[data-shop-page],#tab-growth,#tab-equipment,#tab-habit,#tab-analytics,#tab-sanctuary)>.ma-page-back,html.r334-subpage [data-shop-page]>.ma-page-heading>.ma-page-back{display:none!important}
+.r334-calc-inline{display:grid;gap:12px;padding:14px!important;margin:0!important;background:var(--r3-panel)!important;border-radius:18px!important}
+.r334-calc-inline .calc-btn{min-height:42px;background:var(--r3-raised)!important;border-color:var(--r3-line)!important;color:var(--r3-ink)!important;border-radius:10px}
+.r334-calc-inline #calc-display{color:var(--r3-ink)!important;white-space:normal;overflow-wrap:anywhere}
+.r334-calc-inline #calc-expression{white-space:normal;overflow-wrap:anywhere}
+.r334-calc-inline .r3-treasury-calc-body>div:has(#calc-display){background:var(--r3-bg)!important;border-color:var(--r3-line)!important}
+.r334-tx-inline{display:grid;gap:10px;min-width:0;margin:0 0 8px}
+.r334-tx-inline .ma-tx-form{min-width:0}
+[data-shop-page="purchase"] #redeem-history-card h3{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+@media(max-width:350px){#ma-survival-items .r334-supply{grid-template-columns:38px minmax(0,1fr) auto!important;gap:6px!important}#ma-survival-items .r334-potion-art{width:36px;height:45px}.r3-oracle .r3-oracle-actions{gap:3px!important}.r334-personal-row{grid-template-columns:34px minmax(0,1fr) 12px;gap:7px}}
+/* R334 small-screen corrections from runtime review. */
+#tab-status>.r334-heading{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:2px!important;width:100%;text-align:start;min-width:0}
+#tab-status>.r334-heading>*{width:auto!important;max-width:100%;flex:none!important;margin:0!important}
+#tab-status>.r334-heading .r3-status-title{margin:3px 0!important;overflow-wrap:normal!important;word-break:normal!important}
+#tab-status>.r334-heading .ma-page-kicker{white-space:nowrap;overflow-wrap:normal}
+:root[data-theme][data-mode] .r3-oracle .r3-oracle-actions .r334-oracle-icon{width:34px!important;min-width:34px!important;min-height:34px!important;padding:5px!important;display:grid;place-items:center}
+.r334-oracle-icon svg{width:17px;height:17px}
+:root[data-theme][data-mode] .r3-oracle #btn-claim-oracle{flex:1 1 110px!important;min-width:0!important;max-width:none!important;margin:0!important;text-align:center}
+
+/* R335: restore Treasury flow; component surfaces use the existing theme tokens. */
+#tab-treasury .r335-treasury {display:flex;flex-direction:column;gap:13px;min-width:0;}
+#tab-treasury .r335-treasury-heading {display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin:0 0 2px;}
+#tab-treasury .r335-treasury-heading .ma-tx-quota {display:inline-flex;align-self:flex-start;margin-top:5px;padding:5px 9px;border:1px solid var(--r3-line);border-radius:8px;background:var(--r3-raised);color:var(--r3-accent);font-size:.76rem;}
+#tab-treasury .r335-calc,#tab-treasury .r335-tx-form,#tab-treasury .r335-dashboard {display:grid;gap:12px;padding:14px!important;margin:0!important;min-width:0;background:var(--r3-panel)!important;border:1px solid var(--r3-line)!important;border-radius:18px!important;}
+#tab-treasury .r335-treasury h3 {font:700 1.06rem/1.35 var(--ma-type)!important;letter-spacing:-.015em!important;text-transform:none!important;color:var(--r3-ink)!important;margin:0;}
+#tab-treasury .r335-calc .r3-treasury-calc-body {display:grid;gap:10px;min-width:0;}
+#tab-treasury .r335-calc .r3-treasury-calc-body>div:first-child {gap:8px;}
+#tab-treasury .r335-calc .r3-treasury-calc-body>div:first-child button {min-height:36px;flex:none;padding:5px 10px!important;background:var(--r3-raised)!important;border:1px solid var(--r3-line)!important;color:var(--r3-hp)!important;border-radius:9px!important;font-size:.8rem!important;}
+#tab-treasury .r335-calc #calc-display{font-size:1.75rem!important;line-height:1.3;min-height:1.3em;}
+#tab-treasury .r335-calc .calc-btn{font:650 1.05rem/1.3 var(--ma-type)!important;min-height:43px;}
+#tab-treasury .r335-calc .calc-op{color:var(--r3-accent)!important;background:color-mix(in srgb,var(--r3-accent) 12%,var(--r3-panel))!important;border-color:color-mix(in srgb,var(--r3-accent) 42%,var(--r3-line))!important;}
+#tab-treasury .r335-calc button[onclick="calcEquals()"]{background:var(--r3-raised)!important;border:1px solid var(--r3-line)!important;color:var(--r3-ink)!important;}
+#tab-treasury :is(#v87-apply,#v87-submit){background:var(--r3-primary)!important;color:#fff!important;border:1px solid var(--r3-primary)!important;box-shadow:none!important;border-radius:10px!important;font-size:.88rem!important;font-weight:650!important;min-height:44px;text-transform:none!important;}
+#tab-treasury .r335-calc-history-hidden {display:none!important;}
+#tab-treasury .r335-tx-top {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;}
+#tab-treasury .r335-tx-form>div,#tab-treasury .r335-tx-top>div{min-width:0;}
+#tab-treasury .r335-tx-form label {display:block;margin:0 0 5px;color:var(--r3-muted)!important;font:500 .83rem/1.35 var(--ma-type)!important;}
+#tab-treasury .r335-tx-form :is(input,select),#tab-treasury .r335-dashboard :is(input,select){font-family:var(--ma-type)!important;font-size:.9rem!important;color:var(--r3-ink)!important;background:var(--r3-bg)!important;border:1px solid var(--r3-line)!important;border-radius:10px!important;min-height:42px;max-width:100%;min-width:0;}
+#tab-treasury #tx-amount{font-size:1.18rem!important;font-weight:700!important;}
+#tab-treasury .treasury-amount-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(66px,24%);gap:7px;}
+#tab-treasury .r335-category-tools {display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;}
+#tab-treasury .r335-category-tools button{font:500 .76rem/1.3 var(--ma-type)!important;min-height:34px;background:var(--r3-raised)!important;border:1px solid var(--r3-line)!important;color:var(--r3-ink)!important;}
+#tab-treasury .r335-tx-top button[data-offset]{padding:5px 2px!important;font-size:.69rem!important;min-height:36px;white-space:normal;overflow-wrap:normal;word-break:normal;}
+#tab-treasury .r335-tx-top #tx-date{width:100%;padding-inline:6px!important;}
+#tab-treasury .r335-save{width:100%;padding:10px 8px;}
+#tab-treasury .r335-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+#tab-treasury .r335-totals>div{display:flex;flex-direction:column;gap:5px;min-width:0;padding:9px 6px;border:1px solid color-mix(in srgb,var(--tone) 35%,var(--r3-line));background:color-mix(in srgb,var(--tone) 10%,var(--r3-panel));border-radius:11px;color:var(--tone);text-align:center;}
+#tab-treasury .r335-totals>div:nth-child(1){--tone:var(--r3-good)}#tab-treasury .r335-totals>div:nth-child(2){--tone:var(--r3-hp)}#tab-treasury .r335-totals>div:nth-child(3){--tone:var(--r3-accent)}
+#tab-treasury .r335-totals :is(small,strong){color:var(--tone)!important;max-width:100%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;line-height:1.35;}
+#tab-treasury .r335-totals small{font-size:.72rem;}#tab-treasury .r335-totals strong{font-size:.88rem;font-weight:700;}
+#tab-treasury .r335-dashboard .ref-period-nav{background:var(--r3-bg)!important;border-color:var(--r3-line)!important;gap:5px;}
+#tab-treasury .r335-dashboard .ref-period-nav #tr-filter-label{display:none;}
+#tab-treasury .r335-dashboard .ref-period-nav :is(input,select){max-width:none!important;min-width:0;flex:1;}
+#tab-treasury .r335-dashboard :is(.v86-btn,.unified-tabs button){background:var(--r3-raised);border:1px solid var(--r3-line);color:var(--r3-ink);min-height:40px;}
+#tab-treasury .r335-dashboard .unified-tabs button[aria-pressed=true]{color:var(--r3-accent);border-color:var(--r3-accent);}
+#tab-treasury .r335-tx-list{display:grid;gap:8px;border-top:1px solid var(--r3-line);padding-top:12px;min-width:0;}
+#tab-treasury #tr-auto-insights{margin:0!important;border:1px solid var(--r3-line);background:var(--r3-raised);border-radius:12px;}
+#tab-treasury #tr-auto-insights-title{color:var(--r3-ink)!important;}#tab-treasury #tr-auto-insights-hint{color:var(--r3-muted)!important;}
+/* Keep existing writing actions, but show note colors directly in the editor. */
+#unified-notes[data-color=cyan]{--note-accent:#70c8ea}#unified-notes[data-color=purple]{--note-accent:#b6a2ee}#unified-notes[data-color=green]{--note-accent:#78cba8}#unified-notes[data-color=amber]{--note-accent:#dec27b}#unified-notes[data-color=pink]{--note-accent:#e79cb9}#unified-notes[data-color=orange]{--note-accent:#e9a16c}
+#unified-notes .writing-scroll>.polish-note-palette{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none;padding:8px 0;margin:0 0 6px;background:none;border:0;animation:none;}
+#unified-notes .writing-scroll>.polish-note-palette>strong{font-size:.78rem;color:var(--r3-muted);font-weight:500;}
+#unified-notes .writing-scroll>.polish-note-palette .polish-swatches{display:flex;flex:1;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin:0;}
+#unified-notes .polish-swatches button{width:32px!important;height:32px!important;min-height:32px!important;min-width:32px!important;padding:0!important;border-radius:50%!important;border:1px solid #fff4!important;color:#20202b!important;font-weight:800;box-shadow:none!important;}
+#unified-notes .polish-swatches button[aria-pressed=true]{outline:2px solid var(--r3-accent);outline-offset:2px;}
+#unified-notes .polish-swatches button[data-color=cyan]{background:#70c8ea!important}#unified-notes .polish-swatches button[data-color=purple]{background:#b6a2ee!important}#unified-notes .polish-swatches button[data-color=green]{background:#78cba8!important}#unified-notes .polish-swatches button[data-color=amber]{background:#dec27b!important}#unified-notes .polish-swatches button[data-color=pink]{background:#e79cb9!important}#unified-notes .polish-swatches button[data-color=orange]{background:#e9a16c!important}
+#unified-notes .writing-paper{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--writing-pitch) - 1px),color-mix(in srgb,var(--note-accent,var(--r3-accent)) calc(48% * var(--paper-lines,1)),transparent) calc(var(--writing-pitch) - 1px),color-mix(in srgb,var(--note-accent,var(--r3-accent)) calc(48% * var(--paper-lines,1)),transparent) var(--writing-pitch))!important;}
+#v6-body .journal-edit-head{justify-content:flex-start!important;flex-wrap:nowrap!important;gap:8px!important;background:var(--r3-panel)!important;border-radius:12px;padding:6px!important;}
+#v6-body .journal-edit-head h3{flex:0 1 auto!important;font-size:.95rem!important;}
+#v6-body .journal-edit-head button{flex:none;min-width:40px;width:40px;min-height:40px;padding:0;display:grid;place-items:center;background:var(--r3-raised);border:1px solid var(--r3-line);color:var(--r3-ink);border-radius:10px;}
+#tab-quests .r3-counter .rpg-count-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+#tab-quests .r3-counter .rpg-count-buttons button{min-width:0;min-height:40px;padding:6px!important;background:var(--r3-raised)!important;color:var(--r3-ink)!important;border:1px solid color-mix(in srgb,var(--r3-accent) 32%,var(--r3-line))!important;border-radius:9px!important;font:600 .9rem/1.3 var(--ma-type)!important;}
+#tab-quests .r3-counter .rpg-count-buttons button:active:not(:disabled){background:var(--r3-primary)!important;color:white!important;}
+#tab-dungeon .r335-dragon{display:block!important;min-height:0!important;overflow:hidden;border-radius:18px!important;}
+#tab-dungeon .r335-dragon img{display:block;width:100%;height:clamp(142px,44vw,205px)!important;max-height:none;object-fit:cover!important;object-position:center 34%;}
+#tab-dungeon .r3-gateway-links .r3-gateway-icon{background:var(--r3-raised)!important;color:var(--r3-accent)!important;border:1px solid var(--r3-line);}
+#tab-shop .r3-shop-chest::before{content:none!important;display:none!important;}
+#tab-shop .r3-shop-chest>.r333-chest-art{width:130px;height:auto;filter:drop-shadow(0 3px 6px #0005);}
+#gacha-chest-icon .r333-chest-art{filter:drop-shadow(0 0 12px #eac07466) brightness(1.14) contrast(1.07)!important;}
+#tab-shop :is(.v7-shop-action button,.ec-buy-original,#ma-survival-items .r3-button,.v7-shop-preview-btn){border:1.5px solid color-mix(in srgb,var(--r3-accent) 32%,var(--r3-line))!important;border-radius:10px!important;}
+#tab-shop :is(.v7-shop-action button,.ec-buy-original):disabled{border-color:var(--r3-line)!important;opacity:.68;}
+#tab-shop :is(.r333-catalog-entry,.ma-shop-fold-heading,#ma-cosmetics-catalog h3){font:700 1rem/1.4 var(--ma-type)!important;letter-spacing:normal!important;text-transform:none!important;}
+#tab-shop :is(.r333-cosmetics-entry p,.r335-shop-caption){font:400 .78rem/1.45 var(--ma-type)!important;color:var(--r3-muted)!important;margin:4px 0 8px;}
+#tab-shop #redeem-history-card{display:grid;gap:8px;}#tab-shop #redeem-history-card h3{display:flex;justify-content:space-between;align-items:center;}
+.ma-academy-modes .v89-nav-grid>button{grid-template-columns:34px minmax(0,1fr);gap:8px;min-height:56px;padding:8px!important;}
+.ma-academy-modes .v89-nav-grid>button svg{width:34px!important;height:34px!important;padding:7px;background:color-mix(in srgb,var(--r3-accent) 12%,var(--r3-raised));color:var(--r3-accent);border:1px solid var(--r3-line);border-radius:9px;}
+#v89-academy-panel :is(.v89-choices,.v89-match) button{background:var(--r3-raised)!important;border:1.5px solid color-mix(in srgb,var(--r3-accent) 28%,var(--r3-line))!important;color:var(--r3-ink)!important;min-height:48px!important;border-radius:11px!important;padding:11px 10px!important;text-align:start;overflow-wrap:anywhere;}
+#v89-academy-panel :is(.v89-choices,.v89-match) button[aria-pressed=true]{border-color:var(--r3-accent)!important;background:color-mix(in srgb,var(--r3-accent) 14%,var(--r3-panel))!important;}
+#v89-academy-panel :is(.v89-choices,.v89-match) button.v89-passed{border-color:var(--r3-good)!important;color:var(--r3-good)!important;background:color-mix(in srgb,var(--r3-good) 12%,var(--r3-panel))!important;opacity:1;}
+#v89-academy-panel :is(.v89-choices,.v89-match) button.v89-failed{border-color:var(--r3-hp)!important;color:var(--r3-hp)!important;background:color-mix(in srgb,var(--r3-hp) 12%,var(--r3-panel))!important;opacity:1;}
+/* Theme IDs and saved selections are unchanged. More distinct surface boundaries, including Light. */
+:root[data-theme=cursed][data-mode=dark]{--r3-panel:#1c1b23;--r3-raised:#2a2935;--r3-line:#403c4c;}
+:root[data-mode=light] .r335-treasury .r3-surface{border-color:color-mix(in srgb,var(--r3-ink) 15%,var(--r3-line))!important;}
+/* Resolve legacy dashboard number rule and date shortcut inline colors locally. */
+:root[data-theme][data-mode] #tab-treasury .r335-totals #tr-net-balance{font-size:.88rem!important;line-height:1.35!important;color:var(--tone)!important;}
+#tab-treasury #tx-quick-date-pills button{background:var(--r3-raised)!important;border-color:var(--r3-line)!important;color:var(--r3-muted)!important;}
+#tab-treasury #tx-quick-date-pills button[aria-pressed=true]{background:color-mix(in srgb,var(--r3-accent) 15%,var(--r3-panel))!important;color:var(--r3-accent)!important;border-color:var(--r3-accent)!important;}
