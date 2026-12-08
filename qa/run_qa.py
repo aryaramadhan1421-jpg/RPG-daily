@@ -365,11 +365,23 @@ def modal_and_guide_case(p,out):
     p.locator('#btn-font-settings').click()
     settings=p.locator('#font-settings-modal')
     expect(settings).to_be_visible()
-    assert settings.evaluate("""el=> {
-      const panel=el.querySelector('.v941-settings');
+    assert settings.evaluate("""el => {
+      const panel = el.querySelector('.v941-settings');
       return getComputedStyle(panel).backgroundColor.startsWith('rgb(') &&
-          getComputedStyle(panel).overflowY==='auto' && document.querySelector('main').inert;
+          document.querySelector('main').inert;
     }""")
+    panel = settings.locator('.v941-settings')
+    bounds = panel.bounding_box()
+    assert bounds, 'Settings panel has no layout box'
+    p.mouse.move(bounds['x'] + bounds['width'] / 2, min(bounds['y'] + 180, p.viewport_size['height'] - 25))
+    p.mouse.wheel(0, 500)
+    p.wait_for_function("""() => {
+      const modal = document.getElementById('font-settings-modal');
+      return modal.scrollTop > 0 || [...modal.querySelectorAll('.v941-settings')].some(panel => panel.scrollTop > 0);
+    }""")
+    real_click(p, settings.locator('summary').filter(has=p.locator('#v941-data-title')), 'Settings data disclosure')
+    expect(settings.locator('[data-backup-label="restore"]')).to_be_visible()
+    pointer_target(p, settings.locator('[data-backup-label="restore"]'), 'Settings restore control')
     p.keyboard.press('Escape')
     expect(settings).to_be_hidden()
     assert not p.locator('main').evaluate('e=>e.inert')
@@ -503,7 +515,7 @@ def report():
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(f'## SYSTEM RPG QA\n\n{counts}\n\nDownload artifact for HTML report and screenshots. Native Android not tested.\n')
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--target',choices=['android-assets','netlify','both','local-web'],default='android-assets');ap.add_argument('--coverage',choices=['quick','full'],default='quick');ap.add_argument('--web-root',type=Path);ap.add_argument('--browser-executable');ap.add_argument('--evidence',choices=['light','diagnostic'],default='light');args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--target',choices=['android-assets','netlify','both','local-web'],default='android-assets');ap.add_argument('--coverage',choices=['quick','full'],default='quick');ap.add_argument('--web-root',type=Path);ap.add_argument('--android-assets-root',type=Path,default=ASSETS,help='prepared APK assets or the modular source fixture');ap.add_argument('--browser-executable');ap.add_argument('--evidence',choices=['light','diagnostic'],default='light');args=ap.parse_args()
     global EVIDENCE
     EVIDENCE=args.evidence
     targets=['android-assets','netlify'] if args.target=='both' else [args.target]
@@ -516,7 +528,7 @@ def main():
                 try:
                     if target=='netlify':url=URL
                     else:
-                        root=ASSETS if target=='android-assets' else args.web_root
+                        root=args.android_assets_root if target=='android-assets' else args.web_root
                         if root is None or not (root/'index.html').is_file():raise FileNotFoundError(f'App index missing at {root}')
                         server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(QuietServer,directory=str(root)));threading.Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}/index.html'
                     for profile in PROFILES[:1] if args.coverage=='quick' else PROFILES:
