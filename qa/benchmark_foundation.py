@@ -1,6 +1,7 @@
 """Alternate fresh Chromium contexts to reduce ordering bias in local HTTP startup measurements."""
 import argparse
 import json
+import re
 from pathlib import Path
 from statistics import median
 
@@ -12,8 +13,9 @@ from foundation_checks import serve
 def trial(browser, url):
     with browser.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Jakarta') as ctx:
         page = ctx.new_page()
-        page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(
-            ('http://127.0.0.1:', 'blob:', 'data:')) else route.abort())
+        # Block only remote traffic. Intercepting each localhost file adds
+        # automation overhead to the candidate's additional module requests.
+        page.route(re.compile(r'^https?://(?!127\.0\.0\.1:)'), lambda route: route.abort())
         page.goto(url, wait_until='load')
         page.wait_for_function('''() => typeof gameState !== 'undefined' && !!window.R3Surfaces &&
             performance.getEntriesByName('first-contentful-paint').length > 0''')

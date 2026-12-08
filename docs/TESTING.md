@@ -13,7 +13,7 @@ python qa/inventory.py > qa-report/source-inventory.json
 
 Use `--browser-executable /path/to/chromium` in browser runners when comparing two local revisions with an installed browser. Use a clean separate checkout for a reference, and launch the current checks against that checkout with `foundation_checks.py --assets <reference-assets>`. The visual matrix samples all seven themes in both modes for each of desktop EN, mobile ID 320 px and mobile JA 412 px. Text scales rotate through Small, Normal and Large. Screenshots are PNG for comparison. Compare matching viewport, route, palette and scale using the same Chromium build.
 
-The standard runner records screenshots, pointer reachability, JS/HTTP errors and heuristic layout flags. A Settings regression must fail if the modal cannot scroll to Backup controls, loses background isolation or stops restoring focus and interactivity. The focused foundation suite characterizes HP/XP and legacy streak normalization and performs a synthetic JSON export/import after removing an IndexedDB journal photo and PDF fixture. It uses the browser download and import entry points.
+The standard runner records screenshots, pointer reachability, JS/HTTP errors and heuristic layout flags. A Settings regression must fail if the modal cannot scroll to Backup controls, loses background isolation or leaves the main surface inert after closing. The focused foundation suite characterizes HP/XP and legacy streak normalization and performs a synthetic JSON export/import after removing an IndexedDB journal photo and PDF fixture. It uses the browser download and import entry points.
 
 ```sh
 python qa/benchmark_foundation.py <reference-assets> <candidate-assets> --samples 10
