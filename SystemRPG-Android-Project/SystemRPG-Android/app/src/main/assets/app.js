@@ -908,22 +908,6 @@ function loadState() {
     return fresh;
 }
 
-function evaluateDailyTier(ratio, maxHp) {
-    // V7 trial: HP penalties are independent of the configurable streak target.
-    const pct = Math.max(0, Math.min(100, Math.floor((Number(ratio) || 0) * 100 + 1e-9)));
-    const rawDamage = pct === 100 ? 0 : pct >= 90 ? 5 : pct >= 80 ? 10 :
-        pct >= 70 ? 15 : pct >= 50 ? 20 : 25;
-    return {
-        rank: pct === 100 ? 'S-Rank (Perfect Clear)' :
-            pct >= 90 ? 'A-Rank (Excellent)' :
-            pct >= 80 ? 'B-Rank (Great)' :
-            pct >= 70 ? 'C-Rank (Good)' :
-            pct >= 50 ? 'D-Rank (Struggling)' : 'F-Rank (Critical)',
-        penaltyRate: 0, rawDamage,
-        regenAmt: 0,
-        resetStreak: false // Streak is settled separately against each day's locked target.
-    };
-}
 
 // Pending daily reports are stored with the game state so an interrupted splash
 // cannot silently consume a report or re-apply its HP penalty.
@@ -1171,121 +1155,6 @@ if (document.readyState === 'loading') {
 } else {
     setTimeout(runSilentAutoRestore, 150);
 }
-// ==========================================
-// 4. CORE RPG CALCULATIONS & RANKING
-// ==========================================
-function getRequiredXP(level) {
-    return Math.round(650 + 320 * Math.pow(level, 1.48));
-}
-
-// Balance 2026: keep XP units, thresholds and saved reward ledgers unchanged.
-// Only newly earned Daily Quest rewards receive a bounded progression bonus.
-function dailyHunterProgressionFactor(level) { return 2 + Math.min(18, Math.max(0, (Number(level)||1)-1)*0.35); }
-function dailyStatProgressionFactor(level, stat) { return (2 + Math.min(20, Math.max(0, (Number(level)||1)-1)*0.40)) * (stat==='CHR'?1.45:1); }
-function deathGoldLoss(gold, count) { const value=Math.max(0, Number(gold)||0);const n=Math.max(1,Number(count)||1);return Math.min(value, Math.floor(value*(n===1?.10:n===2?.20:.30)), n===1?500:n===2?1000:1500); }
-function getTodayDailyXpEarned() {
-    const todayKey = getCurrentGameDateKey();
-    const logs = V84History.onDate(gameState,'logs',todayKey);
-    return logs
-        .filter(l => l.dateStr === todayKey && l.type === 'Daily Quest')
-        .reduce((sum, l) => sum + (l.balanceBaseXp ?? l.xp ?? 0), 0);
-}
-
-function getAverageStatLevel(statsObj) {
-    const s = statsObj || (typeof gameState !== 'undefined' && gameState?.player?.stats) || { STR: 1, INT: 1, WIS: 1, CHR: 1 };
-    const total = (s.STR || 1) + (s.INT || 1) + (s.WIS || 1) + (s.CHR || 1);
-    return Math.floor(total / 4);
-}
-
-const RANKS_CATALOG = [
-    {
-        minLevel: 1,
-        minAvgStat: 1,
-        rankCode: 'E-RANK',
-        name: 'Novice',
-        title: 'E-Rank • Novice',
-        perkText: 'Fase Awal Kebangkitan (Lv.1+ • Avg Stat Lv.1+)',
-        style: 'color: #cbd5e1; background: rgba(51,65,85,0.45); border: 1px solid #475569;',
-        accentColor: '#94a3b8'
-    },
-    {
-        minLevel: 10,
-        minAvgStat: 8,
-        rankCode: 'D-RANK',
-        name: 'Awakened',
-        title: 'D-Rank • Awakened',
-        perkText: 'Fondasi Kebiasaan Terbentuk (Lv.10+ • Avg Stat Lv.8+)',
-        style: 'color: #60a5fa; background: rgba(37,99,235,0.22); border: 1px solid rgba(59,130,246,0.55);',
-        accentColor: '#60a5fa'
-    },
-    {
-        minLevel: 25,
-        minAvgStat: 18,
-        rankCode: 'C-RANK',
-        name: 'Vanguard',
-        title: 'C-Rank • Vanguard',
-        perkText: 'Disiplin Konsisten & Penakluk Harian (Lv.25+ • Avg Stat Lv.18+)',
-        style: 'color: #34d399; background: rgba(16,185,129,0.2); border: 1px solid rgba(16,185,129,0.5);',
-        accentColor: '#34d399'
-    },
-    {
-        minLevel: 45,
-        minAvgStat: 32,
-        rankCode: 'B-RANK',
-        name: 'Strategist',
-        title: 'B-Rank • Strategist',
-        perkText: 'Penguasaan Sistem & Eksekusi Deep Work (Lv.45+ • Avg Stat Lv.32+)',
-        style: 'color: #67e8f9; background: rgba(6,182,212,0.2); border: 1px solid rgba(6,182,212,0.55);',
-        accentColor: '#22d3ee'
-    },
-    {
-        minLevel: 70,
-        minAvgStat: 50,
-        rankCode: 'A-RANK',
-        name: 'Commander',
-        title: 'A-Rank • Commander',
-        perkText: 'Elit Produktivitas & Ketahanan Mental Tinggi (Lv.70+ • Avg Stat Lv.50+)',
-        style: 'color: #d8b4fe; background: rgba(168,85,247,0.22); border: 1px solid rgba(168,85,247,0.55);',
-        accentColor: '#c084fc'
-    },
-    {
-        minLevel: 90,
-        minAvgStat: 70,
-        rankCode: 'S-RANK',
-        name: 'Sovereign',
-        title: 'S-Rank • Sovereign',
-        perkText: 'Hunter Kelas Atas (Lv.90+ • Avg Stat Lv.70+)',
-        style: 'color: #fcd34d; background: rgba(245,158,11,0.22); border: 1px solid rgba(251,191,36,0.6); box-shadow: 0 0 10px rgba(251,191,36,0.25);',
-        accentColor: '#fbbf24'
-    },
-    {
-        minLevel: 100,
-        minAvgStat: 85,
-        rankCode: 'NATIONAL',
-        name: 'Shadow Monarch',
-        title: 'National • Shadow Monarch',
-        perkText: 'Puncak Tertinggi Sistem (Lv.100 • Avg Stat Lv.85+)',
-        style: 'color: #fda4af; background: linear-gradient(135deg, rgba(225,29,72,0.28), rgba(168,85,247,0.28)); border: 1px solid rgba(251,113,133,0.75); box-shadow: 0 0 14px rgba(244,63,94,0.35);',
-        accentColor: '#fb7185'
-    }
-];
-
-function getPlayerRank(level, statsObj = null) {
-    const avgStat = getAverageStatLevel(statsObj);
-    let current = RANKS_CATALOG[0];
-    let next = null;
-    for (let i = 0; i < RANKS_CATALOG.length; i++) {
-        const tier = RANKS_CATALOG[i];
-        if (level >= tier.minLevel && avgStat >= (tier.minAvgStat || 1)) {
-            current = tier;
-            next = RANKS_CATALOG[i + 1] || null;
-        } else {
-            next = tier;
-            break;
-        }
-    }
-    return { ...current, avgStat, next };
-}
 
 function openRankRoadmapModal() {
     SoundFX.playClick();
@@ -1322,78 +1191,7 @@ function openRankRoadmapModal() {
     openModal('modal-rank-roadmap');
 }
 
-function getStreakMultiplier() {
-    const bonus = Math.min(gameState.player.streak * 0.05, 0.5);
-    return +(1 + bonus).toFixed(2);
-}
 
-function getActiveTitleObj() {
-    return TITLES_CATALOG.find(t => t.id === gameState.player.activeTitle) || TITLES_CATALOG[0];
-}
-
-const MAX_STAT_LEVEL = 100;
-
-// V7 Balanced: separate curve version from existing Hunter XP and rank rules.
-function legacyStatXP(level) { return Math.max(60, Math.round(60 + level * 40)); }
-function balancedStatXP(level) { return Math.max(60, Math.round(60 + 100 * Math.pow(level, 1.48))); }
-function statCurveVersion() { return gameState.progressionBalance?.statVersion === 2 ? 2 : 1; }
-function getRequiredStatXP(statLevel) {
-    return statCurveVersion() === 2 ? balancedStatXP(statLevel) : legacyStatXP(statLevel);
-}
-function statTotal(level, xp, curve) {
-    let total = Math.max(0, Number(xp) || 0);
-    for (let i = 1; i < level; i++) total += curve(i);
-    return total;
-}
-function convertLegacyStatTotal(total) {
-    let level = 1;
-    let left = Math.max(0, total);
-    while (level < MAX_STAT_LEVEL && left >= legacyStatXP(level)) {
-        left -= legacyStatXP(level++);
-    }
-    return statTotal(level, level === MAX_STAT_LEVEL ? 0 : Math.min(balancedStatXP(level)-1, Math.round(left * balancedStatXP(level) / legacyStatXP(level))), balancedStatXP);
-}
-function currentRankIndex(p) {
-    return Math.max(0, RANKS_CATALOG.findIndex(r => r.rankCode === getPlayerRank(p.level, p.stats).rankCode));
-}
-function ensureProgressionBalance(day) {
-    if (gameState.progressionBalance) return false;
-    const p = gameState.player;
-    // Existing growth events can establish previously earned milestones (e.g. after undo).
-    let highestLevel = p.level, highestRank = currentRankIndex(p);
-    for (const event of V84History.records(gameState,'growthEvents')) {
-        if (event?.type === 'hunter' && Number.isFinite(Number(event.to))) highestLevel = Math.max(highestLevel, Number(event.to));
-        if (event?.type === 'rank') highestRank = Math.max(highestRank, RANKS_CATALOG.findIndex(r => r.rankCode === event.to));
-    }
-    gameState.progressionBalance = { statVersion: 1, legacyDay: day, highestHealedLevel: highestLevel, highestHealedRank: highestRank, legacyStatTotals: {} };
-    return true;
-}
-function activateBalancedStats(today) {
-    const b = gameState.progressionBalance;
-    if (!b || b.statVersion !== 1 || !(today > b.legacyDay)) return false;
-    const p = gameState.player;
-    for (const st of ['STR', 'INT', 'WIS', 'CHR']) {
-        const level = p.stats[st];
-        const oldXp = Math.max(0, Number(p.statXp[st]) || 0);
-        b.legacyStatTotals[st] = statTotal(level, level >= MAX_STAT_LEVEL ? 0 : oldXp, legacyStatXP);
-        // Preserve the existing level and fractional progress, to nearest whole XP.
-        p.statXp[st] = level >= MAX_STAT_LEVEL ? 0 : Math.min(balancedStatXP(level)-1, Math.round(oldXp * balancedStatXP(level) / legacyStatXP(level)));
-    }
-    b.statVersion = 2;
-    delete b.legacyDay;
-    return true;
-}
-function statXpForUndo(statType, amount, earnedVersion) {
-    const gain = Math.max(0, Number(amount) || 0);
-    if (statCurveVersion() !== 2 || earnedVersion === 2) return gain;
-    // Old completed Main/Boss quests may be unchecked long after migration.
-    // Translate their old XP against the saved legacy total, not the new curve directly.
-    const totals = gameState.progressionBalance.legacyStatTotals;
-    const before = Math.max(0, Number(totals[statType]) || 0);
-    const after = Math.max(0, before - gain);
-    totals[statType] = after;
-    return convertLegacyStatTotal(before) - convertLegacyStatTotal(after);
-}
 function progressionHealText(actual, rankBonus, eligible) {
     const lang = statusLocale();
     const text = {
@@ -1404,32 +1202,6 @@ function progressionHealText(actual, rankBonus, eligible) {
     return text[lang] || text.id;
 }
 
-function getQuestStatXpGain(questOrCategory) {
-    const cat = typeof questOrCategory === 'string' ? questOrCategory : (questOrCategory.category || 'Daily Quest');
-    const baseXp = typeof questOrCategory === 'object' ? (questOrCategory.xp || 20) : 20;
-    if (cat === 'Boss Fight') return 150;
-    if (cat === 'Main Quest') return 80;
-    if (baseXp >= 30) return 35;
-    return 25;
-}
-
-function getStatTierInfo(maxStatVal, currentRankObj = null) {
-    const rankLabel = currentRankObj ? currentRankObj.rankCode : 'HUNTER';
-    const avgStat = getAverageStatLevel();
-    if (maxStatVal < 25) return { cap: 25, tier: `${rankLabel} • Avg Lv.${avgStat}` };
-    if (maxStatVal < 50) return { cap: 50, tier: `${rankLabel} • Avg Lv.${avgStat}` };
-    if (maxStatVal < 75) return { cap: 75, tier: `${rankLabel} • Avg Lv.${avgStat}` };
-    return { cap: MAX_STAT_LEVEL, tier: `${rankLabel} • Avg Lv.${avgStat}` };
-}
-function getStreakThresholdPct() {
-    const val = Number(typeof gameState !== 'undefined' && gameState ? gameState.streakThresholdPct : 80);
-    if (!Number.isFinite(val) || val < 10 || val > 100) return 80;
-    return Math.round(val);
-}
-
-function getStreakThresholdRatio() {
-    return (Number(gameState.activeDayThresholdPct) || getStreakThresholdPct()) / 100;
-}
 
 function v6UiLang(){try{const lang=window.__v6ActiveLanguage||localStorage.getItem('system_rpg_lang')||localStorage.getItem('sysrpg_lang')||document.documentElement.lang||(typeof gameState!=='undefined'&&gameState.language)||'id';return ['id','en','ja'].includes(lang)?lang:'id';}catch(_){return 'id';}}
 function v6Text(id,en,ja){const l=v6UiLang();return l==='en'?en:l==='ja'?ja:id;}
@@ -1527,27 +1299,6 @@ function getRelicPassiveBonuses() {
     return { relics, xpBonus, goldBonus, bonusMaxHp, statMult, damageReduction, shopDiscount };
 }
 
-function getAttributePassives() {
-    const s = gameState.player.stats;
-    const relicBuffs = getRelicPassiveBonuses();
-    const bonusMaxHp = Math.max(0, (s.STR - 1) * 3) + relicBuffs.bonusMaxHp;
-    const effectiveMaxHp = 100 + bonusMaxHp;
-    const intXpBonus = Math.min(0.40, Math.max(0, (s.INT - 1) * 0.008));
-    const wisDmgReduce = Math.min(0.40, Math.max(0, (s.WIS - 1) * 0.008)) + relicBuffs.damageReduction;
-    const chrShopDiscount = Math.min(0.25, Math.max(0, Math.floor((s.CHR - 1) / 2) * 0.01)) + relicBuffs.shopDiscount;
-    return { bonusMaxHp, effectiveMaxHp, intXpBonus, wisDmgReduce, chrShopDiscount, relicBuffs };
-}
-
-function syncPlayerMaxHp() {
-    const { effectiveMaxHp } = getAttributePassives();
-    const oldMax = gameState.player.maxHp || 100;
-    gameState.player.maxHp = effectiveMaxHp;
-    if (effectiveMaxHp > oldMax) {
-        gameState.player.hp = Math.min(effectiveMaxHp, gameState.player.hp + (effectiveMaxHp - oldMax));
-    } else if (gameState.player.hp > effectiveMaxHp) {
-        gameState.player.hp = effectiveMaxHp;
-    }
-}
 
 // Status locale strings: dynamic UI is rendered in the selected language, not translated from stale DOM.
 function statusLocale() {
@@ -1596,211 +1347,11 @@ function updateStatusLocaleNodes() {
     if (title) title.textContent = statusText('autoTitle');
 }
 
-function getHpCondition() {
-    syncPlayerMaxHp();
-    const ratio = gameState.player.maxHp > 0 ? (gameState.player.hp / gameState.player.maxHp) : 1;
-    if (ratio >= 0.80) {
-        return {
-            label: statusText('prime'),
-            xpMod: 0.10,
-            goldMod: 0.10,
-            style: 'background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.45);'
-        };
-    }
-    if (ratio < 0.25) {
-        return {
-            label: statusText('critical'),
-            xpMod: -0.25,
-            goldMod: -0.20,
-            style: 'background: rgba(225,29,72,0.28); color: #fecdd3; border: 1px solid rgba(244,63,94,0.75); box-shadow: 0 0 8px rgba(244,63,94,0.25);'
-        };
-    }
-    if (ratio < 0.50) {
-        return {
-            label: statusText('tired'),
-            xpMod: -0.10,
-            goldMod: -0.10,
-            style: 'background: rgba(245,158,11,0.20); color: #fcd34d; border: 1px solid rgba(245,158,11,0.50);'
-        };
-    }
-    return {
-        label: statusText('stable'),
-        xpMod: 0,
-        goldMod: 0,
-        style: 'background: rgba(56,189,248,0.15); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35);'
-    };
-}
 function getDiscountedShopCost(baseCost) {
     const { chrShopDiscount } = getAttributePassives();
     return Math.max(5, Math.round(baseCost * (1 - chrShopDiscount)));
 }
 
-function addRewards(baseXp, baseGold, statType = null, statXpGain = 15, silentFloat = false, recordReward = null, onCommit = null, source = null, suppressLevelSound = false) {
-    ensureProgressionBalance(gameState.lastRealDate || formatDateKey(new Date()));
-    const balance = gameState.progressionBalance;
-    const player = gameState.player;
-    const prevRankTitle = getPlayerRank(player.level).title;
-    const prevRankIndex = currentRankIndex(player);
-    const version = statCurveVersion();
-    const statBefore = statType && player.stats[statType] !== undefined ? statTotal(player.stats[statType], player.statXp?.[statType], getRequiredStatXP) : 0;
-    // Capture presentation-only before/after snapshots; do not alter reward rules.
-    const growthBefore = window.V7Growth ? window.V7Growth.snapshot(gameState.player) : null;
-    const mult = getStreakMultiplier();
-    const titleObj = getActiveTitleObj();
-    const hpCond = getHpCondition();
-    const passives = getAttributePassives();
-    const relicBuffs = passives.relicBuffs;
-
-    const totalXpMult = Math.max(0.25, mult + titleObj.xpBonus + hpCond.xpMod + passives.intXpBonus + relicBuffs.xpBonus);
-    const totalGoldMult = Math.max(0.25, 1 + titleObj.goldBonus + hpCond.goldMod + relicBuffs.goldBonus);
-
-    const balanceBaseXp = Math.round(baseXp * totalXpMult);
-    const isDaily = source === 'daily';
-    const finalXp = isDaily ? Math.round(balanceBaseXp * dailyHunterProgressionFactor(player.level)) : balanceBaseXp;
-    const finalGold = Math.round(baseGold * totalGoldMult);
-
-    const statBonusMult = (statType && relicBuffs.statMult[statType]) ? (1 + relicBuffs.statMult[statType]) : 1;
-    const finalStatXpGain = Math.round(statXpGain * statBonusMult * (isDaily && version===2 && statType ? dailyStatProgressionFactor(player.stats[statType],statType) : 1));
-
-    gameState.player.xp += finalXp;
-    gameState.player.gold += finalGold;
-    V8Core.recordGold(gameState,finalGold);
-
-    let statLeveledUp = false;
-    let newStatLvl = 1;
-    if (statType && gameState.player.stats[statType] !== undefined) {
-        if (!gameState.player.statXp) gameState.player.statXp = { STR: 0, INT: 0, WIS: 0, CHR: 0 };
-        if (gameState.player.stats[statType] < MAX_STAT_LEVEL) {
-            gameState.player.statXp[statType] = (gameState.player.statXp[statType] || 0) + finalStatXpGain;
-            while (
-                gameState.player.stats[statType] < MAX_STAT_LEVEL &&
-                gameState.player.statXp[statType] >= getRequiredStatXP(gameState.player.stats[statType])
-            ) {
-                gameState.player.statXp[statType] -= getRequiredStatXP(gameState.player.stats[statType]);
-                gameState.player.stats[statType] += 1;
-                statLeveledUp = true;
-                newStatLvl = gameState.player.stats[statType];
-            }
-            if (gameState.player.stats[statType] >= MAX_STAT_LEVEL) {
-                gameState.player.stats[statType] = MAX_STAT_LEVEL;
-                gameState.player.statXp[statType] = 0;
-            }
-        }
-        syncPlayerMaxHp();
-    }
-
-    if (!silentFloat) {
-        spawnFloatingReward(`+${finalXp} XP  |  +${finalGold} Gold${statType ? `  |  +${finalStatXpGain} ${statType} XP` : ''}`);
-    }
-    if (statLeveledUp && !silentFloat) {
-        setTimeout(() => {
-            spawnFloatingReward(`⚡ ${statType} NAIK KE LEVEL ${newStatLvl}!`);
-        }, 450);
-    }
-
-    let creditedStatXp = 0;
-    if (statType && player.stats[statType] !== undefined) {
-        creditedStatXp = Math.max(0, statTotal(player.stats[statType], player.statXp[statType], getRequiredStatXP) - statBefore);
-    }
-    let leveledUp = false, eligibleHeal = false, hpRecovered = 0;
-    while (gameState.player.xp >= getRequiredXP(gameState.player.level)) {
-        gameState.player.xp -= getRequiredXP(gameState.player.level);
-        gameState.player.level += 1;
-        syncPlayerMaxHp();
-        if (player.level > balance.highestHealedLevel) {
-            balance.highestHealedLevel = player.level;
-            eligibleHeal = true;
-            const beforeHp = player.hp;
-            player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.30));
-            hpRecovered += player.hp - beforeHp;
-        }
-        leveledUp = true;
-    }
-
-    const rankIndex = currentRankIndex(player);
-    const rankBonus = rankIndex > prevRankIndex && rankIndex > balance.highestHealedRank;
-    if (rankBonus) {
-        balance.highestHealedRank = rankIndex;
-        hpRecovered += player.maxHp - player.hp;
-        player.hp = player.maxHp;
-    }
-    if (rankBonus && !leveledUp && !onCommit) spawnFloatingReward(progressionHealText(hpRecovered, true, true));
-    if (leveledUp) {
-        const newLevel = player.level;
-        const rank = getPlayerRank(newLevel);
-        const promoted = rank.title !== prevRankTitle;
-        setTimeout(() => {
-            if (gameState.player !== player || (onCommit && rewardsSaved !== true)) return;
-            if(!suppressLevelSound)SoundFX.playLevelUp();
-            document.getElementById('levelup-new-lvl').textContent = `Level ${newLevel}`;
-            const recoveryLine = document.getElementById('levelup-hp-recovery');
-            if (recoveryLine) recoveryLine.textContent = progressionHealText(hpRecovered, rankBonus, eligibleHeal);
-            document.getElementById('levelup-new-rank').textContent = promoted
-                ? `${rank.title} (🎉 RANK UP!)`
-                : rank.title;
-            if (window.V7Growth) window.V7Growth.decorateLevelModal();
-            window.R3Evolution?.levelModal(rewardsSaved === true ? growthEvent : null);
-            openModal('modal-levelup');
-        }, 400);
-    }
-
-    let growthEvent = null;
-    if (growthBefore && window.V7Growth) {
-        try { growthEvent = window.V7Growth.capture(growthBefore, window.V7Growth.snapshot(gameState.player)); }
-        catch (growthError) { console.warn('Growth capture skipped:', growthError); }
-    }
-    const result = { finalXp, finalGold, balanceBaseXp, statType, statXpGain: creditedStatXp, statCurveVersion: version };
-    // Keep quest reward metadata in the same save as XP/Gold and the heal milestone.
-    if (typeof recordReward === 'function') recordReward(result);
-    const rewardsSaved = saveState();
-    if (onCommit) { onCommit(rewardsSaved === true); if (rewardsSaved !== true) return result; if(rankBonus && !leveledUp) spawnFloatingReward(progressionHealText(hpRecovered,true,true)); }
-    renderAll();
-    if (rewardsSaved && growthEvent && window.V7Growth) {
-        try { if(!V8Core.batch)window.V7Growth.onReward(growthEvent,{silent:silentFloat});else if(questMutationFeedback)questMutationFeedback.push(()=>window.V7Growth.onReward(growthEvent,{silent:silentFloat})); }
-        catch (growthError) { console.warn('Optional growth presentation failed:', growthError); }
-    }
-
-    return result;
-}
-
-function revokeRewards(xpAmount, goldAmount, statType = null, statXpGain = 15, earnedVersion = 1) {
-    gameState.player.gold = Math.max(0, gameState.player.gold - goldAmount);
-    V8Core.recordGold(gameState,-goldAmount);
-
-    if (statType && gameState.player.stats[statType] !== undefined) {
-        if (!gameState.player.statXp) gameState.player.statXp = { STR: 0, INT: 0, WIS: 0, CHR: 0 };
-        let remStatXp = statXpForUndo(statType, statXpGain, earnedVersion);
-        while (remStatXp > 0) {
-            if ((gameState.player.statXp[statType] || 0) >= remStatXp) {
-                gameState.player.statXp[statType] -= remStatXp;
-                remStatXp = 0;
-            } else if (gameState.player.stats[statType] > 1) {
-                remStatXp -= (gameState.player.statXp[statType] || 0);
-                gameState.player.stats[statType] -= 1;
-                gameState.player.statXp[statType] = getRequiredStatXP(gameState.player.stats[statType]);
-            } else {
-                gameState.player.statXp[statType] = 0;
-                remStatXp = 0;
-            }
-        }
-        syncPlayerMaxHp();
-    }
-
-    let remainingToSubtract = xpAmount;
-    while (remainingToSubtract > 0) {
-        if (gameState.player.xp >= remainingToSubtract) {
-            gameState.player.xp -= remainingToSubtract;
-            remainingToSubtract = 0;
-        } else if (gameState.player.level > 1) {
-            remainingToSubtract -= gameState.player.xp;
-            gameState.player.level -= 1;
-            gameState.player.xp = getRequiredXP(gameState.player.level);
-        } else {
-            gameState.player.xp = 0;
-            remainingToSubtract = 0;
-        }
-    }
-}
 
 function ensureRpgExtendedState() {
     if (!gameState.penaltyQuest || typeof gameState.penaltyQuest !== 'object') {
@@ -3677,19 +3228,6 @@ function clearShopSearch() {
 // V7: Survival economy must be stable. User-created real-life rewards stay editable.
 // V9.7: date-keyed quotas, independent of the clearable purchase journal.
 function v97Duration(n){n=Math.max(0,Math.round(Number(n)||0));const h=Math.floor(n/60),m=n%60;return (h?`${h}${v6Text('j','h','時間')}`:'')+(h&&m&&v6UiLang()!=='ja'?' ':'')+(m||!h?`${m}${v6Text('m','m','分')}`:'');}
-function v97ShiftDate(key,n){const d=new Date(key+'T12:00:00');d.setDate(d.getDate()+n);return formatDateKey(d);}
-function v97FreezeWeek(key = formatDateKey(new Date())){return v97ShiftDate(key,-((new Date(key+'T12:00:00').getDay()+6)%7));}
-const V97_FREEZE_WEEKLY_LIMIT=2;
-function v97FreezePurchaseCount(key=formatDateKey(new Date())){
-    const raw=gameState.v97Freeze?.purchases?.[v97FreezeWeek(key)];
-    return raw===true?1:Math.min(V97_FREEZE_WEEKLY_LIMIT,Math.max(0,Math.floor(Number(raw)||0)));
-}
-function v97FreezeBought(key=formatDateKey(new Date())){return v97FreezePurchaseCount(key)>=V97_FREEZE_WEEKLY_LIMIT;}
-function v97FreezeRestock(now=new Date()){
-    const next=new Date(now);next.setDate(next.getDate()+((8-next.getDay())%7||7));next.setHours(0,0,0,0);
-    const mins=Math.max(1,Math.ceil((next-now)/60000)),d=Math.floor(mins/1440),h=Math.floor(mins%1440/60),m=mins%60;
-    return v6Text(`Reset dalam ${d} hari ${h} jam ${m} menit`,`Restock in ${d}d ${h}h ${m}m`,`購入枠更新まで ${d}日 ${h}時間 ${m}分`);
-}
 function v97RefreshFreezeClock(){
     if(document.hidden)return;
     const shop=document.getElementById('tab-shop');if(!shop||shop.classList.contains('hidden'))return;
@@ -3697,9 +3235,6 @@ function v97RefreshFreezeClock(){
     if(el.dataset.freezeWeek!==v97FreezeWeek(formatDateKey(new Date()))){renderShop();return;}
     const text=v97FreezeRestock();if(el.textContent!==text)el.textContent=text;
 }
-function v97FreezeUses(key=formatDateKey(new Date())){const start=v97ShiftDate(key,-6), dates=new Set(Object.keys(gameState.v97Freeze?.uses||{}));for(const [d,e] of Object.entries(gameState.history?.evaluations||{}))if(e?.streakStatus==='protected')dates.add(d);return [...dates].filter(d=>d>=start&&d<=key).length;}
-function v97FreezeLog(kind,key){const q=gameState.v97Freeze||(gameState.v97Freeze={});const list=q[kind]||(q[kind]={});if(kind==='purchases'){const old=list[key];list[key]=Math.min(V97_FREEZE_WEEKLY_LIMIT,(old===true?1:Math.max(0,Math.floor(Number(old)||0)))+1);}else list[key]=true;}
-function v97CanUseFreeze(key){return (gameState.player.shields||0)>0&&gameState.player.streak>0&&!gameState.v97Freeze?.uses?.[key]&&gameState.history?.evaluations?.[key]?.streakStatus!=='protected';}
 const V7_FIXED_SURVIVAL_ITEMS=Object.freeze({
     s1:{title:'Minor Health Potion (+25% Max HP)',cost:250,type:'potion',healPct:0.25,desc:'Memulihkan 25% Max HP secara instan.'},
     s_v871_greater:{title:'Greater Health Potion (+50% Max HP)',cost:400,type:'potion',healPct:0.5,desc:'Memulihkan 50% Max HP secara instan.'},
