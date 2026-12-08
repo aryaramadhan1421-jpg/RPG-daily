@@ -2,7 +2,7 @@
 
 function installBackupCenter() {
  'use strict';
- const FORMAT='system-rpg-v6-backup', MAIN='system_rpg_productivity_offline_v2';
+ const FORMAT='system-rpg-v6-backup', MAIN=STORAGE_KEY;
  const EXTRA=['system_rpg_writing_appearance_v1','system_rpg_notes_v1','system_rpg_flashcards_v1','sysrpg_tutorial_v2','system_rpg_lang','sysrpg_zoom_key','sysrpg_ffam_key','system_rpg_v6_journal','system_rpg_v85_journal_drafts','system_rpg_v6_journal_rewards','system_rpg_v6_library','system_rpg_v6_read_rewards'];
  const SLOT_PREFIX='system_rpg_manual_save_slot_v2_';
  let manualBackupBusy=false;
@@ -16,7 +16,6 @@ function installBackupCenter() {
    if(new Blob([raw]).size>MAX_BACKUP_BYTES)throw Error(v6Text('Cadangan melebihi 100 MB. Ekspor foto per bulan dari Kenangan.','Backup exceeds 100 MB. Export photos by month from Memories.','100 MBを超えています。思い出から月ごとに書き出してください。'));
    return {obj,raw};
  }
- const css='background:#071827;color:#e2e8f0;border:1px solid #155e75;border-radius:12px;padding:14px;';
  const btn='border:1px solid #0891b2;border-radius:8px;background:#083344;color:#a5f3fc;padding:10px;font-weight:700;cursor:pointer;';
  function valid(s){return s&&typeof s==='object'&&!Array.isArray(s)&&s.player&&typeof s.player==='object'&&Array.isArray(s.quests)&&s.quests.every(q=>q&&typeof q==='object'&&q.id!=null);}
  function readBackup(){

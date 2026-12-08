@@ -1,8 +1,4 @@
-// ==========================================
-// MODULE BLOCK 1
-// ==========================================
-
-
+/* Shared browser and WebView entry. Keep initializer calls in their established boot order. */
 
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && isDungeonRunning && ScreenWakeManager.isActive) {
@@ -1416,7 +1412,7 @@ const TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
 // =========================================================
 // SISTEM TUTORIAL MANDIRI (ANTI-GAGAL & MULTI-BAHASA)
 // =========================================================
-window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
+window.TUTORIAL_STORAGE_KEY = TUTORIAL_STORAGE_KEY;
 
 installHunterTutorial();
 // ==========================================
