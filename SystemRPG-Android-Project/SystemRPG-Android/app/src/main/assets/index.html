@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="icon-512.png">
     <link rel="apple-touch-icon" href="icon-512.png">
-    <link rel="stylesheet" href="modern_awakening.css?v=r330">
+    <link rel="stylesheet" href="modern_awakening.css?v=r331">
 </head>
 <body>
     <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
@@ -98,6 +98,9 @@
             <button type="button" id="btn-font-settings" onclick="openFontSettingsModal()" class="r3-icon-button" title="Pengaturan Font & Panduan" aria-label="Pengaturan System">
                 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3h4l.7 2.5 2 .9 2.3-1.2 2 3.5-1.8 1.8v2.9l1.8 1.8-2 3.5-2.3-1.2-2 .9L14 21h-4l-.7-2.6-2-.9L5 18.7l-2-3.5 1.8-1.8v-2.9L3 8.7l2-3.5 2.3 1.2 2-.9z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
+            <button type="button" id="btn-audio-toggle" onclick="toggleAudio()" class="r3-icon-button" aria-label="Sound" data-r3-label="audio" title="Toggle Suara HUD">
+                <span id="icon-audio-wrap"></span>
+            </button>
     </header>
     <div data-r3-app-chrome class="r3-compact-hud">
         <div class="flex items-center gap-1-5 hunter-hud-stats">
@@ -120,9 +123,7 @@
 
         </div>
 
-            <button type="button" id="btn-audio-toggle" onclick="toggleAudio()" style="padding: 0.4rem; border-radius: 0.5rem; background: var(--bg-slate-900); border: 1px solid #334155; color: var(--cyan-400);" title="Toggle Suara HUD">
-                <span id="icon-audio-wrap"></span>
-            </button>
+
     </div>
 
     <!-- Main Content Area -->
@@ -397,17 +398,23 @@
             </div>
 
             <!-- Read-only progression and achievement gallery. -->
-            <section class="system-card v7-growth" id="v7-growth-section" aria-label="Hunter Growth">
+            <section class="r3-surface r331-habit-summary">
+                <button type="button" class="r331-heading-link" data-r3-route="habit"><strong data-r3-text="todayHabits">Today's Habits</strong><span data-r3-text="details">View details ›</span></button>
+                <div class="r331-habit-values"><b id="r331-habit-count">—</b><b id="r331-habit-percent">—</b></div>
+                <progress id="r331-habit-progress" max="100" value="0" aria-label="Habit progress"></progress>
+                <div class="r331-shortcuts"><button type="button" data-r3-route="growth" data-r3-text="growth">Hunter Growth</button><button type="button" data-r3-route="analytics" data-r3-text="analytics">Habit Statistics</button><button type="button" data-r3-route="journal" data-r3-text="journal">Hunter Journal</button><button type="button" data-r3-route="notes" data-r3-text="notes">Hunter Notes</button></div>
+            </section>
+
+        </section>
+
+        <section id="tab-growth" class="tab-content ma-page ma-clean hidden"><header class="ma-page-heading"><p class="ma-page-kicker">SYSTEM RPG</p><h2 tabindex="-1" data-r3-text="growth">Hunter Growth</h2></header><button type="button" class="ma-page-back" data-r3-route="back">‹ <span data-r3-text="back">Back</span></button>            <section class="system-card v7-growth" id="v7-growth-section" aria-label="Hunter Growth">
                 <button type="button" id="v7-growth-toggle" class="v7-growth-toggle" onclick="V7Growth.toggle()" aria-expanded="false" aria-controls="v7-growth-details">Hunter Growth <span>▾</span></button>
                 <div id="v7-growth-details" hidden>
                     <div id="rpg98-growth-dashboard"></div>
                     <div id="v7-growth-milestones"></div>
                     <div id="v7-growth-achievements"></div>
                 </div>
-            </section>
-
-        </section>
-
+            </section><section class="r3-surface r331-shortcuts"><button type="button" data-r3-route="habit" data-r3-text="habit">Habit Tracker &amp; History</button><button type="button" data-r3-route="analytics" data-r3-text="analytics">Habit Statistics</button><button type="button" data-r3-route="journal" data-r3-text="journal">Hunter Journal</button><button type="button" data-r3-route="notes" data-r3-text="notes">Hunter Notes</button></section></section>
         <section id="tab-habit" class="tab-content ma-page hidden">
             <header class="ma-page-heading">
                 <p class="ma-page-kicker">SYSTEM RPG</p>
@@ -714,6 +721,7 @@
                     <button type="button" id="dungeon-subtab-focus" onclick="switchDungeonSubMode('focus')"><span class="r3-gateway-icon"><svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="r3-gateway-copy"><b data-r3-text="gatewayFocus">Focus &amp; Grimoire</b><small data-r3-text="gatewayFocusHint">Focus Raid · Lofi · PDF Library</small></span><svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
                     <button type="button" id="dungeon-subtab-flashcard" onclick="switchDungeonSubMode('flashcard')"><span class="r3-gateway-icon"><svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg></span><span class="r3-gateway-copy"><b data-r3-text="gatewayAcademy">Hunter Academy</b><small data-r3-text="gatewayAcademyHint">Vocabulary · Kanji · Quiz</small></span><svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
                     <button type="button" id="dungeon-subtab-weekly" onclick="switchDungeonSubMode('weekly')"><img src="bosses/dragon.webp" alt="" loading="lazy"><span class="r3-gateway-copy"><b id="v7-weekly-boss-tab-label" data-r3-text="gatewayBoss">Weekly Boss</b><small data-r3-text="gatewayBossHint">Battle · Raid Crystals</small></span><svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+                    <button type="button" id="dungeon-subtab-shadow" onclick="switchDungeonSubMode('shadow')"><span class="r3-gateway-icon"><svg class="icon" width="26" height="26" aria-hidden="true"><use href="#r3-icon-shield"/></svg></span><span class="r3-gateway-copy"><b data-r3-text="shadow">Shadow Conquest</b><small data-r3-text="shadowHint">Personal challenges · milestones</small></span><span aria-hidden="true">›</span></button>
                 </div>
             </section>
 
@@ -753,7 +761,7 @@
 
                         <!-- Custom Minutes Input -->
                         <div class="flex items-center justify-center gap-2" style="font-size: 0.75rem;">
-                            <input type="number" id="custom-dungeon-mins" min="1" max="180" placeholder="Custom menit (1-180)" class="input-cyber font-display" style="max-width: 10.5rem; padding: 0.375rem 0.625rem; font-size: 0.75rem; text-align: center;">
+                            <input type="number" id="custom-dungeon-mins" min="1" max="180" placeholder="Custom minutes (1–180)" data-r331-placeholder="customMinutes" class="input-cyber font-display" style="max-width: 10.5rem; padding: 0.375rem 0.625rem; font-size: 0.75rem; text-align: center;">
                             <button type="button" onclick="applyCustomDungeonDuration()" class="font-display" style="padding: 0.375rem 0.75rem; border-radius: 0.625rem; background: rgba(6,182,212,0.18); color: #67e8f9; border: 1px solid rgba(6,182,212,0.45); font-weight: 700; font-size: 0.75rem;">
                                 Set Waktu
                             </button>
@@ -1088,11 +1096,28 @@
 
                 </header>
                 <button type="button" class="ma-page-back" onclick="switchDungeonSubMode(&#39;gateway&#39;)">‹ <span translate="no" data-r3-text="gatewayTitle">Dungeon Gateway</span></button>
-                <details class="v96-section" id="v96-shadow"><summary><span id="v96-shadow-title">Shadow Conquest</span><button type="button" class="v96-btn v96-shadow-add" data-v96="new-shadow" id="v96-shadow-add" aria-label="New target">＋</button></summary><div id="v96-shadow-content" class="v96-content"></div><p class="v96-status" id="v96-shadow-status" role="status"></p></details>
+                <details class="v96-section" id="v96-shadow" open><summary><span id="v96-shadow-title">Shadow Conquest</span><button type="button" class="v96-btn v96-shadow-add" data-v96="new-shadow" id="v96-shadow-add" aria-label="New target">＋</button></summary><div id="v96-shadow-content" class="v96-content"></div><p class="v96-status" id="v96-shadow-status" role="status"></p></details>
             </section>
 
         </section>
 
+            <section id="tab-equipment" class="tab-content ma-page ma-clean hidden">
+                <header class="ma-page-heading">
+                    <p class="ma-page-kicker">SYSTEM RPG</p>
+                    <h2><span translate="no" data-r3-text="equipment">Hunter Equipment</span></h2>
+                    <p><span translate="no" data-r3-text="equipmentSub">Equip owned items · passive buffs</span></p>
+                </header><button type="button" class="ma-page-back" data-r3-route="back">‹ <span data-r3-text="back">Back</span></button>
+                <section class="r3-surface ma-shop-panel">
+                    <div class="ma-panel-title"><h3><span translate="no" data-r3-text="activeSlots">Active slots</span></h3><span id="armory-equipped-count">0 / 3</span></div>
+                    <div id="armory-active-slots"></div>
+                    <p id="armory-passive-summary"></p>
+                </section>
+                <section class="r3-surface ma-shop-panel">
+                    <h3><span translate="no" data-r3-text="ownedEquipment">Owned equipment</span></h3>
+                    <div id="armory-owned-list"></div>
+                </section>
+                <button type="button" class="r3-button r3-primary ma-page-back" data-r3-route="equipmentShop"><span translate="no" data-r3-text="equipmentShop">Equipment Shop</span></button>
+            </section>
         <section id="tab-shop" class="tab-content hidden">
             <section class="ma-page ma-clean" data-shop-page="store">
                 <header class="ma-page-heading">
@@ -1218,23 +1243,6 @@
                 </div>
                 <div id="redeem-history-list" class="scroll-box space-y-1-5"></div>
             </details>
-            </section>
-            <section class="ma-page ma-clean hidden" data-shop-page="equipment">
-                <header class="ma-page-heading">
-                    <p class="ma-page-kicker">SYSTEM RPG</p>
-                    <h2><span translate="no" data-r3-text="equipment">Hunter Equipment</span></h2>
-                    <p><span translate="no" data-r3-text="equipmentSub">Equip owned items · passive buffs</span></p>
-                </header>
-                <section class="r3-surface ma-shop-panel">
-                    <div class="ma-panel-title"><h3><span translate="no" data-r3-text="activeSlots">Active slots</span></h3><span id="armory-equipped-count">0 / 3</span></div>
-                    <div id="armory-active-slots"></div>
-                    <p id="armory-passive-summary"></p>
-                </section>
-                <section class="r3-surface ma-shop-panel">
-                    <h3><span translate="no" data-r3-text="ownedEquipment">Owned equipment</span></h3>
-                    <div id="armory-owned-list"></div>
-                </section>
-                <button type="button" class="r3-button r3-primary ma-page-back" data-r3-route="equipmentShop"><span translate="no" data-r3-text="equipmentShop">Equipment Shop</span></button>
             </section>
             <section class="ma-page ma-clean hidden" data-shop-page="appearance">
                 <header class="ma-page-heading">
@@ -1469,7 +1477,7 @@
                 <button type="button" data-r3-route="rank"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-shield"/></svg><span translate="no" data-r3-text="rank">Rank & Achievements</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
                 <button type="button" data-r3-route="titles"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-star"/></svg><span translate="no" data-r3-text="titles">Hunter Titles</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
                 <button type="button" data-r3-route="growth"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-chart"/></svg><span translate="no" data-r3-text="growth">Hunter Growth</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
-                <button type="button" data-r3-route="oracle"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-star"/></svg><span translate="no" data-r3-text="oracle">System Oracle</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
+
             </div>
         </section>
         <section class="r3-menu-group" aria-labelledby="r3-group-personal">
@@ -1480,7 +1488,7 @@
                 <button type="button" data-r3-route="journal"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-book"/></svg><span translate="no" data-r3-text="journal">Hunter Journal</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
                 <button type="button" data-r3-route="notes"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-quest"/></svg><span translate="no" data-r3-text="notes">Hunter Notes</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
                 <button type="button" data-r3-route="sanctuary"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-home"/></svg><span translate="no" data-r3-text="sanctuary">Sanctuary</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
-                <button type="button" data-r3-route="shadow"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-shield"/></svg><span translate="no" data-r3-text="shadow">Shadow Conquest</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
+
             </div>
         </section>
         <section class="r3-menu-group" aria-labelledby="r3-group-training">
@@ -1497,7 +1505,7 @@
                 <button type="button" data-r3-route="backup"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-cloud"/></svg><span translate="no" data-r3-text="backup">Backup & Restore</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
                 <button type="button" data-r3-route="tutorial"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-book"/></svg><span translate="no" data-r3-text="tutorial">Tutorial</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
                 <button type="button" data-r3-route="guide"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-help"/></svg><span translate="no" data-r3-text="guide">Survival Guide</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
-                <button type="button" data-r3-route="audio"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-more"/></svg><span translate="no" data-r3-text="audio">Sound</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
+
             </div>
         </section>
     </dialog>
@@ -1868,6 +1876,7 @@
                 <button type="button" class="r3-button" onclick="closeFontSettingsModal()" data-r3-label="close">×</button>
             </div>
 <details class="v941-setting-group" open><summary><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-palette"/></svg><span id="v94-theme-title">Tampilan & Tema</span><small id="v941-current"></small></summary><div class="v941-setting-content">
+<label class="r331-motion-label"><span data-r3-text="fontStyle">Font style</span><select id="r331-font" class="input-cyber"><option value="clean">Clean UI</option><option value="cyber">Cyber RPG</option><option value="tactical">Bold Tactical</option></select></label><label class="r331-motion-label"><span data-r3-text="motion">Motion</span><select id="r331-motion" class="input-cyber"><option value="smooth" data-r3-text="smooth">Smooth</option><option value="immersive" data-r3-text="immersive">Immersive</option><option value="off" data-r3-text="off">Off</option></select></label>
 <div class="r3-theme-mode" role="group" aria-labelledby="v94-mode-label">
     <span id="v94-mode-label">Mode tampilan</span>
     <button type="button" class="r3-button" id="v94-dark" data-r3-theme-mode="dark" onclick="v941ChooseMode('dark')">Gelap</button>
@@ -1959,6 +1968,7 @@
 
                 </div>
             </details>
+            <details class="v941-setting-group" id="r331-audio-settings"><summary><span data-r3-text="audioFeedback">Audio &amp; feedback</span></summary><div class="v941-setting-content"><label class="r331-motion-label"><span data-r3-text="audio">Sound</span><input id="r331-sound" type="checkbox"></label><label class="r331-motion-label"><span data-r3-text="sfxVolume">Sound effect volume</span><output id="r331-sfx-value">100%</output></label><input id="r331-sfx" type="range" min="0" max="100" step="1" aria-label="Sound effect volume" data-r3-label="sfxVolume"><label class="r331-motion-label"><span data-r3-text="haptic">Haptic feedback</span><input id="r331-haptic" type="checkbox"></label></div></details>
             <details class="v941-setting-group">
                 <summary><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-book"/></svg><span id="v941-help-title">Help &amp; guide</span></summary>
                 <div class="v941-setting-content">
@@ -2150,7 +2160,7 @@
     <script src="v87_treasury.js?v=r329"></script>
     <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
     <script src="rpg_stability.js?v=rc2"></script>
-    <script src="app.js?v=r330"></script>
+    <script src="app.js?v=r331"></script>
     <script src="v7_lore.js?v=daily-lore2"></script>
     <script src="v7_raid.js?v=r330"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
@@ -2165,11 +2175,11 @@
     <script src="v89_kanji.js?v=9.0"></script>
     <script src="v89_academy.js?v=r330"></script>
     <dialog id="v96-dialog" class="v96-dialog" aria-labelledby="v96-dialog-title"><div class="v96-row"><h3 id="v96-dialog-title"></h3><button type="button" class="v96-btn" data-v96="close" id="v96-dialog-close">Tutup</button></div><div id="v96-dialog-body"></div><p id="v96-dialog-status" class="v96-status" role="status"></p></dialog>
-    <script src="v96_productivity.js?v=hunter-focus2"></script>
+    <script src="v96_productivity.js?v=r331"></script>
     <script src="rpg_habit_analytics.js?v=1"></script>
 <script src="rpg_unified.js?v=r330"></script>
-    <script src="r3_surfaces.js?v=r330"></script>
-    <script src="r3_navigation.js?v=r330"></script>
-    <script src="r3_evolution.js?v=r3-fidelity-4-evolution"></script>
+    <script src="r3_surfaces.js?v=r331"></script>
+    <script src="r3_navigation.js?v=r331"></script>
+    <script src="r3_evolution.js?v=r331"></script>
 </body>
 </html>

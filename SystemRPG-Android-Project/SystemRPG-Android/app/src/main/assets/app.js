@@ -447,6 +447,7 @@ function updateAudioIcon() {
     const wrap = document.getElementById('icon-audio-wrap');
     const btn = document.getElementById('btn-audio-toggle');
     if (!wrap || !btn) return;
+    btn.setAttribute('aria-pressed',String(!SoundFX.muted));const setting=document.getElementById('r331-sound');if(setting)setting.checked=!SoundFX.muted;
     if (SoundFX.muted) {
         btn.style.color = 'var(--text-muted)';
         wrap.innerHTML = `<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
@@ -2491,6 +2492,9 @@ function renderAll() {
 }
 
 function renderStatus(questOnly=false) {
+    const habitProgress=document.getElementById('r331-habit-progress');
+    if(habitProgress){const q=gameState.quests.filter(q=>q.category==='Daily Quest'&&isQuestActiveOnDate(q,getCurrentGameDateKey()));const done=V8Core.sum(q);const pct=q.length?Math.round(done/q.length*100):0;document.getElementById('r331-habit-count').textContent=`${Number(done.toFixed(2))} / ${q.length}`;document.getElementById('r331-habit-percent').textContent=q.length?`${pct}%`:'—';habitProgress.value=pct;}
+
     const p = gameState.player;
     const reqXp = getRequiredXP(p.level);
     const rank = getPlayerRank(p.level);
@@ -3620,7 +3624,7 @@ function renderQuests(questOnly=false) {
                     <p ${isLocalizedQuestTitle(q) ? '' : 'data-user-quest-title translate="no"'} class="r3-quest-title">${escapeHtml(title)}</p>
                     <div class="r3-quest-meta">
                         <span>${qualityQuestLabel(q.category, true)}</span><span>·</span>
-                        <span>${slotLabels[slot] || escapeHtml(slot)}</span><span>·</span>
+                        <span class="r331-quest-time"><span aria-hidden="true">${({Pagi:"🌅",Siang:"☀️",Sore:"🌇",Malam:"🌙",Fleksibel:"◷"})[slot]||"◷"}</span> ${slotLabels[slot] || escapeHtml(slot)}</span><span>·</span>
                         <span class="r3-quest-attribute" title="+${getQuestStatXpGain(q)} ${escapeHtml(q.stat)} XP">${escapeHtml(q.stat)}</span>
                     </div>
                     ${deadline}
@@ -3633,13 +3637,13 @@ function renderQuests(questOnly=false) {
             <div class="r3-quest-rewards">
                 <span>+${q.xp} XP</span>
                 <span>+${q.gold} G</span>
+                <span class="r331-stat-reward">+${getQuestStatXpGain(q)} ${escapeHtml(q.stat)} XP</span>
             </div>
             <details class="r3-quest-row-actions">
                 <summary aria-label="${v6Text('Aksi quest','Quest actions','クエスト操作')}"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#r3-icon-more"/></svg></summary>
                 <div class="r3-quest-row-panel">
-                    <small>+${getQuestStatXpGain(q)} ${escapeHtml(q.stat)} XP</small>
-                    <button type="button" onclick="openEditQuestModal('${q.id}')">${v6Text('Edit quest','Edit quest','クエスト編集')}</button>
-                    <button type="button" onclick="deleteQuest('${q.id}')">${v6Text('Hapus quest','Delete quest','クエスト削除')}</button>
+                    <button type="button" onclick="openEditQuestModal('${q.id}')"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#r3-icon-edit"/></svg> ${v6Text('Edit quest','Edit quest','クエスト編集')}</button>
+                    <button type="button" onclick="deleteQuest('${q.id}')"><svg class="icon" width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg> ${v6Text('Hapus quest','Delete quest','クエスト削除')}</button>
                 </div>
             </details>
         `;
@@ -4673,9 +4677,11 @@ function openMysteryGacha() {
     if(!committed){gameState=JSON.parse(before);mysteryChestBusy=false;spawnFloatingReward(v6Text('Peti gagal disimpan. Gold tidak dipotong.','Chest save failed. No Gold was charged.','宝箱の保存に失敗しました。ゴールドは消費されません。'));return false;}
     // The reward is already committed; animation can safely be interrupted by closing the app.
     try{SoundFX.playClick();card.style.borderColor='#c084fc';card.style.boxShadow='0 0 20px rgba(168,85,247,0.35)';badge.textContent='SYSTEM GACHA • 150G';badge.style.cssText='font-size:10px;font-weight:800;color:#d8b4fe';icon.innerHTML='<span class="animate-chest-shake">🎁</span>';titleEl.textContent=v6Text('Membuka Peti Misteri...','Opening Mystery Chest...','宝箱を開封中…');titleEl.style.color='#fff';descEl.textContent=v6Text('Hadiah telah tersimpan.','Reward saved.','報酬は保存済みです。');closeBtn.classList.add('hidden');openModal('modal-gacha');renderAll();}catch(e){console.warn('Chest presentation:',e);}
-    setTimeout(()=>{
+    let revealed=false; const revealChest=()=>{
+        if(revealed)return;revealed=true;document.getElementById('r331-skip-chest')?.remove();
         try{const {rarity,rarityStyle,borderCol,glowShadow,emoji,rewardTitle,rewardDesc}=result;card.style.borderColor=borderCol;card.style.boxShadow=glowShadow;badge.textContent=rarity;badge.style.cssText=`display:inline-block;font-size:10px;font-weight:800;letter-spacing:.1em;padding:3px 10px;border-radius:9999px;${rarityStyle}`;icon.textContent=emoji;titleEl.textContent=rewardTitle;titleEl.style.color=borderCol;descEl.textContent=rewardDesc;rewardSound?.();}finally{closeBtn.classList.remove('hidden');mysteryChestBusy=false;}
-    },750);
+    };
+    const skip=document.createElement('button');skip.type='button';skip.id='r331-skip-chest';skip.className='r3-button';skip.textContent=v6Text('Lewati animasi','Skip animation','演出をスキップ');skip.onclick=revealChest;closeBtn.before(skip);setTimeout(revealChest,750);
     return true;
 }
 // ==========================================
@@ -7082,6 +7088,7 @@ function openFontSettingsModal() {
     v941Localize();
     const modal = document.getElementById('font-settings-modal');
     if (modal) {
+        window.R3Surfaces?.syncSettings?.();
         modal.classList.remove('hidden');
         modal.scrollTop = 0; // Always open Settings at the top on small screens.
     }
@@ -7100,8 +7107,8 @@ function applySavedFontSettings() {
 
     document.documentElement.style.setProperty('--app-font-scale', FONT_SCALES[scaleKey] || '15px');
     document.documentElement.dataset.rpgTextScale=scaleKey;
-    document.documentElement.dataset.r3Font = 'clean';
-    document.documentElement.style.setProperty('--app-display-font', 'Inter, Arial, sans-serif');
+    document.documentElement.dataset.r3Font = ['clean','cyber','tactical'].includes(famKey)?famKey:'clean';
+    document.documentElement.style.setProperty('--app-display-font', famKey==='cyber'?'Outfit, Inter, sans-serif':famKey==='tactical'?'Inter, Arial, sans-serif':'Inter, Arial, sans-serif');
 
     const btnInactive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-line); background: var(--v941-panel); font-size: 11px; font-weight: 700; color: var(--text-main);';
     const btnActive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-a); background: var(--v941-accent-surface); font-size: 11px; font-weight: 700; color: var(--v941-a);';
@@ -11253,6 +11260,7 @@ function switchDungeonSubMode(mode, silent = false) {
         window.V89Academy?.refresh();
     }
     if (mode === 'pdf') void renderGrimoireRecent();
+    if (mode === 'shadow') { document.getElementById('v96-shadow').open=true; window.V96?.refresh(); }
     if (!silent) {
         window.R3Surfaces?.resetPageScroll(target);
         const heading = target.querySelector('h2');

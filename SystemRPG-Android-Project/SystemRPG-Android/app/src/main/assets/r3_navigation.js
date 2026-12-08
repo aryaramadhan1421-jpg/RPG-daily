@@ -5,8 +5,14 @@
     const close = document.getElementById('ma-menu-close');
     const text = {
         back: ['Kembali', 'Back', '戻る'],
+        todayHabits: ['Habit hari ini','Today’s Habits','今日の習慣'],
+        details: ['Lihat detail ›','View details ›','詳細を見る ›'],
+        shadowHint: ['Tantangan pribadi · milestone','Personal challenges · milestones','個人の挑戦・節目'],
+        motion: ['Animasi','Motion','アニメーション'], smooth: ['Halus','Smooth','スムーズ'], immersive: ['Imersif','Immersive','没入型'], off: ['Mati','Off','オフ'],
+        fontStyle: ['Gaya font','Font style','フォントスタイル'], audioFeedback: ['Suara & umpan balik','Audio & feedback','音声・フィードバック'], sfxVolume: ['Volume efek suara','Sound effect volume','効果音音量'], haptic: ['Getaran','Haptic feedback','触覚フィードバック'],
+        customMinutes: ['Menit kustom (1–180)','Custom minutes (1–180)','時間を指定（1〜180分）'],
         academyReset: ['Reset progres deck', 'Reset deck progress', 'デッキの進捗をリセット'],
-        analytics: ['Analitik Kebiasaan', 'Habit Analytics', '習慣分析'],
+        analytics: ['Statistik Kebiasaan', 'Habit Statistics', '習慣統計'],
         historyDate: ['Tanggal riwayat', 'History date', '履歴の日付'],
         historyToday: ['Hari ini', 'Today', '今日'],
         historySelect: ['Pilih hari untuk melihat riwayat', 'Select a day to view its history', '日付を選んで履歴を表示'],
@@ -116,6 +122,7 @@
         document.querySelectorAll('[data-r3-label]').forEach(node => {
             node.setAttribute('aria-label', label(node.dataset.r3Label));
         });
+        document.querySelectorAll('[data-r331-placeholder]').forEach(n=>n.placeholder=label(n.dataset.r331Placeholder));
         trigger.setAttribute('aria-label', label('menu'));
         const settings = document.getElementById('btn-font-settings');
         settings.setAttribute('aria-label', label('settings'));
@@ -152,6 +159,7 @@
     }
 
     function openShopPage(name) {
+        if(name==='equipment') { openPersonalPage('equipment'); return; }
         rememberTab('shop');
         switchTab('shop', true);
         showShopPage(name);
@@ -249,11 +257,9 @@
 
     const routes = {
         back: () => returnToTab() || switchTab('status', true),
-        growth: () => reveal('status', 'v7-growth-section', () => {
-            if (document.getElementById('v7-growth-details').hidden) V7Growth.toggle();
-        }),
+        growth: () => { openPersonalPage('growth'); if (document.getElementById('v7-growth-details').hidden) V7Growth.toggle(); },
         appearance: () => openShopPage('appearance'),
-        equipment: () => openShopPage('equipment'),
+        equipment: () => openPersonalPage('equipment'),
         shop: () => openShopPage('store'),
         equipmentShop: () => {
             openShopPage('store');

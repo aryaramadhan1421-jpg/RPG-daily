@@ -86,7 +86,21 @@
         }
     });
 
+    const motionSelect=document.getElementById('r331-motion');
+    function syncMotion(){const mode=['smooth','immersive','off'].includes(gameState.r331Motion)?gameState.r331Motion:'smooth';document.documentElement.dataset.r331Motion=mode;if(motionSelect)motionSelect.value=mode;}
+    motionSelect?.addEventListener('change',()=>{const old=gameState.r331Motion;gameState.r331Motion=motionSelect.value;if(saveState()!==true){if(old===undefined)delete gameState.r331Motion;else gameState.r331Motion=old;}syncMotion();});
+    const fontSelect=document.getElementById('r331-font'),sound=document.getElementById('r331-sound'),sfx=document.getElementById('r331-sfx'),haptic=document.getElementById('r331-haptic');
+    function syncSettings(){syncMotion();if(fontSelect)fontSelect.value=['clean','cyber','tactical'].includes(gameState.fontFamily)?gameState.fontFamily:'clean';if(sound)sound.checked=!SoundFX.muted;if(sfx){sfx.value=Math.round(V8Core.sfxVolume()*100);document.getElementById('r331-sfx-value').textContent=sfx.value+'%';}if(haptic)haptic.checked=localStorage.getItem('system_rpg_haptic_enabled')!=='false';}
+    fontSelect?.addEventListener('change',()=>setAppFontFamily(fontSelect.value));sound?.addEventListener('change',()=>{if(sound.checked===SoundFX.muted)toggleAudio();syncSettings();});
+    sfx?.addEventListener('input',()=>{V8Core.setPref('sfx',sfx.value);document.getElementById('r331-sfx-value').textContent=sfx.value+'%';if(SoundFX.masterSfxGain)SoundFX.masterSfxGain.gain.value=1.55*V8Core.sfxVolume();const other=document.querySelector('#lofi-extra-settings input[data-pref="sfx"]');if(other){other.value=sfx.value;other.nextElementSibling.textContent=sfx.value+'%';}});
+    haptic?.addEventListener('change',()=>{try{localStorage.setItem('system_rpg_haptic_enabled',String(haptic.checked));}catch(_){}syncSettings();});
+    syncSettings();window.addEventListener('system-language-changed',syncSettings);
     function resetPageScroll(page) {
+        syncMotion();
+        if(page && !page.closest('.hidden')&&!document.documentElement.classList.contains('r3-modal-open')&&!document.body.classList.contains('sysrpg-tutorial-active')&&document.documentElement.dataset.r331Motion!=='off'){
+            page.classList.remove('r331-enter');void page.offsetWidth;page.classList.add('r331-enter');
+        }
+
         cancelAnimationFrame(scrollFrame);
         const reset = () => {
             for (const node of new Set([document.scrollingElement, document.querySelector('main.r3-main'), page])) {
@@ -100,7 +114,7 @@
         });
     }
 
-    window.R3Surfaces = {
+    window.R3Surfaces = {syncSettings,
         refresh: sync,
         resetPageScroll,
         back() {
