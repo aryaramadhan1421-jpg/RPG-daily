@@ -18,3 +18,19 @@ Reference fixture and expected route come from Modern Awakening `b6474b2`. “Ru
 | Settings, Guide and Tutorial | Settings and drawer; language, text size, palettes, scroll and focus | Runner Settings, surfaces, screenshot comparison |
 | Backup and restore | Settings → Backup & data; compatible JSON, slots, external folders, photos/PDF | Foundation browser round-trip; native SAF pending |
 | Audio, reminder, widget, shortcut | Lo-Fi/Settings and Android OS integrations | Runner click feedback; hardware, background audio and OS paths pending |
+
+All `assets/` paths below resolve inside the Android app's `src/main`. Java/Kotlin permissions and delivery are in `src/main/java/com/systemrpg/productivity`.
+
+| Feature | Entry points and implementation |
+| --- | --- |
+| Awakening, registration and launch | `app.js`, `core/startup.js`, `services/fingerprint.js` (`startFingerprintHold`, `installHunterRegistration`, `installQuickNotesRoute`), `MainActivity.kt` |
+| Status, Oracle, achievement and growth | `modules/hunter-status.js` (`renderStatus`, `openRankRoadmapModal`), `app.js` (`renderOracle`, `claimDailyOracle`), `engines/progression.js`, `v7_growth.js`, `r3_evolution.js` |
+| Quest and rollover | `modules/quest-board.js` (`renderQuests`, `applyQuestToggle`), `engines/rewards.js`, `engines/streak.js`, `app.js` (`checkRealDayRollover`), `rpg_stability.js` |
+| Focus, PDF and raid | `services/dungeon.js` (`startDungeon`, `restoreDungeonSession`, `completeDungeon`), `modules/pdf-reader.js`, `v7_raid.js`, `v7_chronicle.js`, `v7_motivation.js`, `BackgroundBridge.kt` |
+| Academy | `modules/hunter-academy.js` (`loadFlashcardState`, `renderFlashcardUI`), `v89_academy.js`, `v89_kanji.js`, `content/vocabulary.js` |
+| Shop and appearance | `modules/shop.js` (`renderShop`, `buyShopItem`, relic and equip actions), `v7_raid.js` equipment/cosmetics, `r3_evolution.js` |
+| Treasury | `modules/treasury.js` (`ensureTreasuryState`, `renderTreasury`), `v86_treasury.js`, `v87_treasury.js` |
+| Notes, Journal and Library | `rpg_unified.js`, `rpg_writing.js`, `v85_journal.js`, `modules/archive.js` (`createHunterArchive`), `content/knowledge-library.js` |
+| Habit and Sanctuary | `rpg_habit_analytics.js`, `rpg_unified.js`, `v96_productivity.js`, `v8_room.js`, `v8_ui.js` |
+| Settings and time-based services | `modules/settings.js`, `modules/tutorial.js`, `locales/application.js`, `services/audio.js`, `services/reminders.js`, `v8_ui.js`, `HunterMusicService.kt`, `ReminderReceiver.kt`, `WidgetBridge.kt` |
+| Data and recovery | `storage/persistence.js` (`loadState`, `saveState`), `storage/backup.js`, `v84_history.js`, `LegacyBackup.kt` |

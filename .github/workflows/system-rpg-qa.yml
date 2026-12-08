@@ -32,12 +32,17 @@ jobs:
         run: |
           python -m pip install -r qa/requirements.txt
           python -m playwright install --with-deps chromium
+      - name: Run engine unit tests
+        run: node --test qa/test_engines.cjs
       - name: Run browser QA
         env:
           QA_TARGET: ${{ inputs.target }}
           QA_COVERAGE: ${{ inputs.coverage }}
           QA_EVIDENCE: ${{ inputs.evidence }}
         run: python qa/run_qa.py --target "$QA_TARGET" --coverage "$QA_COVERAGE" --evidence "$QA_EVIDENCE"
+      - name: Verify synthetic state and media round trip
+        if: ${{ inputs.target == 'android-assets' || inputs.target == 'both' }}
+        run: python qa/foundation_checks.py --report qa-report/foundation
       - name: Upload QA report (including failed tests)
         if: always()
         uses: actions/upload-artifact@v4
@@ -53,4 +58,15 @@ jobs:
           name: SYSTEM-RPG-QA-TRACES-${{ github.run_number }}
           path: qa-traces/
           if-no-files-found: ignore
+          retention-days: 7
+      - name: Package shared Web preview
+        if: ${{ inputs.target == 'android-assets' || inputs.target == 'both' }}
+        run: python qa/package_web.py dist/SYSTEM-RPG-Foundation-Web.zip
+      - name: Upload shared Web preview
+        if: ${{ inputs.target == 'android-assets' || inputs.target == 'both' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: SYSTEM-RPG-Foundation-Web
+          path: dist/SYSTEM-RPG-Foundation-Web.zip
+          if-no-files-found: error
           retention-days: 7

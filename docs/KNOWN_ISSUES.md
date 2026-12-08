@@ -15,3 +15,5 @@ These findings predate the refactoring. They are tracked against Modern Awakenin
 | Streak defaults differ by boot path | Fresh state is 70%. Invalid/missing legacy fields fall back to 80%. A valid existing value is retained. | Save normalization and streak engine. Preserve these contracts in foundation. |
 
 Device verification is still due for notification and exact alarms, widget/shortcut dispatch, hardware Back, audio/vibration, Android background/resume, and native backup SAF.
+
+Current source locations are `r3_surfaces.js` and `MainActivity.kt` for resume, `services/fingerprint.js` for Quick Notes and registration, `core/startup.js` and `index.html` for boot, `modules/settings.js` and `styles/themes.css` for first paint, `storage/persistence.js` for silent restore and legacy normalization, and `storage/backup.js` / `v85_journal.js` for backup coverage and compensation.

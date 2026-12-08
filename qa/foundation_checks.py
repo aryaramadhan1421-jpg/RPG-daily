@@ -1,5 +1,6 @@
 """Chromium checks of deterministic gameplay, a JSON round-trip, and visual parity."""
 import argparse
+from base64 import b64encode
 import functools
 import http.server
 import json
@@ -15,6 +16,9 @@ THEMES = ('cyber', 'crimson', 'cobalt', 'solar', 'cursed', 'emerald', 'monarch')
 SCALES = ('small', 'normal', 'large')
 TABS = ('status', 'quests', 'dungeon', 'shop', 'treasury')
 FIXED_TIME = datetime(2026, 12, 8, 5, 0, tzinfo=timezone.utc)
+JOURNAL_KEY = 'system_rpg_v6_journal'
+PHOTO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII='
+PDF = b"%PDF-1.4\n1 0 obj <</Type /Catalog /Pages 2 0 R>> endobj\n2 0 obj <</Type /Pages /Count 0 /Kids []>> endobj\n%%EOF\n"
 
 
 def serve(root):
@@ -89,6 +93,42 @@ def game_rules(browser, url, report):
     (report/'gameplay.json').write_text(json.dumps({'rules':outcomes,'legacy':legacy},indent=2))
 
 
+def seed_media(page):
+    page.evaluate("""async ([journalKey, photo, pdf]) => {
+        const store = {'2026-12-08': {photos: [{id:'synthetic-photo', caption:'QA'}]}};
+        localStorage.setItem(journalKey,JSON.stringify(store));
+        await V85Journal.restorePhotos({[journalKey]:JSON.stringify(store)},{'synthetic-photo':photo});
+        const bytes = Uint8Array.from(atob(pdf), character=>character.charCodeAt(0));
+        await grimoireRestoreBackup({
+            version:1,
+            books:[{key:'synthetic-book',name:'Fixture.pdf',page:1,totalPages:1,marks:[1],
+                    updatedAt:1,size:bytes.length,cover:''}],
+            files:[{key:'synthetic-book',data:pdf}]
+        });
+    }""",[JOURNAL_KEY,PHOTO,b64encode(PDF).decode()])
+
+
+def remove_fixture_media(page):
+    page.evaluate("""async journalKey => {
+        localStorage.removeItem(journalKey);
+        await grimoireTransaction(['books','files'],'readwrite',tx=>{
+            tx.objectStore('books').delete('synthetic-book');
+            tx.objectStore('files').delete('synthetic-book');
+        });
+        await new Promise((resolve,reject)=>{
+            const request=indexedDB.open('system-rpg-journal-v85',1);
+            request.onerror=()=>reject(request.error);
+            request.onsuccess=()=>{
+                const db=request.result;
+                const tx=db.transaction('photos','readwrite');
+                tx.objectStore('photos').delete('synthetic-photo');
+                tx.oncomplete=()=>{db.close();resolve();};
+                tx.onabort=tx.onerror=()=>{db.close();reject(tx.error);};
+            };
+        });
+    }""",JOURNAL_KEY)
+
+
 def backup_roundtrip(browser, url, report):
     ctx, page, errors = open_fixture(browser, qa.PROFILES[0], url, report, downloads=True)
     try:
@@ -96,12 +136,17 @@ def backup_roundtrip(browser, url, report):
             v94SetAppearance('emerald','light');
             return {name:gameState.player.name,gold:gameState.player.gold,ids:gameState.quests.map(q=>q.id)};
         }''')
+        seed_media(page)
         qa.drawer_route(page,'backup')
         page.locator('#daily-backup-now').click()
         with page.expect_download() as started:
             page.locator('[data-backup-label="export"]').click()
         payload = started.value.path().read_bytes()
-        assert json.loads(payload)['format'] == 'system-rpg-v6-backup'
+        exported = json.loads(payload)
+        assert exported['format'] == 'system-rpg-v6-backup'
+        assert exported['journalMedia']['synthetic-photo'] == PHOTO
+        assert exported['grimoireMedia']['files'] == [{'key':'synthetic-book','data':b64encode(PDF).decode()}]
+        remove_fixture_media(page)
         page.evaluate('''() => {
             gameState.player.name = 'Mutation after export';
             gameState.player.gold = 842;
@@ -121,8 +166,17 @@ def backup_roundtrip(browser, url, report):
             theme:gameState.uiTheme,mode:gameState.uiMode
         })''')
         assert restored == {**before,'theme':'emerald','mode':'light'}, restored
+        media = page.evaluate('''async journalKey => ({
+            journal: await V85Journal.backupPhotos({[journalKey]:localStorage.getItem(journalKey)}),
+            pdf: await grimoireCaptureBackup(true)
+        })''', JOURNAL_KEY)
+        assert media['journal'] == exported['journalMedia']
+        assert media['pdf']['files'] == exported['grimoireMedia']['files']
+        assert media['pdf']['books'][0]['marks'] == [1]
         assert not errors, errors
-        (report/'backup.json').write_text(json.dumps({'format':'system-rpg-v6-backup','restored':restored},indent=2))
+        (report/'backup.json').write_text(json.dumps({
+            'format':'system-rpg-v6-backup','restored':restored,'restoredPhotoAndPdf':True,
+        },indent=2))
     finally:
         ctx.close()
 
