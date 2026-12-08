@@ -13,11 +13,11 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="icon-512.png">
     <link rel="apple-touch-icon" href="icon-512.png">
-    <link rel="stylesheet" href="modern_awakening.css?v=prototype-first">
+    <link rel="stylesheet" href="modern_awakening.css?v=r330">
 </head>
 <body>
     <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
-    <div id="system-splash-screen">
+    <div id="system-splash-screen" role="dialog" aria-modal="true" aria-labelledby="fp-system-title">
         <div class="rpg-gate-fx" aria-hidden="true"><div class="gate-grid"></div><div class="gate-ring"></div><div class="gate-corners"></div><i class="gate-particle" style="--x:15%;--y:21%;--delay:-0s"></i><i class="gate-particle" style="--x:82%;--y:22%;--delay:-1s"></i><i class="gate-particle" style="--x:10%;--y:50%;--delay:-2s"></i><i class="gate-particle" style="--x:89%;--y:53%;--delay:-3s"></i><i class="gate-particle" style="--x:23%;--y:75%;--delay:-4s"></i><i class="gate-particle" style="--x:78%;--y:78%;--delay:-0s"></i><i class="gate-particle" style="--x:36%;--y:14%;--delay:-1s"></i><i class="gate-particle" style="--x:63%;--y:86%;--delay:-2s"></i></div>
         <!-- Adaptive App Launcher Icon -->
         <div class="launcher-icon-box">
@@ -27,7 +27,7 @@
         <p class="font-display" style="font-size: 10px; letter-spacing: 0.24em; color: #38bdf8; text-transform: uppercase; font-weight: 700;">
             HUNTER BIOMETRIC GATE
         </p>
-        <h1 class="font-display" style="font-size: 1.85rem; font-weight: 800; color: #ffffff; letter-spacing: 0.1em; margin-top: 0.3rem; text-shadow: 0 0 18px rgba(0, 240, 255, 0.55);">
+        <h1 id="fp-system-title" class="font-display" style="font-size: 1.85rem; font-weight: 800; color: #ffffff; letter-spacing: 0.1em; margin-top: 0.3rem; text-shadow: 0 0 18px rgba(0, 240, 255, 0.55);">
             SYSTEM RPG
         </h1>
         <p class="hunter-dev-signature">
@@ -79,14 +79,15 @@
         <symbol id="r3-icon-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v11H3zm6 11v-8h6v8"/></symbol>
         <symbol id="r3-icon-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0 0 18h1a2 2 0 0 0 1-4 1 1 0 0 1 1-2h3a3 3 0 0 0 3-3 9 9 0 0 0-9-9Z"/><path d="M7 11h.01M10 7h.01M15 7h.01"/></symbol>
         <symbol id="r3-icon-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h11a4 4 0 1 0-1-8 6 6 0 1 0-10 8Z"/></symbol>
-        <symbol id="r3-icon-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="r3-icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></symbol>
+                <symbol id="r3-icon-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></symbol>
         <symbol id="r3-icon-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>
         <symbol id="r3-icon-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 1v1m0 3h.01"/></symbol>
         <symbol id="r3-icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16 12-12 4 4L8 20H4zm10-10 4 4"/></symbol>
     </svg>
 
     <!-- Top Header -->
-    <header class="hunter-hud r3-header ma-clean">
+    <header data-r3-app-chrome class="hunter-hud r3-header ma-clean">
         <button type="button" id="ma-menu-button" class="r3-icon-button" aria-label="Menu" aria-haspopup="dialog" aria-controls="ma-menu">
             <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-menu"/></svg>
         </button>
@@ -98,7 +99,7 @@
                 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3h4l.7 2.5 2 .9 2.3-1.2 2 3.5-1.8 1.8v2.9l1.8 1.8-2 3.5-2.3-1.2-2 .9L14 21h-4l-.7-2.6-2-.9L5 18.7l-2-3.5 1.8-1.8v-2.9L3 8.7l2-3.5 2.3 1.2 2-.9z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
     </header>
-    <div class="r3-compact-hud">
+    <div data-r3-app-chrome class="r3-compact-hud">
         <div class="flex items-center gap-1-5 hunter-hud-stats">
             <!-- Gold Pill -->
             <div class="pill-gold">
@@ -125,7 +126,7 @@
     </div>
 
     <!-- Main Content Area -->
-    <main class="r3-main">
+    <main data-r3-app-chrome class="r3-main">
 
         <!-- ==================== TAB 1: STATUS ==================== -->
         <section id="tab-status" class="tab-content r3-status">
@@ -323,15 +324,13 @@
                 <div class="grid grid-cols-1 gap-3" style="padding-top: 4px;">
                     <!-- STR -->
                     <div class="stat-box">
-                        <div class="flex justify-between items-center" style="margin-bottom: 6px;">
-                            <div class="flex items-center gap-2">
-                                <span class="stat-badge" data-v941-stat="STR" style="background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.35); color: var(--rose-400);">STR</span>
-                                <div>
-                                    <p style="font-size: 0.75rem; font-weight: 600; color: #e2e8f0;">Strength</p>
-                                    <p id="perk-STR-text" style="font-size: 10px; color: #fda4af;">Pasif: +0 Max HP (Fisik & Vitality)</p>
-                                </div>
+                        <div class="ma-stat-row">
+                            <span class="stat-badge" data-v941-stat="STR" style="background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.35); color: var(--rose-400);">STR</span>
+                            <div class="ma-stat-copy">
+                                <p style="font-size: 0.75rem; font-weight: 600; color: #e2e8f0;">Strength</p>
+                                <p id="perk-STR-text" style="font-size: 10px; color: #fda4af;">Pasif: +0 Max HP (Fisik & Vitality)</p>
                             </div>
-                            <div class="text-right">
+                            <div class="ma-stat-value">
                                 <span id="stat-STR-val" class="font-display" style="font-weight: 700; font-size: 1rem; color: var(--rose-400); display: block;">Lv.1</span>
                                 <span id="stat-STR-xp" class="font-display" style="font-size: 10px; color: var(--text-muted);">0 / 100 XP</span>
                             </div>
@@ -343,15 +342,13 @@
 
                     <!-- INT -->
                     <div class="stat-box">
-                        <div class="flex justify-between items-center" style="margin-bottom: 6px;">
-                            <div class="flex items-center gap-2">
-                                <span class="stat-badge" data-v941-stat="INT" style="background: rgba(6,182,212,0.15); border: 1px solid rgba(6,182,212,0.35); color: var(--cyan-400);">INT</span>
-                                <div>
-                                    <p style="font-size: 0.75rem; font-weight: 600; color: #e2e8f0;">Intelligence</p>
-                                    <p id="perk-INT-text" style="font-size: 10px; color: #67e8f9;">Pasif: +0% XP (Belajar & Fokus)</p>
-                                </div>
+                        <div class="ma-stat-row">
+                            <span class="stat-badge" data-v941-stat="INT" style="background: rgba(6,182,212,0.15); border: 1px solid rgba(6,182,212,0.35); color: var(--cyan-400);">INT</span>
+                            <div class="ma-stat-copy">
+                                <p style="font-size: 0.75rem; font-weight: 600; color: #e2e8f0;">Intelligence</p>
+                                <p id="perk-INT-text" style="font-size: 10px; color: #67e8f9;">Pasif: +0% XP (Belajar & Fokus)</p>
                             </div>
-                            <div class="text-right">
+                            <div class="ma-stat-value">
                                 <span id="stat-INT-val" class="font-display" style="font-weight: 700; font-size: 1rem; color: var(--cyan-400); display: block;">Lv.1</span>
                                 <span id="stat-INT-xp" class="font-display" style="font-size: 10px; color: var(--text-muted);">0 / 100 XP</span>
                             </div>
@@ -363,15 +360,13 @@
 
                     <!-- WIS -->
                     <div class="stat-box">
-                        <div class="flex justify-between items-center" style="margin-bottom: 6px;">
-                            <div class="flex items-center gap-2">
-                                <span class="stat-badge" data-v941-stat="WIS" style="background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.35); color: var(--purple-400);">WIS</span>
-                                <div>
-                                    <p style="font-size: 0.75rem; font-weight: 600; color: #e2e8f0;">Wisdom</p>
-                                    <p id="perk-WIS-text" style="font-size: 10px; color: #d8b4fe;">Pasif: -0% Damage Penalti (Mindfulness)</p>
-                                </div>
+                        <div class="ma-stat-row">
+                            <span class="stat-badge" data-v941-stat="WIS" style="background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.35); color: var(--purple-400);">WIS</span>
+                            <div class="ma-stat-copy">
+                                <p style="font-size: 0.75rem; font-weight: 600; color: #e2e8f0;">Wisdom</p>
+                                <p id="perk-WIS-text" style="font-size: 10px; color: #d8b4fe;">Pasif: -0% Damage Penalti (Mindfulness)</p>
                             </div>
-                            <div class="text-right">
+                            <div class="ma-stat-value">
                                 <span id="stat-WIS-val" class="font-display" style="font-weight: 700; font-size: 1rem; color: var(--purple-400); display: block;">Lv.1</span>
                                 <span id="stat-WIS-xp" class="font-display" style="font-size: 10px; color: var(--text-muted);">0 / 100 XP</span>
                             </div>
@@ -383,15 +378,13 @@
 
                     <!-- CHR -->
                     <div class="stat-box">
-                        <div class="flex justify-between items-center" style="margin-bottom: 6px;">
-                            <div class="flex items-center gap-2">
-                                <span class="stat-badge" data-v941-stat="CHR" style="background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.35); color: var(--amber-400);">CHR</span>
-                                <div>
-                                    <p style="font-size: 0.75rem; font-weight: 600; color: #e2e8f0;">Charisma</p>
-                                    <p id="perk-CHR-text" style="font-size: 10px; color: #fcd34d;">Pasif: Diskon Shop 0% (Relasi & Sosial)</p>
-                                </div>
+                        <div class="ma-stat-row">
+                            <span class="stat-badge" data-v941-stat="CHR" style="background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.35); color: var(--amber-400);">CHR</span>
+                            <div class="ma-stat-copy">
+                                <p style="font-size: 0.75rem; font-weight: 600; color: #e2e8f0;">Charisma</p>
+                                <p id="perk-CHR-text" style="font-size: 10px; color: #fcd34d;">Pasif: Diskon Shop 0% (Relasi & Sosial)</p>
                             </div>
-                            <div class="text-right">
+                            <div class="ma-stat-value">
                                 <span id="stat-CHR-val" class="font-display" style="font-weight: 700; font-size: 1rem; color: var(--amber-400); display: block;">Lv.1</span>
                                 <span id="stat-CHR-xp" class="font-display" style="font-size: 10px; color: var(--text-muted);">0 / 100 XP</span>
                             </div>
@@ -401,14 +394,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <h2 class="r3-section-title ma-clean" translate="no" data-r3-text="growth">Hunter Growth</h2>
-            <div class="r3-growth-links r3-surface ma-clean">
-                <button type="button" data-r3-route="growth"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-chart"/></svg><span translate="no" data-r3-text="growth">Hunter Growth</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
-                <button type="button" data-r3-route="habit"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-quest"/></svg><span translate="no" data-r3-text="habit">Habit Tracker & History</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
-                <button type="button" data-r3-route="journal"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-book"/></svg><span translate="no" data-r3-text="journal">Hunter Journal</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
-                <button type="button" data-r3-route="notes"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-quest"/></svg><span translate="no" data-r3-text="notes">Hunter Notes</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
             </div>
 
             <!-- Read-only progression and achievement gallery. -->
@@ -421,7 +406,61 @@
                 </div>
             </section>
 
-<details class="v96-section" id="unified-habits"><summary><svg class="ref-habit-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v5m8-5v5M3 10h18m-12 6 2 2 4-4"/></svg><span id="unified-habits-label">Habit Analytics</span></summary>
+        </section>
+
+        <section id="tab-habit" class="tab-content ma-page hidden">
+            <header class="ma-page-heading">
+                <p class="ma-page-kicker">SYSTEM RPG</p>
+                <h2 tabindex="-1" translate="no" data-r3-text="habit">Habit Tracker &amp; History</h2>
+            </header>
+            <section class="r3-surface ma-history" id="unified-history-content">
+                <div class="ma-history-heading">
+                    <strong id="active-date-label">—</strong>
+                    <span id="total-completed-badge" class="ma-history-total"></span>
+                </div>
+                <div class="ma-history-date">
+                    <label for="custom-date-picker" translate="no" data-r3-text="historyDate">History date</label>
+                    <input type="date" id="custom-date-picker" onchange="handleDateChange(this.value)" class="input-cyber">
+                    <button type="button" onclick="resetToTodayDate()" class="r3-button" translate="no" data-r3-text="historyToday">Today</button>
+                </div>
+                <!-- 14-Day Habit Heatmap Grid -->
+                <div>
+                    <div class="ma-heatmap-legend">
+                        <span translate="no" data-r3-text="historySelect">Select a day to view its history</span>
+                        <span class="ma-heatmap-key">
+                            0
+                            <span aria-hidden="true"></span>
+                            <span aria-hidden="true"></span>
+                            <span aria-hidden="true"></span>
+                            <span aria-hidden="true"></span>
+                            4+
+                        </span>
+                    </div>
+                    <div id="habit-heatmap" class="grid grid-cols-7 gap-1-5"></div>
+                </div>
+
+
+                <!-- Per-Day Activity Log -->
+                <div style="padding-top: 0.5rem; border-top: 1px solid rgba(30,41,59,0.85);">
+                    <div class="flex items-center justify-between" style="margin-bottom: 0.5rem;">
+                        <p id="history-log-title" class="font-display" style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #67e8f9;">Log Aktivitas Tanggal Ini</p>
+                        <button type="button" id="btn-toggle-all-logs" onclick="toggleShowAllLogs()" style="font-size: 10px; color: var(--text-muted); text-decoration: underline;">
+                            Lihat Semua
+                        </button>
+                    </div>
+                    <div id="history-log-list" class="scroll-box space-y-1-5"></div>
+                </div>
+            </section>
+
+            <button type="button" class="ma-page-back" data-r3-route="back">‹ <span translate="no" data-r3-text="back">Back</span></button>
+        </section>
+
+        <section id="tab-analytics" class="tab-content ma-page hidden">
+            <header class="ma-page-heading">
+                <p class="ma-page-kicker">SYSTEM RPG</p>
+                <h2 tabindex="-1" translate="no" data-r3-text="analytics">Habit Analytics</h2>
+            </header>
+<div id="unified-habits">
 <div class="unified-tabs" id="unified-habit-tabs" role="group" aria-label="Habit Analytics">
 <button type="button" data-unified-habit="habit" aria-pressed="true">Habit</button><button type="button" data-unified-habit="weekly" aria-pressed="false">Weekly &amp; Archive</button></div>
 <div id="unified-habit-habit"><details class="v96-section" id="v96-habit" open><summary>Habit Analytics</summary><div id="v96-habit-content" class="v96-content"></div><p class="v96-status" id="v96-habit-status" role="status"></p></details></div><div id="unified-habit-weekly" hidden><section class="v8-section" id="v8-status"></section>
@@ -440,136 +479,19 @@
                 </div>
             </section>
 
-</div></details>
-<div class="system-card space-y-3" id="unified-history-content">
-                <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
-                    <h3 class="font-display flex items-center gap-1-5" style="font-weight: 700; font-size: 0.875rem; text-transform: uppercase; color: var(--cyan-400);">
-                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
-                        Habit Tracker & Riwayat
-                    </h3>
-                    <span id="total-completed-badge" class="font-display" style="font-size: 11px; font-weight: 700; color: var(--emerald-400); background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); padding: 2px 8px; border-radius: 9999px;">0 Selesai</span>
-                </div>
+</div></div>
 
-                <!-- Date Picker & Active Date Banner -->
-                <div style="background: rgba(2,6,23,0.85); border: 1px solid var(--bg-slate-800); border-radius: 0.75rem; padding: 0.625rem;" class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <svg class="icon shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                        <div class="min-w-0">
-                            <span style="font-size: 10px; color: var(--text-muted); display: block; text-transform: uppercase;">Tanggal Riwayat</span>
-                            <span id="active-date-label" class="font-display truncate" style="font-size: 0.75rem; font-weight: 700; color: #fff; display: block;">-</span>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-1-5 shrink-0">
-                        <input type="date" id="custom-date-picker" onchange="handleDateChange(this.value)" style="background: var(--bg-slate-900); border: 1px solid #334155; border-radius: 0.5rem; padding: 4px 6px; font-size: 0.75rem; color: #67e8f9; outline: none;">
-                        <button type="button" onclick="resetToTodayDate()" class="font-display" style="background: var(--bg-slate-800); font-size: 10px; font-weight: 700; color: #cbd5e1; padding: 6px 8px; border-radius: 0.5rem; border: 1px solid #334155;" title="Kembali ke Hari Ini">
-                            Hari Ini
-                        </button>
-                    </div>
-                </div>
+            <button type="button" class="ma-page-back" data-r3-route="back">‹ <span translate="no" data-r3-text="back">Back</span></button>
+        </section>
 
-                <!-- 14-Day Habit Heatmap Grid -->
-                <div>
-                    <div class="flex justify-between items-center" style="font-size: 11px; color: var(--text-muted); margin-bottom: 0.5rem;">
-                        <span>Klik kotak tanggal untuk cek riwayat</span>
-                        <span class="flex items-center gap-1" style="font-size: 10px;">
-                            0
-                            <span style="width: 10px; height: 10px; border-radius: 2px; background: var(--bg-slate-900); border: 1px solid var(--bg-slate-800); display: inline-block;"></span>
-                            <span style="width: 10px; height: 10px; border-radius: 2px; background: #164e63; border: 1px solid #0e7490; display: inline-block;"></span>
-                            <span style="width: 10px; height: 10px; border-radius: 2px; background: #06b6d4; display: inline-block;"></span>
-                            <span style="width: 10px; height: 10px; border-radius: 2px; background: #34d399; display: inline-block;"></span>
-                            4+
-                        </span>
-                    </div>
-                    <div id="habit-heatmap" class="grid grid-cols-7 gap-1-5"></div>
-                </div>
+        <section id="tab-sanctuary" class="tab-content ma-page hidden">
+            <header class="ma-page-heading">
+                <p class="ma-page-kicker">SYSTEM RPG</p>
+                <h2 tabindex="-1" translate="no" data-r3-text="sanctuary">Hunter Sanctuary</h2>
+            </header>
+            <div id="v82-sanctuary-entry" data-r3-sanctuary-page></div>
 
-
-                <!-- Per-Day Activity Log -->
-                <div style="padding-top: 0.5rem; border-top: 1px solid rgba(30,41,59,0.85);">
-                    <div class="flex items-center justify-between" style="margin-bottom: 0.5rem;">
-                        <p id="history-log-title" class="font-display" style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #67e8f9;">Log Aktivitas Tanggal Ini</p>
-                        <button type="button" id="btn-toggle-all-logs" onclick="toggleShowAllLogs()" style="font-size: 10px; color: var(--text-muted); text-decoration: underline;">
-                            Lihat Semua
-                        </button>
-                    </div>
-                    <div id="history-log-list" class="scroll-box space-y-1-5"></div>
-                </div>
-            </div>
-            <div class="v97-personal">
-<section class="system-card v8-section" id="v82-sanctuary-entry"></section>
-</div>
-            <details class="system-card v82-status-group" id="v82-settings">
-                <summary class="font-display" id="v82-settings-label">Pengaturan System</summary>
-            <!-- System Simulation & Reset Controls -->
-            <div class="system-card space-y-3" style="border-color: rgba(245, 158, 11, 0.25);">
-                <div class="flex items-center justify-between">
-                    <h3 class="font-display flex items-center gap-1-5" style="font-weight: 700; font-size: 0.75rem; text-transform: uppercase; color: #cbd5e1;">
-                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
-                        Kontrol Sistem & Evaluasi Harian
-                    </h3>
-                </div>
-                <div style="background: rgba(2,6,23,0.75); border: 1px solid #334155; border-radius: 0.65rem; padding: 0.55rem 0.65rem;" class="flex items-center justify-between gap-2">
-                    <div>
-                        <span class="font-display" style="font-size: 11px; font-weight: 700; color: #67e8f9; display: block;">🎯 Target Minimal Streak Harian</span>
-                        <span style="font-size: 10px; color: var(--text-muted);">Atur persentase minimal Daily Quest selesai</span>
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <input type="number" id="input-streak-threshold" min="10" max="100" step="5" value="80"
-                            onchange="updateStreakThreshold(this.value)"
-                            class="input-cyber font-display text-center"
-                            style="width: 4.25rem; padding: 0.35rem; font-size: 0.8rem; font-weight: 800; color: #34d399;">
-                        <span class="font-display" style="font-size: 0.8rem; font-weight: 700; color: #34d399;">%</span>
-                    </div>
-                </div>
-                <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.5;">
-                    <span id="v6-auto-day-description">Pergantian hari dan evaluasi streak berjalan otomatis mengikuti kalender HP. Target harian dikunci sampai besok. Target aman minimal <span id="eval-threshold-label" style="color: #67e8f9; font-weight: 700;">80% Daily Quest</span> selesai. Jika kurang dari target tersebut, HP berkurang &amp; Streak reset (kecuali ada Shield)!</span>
-                </p>
-                <div class="flex gap-2">
-                    <div class="v6-auto-day-note">🌅 <strong id="v6-auto-day-title">AUTO DAY ACTIVE</strong><span id="v6-auto-day-subtext">Quest direset otomatis saat tanggal berubah. Laporan harian tersimpan di History; jurnal tetap opsional.</span></div>
-                    <button type="button" onclick="openResetModal()" style="background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid #334155; padding: 0.625rem; border-radius: 0.75rem;" title="Reset Data Demo">
-                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Reminder Notifikasi HP & Backup Data -->
-            <div class="system-card space-y-3" style="border-color: rgba(34, 211, 238, 0.3);">
-                <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
-                    <h3 class="font-display flex items-center gap-1-5" style="font-weight: 700; font-size: 0.75rem; text-transform: uppercase; color: var(--cyan-400);">
-                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                        Reminder Notifikasi Layar HP
-                    </h3>
-                    <span id="notif-status-badge" class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 9999px; background: rgba(100,116,139,0.2); color: #94a3b8; border: 1px solid #475569;">
-                        NONAKTIF
-                    </span>
-                </div>
-                <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.45;">
-                    Munculkan notifikasi pop-up di layar atas HP jika masih ada Daily Quest yang belum dikerjakan atau lupa buka SYSTEM RPG.
-                </p>
-
-                <div class="reminder-time-grid" id="reminder-time-grid">
-                    <div><label for="rem-time-pagi" data-rem-label="Pagi">🌄 Subuh</label><input type="time" id="rem-time-pagi" value="04:00" onchange="saveReminders()" class="input-cyber font-display"></div>
-                    <div><label for="rem-time-siang" data-rem-label="Siang">☀️ Siang</label><input type="time" id="rem-time-siang" value="12:00" onchange="saveReminders()" class="input-cyber font-display"></div>
-                    <div><label for="rem-time-sore" data-rem-label="Sore">🌤️ Sore</label><input type="time" id="rem-time-sore" value="15:30" onchange="saveReminders()" class="input-cyber font-display"></div>
-                    <div><label for="rem-time-petang" data-rem-label="Petang">🌇 Petang</label><input type="time" id="rem-time-petang" value="18:00" onchange="saveReminders()" class="input-cyber font-display"></div>
-                    <div><label for="rem-time-malam" data-rem-label="Malam">🌙 Malam</label><input type="time" id="rem-time-malam" value="20:00" onchange="saveReminders()" class="input-cyber font-display"></div>
-                </div>
-
-                <div class="flex gap-2">
-                    <button type="button" id="btn-toggle-notif" onclick="togglePushReminder()" class="flex-1 font-display flex items-center justify-center gap-1-5" style="background: rgba(6,182,212,0.18); color: #67e8f9; border: 1px solid rgba(6,182,212,0.45); font-weight: 700; font-size: 0.75rem; padding: 0.55rem 0.65rem; border-radius: 0.75rem;">
-                        🔔 Aktifkan Notifikasi
-                    </button>
-                    <button type="button" onclick="sendTestSystemNotification()" class="font-display" style="background: var(--bg-slate-900); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); font-weight: 700; font-size: 0.75rem; padding: 0.55rem 0.75rem; border-radius: 0.75rem;" title="Kirim contoh notifikasi ke layar atas HP sekarang">
-                        Tes Pop-up
-                    </button>
-                </div>
-            </div>
-
-            <div class="system-card v6-entry" id="hunter-survival-guide-entry">
-                <div><strong>❤️ HUNTER SURVIVAL GUIDE</strong><p data-health-i18n="summary">Aturan HP, penalti, Shield, kematian dan respawn</p></div>
-                <button type="button" onclick="openHunterHealthGuide()" data-health-i18n="open">Baca Panduan →</button>
-            </div>
-            </details>
+            <button type="button" class="ma-page-back" data-r3-route="back">‹ <span translate="no" data-r3-text="back">Back</span></button>
         </section>
 
         <!-- ==================== TAB 2: QUESTS ==================== -->
@@ -726,7 +648,7 @@
             <div class="r3-quest-search ma-clean">
                 <svg class="icon r3-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="text" id="quest-search-input" oninput="handleQuestSearch(this.value)" placeholder="Search quests..." aria-label="Search quests..." class="input-cyber" style="padding-left: 2.1rem; padding-right: 2rem; font-size: 0.75rem;">
-                <button type="button" id="btn-clear-quest-search" onclick="clearQuestSearch()" class="hidden r3-clear-search" data-r3-label="clearSearch">✕</button>
+                <button type="button" id="btn-clear-quest-search" onclick="clearQuestSearch()" class="hidden r3-clear-search" data-r3-label="clearSearch"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#r3-icon-trash"/></svg></button>
                 <details class="r3-quest-tools">
                     <summary data-r3-label="questTools"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#r3-icon-quest"/></svg></summary>
                     <div class="r3-quest-tools-panel">
@@ -925,10 +847,9 @@
                         <section id="v92-audio-prep" class="v92-audio-prep" hidden aria-label="Audio preparation"><strong id="v92-prep-title"></strong><div id="v92-prep-name"></div><progress id="v92-prep-progress" max="1" value="0"></progress><small id="v92-prep-detail" role="status" aria-live="off"></small><button type="button" id="v92-prep-cancel"></button></section>
 
                         <div class="flex items-center gap-2" style="margin-bottom: 0.625rem;">
-                            <button type="button" id="lofi-toggle-btn" onclick="toggleAnimeLofi1Hour()"
-                                class="flex-1 font-display"
-                                style="padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: linear-gradient(to right, #9333ea, #4f46e5); color: #ffffff; font-size: 0.75rem; font-weight: 700; box-shadow: 0 2px 10px rgba(147, 51, 234, 0.35);">
-                                ▶ Putar Anime Lofi
+                            <button type="button" id="lofi-toggle-btn" onclick="toggleAnimeLofi1Hour()" class="lofi-round-play" aria-label="Play" data-playing="false">
+                                <svg class="lofi-play-symbol" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M7 4v16l13-8Z"/></svg>
+                                <svg class="lofi-pause-symbol" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
                             </button>
                             <input type="file" id="lofi-local-mp3" accept="audio/*" onchange="loadLocalLofiMp3(event)" class="hidden">
                         </div>
@@ -972,7 +893,7 @@
                     <p><span translate="no" data-r3-text="gatewayAcademyHint">Vocabulary · Kanji · Quiz</span></p>
                 </header>
                 <button type="button" class="ma-page-back" onclick="switchDungeonSubMode(&#39;gateway&#39;)">‹ <span translate="no" data-r3-text="gatewayTitle">Dungeon Gateway</span></button>
-                <section class="system-card v89-academy-nav" id="v89-academy-nav"></section>
+                <section class="r3-surface v89-academy-nav ma-academy-modes" id="v89-academy-nav"></section>
                 <div id="v89-study" class="space-y-3">
                 <!-- Header & Deck Switcher -->
                 <div class="system-card space-y-3" style="border-color: rgba(34,211,238,0.45);">
@@ -986,7 +907,7 @@
                                 style="background: var(--cyan-500); color: #020617; font-size: 11px; font-weight: 800; padding: 0.45rem 0.7rem; border-radius: 0.65rem;">
                                 + <span data-fc-i18n="fc_btn_add">Kartu Baru</span>
                             </button>
-                            <button type="button" onclick="confirmResetFlashcards()" class="font-display"
+                            <button type="button" onclick="confirmResetFlashcards()" class="ma-academy-reset" data-r3-label="academyReset"
                                 style="background: rgba(244,63,94,0.14); color: #fda4af; border: 1px solid rgba(244,63,94,0.4); font-size: 11px; font-weight: 700; padding: 0.45rem 0.6rem; border-radius: 0.65rem;"
                                 title="Reset Progres Deck">
                                 ↺
@@ -995,7 +916,7 @@
                     </div>
 
                     <!-- Deck Language Selector -->
-                    <div class="grid grid-cols-2 gap-1-5">
+                    <div class="ma-academy-decks">
                         <button type="button" id="fc-deck-en" onclick="setFlashcardDeck('en')" class="font-display"
                             style="padding: 0.55rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: rgba(6,182,212,0.22); color: #67e8f9; border: 1px solid rgba(34,211,238,0.55);">
                             🇬🇧 English (<span id="fc-count-en">500</span>)
@@ -1007,8 +928,8 @@
                     </div>
 
                     <!-- Search & Filter -->
-                    <div class="flex gap-1-5">
-                        <input type="text" id="fc-search-input" oninput="handleFlashcardFilterChange()"
+                    <div class="ma-academy-search">
+                        <input type="search" id="fc-search-input" oninput="handleFlashcardFilterChange()"
                             placeholder="Cari kata, romaji, atau arti..."
                             class="input-cyber" style="font-size: 12px; padding: 0.45rem 0.65rem;">
                         <select id="fc-status-filter" onchange="handleFlashcardFilterChange()" class="input-cyber" style="max-width: 8.5rem; font-size: 11px; padding: 0.45rem 0.5rem;">
@@ -1508,7 +1429,7 @@
     </main>
 
     <!-- Bottom Navigation Bar -->
-    <nav class="r3-navigation ma-clean" data-r3-label="navigation">
+    <nav data-r3-app-chrome class="r3-navigation ma-clean" data-r3-label="navigation">
         <div class="nav-inner">
             <button type="button" onclick="switchTab('status')" id="nav-status" class="nav-btn active" aria-current="page">
                 <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#r3-icon-shield"/></svg>
@@ -1555,6 +1476,7 @@
             <h2 id="r3-group-personal" translate="no" data-r3-text="personal">Personal</h2>
             <div class="r3-menu-links">
                 <button type="button" data-r3-route="habit"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-quest"/></svg><span translate="no" data-r3-text="habit">Habit Tracker & History</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
+                <button type="button" data-r3-route="analytics"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-chart"/></svg><span translate="no" data-r3-text="analytics">Habit Analytics</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
                 <button type="button" data-r3-route="journal"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-book"/></svg><span translate="no" data-r3-text="journal">Hunter Journal</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
                 <button type="button" data-r3-route="notes"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-quest"/></svg><span translate="no" data-r3-text="notes">Hunter Notes</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
                 <button type="button" data-r3-route="sanctuary"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-home"/></svg><span translate="no" data-r3-text="sanctuary">Sanctuary</span><svg class="icon" width="15" height="15" aria-hidden="true"><use href="#r3-icon-chevron"/></svg></button>
@@ -2073,6 +1995,80 @@
 
                 </div>
             </details>
+            <details class="v941-setting-group" id="v82-settings">
+                <summary><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#r3-icon-shield"/></svg><span translate="no" data-r3-text="dailySettings">Daily evaluation &amp; reminders</span></summary>
+                <div class="v941-setting-content">
+            <!-- System Simulation & Reset Controls -->
+            <div class="system-card space-y-3" style="border-color: rgba(245, 158, 11, 0.25);">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-display flex items-center gap-1-5" style="font-weight: 700; font-size: 0.75rem; text-transform: uppercase; color: #cbd5e1;">
+                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>
+                        Kontrol Sistem & Evaluasi Harian
+                    </h3>
+                </div>
+                <div style="background: rgba(2,6,23,0.75); border: 1px solid #334155; border-radius: 0.65rem; padding: 0.55rem 0.65rem;" class="flex items-center justify-between gap-2">
+                    <div>
+                        <span class="font-display" style="font-size: 11px; font-weight: 700; color: #67e8f9; display: block;">🎯 Target Minimal Streak Harian</span>
+                        <span style="font-size: 10px; color: var(--text-muted);">Atur persentase minimal Daily Quest selesai</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <input type="number" id="input-streak-threshold" min="10" max="100" step="5" value="80"
+                            onchange="updateStreakThreshold(this.value)"
+                            class="input-cyber font-display text-center"
+                            style="width: 4.25rem; padding: 0.35rem; font-size: 0.8rem; font-weight: 800; color: #34d399;">
+                        <span class="font-display" style="font-size: 0.8rem; font-weight: 700; color: #34d399;">%</span>
+                    </div>
+                </div>
+                <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.5;">
+                    <span id="v6-auto-day-description">Pergantian hari dan evaluasi streak berjalan otomatis mengikuti kalender HP. Target harian dikunci sampai besok. Target aman minimal <span id="eval-threshold-label" style="color: #67e8f9; font-weight: 700;">80% Daily Quest</span> selesai. Jika kurang dari target tersebut, HP berkurang &amp; Streak reset (kecuali ada Shield)!</span>
+                </p>
+                <div class="flex gap-2">
+                    <div class="v6-auto-day-note">🌅 <strong id="v6-auto-day-title">AUTO DAY ACTIVE</strong><span id="v6-auto-day-subtext">Quest direset otomatis saat tanggal berubah. Laporan harian tersimpan di History; jurnal tetap opsional.</span></div>
+                    <button type="button" onclick="openResetModal()" style="background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid #334155; padding: 0.625rem; border-radius: 0.75rem;" title="Reset Data Demo">
+                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Reminder Notifikasi HP & Backup Data -->
+            <div class="system-card space-y-3" style="border-color: rgba(34, 211, 238, 0.3);">
+                <div class="flex items-center justify-between" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
+                    <h3 class="font-display flex items-center gap-1-5" style="font-weight: 700; font-size: 0.75rem; text-transform: uppercase; color: var(--cyan-400);">
+                        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        Reminder Notifikasi Layar HP
+                    </h3>
+                    <span id="notif-status-badge" class="font-display" style="font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 9999px; background: rgba(100,116,139,0.2); color: #94a3b8; border: 1px solid #475569;">
+                        NONAKTIF
+                    </span>
+                </div>
+                <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.45;">
+                    Munculkan notifikasi pop-up di layar atas HP jika masih ada Daily Quest yang belum dikerjakan atau lupa buka SYSTEM RPG.
+                </p>
+
+                <div class="reminder-time-grid" id="reminder-time-grid">
+                    <div><label for="rem-time-pagi" data-rem-label="Pagi">🌄 Subuh</label><input type="time" id="rem-time-pagi" value="04:00" onchange="saveReminders()" class="input-cyber font-display"></div>
+                    <div><label for="rem-time-siang" data-rem-label="Siang">☀️ Siang</label><input type="time" id="rem-time-siang" value="12:00" onchange="saveReminders()" class="input-cyber font-display"></div>
+                    <div><label for="rem-time-sore" data-rem-label="Sore">🌤️ Sore</label><input type="time" id="rem-time-sore" value="15:30" onchange="saveReminders()" class="input-cyber font-display"></div>
+                    <div><label for="rem-time-petang" data-rem-label="Petang">🌇 Petang</label><input type="time" id="rem-time-petang" value="18:00" onchange="saveReminders()" class="input-cyber font-display"></div>
+                    <div><label for="rem-time-malam" data-rem-label="Malam">🌙 Malam</label><input type="time" id="rem-time-malam" value="20:00" onchange="saveReminders()" class="input-cyber font-display"></div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button type="button" id="btn-toggle-notif" onclick="togglePushReminder()" class="flex-1 font-display flex items-center justify-center gap-1-5" style="background: rgba(6,182,212,0.18); color: #67e8f9; border: 1px solid rgba(6,182,212,0.45); font-weight: 700; font-size: 0.75rem; padding: 0.55rem 0.65rem; border-radius: 0.75rem;">
+                        🔔 Aktifkan Notifikasi
+                    </button>
+                    <button type="button" onclick="sendTestSystemNotification()" class="font-display" style="background: var(--bg-slate-900); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); font-weight: 700; font-size: 0.75rem; padding: 0.55rem 0.75rem; border-radius: 0.75rem;" title="Kirim contoh notifikasi ke layar atas HP sekarang">
+                        Tes Pop-up
+                    </button>
+                </div>
+            </div>
+
+            <div class="system-card v6-entry" id="hunter-survival-guide-entry">
+                <div><strong>❤️ HUNTER SURVIVAL GUIDE</strong><p data-health-i18n="summary">Aturan HP, penalti, Shield, kematian dan respawn</p></div>
+                <button type="button" onclick="openHunterHealthGuide()" data-health-i18n="open">Baca Panduan →</button>
+            </div>
+            </div>
+            </details>
         </div>
     </div>
 
@@ -2147,32 +2143,33 @@
         <div class="hunter-guide-card"><div class="hunter-guide-top"><strong id="hunter-health-guide-heading">HUNTER SURVIVAL GUIDE</strong><button type="button" onclick="closeHunterHealthGuide()" aria-label="Close guide">✕</button></div><div id="hunter-health-guide-content"></div><button type="button" onclick="closeHunterHealthGuide()" id="hunter-health-close">Tutup</button></div>
     </div>
     <!-- Safe bulk-quest scheduling must load BEFORE app.js runs day rollover. -->
-    <script src="system_dialog_viewer.js?v=performance1"></script>
+    <script src="system_dialog_viewer.js?v=r330"></script>
     <script src="v8_core.js?v=8.9"></script>
     <script src="v7_quality.js?v=performance1"></script>
     <script src="v84_history.js?v=performance1"></script>
     <script src="v87_treasury.js?v=r329"></script>
     <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
     <script src="rpg_stability.js?v=rc2"></script>
-    <script src="app.js?v=prototype-first"></script>
+    <script src="app.js?v=r330"></script>
     <script src="v7_lore.js?v=daily-lore2"></script>
-    <script src="v7_raid.js?v=r329"></script>
+    <script src="v7_raid.js?v=r330"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
-    <script src="v7_motivation.js?v=identity1"></script>
+    <script src="v7_motivation.js?v=r330"></script>
     <script src="v7_growth.js?v=r3-fidelity-4-evolution"></script>
     <script src="v8_room.js?v=performance1"></script>
-    <script src="v8_ui.js?v=accessibility1"></script>
+    <script src="v8_ui.js?v=r330"></script>
 
     <script src="rpg_writing.js?v=lofi2"></script>
     <script src="v85_journal.js?v=accessibility1"></script>
     <script src="v86_treasury.js?v=interaction1"></script>
     <script src="v89_kanji.js?v=9.0"></script>
-    <script src="v89_academy.js?v=9.2"></script>
+    <script src="v89_academy.js?v=r330"></script>
     <dialog id="v96-dialog" class="v96-dialog" aria-labelledby="v96-dialog-title"><div class="v96-row"><h3 id="v96-dialog-title"></h3><button type="button" class="v96-btn" data-v96="close" id="v96-dialog-close">Tutup</button></div><div id="v96-dialog-body"></div><p id="v96-dialog-status" class="v96-status" role="status"></p></dialog>
     <script src="v96_productivity.js?v=hunter-focus2"></script>
     <script src="rpg_habit_analytics.js?v=1"></script>
-<script src="rpg_unified.js?v=quickaccess1"></script>
-    <script src="r3_navigation.js?v=prototype-first"></script>
+<script src="rpg_unified.js?v=r330"></script>
+    <script src="r3_surfaces.js?v=r330"></script>
+    <script src="r3_navigation.js?v=r330"></script>
     <script src="r3_evolution.js?v=r3-fidelity-4-evolution"></script>
 </body>
 </html>

@@ -114,6 +114,18 @@ def tab(p,k):
     p.locator('#nav-'+k).click(); dismiss(p)
     expect(p.locator('#tab-'+k)).to_be_visible()
 
+def drawer_route(p, name):
+    p.locator('#ma-menu-button').click()
+    p.locator(f'#ma-menu [data-r3-route="{name}"]').click()
+
+
+def focus_raid(p):
+    tab(p,'dungeon')
+    expect(p.locator('[data-dungeon-page="gateway"]')).to_be_visible()
+    p.locator('#dungeon-subtab-focus').click()
+    expect(p.locator('[data-dungeon-page="focus"]')).to_be_visible()
+
+
 def persisted(p,key):
     return p.evaluate('(k)=>JSON.parse(localStorage.getItem(k)||"null")',key)
 
@@ -129,18 +141,31 @@ def seed(p,lang,scale):
 def register(p,lang,out):
     reg=p.locator('#hunter-registration')
     expect(reg).to_be_visible(timeout=12000)
+    assert reg.evaluate("""el => {
+        const style=getComputedStyle(el);
+        const opaque=style.backgroundColor.startsWith('rgb(') && style.opacity==='1';
+        const background=[...document.querySelectorAll('[data-r3-app-chrome]')];
+        const hit=document.elementFromPoint(innerWidth/2,innerHeight/2);
+        const oldScroll=document.scrollingElement.scrollTop;
+        document.scrollingElement.scrollTop=200;
+        return opaque && style.position==='fixed' && el.contains(hit) &&
+            background.every(node=>node.inert&&getComputedStyle(node).display==='none') &&
+            document.scrollingElement.scrollTop===oldScroll;
+    }"""), 'Registration does not cover and isolate the app shell'
     shot(p,out/'registration.png')
     p.locator('#hr-name').fill('QA Hunter')
     p.locator('#hr-lang').select_option(lang)
     p.locator('#hr-begin').click()
     expect(reg).to_be_hidden(timeout=10000)
     expect(p.locator('#player-name-display')).to_have_text('QA Hunter')
+    expect(p.locator('#nav-status')).to_be_visible()
     # Record the first tutorial if offered; do not claim full tutorial coverage.
     p.wait_for_timeout(1700)
     if p.locator('#sft-next').is_visible():
         shot(p,out/'tutorial-first.png');p.locator('#sft-next').click()
         shot(p,out/'tutorial-next.png')
     dismiss(p)
+    assert not p.locator('.r3-navigation').evaluate('e=>e.inert')
     shot(p,out/'status.png')
 
 def layout(p,sel):
@@ -150,8 +175,11 @@ def layout(p,sel):
 def nav_case(p,out):
     metrics={}
     for k in ['status','quests','dungeon','shop','treasury']:
-        tab(p,k);p.evaluate('window.scrollTo(0,0)');shot(p,out/f'{k}.png')
+        tab(p,k)
+        p.wait_for_function("document.scrollingElement.scrollTop <= 1 && document.querySelector('main.r3-main').scrollTop <= 1")
+        shot(p,out/f'{k}.png')
         metrics[k]={'document':layout(p,'html'),'panel':layout(p,'#tab-'+k)}
+        p.evaluate("document.scrollingElement.scrollTop=600;document.querySelector('main.r3-main').scrollTop=600")
     (out/'layout.json').write_text(json.dumps(metrics,indent=2))
     bad=[k for k,m in metrics.items() if m['document']['overflow']>4]
     panels=[k for k,m in metrics.items() if m['panel']['overflow']>4]
@@ -210,7 +238,7 @@ def shop_case(p,out):
     shot(p,out/'shop-purchased.png')
 
 def notes_case(p,out):
-    tab(p,'status');p.locator('#ref-notes-entry button').click()
+    tab(p,'status');drawer_route(p,'notes')
     d=p.locator('#unified-notes');expect(d).to_be_visible()
     opt=d.locator('.unified-note-header button[aria-expanded]')
     before=d.locator('.writing-scroll').bounding_box();opt.click()
@@ -236,10 +264,10 @@ def notes_case(p,out):
     assert next(n for n in persisted(p,'system_rpg_notes_v1') if n['title']=='QA Note')['pin'] is True
 
 def library_case(p,out):
-    tab(p,'dungeon');p.locator('#v6-library-entry button').click()
+    focus_raid(p);p.locator('#v6-library-entry').click()
     expect(p.locator('#v6-overlay')).to_be_visible();shot(p,out/'library-list.png')
     header=p.locator('#v6-heading');expected=header.inner_text()
-    expect(header).to_have_text(re.compile('KNOWLEDGE LIBRARY|知識ライブラリー',re.I))
+    expect(header).to_have_text(re.compile('KNOWLEDGE LIBRARY|PERPUSTAKAAN PENGETAHUAN|知識ライブラリー',re.I))
     p.locator('[data-ec-bookmark="atomic"]').click();p.locator('#v6-category').select_option('__bookmarked')
     expect(p.locator('.ec-library-book')).to_have_count(1)
     expect(p.locator('[data-ec-bookmark="atomic"] svg')).to_be_visible()
@@ -276,7 +304,7 @@ def library_case(p,out):
     p.locator('.v7-library-continue button').click();assert p.locator('#ec-reader-progress').evaluate('e=>e.value')==before+1
 
 def journal_case(p,out):
-    tab(p,'status');p.locator('#v6-journal-entry button').click()
+    tab(p,'status');drawer_route(p,'journal')
     expect(p.locator('#v6-overlay')).to_be_visible();shot(p,out/'journal.png')
     # Journal editor selectors are version-specific; screenshot baseline remains useful if editor changes.
     edit=p.locator('#v6-body [data-j="edit"]').first
@@ -288,13 +316,32 @@ def journal_case(p,out):
     assert 'QA journal reflection' in json.dumps(persisted(p,'system_rpg_v6_journal'),ensure_ascii=False)
 
 def treasury_case(p,out):
-    tab(p,'treasury');p.locator('#tx-type').select_option('income')
+    tab(p,'treasury');p.locator('[data-ma-treasury="record"]').click()
+    p.locator('[data-ma-tx-type="income"]').click()
+    record=p.locator('[data-treasury-page="record"]')
+    expect(record.locator('[data-ma-tx-type="income"]')).to_have_attribute('aria-pressed','true')
+    record.locator('.ma-tx-calc').click()
+    calc=p.locator('#ma-treasury-calculator')
+    expect(calc).to_be_visible()
+    for key in ('1','000','+','2'):
+        calc.locator(f"""button[onclick="calcInput('{key}')"]""").click()
+    calc.locator('button[onclick="calcEquals()"]').click()
+    calc.locator('#v87-apply').click()
+    expect(calc).to_be_hidden()
+    expect(record.locator('#tx-amount')).to_have_value('1.002')
     p.locator('#tx-amount').fill('12345');p.locator('#tx-note').fill('QA income')
     shot(p,out/'treasury-form.png');p.locator('form[onsubmit="handleAddTreasuryTx(event)"] button[type=submit]').click()
+    expect(record.locator('#v87-undo')).to_be_visible()
+    assert p.evaluate('ensureTreasuryState().transactions.some(tx=>tx.note==="QA income" && tx.amount===12345)')
+    record.locator('[data-ma-treasury="summary"]').click()
     expect(p.locator('#tr-transaction-list')).to_contain_text('QA income');shot(p,out/'treasury-saved.png')
+    p.locator('[data-ma-treasury="record"]').click()
+    record.locator('#v87-undo').click()
+    record.locator('[data-ma-treasury="summary"]').click()
+    expect(p.locator('#tr-transaction-list')).not_to_contain_text('QA income')
 
 def dungeon_case(p,out):
-    tab(p,'dungeon');p.locator('#btn-start-dungeon').click()
+    focus_raid(p);p.locator('#btn-start-dungeon').click()
     expect(p.locator('#sysrpg-dungeon-entry-warning')).to_be_visible();shot(p,out/'dungeon-warning.png')
     p.locator('#sysrpg-dungeon-entry-confirm').click()
     expect(p.locator('#btn-abort-dungeon')).to_be_visible()
@@ -314,7 +361,95 @@ def settings_case(p,out):
         b.click();assert persisted(p,KEY)['language']==lang
         shot(p,out/f'language-{lang}.png')
 
-CASES=[('navigation',nav_case),('quest-create-search-complete',quest_case),('dungeon-start-tick',dungeon_case),('shop-freeze-toast',shop_case),('notes-popup-color',notes_case),('reader',library_case),('journal',journal_case),('treasury',treasury_case),('settings',settings_case)]
+def modal_and_guide_case(p,out):
+    p.locator('#btn-font-settings').click()
+    settings=p.locator('#font-settings-modal')
+    expect(settings).to_be_visible()
+    assert settings.evaluate("""el=> {
+      const panel=el.querySelector('.v941-settings');
+      return getComputedStyle(panel).backgroundColor.startsWith('rgb(') &&
+          getComputedStyle(panel).overflowY==='auto' && document.querySelector('main').inert;
+    }""")
+    p.keyboard.press('Escape')
+    expect(settings).to_be_hidden()
+    assert not p.locator('main').evaluate('e=>e.inert')
+    drawer_route(p,'guide')
+    expect(p.locator('#hunter-health-guide-modal')).to_be_visible()
+    assert p.locator('.hunter-guide-card').evaluate("e=>getComputedStyle(e).backgroundColor.startsWith('rgb(')")
+    shot(p,out/'survival-guide.png')
+    p.keyboard.press('Escape')
+    expect(p.locator('#hunter-health-guide-modal')).to_be_hidden()
+    drawer_route(p,'tutorial')
+    tour=p.locator('#sysrpg-force-tutorial')
+    expect(tour.locator('#sft-next')).to_be_visible()
+    expect(tour.locator('#sft-spotlight')).to_be_visible()
+    assert p.locator('main').evaluate('e=>e.inert')
+    tour.locator('#sft-next').click()
+    expect(tour.locator('#sft-prev')).to_be_visible()
+    shot(p,out/'tutorial.png')
+    tour.locator('#sft-skip').click()
+    expect(tour).to_be_hidden()
+
+
+def personal_and_components_case(p,out):
+    tab(p,'status')
+    assert p.locator('#tab-status #unified-history-content,#tab-status #unified-habits,#tab-status #v82-sanctuary-entry').count()==0
+    assert p.locator('.ma-stat-row .stat-badge').evaluate_all("""nodes=>nodes.length===4 && nodes.every(e=>
+      getComputedStyle(e).whiteSpace==='nowrap' && e.scrollWidth<=e.clientWidth+1)""")
+    assert p.locator('.ma-stat-value [id$="-xp"]').evaluate_all("""nodes=>nodes.length===4 && nodes.every(e=>
+      e.getBoundingClientRect().height <= parseFloat(getComputedStyle(e).lineHeight)+1)""")
+    drawer_route(p,'habit')
+    expect(p.locator('#tab-habit')).to_be_visible()
+    assert p.locator('#v86-history-filter input').evaluate('e=>e.getBoundingClientRect().width')>100
+    p.locator('#habit-heatmap button').first.click()
+    expect(p.locator('#habit-heatmap button').last).to_have_attribute('aria-pressed','true')
+    shot(p,out/'habit-history.png')
+    p.keyboard.press('Escape');expect(p.locator('#tab-status')).to_be_visible()
+    drawer_route(p,'analytics')
+    expect(p.locator('#tab-analytics')).to_be_visible()
+    p.locator('[data-unified-habit="weekly"]').click()
+    expect(p.locator('#unified-habit-weekly')).to_be_visible()
+    drawer_route(p,'sanctuary')
+    expect(p.locator('#tab-sanctuary #v8-room-theme')).to_be_visible()
+    focus_raid(p)
+    p.locator("""button[onclick="switchDungeonSubMode('pdf')"]""").click()
+    expect(p.locator('[data-dungeon-page="pdf"]')).to_be_visible()
+    p.keyboard.press('Escape');expect(p.locator('[data-dungeon-page="focus"]')).to_be_visible()
+    p.keyboard.press('Escape');expect(p.locator('[data-dungeon-page="gateway"]')).to_be_visible()
+    p.locator('#dungeon-subtab-flashcard').click()
+    expect(p.locator('[data-dungeon-page="flashcard"]')).to_be_visible()
+    p.locator('#fc-deck-jp').click()
+    expect(p.locator('#fc-deck-jp')).to_have_attribute('aria-pressed','true')
+    p.locator('#v89-academy-nav [data-mode="quiz"]').click()
+    expect(p.locator('#v89-academy-panel')).to_be_visible()
+    p.keyboard.press('Escape');expect(p.locator('[data-dungeon-page="gateway"]')).to_be_visible()
+    p.locator('#dungeon-subtab-weekly').click()
+    expect(p.locator('[data-dungeon-page="weekly"]')).to_be_visible()
+    p.keyboard.press('Escape');expect(p.locator('[data-dungeon-page="gateway"]')).to_be_visible()
+
+
+def click_feedback_case(p,out):
+    p.evaluate("""()=>{window.r330TapCount=0;SoundFX.triggerHaptic=type=>{if(type==='tap')window.r330TapCount++};}""")
+    def one(locator):
+        count=p.evaluate('window.r330TapCount')
+        locator.click()
+        p.wait_for_function('(n)=>window.r330TapCount>=n',arg=count+1)
+        assert p.evaluate('window.r330TapCount')==count+1
+    one(p.locator('#nav-quests'))
+    one(p.locator('.r3-quest-tools > summary'))
+    one(p.locator('#ma-menu-button'))
+    one(p.locator('#ma-menu-close'))
+    one(p.locator('#btn-font-settings'))
+    assert p.locator('main').evaluate('e=>e.inert')
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(100)
+    count=p.evaluate('window.r330TapCount')
+    p.evaluate("renderAll();SoundFX.playClick()")
+    p.wait_for_timeout(150)
+    assert p.evaluate('window.r330TapCount')==count,'Render or script emitted click feedback'
+
+
+CASES=[('navigation',nav_case),('quest-create-search-complete',quest_case),('dungeon-start-tick',dungeon_case),('shop-freeze-toast',shop_case),('notes-popup-color',notes_case),('reader',library_case),('journal',journal_case),('treasury',treasury_case),('settings',settings_case),('surfaces-and-tutorial',modal_and_guide_case),('personal-pages-and-components',personal_and_components_case),('click-feedback',click_feedback_case)]
 
 def run_case(browser,url,profile,target,name,fn,storage=None):
     label,w,h,lang,scale=profile;out=REPORT/target/label/name;out.mkdir(parents=True,exist_ok=True)

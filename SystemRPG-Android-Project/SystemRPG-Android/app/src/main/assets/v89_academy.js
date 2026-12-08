@@ -42,7 +42,19 @@ function wrong(c){return state().quiz[key(c)]?.lastCorrect===false;}
 function record(rows){if(isChallenge()){let unlock=false;const saved=commit(s=>{for(const {card,correct} of rows){const k=card.kanji,r=obj(s.kanji[k]),proof={...obj(r.proof)},prev=obj(proof[card.proofType]),was=mastered(r);proof[card.proofType]={correct:correct&&!card.hinted,days:correct&&!card.hinted?[...new Set([...(prev.days||[]),date()])].slice(-30):[],last:date()};const next={...r,proof,challengeAttempts:(Number(r.challengeAttempts)||0)+1,challengeCorrect:(Number(r.challengeCorrect)||0)+(correct?1:0),challengeMiss:!correct};s.kanji[k]=next;if(!was&&mastered(next))unlock=true;}});unlockedNow=saved&&unlock;return saved;}return commit(s=>{for(const {card,correct} of rows){const k=key(card),old=obj(s.quiz[k]);s.quiz[k]={...old,attempts:(Number(old.attempts)||0)+1,correct:(Number(old.correct)||0)+(correct?1:0),lastCorrect:correct,word:String(card.word),date:date()};const st=obj(s.stats[lang]);s.stats[lang]={...st,attempts:(Number(st.attempts)||0)+1,correct:(Number(st.correct)||0)+(correct?1:0)};}});}
 function button(label,act,extra=''){return `<button type="button" data-act="${act}" ${extra}>${label}</button>`;}
 const option=(v,label,selected)=>`<option value="${esc(v)}" ${selected===v?'selected':''}>${esc(label)}</option>`;
-function renderNav(){nav.innerHTML=`<div class="font-display v89-heading">HUNTER ACADEMY</div><div class="v89-nav-grid">${[['study','🃏 '+t('Flashcard','Flashcard','カード')],['quiz','🧠 '+t('Kuis Kosakata','Vocabulary Quiz','語彙クイズ')],['kanji','漢 '+t('Kanji Academy','Kanji Academy','漢字学習')],['challenge','⚔ '+t('Kuis Kanji','Kanji Challenge','漢字クイズ')]].map(([id,label])=>`<button type="button" data-mode="${id}" aria-pressed="${mode===id}">${esc(label)}</button>`).join('')}</div>`;}
+function renderNav() {
+    const modes = [
+        ['study', 'book', t('Flashcard', 'Flashcard', 'カード')],
+        ['quiz', 'quest', t('Kuis Kosakata', 'Vocabulary Quiz', '語彙クイズ')],
+        ['kanji', 'edit', t('Kanji Academy', 'Kanji Academy', '漢字学習')],
+        ['challenge', 'sword', t('Kuis Kanji', 'Kanji Challenge', '漢字クイズ')]
+    ];
+    nav.innerHTML = `<div class="v89-nav-grid">${modes.map(([id, icon, name]) =>
+        `<button type="button" data-mode="${id}" aria-pressed="${mode === id}">
+            <svg width="19" height="19" class="icon" aria-hidden="true"><use href="#r3-icon-${icon}"/></svg>
+            <span>${esc(name)}</span>
+        </button>`).join('')}</div>`;
+}
 function voices(){try{const code=lang==='jp'?'ja':'en';if(window.AndroidBridge?.academyVoiceAvailable?.(code))return [{native:true,lang:code}];return typeof speechSynthesis!=='undefined'?speechSynthesis.getVoices().filter(v=>v.localService===true&&v.lang.toLowerCase().startsWith(lang==='jp'?'ja':'en')):[];}catch(_){return [];}}
 function stopSpeech(){try{window.AndroidBridge?.academyStopSpeech?.();}catch(_){}try{speechSynthesis.cancel();}catch(_){}}
 function speak(word,voice){try{if(!voice)return false;stopSpeech();if(voice.native)return window.AndroidBridge.academySpeak(String(word).slice(0,300),voice.lang)===true;const u=new SpeechSynthesisUtterance(String(word));u.voice=voice;u.lang=voice.lang;u.rate=.85;u.onerror=()=>{notice=t('Audio offline gagal. Pilih mode lain.','Offline audio failed. Choose another mode.','オフライン音声に失敗しました。別のモードを選択してください。');const n=$('v89-notice');if(n)n.textContent=notice;};speechSynthesis.speak(u);return true;}catch(_){return false;}}

@@ -36,7 +36,7 @@ const SoundFX = {
             this.sfxOutput = compressor;
         }
         if (this.ctx.state === 'suspended') {
-            this.ctx.resume();
+            this.ctx.resume().catch(() => {});
         }
     },
 
@@ -2734,7 +2734,10 @@ function renderAnalyticsMetrics() {
         p.longestStreak = p.streak;
     }
     const longestEl = document.getElementById('metric-longest-streak');
-    if (longestEl) longestEl.textContent = `${p.longestStreak || p.streak || 0} Hari`;
+    if (longestEl) {
+        const longest = p.longestStreak || p.streak || 0;
+        longestEl.textContent = v6Text(`${longest} hari`, `${longest} ${longest === 1 ? 'day' : 'days'}`, `${longest}日`);
+    }
 
     const totalMins = typeof p.dungeonMinutesTotal === 'number'
         ? p.dungeonMinutesTotal
@@ -2872,21 +2875,11 @@ function renderHistory() {
         const count = dailyCounts[key] || 0;
         const isSelected = key === activeDateStr;
 
-        let cellBg = 'background: rgba(15,23,42,0.9); border: 1px solid #1e293b; color: #64748b;';
-        if (count >= 4) {
-            cellBg = 'background: rgba(16,185,129,0.25); border: 1px solid #34d399; color: #6ee7b7;';
-        } else if (count >= 2) {
-            cellBg = 'background: rgba(6,182,212,0.25); border: 1px solid #22d3ee; color: #a5f3fc;';
-        } else if (count === 1) {
-            cellBg = 'background: rgba(8,51,68,0.8); border: 1px solid rgba(14,116,144,0.7); color: #22d3ee;';
-        }
-
-        const ringStyle = isSelected ? 'outline: 2px solid #fbbf24; transform: scale(1.03);' : '';
-
         const cell = document.createElement('button');
         cell.type = 'button';
         cell.onclick = () => selectHistoryDate(key);
-        cell.style.cssText = `border-radius: 0.5rem; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; ${cellBg} ${ringStyle}`;
+        cell.dataset.activity = count >= 4 ? '4' : count >= 2 ? '2' : count ? '1' : '0';
+        cell.setAttribute('aria-pressed', String(isSelected));
         const missionsText = typeof v6Text === 'function' ? v6Text('misi selesai', 'missions completed', 'クエスト完了') : 'misi selesai';
         cell.title = `${formatReadableDate(key)}: ${count} ${missionsText}`;
         cell.innerHTML = `
@@ -5339,8 +5332,10 @@ function switchTab(tabName, silentTutorial = false) {
     if(tabName!=='dungeon')window.V89Academy?.stopSpeech();
     if(window.V7Raid && window.V7Raid.cancelBattle)window.V7Raid.cancelBattle();
     if (!silentTutorial) SoundFX.playClick();
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-    document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+    const panel = document.getElementById(`tab-${tabName}`);
+    if (!panel) return;
+    if (!silentTutorial) window.R3Navigation?.rememberTab(tabName);
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.toggle('hidden', el !== panel));
     if (!silentTutorial && tabName === 'dungeon') switchDungeonSubMode('gateway', true);
     if (!silentTutorial && tabName === 'shop') window.R3Navigation?.showShopPage('store');
     if (!silentTutorial && tabName === 'treasury') window.R3Navigation?.showTreasuryPage('summary', false);
@@ -5357,12 +5352,7 @@ function switchTab(tabName, silentTutorial = false) {
         activeBtn.setAttribute('aria-current', 'page');
     }
 
-    // Reset posisi scroll ke paling atas setiap kali berpindah tab
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-    const mainWrap = document.querySelector('main');
-    if (mainWrap) mainWrap.scrollTop = 0;
+    window.R3Surfaces?.resetPageScroll(panel);
     if(tabName==='shop')v97RefreshFreezeClock();
     if(!silentTutorial)window.systemResumeFirstTutorial?.();
 }
@@ -5464,12 +5454,14 @@ function showSystemModal(title, body, deathReport = null, evalReport = null) {
 
 function openModal(id) {
     document.getElementById(id).classList.remove('hidden');
+    window.R3Surfaces?.refresh();
 }
 
 function closeModal(id) {
     if (id === 'modal-system-msg') acknowledgeDailyReport();
     SoundFX.playClick();
     document.getElementById(id).classList.add('hidden');
+    window.R3Surfaces?.refresh();
 }
 
 function escapeHtml(str) {
@@ -6848,6 +6840,8 @@ window.grimoireBack=()=>{const node=document.getElementById('grimoire-reader-wor
 window.systemReaderBack=()=>{
     if(document.getElementById("hunter-registration"))return true;
     if(window.SystemDialog?.back())return true;
+    if(window.rpgCloseTutorial?.())return true;
+    if(window.R3Surfaces?.back())return true;
     if(window.RPGWriting?.back?.())return true;
     if(window.RPGUnified?.colorBack?.())return true;
     const treasuryDialog=document.getElementById('v86-dialog');if(treasuryDialog?.open){treasuryDialog.close();return true;}
@@ -6858,7 +6852,7 @@ window.systemReaderBack=()=>{
     if(window.V8?.back?.())return true;
     if(window.grimoireBack())return true;
     const menu=document.getElementById('ma-menu');
-    if(menu?.open){menu.close();return true;}
+    if(menu?.open){window.R3Navigation.closeMenu();return true;}
     const settings=document.getElementById('font-settings-modal');
     if(settings&&!settings.classList.contains('hidden')){closeFontSettingsModal();return true;}
     if (typeof V6 !== 'undefined' && V6.back()) return true;
@@ -7539,11 +7533,19 @@ function stopAnimeLofi1Hour() {
     const localAudio = document.getElementById('lofi-local-audio-player');
     if (localAudio) localAudio.pause();
 
-    const btn = document.getElementById('lofi-toggle-btn');
     const status = document.getElementById('lofi-status-text');
-    if (btn) btn.textContent = v6Text('▶ Putar Anime Lofi','▶ Play Anime LoFi','▶ アニメLoFi再生');
+    syncLofiPlayToggle();
     if (status) status.textContent = v6Text('Dijeda • Siap dilanjutkan kapan saja','Paused • Ready to resume','一時停止・再開できます');
     syncCompactLofiUi();
+}
+
+function syncLofiPlayToggle() {
+    const button = document.getElementById('lofi-toggle-btn');
+    if (!button) return;
+    button.dataset.playing = String(lofiIsPlaying);
+    button.setAttribute('aria-label', lofiIsPlaying
+        ? v6Text('Jeda musik', 'Pause music', '音楽を一時停止')
+        : v6Text('Putar musik', 'Play music', '音楽を再生'));
 }
 
 function toggleAnimeLofi1Hour() {
@@ -7565,9 +7567,8 @@ function toggleAnimeLofi1Hour() {
     lofiIsPlaying = true;
     const epoch=++lofiPlaybackEpoch;
 
-    const btn = document.getElementById('lofi-toggle-btn');
     const status = document.getElementById('lofi-status-text');
-    if (btn) btn.textContent = v6Text('⏸ Jeda Anime Lofi','⏸ Pause Anime LoFi','⏸ アニメLoFi一時停止');
+    syncLofiPlayToggle();
 
     if (lofiUseLocalFile) {
         const localAudio = document.getElementById('lofi-local-audio-player');
@@ -9129,7 +9130,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     const progress=()=>gameState.rc2TutorialProgress||(gameState.rc2TutorialProgress={});
     const quiet=(fn)=>{const was=window.rpgQuietNavigation;window.rpgQuietNavigation=true;try{return fn();}finally{window.rpgQuietNavigation=was;}};
     const contextTabs=['status','quests','dungeon','shop','treasury'];
-    const activeTab=()=>contextTabs.find(x=>!document.getElementById('tab-'+x)?.classList.contains('hidden'))||'status';
+    const activeTab=()=>document.querySelector('.tab-content:not(.hidden)')?.id.slice(4)||'status';
 
     function hasCompletedTutorial() {
         if(tutorialCompletedThisSession)return true;
@@ -9229,14 +9230,24 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     }
     function switchAndHighlightFeature(tabName, targetSelectors, dungeonSubmode) {
         const request = ++tutorialSpotlightRequest;
-        const targetPage = targetSelectors
-            .map(selector => document.querySelector(selector)?.closest('[data-dungeon-page]')?.dataset.dungeonPage)
-            .find(Boolean);
+        const targetPanel = targetSelectors.map(selector=>document.querySelector(selector)?.closest('.tab-content')?.id.slice(4)).find(Boolean);
+        if (targetPanel) tabName = targetPanel;
+        const targetNode = targetSelectors.map(selector => document.querySelector(selector)).find(Boolean);
+        const targetPage = targetNode?.closest('[data-dungeon-page]')?.dataset.dungeonPage;
+        const shopPage = targetNode?.closest('[data-shop-page]')?.dataset.shopPage;
+        const treasuryPage = targetNode?.closest('[data-treasury-page]')?.dataset.treasuryPage;
         if (tabName === 'dungeon' && targetPage) dungeonSubmode = targetPage;
         const changingTab=tabName&&activeTab()!==tabName;const changingMode=tabName==='dungeon'&&dungeonSubmode&&document.querySelector(`[data-dungeon-page="${dungeonSubmode}"]`)?.classList.contains('hidden');
         clearTutorialSpotlight(!!(changingTab||changingMode));
         if (tabName&&activeTab()!==tabName) try { quiet(()=>switchTab(tabName,true)); } catch (_) {}
         if (tabName === 'dungeon' && dungeonSubmode && document.querySelector(`[data-dungeon-page="${dungeonSubmode}"]`)?.classList.contains('hidden')) try { quiet(()=>switchDungeonSubMode(dungeonSubmode,true)); } catch (_) {}
+        if (shopPage && targetNode.closest('[data-shop-page]').classList.contains('hidden')) {
+            window.R3Navigation?.showShopPage(shopPage);
+        }
+        if (treasuryPage && targetNode.closest('[data-treasury-page]').classList.contains('hidden')) {
+            window.R3Navigation?.showTreasuryPage(treasuryPage, false);
+        }
+        if (tabName === 'sanctuary' && !targetNode?.querySelector('#v8-room-theme')) window.V8?.openSanctuary();
         // Custom panels are not native <details>; open via their existing controllers.
         if(targetSelectors.includes('#v7-growth-toggle')){
             const button=document.getElementById('v7-growth-toggle');
@@ -9301,7 +9312,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        "#input-streak-threshold"
+        "#btn-font-settings"
       ],
       "icon": "🎯",
       "title": "Target Streak Fleksibel",
@@ -9343,7 +9354,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        ".r3-growth-links [data-r3-route=journal]",
+        "#unified-history-content",
         "#history-log-list"
       ],
       "icon": "📓",
@@ -9384,7 +9395,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        "#reminder-time-grid"
+        "#btn-font-settings"
       ],
       "icon": "🔔",
       "title": "Pengingat & Notifikasi",
@@ -9466,7 +9477,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "tab": "dungeon",
       "targets": [
         "#dungeon-timer-text",
-        "#tab-content-dungeon"
+        "[data-dungeon-page=gateway]"
       ],
       "icon": "⏳",
       "title": "Dungeon Focus & Audio",
@@ -9581,7 +9592,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "dungeon",
       "targets": [
-        "#v7-raid-content .v97-character-choice select"
+        "#v7-raid-content .v97-character-choice select",
+        ".v7-arena-title"
       ],
       "icon": "🗡️",
       "title": "Karakter Hunter",
@@ -9594,7 +9606,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "submode": "weekly",
       "targets": [
         "#v7-watch-battle",
-        "#v7-visual-replay"
+        "#v7-visual-replay",
+        ".v7-arena-title"
       ],
       "icon": "⚔️",
       "title": "Saksikan Pertarungan & Replay",
@@ -9616,7 +9629,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "shop",
       "targets": [
-        "#header-gold"
+        "#r3-shop-gold"
       ],
       "icon": "🪙",
       "title": "Gold",
@@ -9669,8 +9682,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "treasury",
       "targets": [
-        "#calc-display",
-        "#v87-apply"
+        ".ma-tx-calc"
       ],
       "icon": "🧮",
       "title": "Kalkulator Treasury",
@@ -9680,7 +9692,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "treasury",
       "targets": [
-        "#tx-type",
+        ".ma-tx-types",
         "#tx-amount"
       ],
       "icon": "💸",
@@ -9790,7 +9802,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        "#input-streak-threshold"
+        "#btn-font-settings"
       ],
       "icon": "🎯",
       "title": "Flexible Streak Target",
@@ -9832,7 +9844,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        ".r3-growth-links [data-r3-route=journal]",
+        "#unified-history-content",
         "#history-log-list"
       ],
       "icon": "📓",
@@ -9873,7 +9885,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        "#reminder-time-grid"
+        "#btn-font-settings"
       ],
       "icon": "🔔",
       "title": "Reminders & Notifications",
@@ -9955,7 +9967,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "tab": "dungeon",
       "targets": [
         "#dungeon-timer-text",
-        "#tab-content-dungeon"
+        "[data-dungeon-page=gateway]"
       ],
       "icon": "⏳",
       "title": "Dungeon Focus & Audio",
@@ -10070,7 +10082,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "dungeon",
       "targets": [
-        "#v7-raid-content .v97-character-choice select"
+        "#v7-raid-content .v97-character-choice select",
+        ".v7-arena-title"
       ],
       "icon": "🗡️",
       "title": "Hunter character",
@@ -10083,7 +10096,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "submode": "weekly",
       "targets": [
         "#v7-watch-battle",
-        "#v7-visual-replay"
+        "#v7-visual-replay",
+        ".v7-arena-title"
       ],
       "icon": "⚔️",
       "title": "Watch Battle & Replay",
@@ -10105,7 +10119,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "shop",
       "targets": [
-        "#header-gold"
+        "#r3-shop-gold"
       ],
       "icon": "🪙",
       "title": "Gold",
@@ -10158,8 +10172,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "treasury",
       "targets": [
-        "#calc-display",
-        "#v87-apply"
+        ".ma-tx-calc"
       ],
       "icon": "🧮",
       "title": "Treasury calculator",
@@ -10169,7 +10182,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "treasury",
       "targets": [
-        "#tx-type",
+        ".ma-tx-types",
         "#tx-amount"
       ],
       "icon": "💸",
@@ -10279,7 +10292,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        "#input-streak-threshold"
+        "#btn-font-settings"
       ],
       "icon": "🎯",
       "title": "ストリーク目標",
@@ -10321,7 +10334,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        ".r3-growth-links [data-r3-route=journal]",
+        "#unified-history-content",
         "#history-log-list"
       ],
       "icon": "📓",
@@ -10362,7 +10375,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        "#reminder-time-grid"
+        "#btn-font-settings"
       ],
       "icon": "🔔",
       "title": "リマインダーと通知",
@@ -10444,7 +10457,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "tab": "dungeon",
       "targets": [
         "#dungeon-timer-text",
-        "#tab-content-dungeon"
+        "[data-dungeon-page=gateway]"
       ],
       "icon": "⏳",
       "title": "ダンジョン集中モード",
@@ -10559,7 +10572,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "dungeon",
       "targets": [
-        "#v7-raid-content .v97-character-choice select"
+        "#v7-raid-content .v97-character-choice select",
+        ".v7-arena-title"
       ],
       "icon": "🗡️",
       "title": "ハンターの外見",
@@ -10572,7 +10586,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "submode": "weekly",
       "targets": [
         "#v7-watch-battle",
-        "#v7-visual-replay"
+        "#v7-visual-replay",
+        ".v7-arena-title"
       ],
       "icon": "⚔️",
       "title": "バトルとリプレイ",
@@ -10594,7 +10609,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "shop",
       "targets": [
-        "#header-gold"
+        "#r3-shop-gold"
       ],
       "icon": "🪙",
       "title": "ゴールド",
@@ -10647,8 +10662,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "treasury",
       "targets": [
-        "#calc-display",
-        "#v87-apply"
+        ".ma-tx-calc"
       ],
       "icon": "🧮",
       "title": "家計簿電卓",
@@ -10658,7 +10672,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "treasury",
       "targets": [
-        "#tx-type",
+        ".ma-tx-types",
         "#tx-amount"
       ],
       "icon": "💸",
@@ -10802,7 +10816,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         nextBtn.classList.toggle('sft-finish', tutStep === steps.length - 1);
 
         const dots = box.querySelector('#sft-dots');
-        dots.innerHTML='';const fill=document.createElement('span');fill.style.cssText=`display:block;width:${(tutStep+1)/steps.length*100}%;height:100%;background:var(--v941-a,#22d3ee);border-radius:99px`;dots.append(fill);
+        dots.innerHTML='';const fill=document.createElement('span');fill.style.width=`${(tutStep+1)/steps.length*100}%`;dots.append(fill);
+        dots.setAttribute('aria-valuenow', String(tutStep + 1));dots.setAttribute('aria-valuemax', String(steps.length));
 
 
         box.querySelector('.rc3-guide-copy').scrollTop=0;
@@ -10824,6 +10839,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         if(playDoneSound)spawnFloatingReward(v6Text('Panduan selesai','Guide complete','ガイド完了'));
         setTimeout(()=>window.V7Motivation?.offer(),500);
     }
+    window.rpgCloseTutorial=()=>{if(!tutorialIsOpen)return false;closeTutorialTour(false);return true;};
     window.rpgPauseGuideForTab=(tab)=>{
         const from=activeTab();
         if(tab===from)return tutorialIsOpen?false:undefined;
@@ -10852,30 +10868,24 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         if (!box) {
             box = document.createElement('div');
             box.id = 'sysrpg-force-tutorial';
-            box.setAttribute('style', 'position:fixed;inset:0;width:100vw;height:100vh;background:rgba(2,6,23,0.42);z-index:999999;display:flex;align-items:flex-end;justify-content:center;padding:0.85rem;box-sizing:border-box;');
+            box.setAttribute('role', 'dialog');
+            box.setAttribute('aria-labelledby', 'sft-title');
             box.innerHTML = `
-                <div style="width:100%;max-width:420px;background:rgba(15,23,42,0.97);backdrop-filter:blur(10px);border:1.5px solid #22d3ee;border-radius:1rem;padding:1rem 1.15rem;box-shadow:0 -4px 32px rgba(6,182,212,0.4);color:#f8fafc;box-sizing:border-box;font-family:inherit;margin-bottom:0.35rem;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1e293b;padding-bottom:0.55rem;margin-bottom:0.65rem;">
-                        <div style="display:flex;align-items:center;gap:8px;">
-                            <span id="sft-icon" style="font-size:1.45rem;"></span>
-                            <div>
-                                <div style="font-size:9px;letter-spacing:0.15em;color:#22d3ee;font-weight:700;"><span id="sft-tour-heading">💠 SYSTEM INTERACTIVE TOUR</span></div>
-                                <h3 id="sft-title" style="font-size:14px;font-weight:800;color:#fff;margin:1px 0 0 0;"></h3>
-                            </div>
-                        </div>
-                        <span id="sft-counter" style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#083344;color:#67e8f9;border:1px solid #0e7490;"></span>
+                <div class="ma-tour-panel">
+                    <div class="ma-tour-head">
+                        <span id="sft-icon" aria-hidden="true"></span>
+                        <div><p id="sft-tour-heading"></p><h3 id="sft-title"></h3></div>
+                        <span id="sft-counter" aria-live="polite"></span>
                     </div>
-                    <div class="rc3-guide-copy" style="text-align:left;padding:0.15rem 0;">
-                        <p id="sft-desc" style="font-size:12.5px;color:#e2e8f0;line-height:1.5;margin:0;"></p>
-                        <div id="sft-tip" style="margin-top:0.6rem;font-size:11px;color:#67e8f9;background:rgba(8,51,68,0.65);border:1px solid rgba(34,211,238,0.35);border-radius:0.55rem;padding:0.45rem 0.65rem;line-height:1.4;"></div>
+                    <div class="rc3-guide-copy">
+                        <p id="sft-desc"></p>
+                        <p id="sft-tip"></p>
                     </div>
-                    <div id="sft-dots" style="display:flex;justify-content:center;gap:6px;margin:0.7rem 0;"></div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #1e293b;padding-top:0.6rem;">
-                        <button type="button" id="sft-skip" style="background:transparent;border:none;color:#94a3b8;font-size:12px;font-weight:700;cursor:pointer;padding:5px 6px;">Lewati</button>
-                        <div style="display:flex;gap:8px;">
-                            <button type="button" id="sft-prev" style="background:#1e293b;border:1px solid #334155;color:#e2e8f0;font-size:12px;font-weight:700;border-radius:0.6rem;padding:6px 11px;cursor:pointer;">← Kembali</button>
-                            <button type="button" id="sft-next" style="background:#06b6d4;border:none;color:#020617;font-size:12px;font-weight:800;border-radius:0.6rem;padding:6px 14px;cursor:pointer;">Lanjut →</button>
-                        </div>
+                    <div id="sft-dots" role="progressbar" aria-labelledby="sft-counter"></div>
+                    <div class="ma-tour-actions">
+                        <button type="button" id="sft-skip">Skip</button>
+                        <button type="button" id="sft-prev">Previous</button>
+                        <button type="button" id="sft-next">Next</button>
                     </div>
                 </div>
             `;
@@ -10923,7 +10933,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     const tabTitle=k=>({status:'Status',quests:'Quest',dungeon:'Dungeon',shop:'Shop',treasury:'Treasury'}[k]||k);
     // No permanent guide UI. Existing RC2 offers, skips and completions count as already visited.
     function eligibleFirstVisit(tab){
-        if(!gameState.contextTutorialTabs||gameState.contextTutorialTabs[tab])return false;
+        if(!contextTabs.includes(tab)||!gameState.contextTutorialTabs||gameState.contextTutorialTabs[tab])return false;
         return !gameState.rc2TutorialProgress?.[tab]?.state;
     }
     function tutorialBlocked(){
@@ -10962,6 +10972,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         if (onclickStr.includes('openTutorialModal')) {
             e.preventDefault();
             e.stopPropagation();
+            closeFontSettingsModal();
             window.openTutorialModal(0);
         }
     }, true);
@@ -11243,8 +11254,12 @@ function switchDungeonSubMode(mode, silent = false) {
     }
     if (mode === 'pdf') void renderGrimoireRecent();
     if (!silent) {
-        window.scrollTo({ top: 0, behavior: 'instant' });
-        target.querySelector('h2')?.focus({ preventScroll: true });
+        window.R3Surfaces?.resetPageScroll(target);
+        const heading = target.querySelector('h2');
+        if (heading) {
+            heading.tabIndex = -1;
+            heading.focus({ preventScroll: true });
+        }
     }
     return true;
 }
@@ -11444,10 +11459,8 @@ function renderFlashcardUI() {
     if (cJp) cJp.textContent = (flashcardState.decks.jp || []).length;
 
     if (btnEn && btnJp) {
-        const activeStyle = 'padding: 0.55rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: rgba(6,182,212,0.22); color: #67e8f9; border: 1px solid rgba(34,211,238,0.55);';
-        const idleStyle = 'padding: 0.55rem; border-radius: 0.65rem; font-size: 11px; font-weight: 800; background: var(--bg-slate-900); color: var(--text-muted); border: 1px solid #334155;';
-        btnEn.style.cssText = lang === 'en' ? activeStyle : idleStyle;
-        btnJp.style.cssText = lang === 'jp' ? activeStyle : idleStyle;
+        btnEn.setAttribute('aria-pressed', String(lang === 'en'));
+        btnJp.setAttribute('aria-pressed', String(lang === 'jp'));
     }
 
     const masteredCount = deck.filter(c => c.status === 'mastered').length;
@@ -12060,12 +12073,12 @@ window.addEventListener('DOMContentLoaded', () => {
  }
  function modal(title,render){
    document.getElementById('sysrpg-save-overlay')?.remove();
-   const overlay=document.createElement('div');overlay.id='sysrpg-save-overlay';
-   overlay.style.cssText='position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:18px;';
-   const panel=document.createElement('section');panel.style.cssText=css+'width:min(100%,420px);max-height:85vh;overflow:auto;box-shadow:0 12px 50px #000;';
-   const h=document.createElement('h2');h.textContent=title;h.style.cssText='font-weight:900;color:#67e8f9;margin-bottom:12px;font-size:17px;';panel.appendChild(h);
+   const overlay=document.createElement('div');overlay.id='sysrpg-save-overlay';overlay.className='modal-backdrop';
+   overlay.setAttribute('aria-labelledby','sysrpg-save-title');
+   const panel=document.createElement('section');panel.className='r3-surface ma-save-panel';
+   const h=document.createElement('h2');h.id='sysrpg-save-title';h.textContent=title;panel.appendChild(h);
    const body=document.createElement('div');body.style.cssText='display:grid;gap:10px;';panel.appendChild(body);
-   const close=document.createElement('button');close.textContent=v6Text('TUTUP','CLOSE','閉じる');close.style.cssText=btn+'margin-top:14px;width:100%;';close.onclick=()=>overlay.remove();panel.appendChild(close);
+   const close=document.createElement('button');close.dataset.r3Dismiss='';close.textContent=v6Text('TUTUP','CLOSE','閉じる');close.style.cssText=btn+'margin-top:14px;width:100%;';close.onclick=()=>overlay.remove();panel.appendChild(close);
    overlay.appendChild(panel);document.body.appendChild(overlay);render(body,()=>overlay.remove());
  }
  function line(body,text){const el=document.createElement('div');el.textContent=text;el.style.cssText='font-size:12px;line-height:1.5;color:#cbd5e1;';body.appendChild(el);return el;}
@@ -12154,24 +12167,45 @@ window.addEventListener('DOMContentLoaded', () => {
  };
 })();
 
-// V8.3: consistent audible controls in Status, Dungeon, Shop and V8 overlays.
-// Existing handlers keep their own sound; fallback runs only when none played.
-(function installV83ClickFeedback(){
-    if(typeof SoundFX==='undefined'||typeof SoundFX.playClick!=='function')return;
-    let clicks=0;const original=SoundFX.playClick;
-    SoundFX.playClick=function(...args){clicks++;return original.apply(this,args);};
-    document.addEventListener('click',e=>{
-        if(window.rpgQuietNavigation||!e.isTrusted)return;
-        const el=e.target.closest?.('button,summary');
-        if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')return;
-        // Fullscreen Awakening trial already plays scan/unlock feedback.
-        if(el.matches('.identity-gate-trial .v976-pad'))return;
-        // Academy feedback owns answer/rating audio, avoiding a fallback click over the chime.
-        if(el.closest('#v89-academy-panel')&&['answer','match-meaning','kanji-good','kanji-bad','kanji-hard','kanji-easy','learn-answer'].includes(el.dataset.act))return;
-        if(!el.closest('.polish-appearance,.polish-color-dialog,#v86-dialog,#v6-overlay,#unified-notes,#grimoire-reader-workspace,#tab-status,#tab-dungeon,#tab-shop,#tab-treasury,.v8-overlay,#v7-cosmetic-preview-overlay,#v7-story-overlay,#v7-claim-overlay,#sysrpg-save-overlay,#v7-motivation-overlay,#v7-quest-manager,#v7-quest-manager-panel,.v7-quest-dialog,.v86-btn,.v86-tx'))return;
-        const before=clicks;
-        setTimeout(()=>{if(clicks===before)SoundFX.playClick();},0);
-    },true);
+// Route one tap through the original SFX and haptic settings for each trusted control event.
+(function installClickFeedback() {
+    const play = SoundFX.playClick;
+    const interactions = new WeakMap();
+    let current = null;
+    const controls = 'button,summary,[role="button"],a[href],input[type="checkbox"],input[type="radio"]';
+    function actionForEvent() {
+        const event = window.event;
+        return interactions.get(event) || (event && !event.isTrusted ? current : null);
+    }
+    SoundFX.playClick = function() {
+        const action = actionForEvent();
+        if (action && !window.rpgQuietNavigation) action.requested = true;
+    };
+    const haptic = SoundFX.triggerHaptic;
+    SoundFX.triggerHaptic = function(type) {
+        const action = actionForEvent();
+        if (action) {
+            if (action.played) return;
+            action.played = true;
+        }
+        haptic.call(this, type);
+    };
+    function capture(event) {
+        if (!event.isTrusted || window.rpgQuietNavigation) return;
+        const element = event.target.closest(event.type === 'change' ? 'select' : controls);
+        if (!element || element.disabled || element.inert || element.getAttribute('aria-disabled') === 'true') return;
+        if (element.closest('#system-splash-screen,.identity-gate-trial')) return;
+        const hasOwnFeedback = element.matches('.sft-finish,[data-act="answer"],[data-act="match-meaning"],[data-act^="kanji-"],[data-act="learn-answer"]');
+        const action = { played: false };
+        current = action;
+        interactions.set(event, action);
+        setTimeout(() => {
+            if (current === action) current = null;
+            if (!action.played && (!hasOwnFeedback || action.requested) && !window.rpgQuietNavigation) play.call(SoundFX);
+        }, 0);
+    }
+    document.addEventListener('click', capture, true);
+    document.addEventListener('change', capture, true);
 })();
 
 function v94Localize(){const words={"v94-theme-title":['Tema Hunter','Hunter Theme','ハンターテーマ'],"v94-mode-label":['Mode tampilan','Appearance mode','表示モード'],"v94-dark":['Gelap','Dark','ダーク'],"v94-light":['Terang','Light','ライト'],"v94-sort-label":['Urutan quest','Quest order','クエスト順'],"v94-sort-manual":['Manual','Manual','手動'],"v94-sort-time":['Waktu','Time','時間順'],"v94-custom-opt":['Durasi custom','Custom duration','時間を指定'],"v94-custom-apply":['Terapkan','Apply','適用'],"v94-fade-text":['Fade-out 15 detik','15-second fade-out','15秒フェードアウト']};for(const [id,a] of Object.entries(words)){const e=document.getElementById(id);if(e)e.textContent=v6Text(...a);}const lab=document.getElementById('v91-timer-label');if(lab)lab.textContent=v6Text('Sleep Timer','Sleep Timer','スリープタイマー');}
@@ -12207,16 +12241,17 @@ document.getElementById('font-settings-modal')?.addEventListener('click',e=>{if(
 // Hunter Awakening: one-time full-screen identity registration (new profiles only).
 window.showHunterRegistration=function(){
  if(!gameState.hunterRegistrationPending||document.getElementById('hunter-registration'))return;
- const host=document.createElement('section');host.id='hunter-registration';host.setAttribute('translate','no');host.setAttribute('aria-label','Hunter Registration');
- host.innerHTML=`<div class="hr-panel"><div class="hr-system" data-hr="system"></div><div class="hr-identity"><svg viewBox="0 0 180 155" aria-hidden="true"><circle cx="90" cy="77" r="60" fill="none" stroke="currentColor" opacity=".35" stroke-dasharray="15 5"/><circle cx="90" cy="77" r="49" fill="none" stroke="currentColor" opacity=".2"/><path d="M47 43V29H61M119 29H133V43M47 111V125H61M119 125H133V111" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="90" cy="57" r="17" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M57 109V100Q57 81 90 81Q123 81 123 100V109Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path class="hr-scan" d="M43 76H137" stroke="currentColor" stroke-dasharray="4 4"/></svg><small data-hr="registration"></small><h2 data-hr="welcome"></h2><p data-hr="tagline"></p></div><form class="hr-form"><label for="hr-name" data-hr="name"></label><input id="hr-name" required maxlength="50" autocomplete="off"><label for="hr-lang" data-hr="language"></label><select id="hr-lang"><option value="en">English</option><option value="id">Indonesia</option><option value="ja">日本語</option></select><button type="submit" id="hr-begin" disabled data-hr="begin"></button><p id="hr-error" role="alert"></p></form><small class="hr-system" data-hr="awaiting"></small></div>`;
- document.body.appendChild(host);const avatarDraft=window.R3Evolution?.registration(host);const input=host.querySelector('#hr-name'),select=host.querySelector('#hr-lang'),button=host.querySelector('#hr-begin'),err=host.querySelector('#hr-error');
+ const host=document.createElement('section');host.id='hunter-registration';host.setAttribute('translate','no');
+ host.setAttribute('role','dialog');host.setAttribute('aria-modal','true');host.setAttribute('aria-labelledby','hr-title');host.tabIndex=-1;
+ host.innerHTML=`<div class="hr-panel"><div class="hr-system" data-hr="system"></div><div class="hr-identity"><svg viewBox="0 0 180 155" aria-hidden="true"><circle cx="90" cy="77" r="60" fill="none" stroke="currentColor" opacity=".35" stroke-dasharray="15 5"/><circle cx="90" cy="77" r="49" fill="none" stroke="currentColor" opacity=".2"/><path d="M47 43V29H61M119 29H133V43M47 111V125H61M119 125H133V111" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="90" cy="57" r="17" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M57 109V100Q57 81 90 81Q123 81 123 100V109Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path class="hr-scan" d="M43 76H137" stroke="currentColor" stroke-dasharray="4 4"/></svg><small data-hr="registration"></small><h2 id="hr-title" data-hr="welcome"></h2><p data-hr="tagline"></p></div><form class="hr-form"><label for="hr-name" data-hr="name"></label><input id="hr-name" required maxlength="50" autocomplete="off"><label for="hr-lang" data-hr="language"></label><select id="hr-lang"><option value="en">English</option><option value="id">Indonesia</option><option value="ja">日本語</option></select><button type="submit" id="hr-begin" disabled data-hr="begin"></button><p id="hr-error" role="alert"></p></form><small class="hr-system" data-hr="awaiting"></small></div>`;
+ document.body.appendChild(host);window.R3Surfaces?.refresh();host.focus({preventScroll:true});const avatarDraft=window.R3Evolution?.registration(host);const input=host.querySelector('#hr-name'),select=host.querySelector('#hr-lang'),button=host.querySelector('#hr-begin'),err=host.querySelector('#hr-error');
  const words={en:['SYSTEM INITIALIZED','HUNTER REGISTRATION','Welcome, Hunter.','Every legend begins with a name.','Hunter Name','System Language','BEGIN ADVENTURE','AWAITING HUNTER IDENTITY','Enter your name','Save failed. Try again.'],id:['SISTEM AKTIF','REGISTRASI HUNTER','Selamat datang, Hunter.','Setiap legenda dimulai dengan sebuah nama.','Nama Hunter','Bahasa Sistem','MULAI PETUALANGAN','MENUNGGU IDENTITAS HUNTER','Masukkan namamu','Gagal menyimpan. Coba lagi.'],ja:['システム起動','ハンター登録','ようこそ、ハンター。','すべての伝説は名前から始まる。','ハンター名','システム言語','冒険を始める','ハンター情報を待機中','名前を入力','保存に失敗しました。再試行してください。']};
  const refresh=()=>{const w=words[select.value];['system','registration','welcome','tagline','name','language','begin','awaiting'].forEach((k,i)=>host.querySelector('[data-hr="'+k+'"]').textContent=w[i]);input.placeholder=w[8];avatarDraft?.refresh(select.value);};
  select.value=gameState.language||'en';if(!words[select.value])select.value='en';refresh();select.onchange=()=>{SoundFX.playClick();refresh();};input.oninput=()=>{button.disabled=!input.value.trim();};
  host.querySelector('form').onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(!name||button.disabled)return;button.disabled=true;const before=gameState.player.name,oldLang=gameState.language,undoAvatar=avatarDraft?.apply();gameState.player.name=name;gameState.language=select.value;delete gameState.hunterRegistrationPending;if(saveState()!==true){undoAvatar?.();gameState.player.name=before;gameState.language=oldLang;gameState.hunterRegistrationPending=true;err.textContent=words[select.value][9];button.disabled=false;return;}
  const oldQuiet=window.rpgQuietNavigation;window.rpgQuietNavigation=true;try{window.setAppLanguage?.(select.value,true);switchTab('status',true);renderAll();}finally{window.rpgQuietNavigation=oldQuiet;}
- host.replaceChildren();const done=document.createElement('div');done.className='hr-panel rc2-identity-done';const mark=document.createElement('div');mark.className='rc2-identity-check';mark.textContent='✓';const heading=document.createElement('h2');heading.textContent=v6Text('Identitas terdaftar','Identity Registered','登録完了');const welcome=document.createElement('p');welcome.textContent=v6Text('Selamat datang, ','Welcome, ','ようこそ、')+name;done.append(mark,heading,welcome);host.append(done);try{SoundFX.playQuestComplete();}catch(_){}
- setTimeout(()=>{host.remove();showPendingDailyReport();window.systemResumeFirstTutorial?.();},1000);};
+ host.replaceChildren();const done=document.createElement('div');done.className='hr-panel rc2-identity-done';const mark=document.createElement('div');mark.className='rc2-identity-check';mark.textContent='✓';const heading=document.createElement('h2');heading.id='hr-title';heading.textContent=v6Text('Identitas terdaftar','Identity Registered','登録完了');const welcome=document.createElement('p');welcome.textContent=v6Text('Selamat datang, ','Welcome, ','ようこそ、')+name;done.append(mark,heading,welcome);host.append(done);try{SoundFX.playQuestComplete();}catch(_){}
+ setTimeout(()=>{host.remove();window.R3Surfaces?.refresh();showPendingDailyReport();window.systemResumeFirstTutorial?.();},1000);};
 };
 
 // Automatic PDF library backup: Android SAF folder, separate from legacy JSON snapshots.

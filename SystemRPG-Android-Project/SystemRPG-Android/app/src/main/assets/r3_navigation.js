@@ -4,6 +4,13 @@
     const trigger = document.getElementById('ma-menu-button');
     const close = document.getElementById('ma-menu-close');
     const text = {
+        back: ['Kembali', 'Back', '戻る'],
+        academyReset: ['Reset progres deck', 'Reset deck progress', 'デッキの進捗をリセット'],
+        analytics: ['Analitik Kebiasaan', 'Habit Analytics', '習慣分析'],
+        historyDate: ['Tanggal riwayat', 'History date', '履歴の日付'],
+        historyToday: ['Hari ini', 'Today', '今日'],
+        historySelect: ['Pilih hari untuk melihat riwayat', 'Select a day to view its history', '日付を選んで履歴を表示'],
+        dailySettings: ['Evaluasi harian & pengingat', 'Daily evaluation & reminders', '日次評価とリマインダー'],
         deepFocus: ['Deep Focus Raid','Deep Focus Raid','ディープ集中レイド'],
         focusGate: ['Gerbang Dungeon','Instant Dungeon Gate','ダンジョンゲート'],
         focusQuest: ['Tautkan quest fokus (opsional)','Link a focus quest (optional)','集中クエストを関連付ける（任意）'],
@@ -140,11 +147,12 @@
         const target = pages.find(page => page.dataset.shopPage === name);
         if (!target) return false;
         pages.forEach(page => page.classList.toggle('hidden', page !== target));
-        window.scrollTo({ top: 0, behavior: 'instant' });
+        window.R3Surfaces.resetPageScroll(target);
         return true;
     }
 
     function openShopPage(name) {
+        rememberTab('shop');
         switchTab('shop', true);
         showShopPage(name);
         document.querySelector(`[data-shop-page="${name}"] h2`)?.focus({ preventScroll: true });
@@ -162,8 +170,8 @@
         if (calculator.open) calculator.close();
         treasuryPages.forEach(page => page.classList.toggle('hidden', page.dataset.treasuryPage !== name));
         if (focus) {
-            window.scrollTo({ top: 0, behavior: 'instant' });
             const target = treasury.querySelector('[data-treasury-page]:not(.hidden) h2');
+            window.R3Surfaces.resetPageScroll(target.closest('[data-treasury-page]'));
             target.tabIndex = -1;
             target.focus({ preventScroll: true });
         }
@@ -208,7 +216,39 @@
         }
     });
 
+    const history = [];
+
+    function rememberTab(next) {
+        const previous = document.querySelector('.tab-content:not(.hidden)');
+        if (!previous || previous.id === `tab-${next}`) return;
+        const detail = previous.querySelector(':is([data-dungeon-page],[data-shop-page],[data-treasury-page]):not(.hidden)');
+        history.push({
+            tab: previous.id.slice(4),
+            dungeon: detail?.dataset.dungeonPage,
+            shop: detail?.dataset.shopPage,
+            treasury: detail?.dataset.treasuryPage
+        });
+        if (history.length > 30) history.shift();
+    }
+
+    function returnToTab() {
+        const previous = history.pop();
+        if (!previous) return false;
+        switchTab(previous.tab, true);
+        if (previous.dungeon) switchDungeonSubMode(previous.dungeon, true);
+        if (previous.shop) showShopPage(previous.shop);
+        if (previous.treasury) showTreasuryPage(previous.treasury, false);
+        if (previous.tab === 'sanctuary') window.V8?.openSanctuary();
+        return true;
+    }
+
+    function openPersonalPage(name) {
+        switchTab(name);
+        document.querySelector(`#tab-${name} h2`)?.focus({ preventScroll: true });
+    }
+
     const routes = {
+        back: () => returnToTab() || switchTab('status', true),
         growth: () => reveal('status', 'v7-growth-section', () => {
             if (document.getElementById('v7-growth-details').hidden) V7Growth.toggle();
         }),
@@ -224,12 +264,13 @@
         rank: () => openRankRoadmapModal(),
         titles: () => openTitlesModal(),
         oracle: () => reveal('status', 'quick-oracle-card'),
-        habit: () => reveal('status', 'unified-history-content'),
+        habit: () => openPersonalPage('habit'),
+        analytics: () => openPersonalPage('analytics'),
         journal: () => V6.openJournal(),
         notes: () => RPGUnified.openNotes(),
-        sanctuary: () => document.querySelector('#v82-sanctuary-entry [data-v8-sanctuary]')?.click(),
-        shadow: () => reveal('dungeon', 'v96-shadow', () => switchDungeonSubMode('shadow', true)),
-        academy: () => reveal('dungeon', 'v89-academy-nav', () => switchDungeonSubMode('flashcard', true)),
+        sanctuary: () => { openPersonalPage('sanctuary'); window.V8?.openSanctuary(); },
+        shadow: () => { switchTab('dungeon'); switchDungeonSubMode('shadow'); },
+        academy: () => { switchTab('dungeon'); switchDungeonSubMode('flashcard'); },
         library: () => V6.openLibrary(),
         themes: () => revealSettings('v94-theme-title'),
         backup: () => revealSettings('sysrpg-backup-settings'),
@@ -260,21 +301,30 @@
         SoundFX.playClick();
         menu.showModal();
     });
+    function closeMenu(restoreFocus = true) {
+        menu.close();
+        window.R3Surfaces.refresh();
+        if (restoreFocus && !trigger.closest('[inert]')) trigger.focus({ preventScroll: true });
+    }
     close.addEventListener('click', () => {
         SoundFX.playClick();
-        menu.close();
+        closeMenu();
+    });
+    menu.addEventListener('cancel', event => {
+        event.preventDefault();
+        closeMenu();
     });
     const openDisclosures = ':is(.r3-quest-tools,.r3-schedule-menu,.r3-quest-row-actions,.ma-store-actions)[open]';
     document.addEventListener('click', event => {
         const button = event.target.closest('[data-r3-route]');
         if (button) {
-            if (menu.open) menu.close();
+            if (menu.open) closeMenu(false);
             if (button.closest('#modal-rank-roadmap')) closeModal('modal-rank-roadmap');
             routes[button.dataset.r3Route]();
         } else if (event.target === menu) {
             const bounds = menu.getBoundingClientRect();
             if (event.clientX < bounds.left || event.clientX > bounds.right ||
-                event.clientY < bounds.top || event.clientY > bounds.bottom) menu.close();
+                event.clientY < bounds.top || event.clientY > bounds.bottom) closeMenu();
         }
         document.querySelectorAll(openDisclosures).forEach(disclosure => {
             if (!disclosure.contains(event.target) || event.target.closest('button')) disclosure.open = false;
@@ -282,9 +332,11 @@
     });
     window.R3Navigation = {
         openShopPage,
+        closeMenu,
         showShopPage,
         showTreasuryPage,
         syncTreasuryEditor,
+        rememberTab,
         back() {
             if (calculator.open) {
                 calculator.close();
@@ -308,7 +360,7 @@
                 showTreasuryPage('summary');
                 return true;
             }
-            return false;
+            return returnToTab();
         }
     };
     window.addEventListener('system-language-changed', localize);

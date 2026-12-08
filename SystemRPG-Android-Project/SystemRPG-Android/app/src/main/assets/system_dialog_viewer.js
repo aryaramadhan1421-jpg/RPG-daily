@@ -15,7 +15,7 @@
    head.id='system-dialog-title';d.setAttribute('aria-labelledby',head.id);d.setAttribute('aria-modal','true');p.id='system-dialog-message';d.setAttribute('aria-describedby',p.id);
    let field=null;const accept=button(kind==='notice'?'OK':kind==='input'?tr('Terapkan','Apply','適用'):tr('Lanjutkan','Continue','続行'),'system-dialog-accept');
    const cancel=button(tr('Batal','Cancel','キャンセル'),'system-dialog-cancel');
-   const finish=value=>{if(active?.d!==d)return;active=null;remove(d);if(prev?.isConnected)prev.focus({preventScroll:true});resolve(value);queueMicrotask(drain);};
+   const finish=value=>{if(active?.d!==d)return;active=null;remove(d);window.R3Surfaces?.refresh();if(prev?.isConnected)prev.focus({preventScroll:true});resolve(value);queueMicrotask(drain);};
    const back=()=>finish(kind==='input'?null:kind==='notice'?true:false);
    active={d,back};d.append(head,p);
    if(kind==='input'||options.token){field=el('input','system-dialog-input');field.setAttribute('aria-label',options.token?tr('Ketik kata konfirmasi','Type confirmation word','確認の言葉を入力'):tr('Nilai progres','Progress value','進捗値'));if(options.token){field.placeholder=options.token;accept.disabled=true;field.addEventListener('input',()=>{accept.disabled=field.value.trim()!==options.token;});}else{field.value=String(options.value??'');if(options.numeric){field.type='number';field.inputMode='numeric';field.step='1';field.min=String(options.min??0);field.max=String(options.max??Number.MAX_SAFE_INTEGER);const validate=()=>{accept.disabled=field.value===''||!field.validity.valid;};field.addEventListener('input',validate);validate();}}d.append(field);}

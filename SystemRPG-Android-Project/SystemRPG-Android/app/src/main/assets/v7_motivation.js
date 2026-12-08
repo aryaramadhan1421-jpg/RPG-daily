@@ -41,7 +41,9 @@ function create(){
  root.innerHTML='<section class="v7-motivation-card"><div class="v7-motivation-kicker" id="v7-motivation-kicker"></div><div class="v7-motivation-icon" aria-hidden="true">⚔️</div><h2 id="v7-motivation-title"></h2><p id="v7-motivation-message" style="font-style:italic"></p><div class="v7-motivation-stats"><div><small id="v7-motivation-streak-label"></small><strong id="v7-motivation-streak"></strong></div><div><small id="v7-motivation-goal-label"></small><strong id="v7-motivation-goal"></strong></div></div><div class="v7-motivation-actions"><button type="button" id="v7-motivation-start"></button></div></section>';
  document.body.appendChild(root);
  function close(){root.classList.add('hidden');root.style.display='none';}
- root.querySelector('#v7-motivation-start').addEventListener('click',close);
+ const start=root.querySelector('#v7-motivation-start');
+ start.dataset.r3Dismiss='';
+ start.addEventListener('click',close);
  return root;
 }
 function offer(){
