@@ -7,7 +7,7 @@
         '#sysrpg-force-tutorial', '#v6-overlay', '#grimoire-reader-workspace',
         '#sysrpg-save-overlay', '#v7-cosmetic-preview-overlay', '#v7-story-overlay',
         '#v7-claim-overlay', '#v7-motivation-overlay', '#sysrpg-dungeon-confirm-modal',
-        '#sysrpg-dungeon-entry-warning', '.v8-overlay', '.v7-quest-dialog', '#ha-dialog'
+        '#sysrpg-dungeon-entry-warning', '.v8-overlay', '.v7-quest-dialog-backdrop', '#ha-dialog'
     ].join(',');
     const candidates = new Set();
     const stack = [];
@@ -17,8 +17,9 @@
     function isOpen(node) {
         if (!node.isConnected || node.hidden || node.classList.contains('hidden')) return false;
         if (node instanceof HTMLDialogElement) return node.open;
+        if (node.closest('[hidden],.hidden')) return false;
         const style = getComputedStyle(node);
-        return style.display !== 'none' && style.visibility !== 'hidden';
+        return style.display !== 'none' && style.visibility !== 'hidden' && style.visibility !== 'collapse' && !(node.id === 'system-splash-screen' && node.classList.contains('unlocked') && style.opacity === '0');
     }
 
     function sync() {
@@ -71,7 +72,17 @@
         }
         sync();
     }).observe(document.body, { childList: true });
-    window.addEventListener('pageshow', sync);
+    // Reconcile portal state on Android/Web resume without reloading or unlocking.
+    function resume() {
+        if (document.hidden) return;
+        [...document.body.children].forEach(watch);
+        document.querySelectorAll('.r331-enter').forEach(node=>node.classList.remove('r331-enter'));
+        sync();
+        requestAnimationFrame(sync);
+    }
+    window.addEventListener('pageshow', resume);
+    window.addEventListener('focus', resume);
+    document.addEventListener('visibilitychange', resume);
     sync();
 
     document.addEventListener('keydown', event => {
@@ -114,7 +125,7 @@
         });
     }
 
-    window.R3Surfaces = {syncSettings,
+    window.R3Surfaces = {syncSettings, resume,
         refresh: sync,
         resetPageScroll,
         back() {

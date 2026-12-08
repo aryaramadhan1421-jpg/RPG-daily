@@ -6570,6 +6570,7 @@ function initGrimoireGestures(){
         void renderGrimoirePage(grimoireCurrentPage,p.anchor);
     };
     box.addEventListener('touchend',finish,{passive:false});box.addEventListener('touchcancel',finish,{passive:false});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&grimoirePinch){const p=grimoireEndPreview();grimoireScale=p.scale;document.getElementById('grimoire-zoom-label').textContent=Math.round(p.scale*100)+'%';}});
     // A short horizontal single-finger swipe at fit width changes pages, never a pinch or selection.
     let swipe=null;
     const selectionActive=()=>{const sel=window.getSelection?.();return !!(sel&&!sel.isCollapsed&&document.getElementById('grimoire-text-layer')?.contains(sel.anchorNode));};
@@ -8884,7 +8885,7 @@ function finishFingerprintUnlock() {
         if (!rootElement || !rootElement.querySelectorAll) return;
         const blocks = rootElement.querySelectorAll('p, button');
         blocks.forEach((el) => {
-            if (el.closest && el.closest('#tutorial-modal,.v6-chapter-text,#grimoire-reader-workspace,#grimoire-recent')) return;
+            if (el.closest && el.closest('#tutorial-modal,.v6-chapter-text,#grimoire-reader-workspace,#grimoire-recent,[translate="no"],#v89-academy-panel')) return;
             if (el.children.length === 0) return;
             if (el.querySelector('button, input, select, textarea, section, form, nav')) return;
             const text = el.textContent || '';
@@ -8924,7 +8925,7 @@ function finishFingerprintUnlock() {
         if((node.nodeType===Node.ELEMENT_NODE?node:node.parentElement)?.closest('[data-fixed-quest-label]'))return;
         // PDF text is source content, not UI: never translate or mutate selectable words.
         const owner=node.nodeType===Node.ELEMENT_NODE?node:node.parentElement;
-        if(owner?.closest('#grimoire-empty-hint,#oracle-quote-text,#oracle-quote-author,#oracle-context-tag,#btn-claim-oracle,#grimoire-reader-workspace,#grimoire-recent,#v6-header-back,[data-user-quest-title],.v6-chapter-text'))return;
+        if(owner?.closest('[translate="no"],#v89-academy-panel,#grimoire-empty-hint,#oracle-quote-text,#oracle-quote-author,#oracle-context-tag,#btn-claim-oracle,#grimoire-reader-workspace,#grimoire-recent,#v6-header-back,[data-user-quest-title],.v6-chapter-text'))return;
 
         if (node.nodeType === Node.TEXT_NODE) {
             if (!ORIGINAL_TEXT_MAP.has(node)) {

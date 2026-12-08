@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="icon-512.png">
     <link rel="apple-touch-icon" href="icon-512.png">
-    <link rel="stylesheet" href="modern_awakening.css?v=r331">
+    <link rel="stylesheet" href="modern_awakening.css?v=r332">
 </head>
 <body>
     <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
@@ -988,8 +988,8 @@
                                 </div>
 
                                 <div class="fc-main-word-box">
-                                    <p id="fc-front-word" class="fc-word-text">abandon</p>
-                                    <p id="fc-front-romaji" class="fc-romaji-text hidden">watashi</p>
+                                    <p id="fc-front-word" translate="no" class="fc-word-text">abandon</p>
+                                    <p id="fc-front-romaji" translate="no" class="fc-romaji-text hidden">watashi</p>
                                 </div>
 
                                 <p class="fc-tap-hint" data-fc-i18n="fc_tap_hint">Ketuk kartu untuk melihat arti</p>
@@ -998,7 +998,7 @@
                             <!-- BACK FACE -->
                             <div class="fc-face fc-back system-card">
                                 <div class="flex items-center justify-between w-full">
-                                    <span id="fc-back-word-mini" class="font-display" style="font-size: 11px; font-weight: 700; color: #67e8f9;">abandon</span>
+                                    <span id="fc-back-word-mini" translate="no" class="font-display" style="font-size: 11px; font-weight: 700; color: #67e8f9;">abandon</span>
                                     <button type="button" onclick="event.stopPropagation(); openFlashcardModal('edit')"
                                         class="font-display fc-edit-btn">
                                         ✏️ <span data-fc-i18n="fc_btn_edit">Edit</span>
@@ -1007,8 +1007,8 @@
 
                                 <div class="fc-main-word-box">
                                     <span class="font-display" style="font-size: 10px; color: #c084fc; letter-spacing: 0.08em;" data-fc-i18n="fc_meaning_lbl">ARTI (BAHASA INDONESIA)</span>
-                                    <p id="fc-back-meaning" class="fc-meaning-text">meninggalkan / mengabaikan</p>
-                                    <p id="fc-back-romaji" class="fc-romaji-text hidden"></p>
+                                    <p id="fc-back-meaning" translate="no" class="fc-meaning-text">meninggalkan / mengabaikan</p>
+                                    <p id="fc-back-romaji" translate="no" class="fc-romaji-text hidden"></p>
                                 </div>
 
                                 <p class="fc-tap-hint" data-fc-i18n="fc_rate_hint">Pilih tingkat ingatan di bawah</p>
@@ -1040,7 +1040,7 @@
                     <button type="button" onclick="restartFlashcardSessionQueue(true)" class="fc-free-empty-btn" data-fc-i18n="fc_free_practice">Latihan Bebas (Acak)</button>
                 </div>
                 </div>
-                <section id="v89-academy-panel" class="system-card v89-academy" hidden></section>
+                <section id="v89-academy-panel" translate="no" class="system-card v89-academy" hidden></section>
             </section>
             <section id="dungeon-mode-weekly" class="ma-page ma-clean hidden" data-dungeon-page="weekly">
                 <header class="ma-page-heading">
@@ -2160,7 +2160,7 @@
     <script src="v87_treasury.js?v=r329"></script>
     <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
     <script src="rpg_stability.js?v=rc2"></script>
-    <script src="app.js?v=r331"></script>
+    <script src="app.js?v=r332"></script>
     <script src="v7_lore.js?v=daily-lore2"></script>
     <script src="v7_raid.js?v=r330"></script>
     <script src="v7_chronicle.js?v=9.0"></script>
@@ -2178,7 +2178,7 @@
     <script src="v96_productivity.js?v=r331"></script>
     <script src="rpg_habit_analytics.js?v=1"></script>
 <script src="rpg_unified.js?v=r330"></script>
-    <script src="r3_surfaces.js?v=r331"></script>
+    <script src="r3_surfaces.js?v=r332"></script>
     <script src="r3_navigation.js?v=r331"></script>
     <script src="r3_evolution.js?v=r331"></script>
 </body>

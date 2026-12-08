@@ -833,7 +833,16 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         FocusNotification.activityForeground = true
-        if (::webView.isInitialized) webView.evaluateJavascript("window.rpgFingerprintLifecycle?.(true,true)",null)
+        if (::webView.isInitialized) {
+            webView.onResume()
+            webView.evaluateJavascript("window.rpgFingerprintLifecycle?.(true,true);window.R3Surfaces?.resume?.()", null)
+            webView.post {
+                if (!isFinishing && !isDestroyed) {
+                    webView.requestLayout()
+                    webView.invalidate()
+                }
+            }
+        }
         refreshNotificationSchedules()
     }
 
@@ -923,7 +932,7 @@ class MainActivity : ComponentActivity() {
         scheduleMidnightWidgetReset(this)
 
         val container = FrameLayout(this).apply {
-            setBackgroundColor(Color.parseColor("#070B14"))
+            setBackgroundColor(Color.parseColor("#101014"))
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -931,7 +940,7 @@ class MainActivity : ComponentActivity() {
         }
 
         webView = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#070B14"))
+            setBackgroundColor(Color.parseColor("#101014"))
             layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT

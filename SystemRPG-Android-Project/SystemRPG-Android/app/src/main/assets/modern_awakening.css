@@ -4453,3 +4453,18 @@ html[data-r3-font="cyber"] :is(.font-display,.ma-page-heading h2,.r3-header h1){
 .r331-motion-label input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--r3-accent)}#r331-sfx{width:100%;accent-color:var(--r3-accent);min-height:32px}.r3-header #btn-audio-toggle[aria-pressed="true"]{color:var(--r3-accent)!important}.r3-header #btn-audio-toggle[aria-pressed="false"]{color:var(--r3-muted)!important}
 #tab-analytics :is(.v96-dot,.v97-day).done{background:var(--r3-good);color:var(--r3-bg)}#tab-analytics :is(.v96-dot,.v97-day).missed{background:var(--r3-hp);color:#fff}#tab-analytics :is(.v96-dot,.v97-day).partial{background:var(--r3-gold);color:var(--r3-bg)}#tab-analytics :is(.v96-dot,.v97-day):is(.unknown,.future,.off,.unscheduled){background:var(--r3-raised);color:var(--r3-muted);border:1px solid var(--r3-line)}#tab-analytics .v96-dot{border-radius:6px}#tab-analytics .v96-btn{border:1px solid var(--r3-line);border-radius:9px;background:var(--r3-raised);color:var(--r3-ink)}#tab-analytics .v96-btn.selected{background:var(--r3-raised);border-color:var(--r3-accent);color:var(--r3-accent)}
 .r3-quest-row:has(.r3-quest-row-actions[open]){z-index:5}.r3-quest-list{overflow:visible!important}
+
+/* R332 stability: keep full-screen previews opaque, dialogs readable and scrollable. */
+:root[data-theme][data-mode] #v7-cosmetic-preview-overlay.identity-gate-trial {background:var(--r3-bg,#101014)!important;color:var(--r3-ink)!important;isolation:isolate;}
+:root[data-theme][data-mode] :is(#v7-motivation-overlay .v7-motivation-card,#v7-claim-overlay .v7-claim-modal,#v7-cosmetic-preview-overlay .v7-cosmetic-modal,.v7-quest-dialog-backdrop .v7-quest-dialog,#modal-levelup>.system-card,#modal-system-msg>.system-card,#modal-gacha>.system-card) {background:var(--r3-panel,#19191f)!important;color:var(--r3-ink)!important;}
+:root[data-theme][data-mode] #font-settings-modal:not(.hidden){align-items:flex-start!important;justify-content:center;overflow:auto!important;max-height:100dvh;box-sizing:border-box;touch-action:pan-y;}
+:root[data-theme][data-mode] #font-settings-modal>.v941-settings {flex:0 0 auto;max-height:none!important;overflow:visible!important;margin:0 auto;min-height:0;}
+#grimoire-reader-workspace.rpg-reader-full #grimoire-viewport {overflow:auto!important;touch-action:pan-x pan-y;max-width:100%;min-width:0;-webkit-overflow-scrolling:touch;}
+#grimoire-page-stage {flex-shrink:0;margin-inline:auto;}
+#grimoire-text-layer,#grimoire-text-layer :is(span,br) {color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;background:transparent!important;}
+#grimoire-text-layer ::selection {background:rgba(70,130,220,.32)!important;color:transparent!important;}
+#grimoire-text-layer {touch-action:pan-x pan-y;}
+#grimoire-text-layer :is(span,br) {touch-action:pan-x pan-y;}
+#v89-academy-panel .v89-kanji-grid button {min-height:44px;min-width:0;padding:4px;font-size:1.25rem;line-height:1.25;background:var(--r3-raised);border:1px solid var(--r3-line);border-radius:8px;color:var(--r3-ink);overflow-wrap:normal;}
+
+.v7-quest-dialog-backdrop{background:rgb(0 0 0 / .58);}
