@@ -10,7 +10,7 @@
 
 ## Where to work
 
-- Shared app entry is `SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/index.html`. Its classic scripts share the browser global environment. Preserve inline HTML and Android bridge entry points while extracting a module.
+- Shared app entry is `SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/index.html`. Its classic scripts share the browser global environment. Preserve inline HTML and Android bridge entry points while extracting a module. Keep the marked startup script and stylesheet groups in source order. Update the modular originals, since Android and the Web ZIP generate their runtime bundles during build.
 - Look in `assets/core` for boot, state definitions, refresh order and tab/Back wiring. Feature owners are under `assets/modules` and in the feature files listed in [FEATURE_MAP](docs/FEATURE_MAP.md).
 - Make pure calculations in `assets/engines`, native-facing services in `assets/services`, and save/backup changes in `assets/storage`. Use the established V84 storage adapter.
 - Keep common HTML, CSS, JavaScript, localization and gameplay synchronized between Android and Web. Check the current deployed Web source before claiming deployment parity. Maintain offline fallbacks and locally bundled assets.

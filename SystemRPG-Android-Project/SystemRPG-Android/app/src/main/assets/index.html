@@ -13,9 +13,11 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="icon-512.png">
     <link rel="apple-touch-icon" href="icon-512.png">
+    <!-- bundle:styles:start -->
     <link rel="stylesheet" href="styles/legacy-layout.css">
     <link rel="stylesheet" href="styles/themes.css">
     <link rel="stylesheet" href="modern_awakening.css?v=foundation-1">
+    <!-- bundle:styles:end -->
 </head>
 <body>
     <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
@@ -2162,6 +2164,7 @@
     <script src="v87_treasury.js?v=r329"></script>
     <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
     <script src="rpg_stability.js?v=rc2"></script>
+    <!-- bundle:scripts:start -->
     <script src="core/state.js"></script>
     <script src="core/startup.js"></script>
     <script src="core/navigation.js"></script>
@@ -2189,6 +2192,7 @@
     <script src="locales/application.js"></script>
     <script src="modules/tutorial.js"></script>
     <script src="app.js?v=foundation-1"></script>
+    <!-- bundle:scripts:end -->
     <script src="v7_lore.js?v=daily-lore2"></script>
     <script src="v7_raid.js?v=r330"></script>
     <script src="v7_chronicle.js?v=9.0"></script>

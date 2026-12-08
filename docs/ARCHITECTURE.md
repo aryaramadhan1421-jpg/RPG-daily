@@ -10,6 +10,15 @@ The Android Activity loads the shared HTML from `file:///android_asset/index.htm
 4. `app.js` owns the live `gameState` binding and calls `loadState()`. Startup checks calendar rollover, initializes Treasury, renders, synchronizes reminders, and installs the existing fingerprint, localization, Archive, backup and Quick Notes paths. The trailing modules then install integrations such as raid, Notes, radio, Journal, Academy, surfaces and route adapters.
 5. `MainActivity.onResume` hands foreground state to the fingerprint bridge and requests DOM surface reconciliation. `core/navigation.js` owns the Back dispatcher, while `r3_surfaces.js` and `r3_navigation.js` own surface stacking and route history.
 
+## Shared delivery build
+
+The source asset tree stays runnable in modular order. Its entry document has two marked groups for build-time concatenation. The script group begins after the language preflight and stability helpers, and ends at `app.js`. Earlier inline scripts and later integration scripts stay in their original positions. The style group merges the layout contracts, theme tokens and final component rules in cascade order. CSS URLs from subdirectories are rebased to the bundle's root.
+
+Gradle's `bundleStartupAssets` and `qa/package_web.py` both use the Java 17 source launcher with `SystemRPG-Android-Project/SystemRPG-Android/tools/BundleAssets.java`. Both ship a generated tree with content-fingerprinted JS/CSS names and the same `index.html` entry path. JavaScript is concatenated as a classic script with entry separators. The build copies assets outside the marked groups byte for byte. It applies no minification, runtime loader or platform-specific changes to shared logic.
+
+Keep separate documents, module scripts, `async`/`defer` integrations, per-file strict directives and code that reads its own script URL outside the marked group. Apply source changes to the individual modules and verify the generated package with the regression workflow.
+
+
 ## State and ownership
 
 | Layer | Source | Responsibility |
@@ -28,4 +37,4 @@ A UI action calls its owning controller. Gameplay mutations preserve the existin
 
 ## Offline and deployment
 
-Library articles and vocabulary are offline script resources. The library and audio media remain local. The PDF viewer retains its existing PDF.js loading behavior. The branch can produce a static Web preview from the same assets. The source of the currently deployed Netlify application could not be verified from this environment, so validate that project's build and install/cache behavior independently before any production upload.
+Library articles and vocabulary are offline script resources. The library and audio media remain local. The PDF viewer retains its existing PDF.js loading behavior. The branch can produce a bundled static Web preview from the same assets. The source of the currently deployed Netlify application could not be verified from this environment, so validate that project's build and install/cache behavior independently before any production upload.

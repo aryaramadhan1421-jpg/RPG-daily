@@ -515,7 +515,7 @@ def report():
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(f'## SYSTEM RPG QA\n\n{counts}\n\nDownload artifact for HTML report and screenshots. Native Android not tested.\n')
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--target',choices=['android-assets','netlify','both','local-web'],default='android-assets');ap.add_argument('--coverage',choices=['quick','full'],default='quick');ap.add_argument('--web-root',type=Path);ap.add_argument('--browser-executable');ap.add_argument('--evidence',choices=['light','diagnostic'],default='light');args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--target',choices=['android-assets','netlify','both','local-web'],default='android-assets');ap.add_argument('--coverage',choices=['quick','full'],default='quick');ap.add_argument('--web-root',type=Path);ap.add_argument('--android-assets-root',type=Path,default=ASSETS,help='prepared APK assets or the modular source fixture');ap.add_argument('--browser-executable');ap.add_argument('--evidence',choices=['light','diagnostic'],default='light');args=ap.parse_args()
     global EVIDENCE
     EVIDENCE=args.evidence
     targets=['android-assets','netlify'] if args.target=='both' else [args.target]
@@ -528,7 +528,7 @@ def main():
                 try:
                     if target=='netlify':url=URL
                     else:
-                        root=ASSETS if target=='android-assets' else args.web_root
+                        root=args.android_assets_root if target=='android-assets' else args.web_root
                         if root is None or not (root/'index.html').is_file():raise FileNotFoundError(f'App index missing at {root}')
                         server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(QuietServer,directory=str(root)));threading.Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}/index.html'
                     for profile in PROFILES[:1] if args.coverage=='quick' else PROFILES:

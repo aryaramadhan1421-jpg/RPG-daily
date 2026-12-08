@@ -39,10 +39,10 @@ def open_fixture(browser, profile, url, report, downloads=False):
     ctx.route('**/*', lambda route: route.continue_() if route.request.url.startswith(
         ('http://127.0.0.1:', 'blob:', 'data:')
     ) else route.abort())
-    ctx.add_init_script('''() => {
+    ctx.add_init_script('''(() => {
         let seed = 42;
         Math.random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 2**32);
-    }''')
+    })();''')
     page = ctx.new_page()
     page.set_default_timeout(7000)
     errors = []
@@ -181,6 +181,54 @@ def backup_roundtrip(browser, url, report):
         ctx.close()
 
 
+def mock_android_bridge(browser, url, report):
+    # Chromium over local HTTP with Android interface stubs.
+    with browser.new_context(viewport={'width':390,'height':844},timezone_id='Asia/Jakarta') as ctx:
+        ctx.add_init_script("""(() => {
+            window.bridgeCalls = [];
+            window.AndroidBridge = {
+                skipNotesAwakeningAudio: () => false,
+                loadAutoBackup: () => '',
+                startFingerprintScanning: () => bridgeCalls.push('scan:start'),
+                stopFingerprintScanning: () => bridgeCalls.push('scan:stop'),
+                hapticFeedback: () => {},
+                saveAutoBackup: raw => bridgeCalls.push(['save', JSON.parse(raw).player.name])
+            };
+        })();""")
+        page = ctx.new_page()
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.clock.set_fixed_time(FIXED_TIME)
+        page.goto(url,wait_until='domcontentloaded')
+        assert page.evaluate("""() => typeof gameState === 'object' &&
+            ['rpgFingerprintLifecycle','requestFirstNotificationPermission','systemReaderBack','rpgOpenQuickNotes',
+             'sysrpgExportBackup'].every(name => typeof window[name] === 'function') &&
+            typeof window.R3Surfaces.resume === 'function' &&
+            typeof window.V96.openWidget === 'function'""")
+        page.evaluate("window.rpgFingerprintLifecycle(false,true)")
+        assert not page.evaluate("fpNativeForeground")
+        page.evaluate("window.rpgFingerprintLifecycle(true,true);window.R3Surfaces.resume()")
+        assert page.evaluate("fpNativeForeground")
+        qa.dismiss_install(page)
+        qa.unlock(page)
+        evidence = report/'mock-android-bridge'
+        evidence.mkdir(exist_ok=True)
+        qa.register(page,'en',evidence)
+        qa.seed(page,'en','normal')
+        qa.drawer_route(page,'backup')
+        expect(page.locator('#font-settings-modal')).to_be_visible()
+        assert page.evaluate("window.systemReaderBack()")
+        expect(page.locator('#font-settings-modal')).to_be_hidden()
+        calls = page.evaluate('window.bridgeCalls')
+        assert calls.count('scan:start')==calls.count('scan:stop')==1, calls
+        assert ['save','QA Hunter'] in calls, calls
+        assert not errors,errors
+        (report/'mock-android-bridge.json').write_text(json.dumps({
+            'runtime':'Chromium local HTTP with stubbed AndroidBridge',
+            'fingerprintLifecycle':True, 'nativeBackCallback':True, 'saveBridge':True,
+        },indent=2))
+
+
 def visual_samples(browser, url, report):
     largest_overflow = 0
     for profile in qa.PROFILES:
@@ -226,7 +274,8 @@ def main():
             browser = playwright.chromium.launch(**launch)
             game_rules(browser,url,args.report)
             backup_roundtrip(browser,url,args.report)
-            print('PASS gameplay, legacy normalization and JSON round-trip',flush=True)
+            mock_android_bridge(browser,url,args.report)
+            print('PASS gameplay, legacy normalization, JSON round-trip and mocked AndroidBridge',flush=True)
             if args.visual:
                 print(f'PASS 42 viewport/palette/font screenshots; maximum document overflow {visual_samples(browser,url,args.report)} px',flush=True)
             browser.close()

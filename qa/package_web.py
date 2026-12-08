@@ -1,11 +1,15 @@
 """Package the shared local Web preview from the app's checked-in assets."""
 import argparse
 import json
+import subprocess
+from tempfile import TemporaryDirectory
 from pathlib import Path
 from urllib.parse import urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from inventory import ASSETS, Entry
+from inventory import ANDROID, ASSETS, Entry
+
+BUNDLER = ANDROID.parents[2] / "tools" / "BundleAssets.java"
 
 
 def verify_entry(assets):
@@ -23,21 +27,30 @@ def verify_entry(assets):
             raise FileNotFoundError(ref)
 
 
+def write_package(assets, output):
+    verify_entry(assets)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    files = sorted(file for file in assets.rglob('*') if file.is_file())
+    with ZipFile(output, 'w') as package:
+        for file in files:
+            entry = ZipInfo(file.relative_to(assets).as_posix(), (1980,1,1,0,0,0))
+            package.writestr(entry,file.read_bytes(),compress_type=ZIP_DEFLATED,compresslevel=9)
+    with ZipFile(output) as package:
+        bad_file = package.testzip()
+        if bad_file is not None:
+            raise ValueError(f'ZIP verification failed for {bad_file}')
+    print(f'{output} | {len(files)} files | {output.stat().st_size} bytes')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
-    parser.add_argument('--assets', type=Path, default=ASSETS)
+    parser.add_argument('--assets', type=Path, default=ASSETS, help='source asset tree with bundle markers')
     args = parser.parse_args()
-    verify_entry(args.assets)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    files = sorted(file for file in args.assets.rglob('*') if file.is_file())
-    with ZipFile(args.output,'w') as package:
-        for file in files:
-            entry = ZipInfo(file.relative_to(args.assets).as_posix(), (1980,1,1,0,0,0))
-            package.writestr(entry,file.read_bytes(),compress_type=ZIP_DEFLATED,compresslevel=9)
-    with ZipFile(args.output) as package:
-        assert package.testzip() is None
-    print(f'{args.output} | {len(files)} files | {args.output.stat().st_size} bytes')
+    with TemporaryDirectory(prefix='rpg-web-assets-') as output:
+        prepared = Path(output)
+        subprocess.run(['java', str(BUNDLER), str(args.assets), str(prepared)], check=True)
+        write_package(prepared, args.output)
 
 
 if __name__ == '__main__':

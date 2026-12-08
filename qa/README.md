@@ -38,3 +38,5 @@ Sintaks Python dan YAML diperiksa. Perubahan belum diuji di GitHub Actions pengg
 RC3: skenario Reader memeriksa header, filter bookmark, hilangnya tombol manual, fast-scroll tanpa completion, completion otomatis dengan waktu baca sintetis yang sudah tersimpan, dan resume tanpa reward ganda. Memerlukan paket aplikasi Update 3A/B pada target yang diuji.
 
 Untuk unit tests, characterization dengan data sintetis, pembandingan visual, benchmark, dan build Android, lihat [Testing SYSTEM RPG](../docs/TESTING.md). Paket Web preview dapat dibuat dengan `python qa/package_web.py qa-report/SYSTEM-RPG-Foundation-Web.zip`.
+
+Workflow Android assets menyiapkan bundle JS/CSS yang sama dengan build APK. Untuk memakai aset APK yang telah diekstrak secara lokal, jalankan runner dengan `--target android-assets --android-assets-root <folder-assets>`. Tanpa opsi tersebut, runner melayani source modular.
