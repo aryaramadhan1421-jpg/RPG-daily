@@ -1153,14 +1153,18 @@ function renderOracle() {
     const todayStr = getCurrentGameDateKey();
     const claimedToday = gameState.lastOracleClaimDate === todayStr;
     if (claimBtn) {
+        const card = document.getElementById('quick-oracle-card');
+        card?.classList.toggle('r340-oracle-claimed',claimedToday);
         if (claimedToday) {
             claimBtn.textContent = '✓'; claimBtn.title = v6Text('Petuah diterima hari ini','Wisdom claimed today','今日の言葉を受け取りました'); claimBtn.setAttribute('aria-label',claimBtn.title);
             claimBtn.style.opacity = '0.6';
             claimBtn.disabled = true;
+            card?.querySelector('.r3-oracle-heading')?.insertBefore(claimBtn, card.querySelector('.r340-oracle-menu'));
         } else {
             claimBtn.textContent = v6Text('✨ Terima petuah (+5 XP / +5 G)','✨ Claim wisdom (+5 XP / +5 G)','✨ 言葉を受け取る (+5 XP / +5 G)');
             claimBtn.removeAttribute('aria-label'); claimBtn.removeAttribute('title'); claimBtn.style.opacity = '1';
             claimBtn.disabled = false;
+            card?.querySelector('.r3-oracle-actions')?.append(claimBtn);
         }
     }
 }
@@ -3578,7 +3582,8 @@ function renderQuests(questOnly=false) {
 
         const slot = inferQuestTimeSlot(q);
         const card = document.createElement('div');
-        card.className = 'r3-quest-row';
+        card.className = 'r3-quest-row r340-quest-card';
+        card.dataset.timeSlot = slot;
         if(isCount)card.classList.add('rpg-count-card');
         if(!q.archivedAt)card.dataset.questOrderId = String(q.id);
         card.dataset.questSortGroup=questSortGroup(q);
@@ -5414,6 +5419,8 @@ function showSystemModal(title, body, deathReport = null, evalReport = null) {
     const detailEl = document.getElementById('sys-msg-details');
     const iconEl = document.getElementById('sys-msg-icon');
     const cardEl = document.getElementById('sys-msg-card');
+    if(cardEl){cardEl.dataset.noticeKind=deathReport?'danger':evalReport?(evalReport.type==='perfect'?'success':'warning'):'info';}
+    const heading=document.getElementById('r340b-notice-heading');if(heading)heading.textContent=deathReport?'SYSTEM PENALTY REPORT':evalReport?'DAILY EVALUATION':'SYSTEM NOTIFICATION';
     if (titleEl) titleEl.textContent = title;
     if (bodyEl) bodyEl.textContent = body;
 
@@ -5432,8 +5439,8 @@ function showSystemModal(title, body, deathReport = null, evalReport = null) {
             ];
             detailEl.innerHTML = cards.map(([label, value, icon]) => `<div class="death-stat-card"><span class="death-stat-icon">${icon}</span><span class="death-stat-label">${label}</span><strong>${value}</strong></div>`).join('');
             detailEl.classList.remove('hidden');
-            if (iconEl) { iconEl.textContent = '☠'; iconEl.style.background = 'rgba(127,29,29,.45)'; iconEl.style.borderColor = '#f87171'; }
-            if (cardEl) { cardEl.style.borderColor = '#ef4444'; cardEl.style.boxShadow = '0 0 35px rgba(239,68,68,.16)'; }
+            if (iconEl) { iconEl.textContent = '☠';   }
+            if (cardEl) {   }
             const hint = document.getElementById('sys-msg-hint');
             if (hint) hint.textContent = deathReport.penaltyQuestWasActive ? `PENALTY ZONE AKTIF • Progres ${deathReport.penaltyQuestProgress}/${deathReport.penaltyQuestTarget} tetap tersimpan.` : 'PENALTY ZONE AKTIF • Selesaikan 2 Daily Quest untuk memulihkan HP dan mendapat Gold.';
         } else if (evalReport && Array.isArray(evalReport.cards)) {
@@ -5442,20 +5449,20 @@ function showSystemModal(title, body, deathReport = null, evalReport = null) {
             detailEl.classList.remove('hidden');
             if (iconEl) {
                 iconEl.textContent = isPerfect ? '👑' : '📊';
-                iconEl.style.background = isPerfect ? 'rgba(16,185,129,.22)' : 'rgba(245,158,11,.22)';
-                iconEl.style.borderColor = isPerfect ? '#34d399' : '#fbbf24';
+                
+                
             }
             if (cardEl) {
-                cardEl.style.borderColor = isPerfect ? '#10b981' : '#f59e0b';
-                cardEl.style.boxShadow = isPerfect ? '0 0 35px rgba(16,185,129,.18)' : '0 0 35px rgba(245,158,11,.15)';
+                
+                
             }
             const hint = document.getElementById('sys-msg-hint');
             if (hint) hint.textContent = evalReport.hint || '';
         } else {
             detailEl.innerHTML = '';
             detailEl.classList.add('hidden');
-            if (iconEl) { iconEl.textContent = 'ⓘ'; iconEl.style.background = 'rgba(6,182,212,.18)'; iconEl.style.borderColor = '#22d3ee'; }
-            if (cardEl) { cardEl.style.borderColor = '#475569'; cardEl.style.boxShadow = ''; }
+            if (iconEl) { iconEl.textContent = 'ⓘ';   }
+            if (cardEl) {   }
             const hint = document.getElementById('sys-msg-hint');
             if (hint) hint.textContent = '';
         }
@@ -5738,17 +5745,10 @@ function renderReminderUI() {
         label.textContent = `${icon} ${d.slots[slot] || slot}`;
     });
     if (badge && btn) {
-        if (rem.enabled) {
-            badge.textContent = d.active;
-            badge.style.cssText = 'font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 9999px; background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.45);';
-            btn.textContent = d.turnOff;
-            btn.style.cssText = 'flex: 1; font-weight: 700; font-size: 0.75rem; padding: 0.55rem 0.65rem; border-radius: 0.75rem; background: rgba(244,63,94,0.16); color: #fda4af; border: 1px solid rgba(244,63,94,0.45);';
-        } else {
-            badge.textContent = d.inactive;
-            badge.style.cssText = 'font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 9999px; background: rgba(100,116,139,0.2); color: #94a3b8; border: 1px solid #475569;';
-            btn.textContent = d.turnOn;
-            btn.style.cssText = 'flex: 1; font-weight: 700; font-size: 0.75rem; padding: 0.55rem 0.65rem; border-radius: 0.75rem; background: rgba(6,182,212,0.18); color: #67e8f9; border: 1px solid rgba(6,182,212,0.45);';
-        }
+        badge.textContent = rem.enabled ? d.active : d.inactive;
+        badge.dataset.enabled = String(rem.enabled);
+        btn.textContent = rem.enabled ? d.turnOff : d.turnOn;
+        btn.setAttribute('aria-pressed', String(rem.enabled));
     }
 
     if (rem.enabled && typeof syncSystemReminders === 'function') {
@@ -7046,22 +7046,10 @@ function saveCurrentGrimoireBookmark() {
 // ==========================================
 // 13. PENGATURAN FONT DINAMIS
 // ==========================================
-const FONT_SCALES = {
-    small: '14.25px',
-    normal: '15px',
-    large: '15.75px'
-};
-
-const FONT_FAMILIES = {
-    cyber: "'Orbitron', sans-serif",
-    clean: "'Inter', system-ui, -apple-system, sans-serif",
-    tactical: "'Rajdhani', sans-serif",
-    modern: "'Outfit', 'Noto Sans CJK JP', system-ui, sans-serif"
-};
-
+const FONT_SCALES = RPGAppearance.scales;
 const SYSRPG_THEME_KEY = 'sysrpg_theme';
-const ALLOWED_THEMES = ['cursed', 'cyber', 'emerald', 'crimson'];
-function r337Theme(value){return ALLOWED_THEMES.includes(value)?value:({cobalt:'cyber',solar:'crimson',monarch:'crimson'}[value]||'cursed');}
+const ALLOWED_THEMES = RPGAppearance.themes;
+function r337Theme(value){return RPGAppearance.theme(value);}
 
 function syncThemeChips(themeName) {
     const activeTheme = r337Theme(themeName);
@@ -7071,9 +7059,10 @@ function syncThemeChips(themeName) {
 }
 
 function v94ApplyTheme(){
-    const root=document.documentElement,chosen=r337Theme(gameState.uiTheme);
-    gameState.uiTheme=chosen;
-    root.dataset.theme=chosen;root.dataset.mode=gameState.uiMode==='light'?'light':'dark';
+    const a=RPGAppearance.apply(gameState);
+    gameState.uiTheme=a.theme;
+    RPGAppearance.syncChrome();
+    syncAppearanceFontControls(a);
     if(typeof v941SyncPreview==='function')v941SyncPreview();
 }
 function v94SetAppearance(theme,mode){
@@ -7112,55 +7101,26 @@ function closeFontSettingsModal() {
     v941ResetPreview(false);
 }
 
-function applySavedFontSettings() {
-    const scaleKey = (typeof gameState !== 'undefined' && gameState.fontScale) || localStorage.getItem('sysrpg_zoom_key') || 'normal';
-    const famKey = (typeof gameState !== 'undefined' && gameState.fontFamily) || localStorage.getItem('sysrpg_ffam_key') || 'clean';
-
-    document.documentElement.style.setProperty('--app-font-scale', FONT_SCALES[scaleKey] || '15px');
-    document.documentElement.dataset.rpgTextScale=scaleKey;
-    document.documentElement.dataset.r3Font = ['clean','cyber','tactical'].includes(famKey)?famKey:'clean';
-    document.documentElement.style.setProperty('--app-display-font', famKey==='cyber'?'Outfit, Inter, sans-serif':famKey==='tactical'?'ui-monospace, monospace':'Inter, Arial, sans-serif');
-
-    const btnInactive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-line); background: var(--v941-panel); font-size: 11px; font-weight: 700; color: var(--text-main);';
-    const btnActive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-a); background: var(--v941-accent-surface); font-size: 11px; font-weight: 700; color: var(--v941-a);';
-
-    document.querySelectorAll('.font-scale-btn').forEach(btn => {
-        btn.style.cssText = btnInactive;
-        btn.setAttribute('aria-pressed','false');
-    });
-    const activeScaleBtn = document.getElementById(`font-scale-${scaleKey}`);
-    if (activeScaleBtn) {
-        activeScaleBtn.style.cssText = btnActive;
-        activeScaleBtn.setAttribute('aria-pressed','true');
-    }
-
-    document.querySelectorAll('.font-fam-btn').forEach(btn => {
-        btn.style.cssText = btnInactive;
-    });
-    const activeFamBtn = document.getElementById(`font-fam-${famKey}`);
-    if (activeFamBtn) {
-        activeFamBtn.style.cssText = btnActive;
-    }
+function syncAppearanceFontControls(a){
+    document.querySelectorAll('.font-scale-btn').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.id===`font-scale-${a.scale}`)));
+    document.querySelectorAll('.font-fam-btn').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.id===`font-fam-${a.family}`)));
+    const choice=document.getElementById('r331-font');if(choice&&choice.value!==a.family)choice.value=a.family;
+    document.querySelectorAll('[data-r340b-font]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.r340bFont===a.family)));
 }
-
-function setAppFontScale(scaleKey) {
-    localStorage.setItem('sysrpg_zoom_key', scaleKey);
-    if (typeof gameState !== 'undefined') {
-        gameState.fontScale = scaleKey;
-        if (typeof saveState === 'function') saveState();
-    }
-    applySavedFontSettings();
-    if (typeof SoundFX !== 'undefined' && SoundFX.playClick) SoundFX.playClick();
+function applySavedFontSettings(){syncAppearanceFontControls(RPGAppearance.apply(gameState));}
+function commitAppearanceFont(field,key,value){
+    const old=gameState[field];gameState[field]=value;
+    if(saveState()!==true){if(old===undefined)delete gameState[field];else gameState[field]=old;applySavedFontSettings();return false;}
+    try{localStorage.setItem(key,value);}catch(_){}
+    applySavedFontSettings();SoundFX.playClick();return true;
 }
-
-function setAppFontFamily(famKey) {
-    localStorage.setItem('sysrpg_ffam_key', famKey);
-    if (typeof gameState !== 'undefined') {
-        gameState.fontFamily = famKey;
-        if (typeof saveState === 'function') saveState();
-    }
-    applySavedFontSettings();
-    if (typeof SoundFX !== 'undefined' && SoundFX.playClick) SoundFX.playClick();
+function setAppFontScale(scaleKey){
+    if(!Object.prototype.hasOwnProperty.call(FONT_SCALES,scaleKey))return false;
+    return commitAppearanceFont('fontScale','sysrpg_zoom_key',scaleKey);
+}
+function setAppFontFamily(famKey){
+    if(!RPGAppearance.families.includes(famKey))return false;
+    return commitAppearanceFont('fontFamily','sysrpg_ffam_key',famKey);
 }
 
 (function initSystemThemeOnLoad() {
@@ -8981,11 +8941,7 @@ function finishFingerprintUnlock() {
     }
 
     function updateLangButtonsHighlight(lang) {
-        const btnInactive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-line); background: var(--v941-panel); font-size: 11px; font-weight: 700; color: var(--text-main);';
-        const btnActive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-a); background: var(--v941-accent-surface); font-size: 11px; font-weight: 700; color: var(--v941-a);';
-        document.querySelectorAll('.app-lang-btn').forEach(b => b.style.cssText = btnInactive);
-        const activeLangBtn = document.getElementById(`lang-btn-${lang}`);
-        if (activeLangBtn) activeLangBtn.style.cssText = btnActive;
+        document.querySelectorAll('.app-lang-btn').forEach(b=>{b.style.removeProperty('background');b.style.removeProperty('color');b.style.removeProperty('border');b.setAttribute('aria-pressed',String(b.id===`lang-btn-${lang}`));});
     }
 
     let isApplying = false;
@@ -9177,7 +9133,9 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         root.style.setProperty('--rc3-guide-bottom',offset+'px');
         const header=document.querySelector('header.hunter-hud');
         const headerBottom=Math.max(0,header?.getBoundingClientRect().bottom||0);
-        const panelHeight=Math.max(110,Math.min(320,Math.round(window.innerHeight*.44),window.innerHeight-offset-headerBottom-56));
+        const panel=root.querySelector('.ma-tour-panel');
+        const natural=panel ? panel.scrollHeight : 220;
+        const panelHeight=Math.max(110,Math.min(natural,Math.round(window.innerHeight*.40),window.innerHeight-offset-headerBottom-48));
         root.style.setProperty('--rc3-guide-height',panelHeight+'px');
         document.body.style.setProperty('--rc3-guide-spacer',panelHeight+offset+16+'px');
     }
@@ -9294,126 +9252,53 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        "#oracle-quote-text",
-        "#btn-claim-oracle"
+        "#quick-oracle-card"
       ],
       "icon": "🔮",
       "title": "Oracle & Petuah Harian",
-      "desc": "Baca kutipan harian dan klaim bonus sekali sehari. Centang kecil menandakan bonus sudah diterima. Buka menu tiga titik untuk mengganti kutipan atau menambah kutipan pribadi.",
-      "tip": "Kutipan buatan sendiri tetap tampil sesuai bahasa saat kamu menulisnya."
+      "desc": "Baca kutipan harian. Klaim bonus sekali sehari; centang berarti sudah diklaim. Menu titik tiga berisi pilihan kutipan.",
+      "tip": ""
     },
     {
       "tab": "status",
       "targets": [
-        "#player-name-display"
+        "#quick-identity-card"
       ],
       "icon": "⚔️",
       "title": "Profil Hunter",
-      "desc": "Pantau HP, EXP, Level, Rank, dan atribut STR/INT/WIS/CHR. HP dapat berubah karena hasil evaluasi dan aktivitas tertentu.",
-      "tip": "Periksa status sebelum dan sesudah aktivitas."
+      "desc": "Profil menampilkan avatar, rank, level dan title. Ketuk avatar untuk mengatur penampilan.",
+      "tip": ""
     },
     {
       "tab": "status",
       "targets": [
-        "#hp-bar",
-        "#player-name-display"
+        "#hp-bar"
       ],
       "icon": "❤️",
       "title": "HP dan Streak Berbeda",
-      "desc": "HP tidak mengikuti target Streak. Habits 100% = tanpa penalti. Jika kurang: 90–99% = −5, 80–89% = −10, 70–79% = −15, 50–69% = −20, 0–49% = −25 HP dasar (dapat dipengaruhi WIS).",
-      "tip": "Target Streak yang bisa diatur hanya menentukan apakah Streak bertahan."
+      "desc": "Target Streak default 70%. HP hanya bebas penalti jika semua Daily Habit terjadwal selesai.",
+      "tip": ""
     },
     {
       "tab": "status",
       "targets": [
-        "#xp-bar",
-        "#stats-radar-svg"
+        "#stats-radar-svg",
+        "#xp-bar"
       ],
       "icon": "⚡",
       "title": "EXP & atribut",
-      "desc": "Quest dan aktivitas yang memenuhi syarat memberi EXP. Lihat bar EXP untuk naik level dan panel atribut untuk perkembangan STR, INT, WIS, CHR.",
-      "tip": "Contoh: belajar dapat menggunakan atribut INT saat membuat quest."
+      "desc": "Quest memberi EXP serta EXP atribut. STR, INT, WIS dan CHR menunjukkan perkembanganmu.",
+      "tip": ""
     },
     {
       "tab": "status",
       "targets": [
-        "#btn-font-settings"
-      ],
-      "icon": "🎯",
-      "title": "Target Streak Fleksibel",
-      "desc": "Atur persentase penyelesaian untuk mempertahankan Streak. Target ini tidak mengubah penalti HP harian.",
-      "tip": "Target Streak saat ini: {threshold}%."
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#v7-growth-toggle"
-      ],
-      "icon": "📈",
-      "title": "Hunter Growth",
-      "desc": "Buka Hunter Growth untuk melihat statistik, perkembangan atribut, dan pencapaian.",
-      "tip": "Statistik mengikuti aktivitas yang tercatat."
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#unified-history-content",
-        "#history-log-list"
+        "#unified-history-content"
       ],
       "icon": "📓",
-      "title": "Hunter Journal & History",
-      "desc": "Tulis refleksi, suasana hati, dan rencana besok di Journal. History mencatat aktivitas dan laporan evaluasi harian.",
-      "tip": "Journal opsional, tetapi berguna untuk melihat perkembangan."
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#unified-habit-tabs"
-      ],
-      "icon": "📊",
-      "title": "Analisis habit",
-      "desc": "Buka Habit Statistics dari Personal System. Habits menampilkan performa setiap kebiasaan, termasuk hari dengan hasil tercatat, kalender, dan streak. Tekan habit untuk grafik rinci.",
-      "tip": "Gunakan data untuk melihat pola, bukan menghukum diri. Streak Freeze tidak mengubah riwayat habit."
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "[data-unified-habit=weekly]"
-      ],
-      "icon": "📊",
-      "title": "Weekly Insights & Hunter Chronicle",
-      "desc": "Tab Weekly merangkum aktivitas mingguan yang tercatat. Chronicle membuka cerita dan arsip mingguan. Gunakan tombol minggu sebelumnya atau berikutnya untuk melihat riwayat. Statistik tidak mengubah hadiah.",
-      "tip": "Jika riwayat belum lengkap, aplikasi menandai data tidak tersedia."
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#v82-sanctuary-entry"
-      ],
-      "icon": "🏠",
-      "title": "Hunter Sanctuary",
-      "desc": "Atur dekorasi permanen dan suasana kamar. Lihat preview sebelum membeli.",
-      "tip": "Dekorasi tidak mengubah damage atau atribut."
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#btn-font-settings"
-      ],
-      "icon": "💾",
-      "title": "Pengaturan: Save & Load Game",
-      "desc": "Buka roda gigi untuk mengatur tampilan, bahasa, audio, tutorial, Save Slot dan ekspor JSON. Backup manual juga menyertakan foto jurnal. Di Android, backup otomatis menyalin PDF asli ke folder PDF Library.",
-      "tip": "Slot di aplikasi bisa hilang jika data aplikasi dihapus; simpan juga backup eksternal."
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#btn-font-settings"
-      ],
-      "icon": "🔔",
-      "title": "Pengingat & Notifikasi",
-      "desc": "Atur jadwal pengingat di STATUS. Notifikasi saat layar terkunci bergantung pada izin alarm/notifikasi dan pembatasan baterai Android.",
-      "tip": "Jika notifikasi terlambat, periksa izin dan pengaturan baterai HP."
+      "title": "Habit Tracker & History",
+      "desc": "Pilih tanggal untuk melihat aktivitas. Habit Statistics tersedia di Personal System.",
+      "tip": ""
     },
     {
       "tab": "quests",
@@ -9421,9 +9306,9 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         "#quest-list"
       ],
       "icon": "📋",
-      "title": "Quest Board & Target Streak",
-      "desc": "Centang Quest yang selesai. Quest selesai otomatis pindah ke bawah. Target Streak tidak harus 80%: atur sendiri persentasenya di STATUS.",
-      "tip": "Target saat ini: {threshold}%."
+      "title": "Menyelesaikan Quest",
+      "desc": "Centang Quest setelah selesai. Ketuk nama Daily Quest untuk melihat statistik kebiasaannya.",
+      "tip": ""
     },
     {
       "tab": "quests",
@@ -9432,8 +9317,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "➕",
       "title": "Buat Daily Quest",
-      "desc": "Tekan tombol tambah, isi nama, pilih Daily Quest, atribut, reward dan hari aktif. Simpan saat siap.",
-      "tip": "Contoh: Baca 10 halaman setiap hari, pilih INT."
+      "desc": "Tekan New Quest. Pilih kategori, waktu, atribut, reward, dan jadwal hari aktif.",
+      "tip": ""
     },
     {
       "tab": "quests",
@@ -9443,18 +9328,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "🎯",
       "title": "Main Quest",
-      "desc": "Pilih Main Quest untuk tujuan besar. Gunakan jadwal atau rencana sesuai jenis misi yang tersedia.",
-      "tip": "Contoh: persiapan ujian bahasa."
-    },
-    {
-      "tab": "quests",
-      "targets": [
-        "#tab-quests button[onclick=\"toggleQuestForm()\"]"
-      ],
-      "icon": "📌",
-      "title": "Misi satu kali",
-      "desc": "Dalam form Main Quest, pilih mode satu kali, tentukan tenggat jika diperlukan, lalu simpan. Quest diarsipkan saat selesai.",
-      "tip": "Contoh: kirim lamaran. Undo hanya pada hari penyelesaian."
+      "desc": "Main Quest dapat berulang atau satu kali. Pilih jenis yang sesuai saat membuatnya.",
+      "tip": ""
     },
     {
       "tab": "quests",
@@ -9464,38 +9339,28 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "🔎",
       "title": "Cari & filter",
       "desc": "Ketik nama quest di kolom pencarian. Gunakan filter kategori dan status untuk melihat tugas yang relevan.",
-      "tip": "Contoh: cari “baca” untuk menemukan kebiasaan membaca."
+      "tip": ""
     },
     {
       "tab": "quests",
       "targets": [
-        "#quest-list"
-      ],
-      "icon": "✋",
-      "title": "Atur Urutan & Jadwal Quest",
-      "desc": "Tekan dan tahan kartu Quest untuk mengubah urutan. Kamu juga bisa membuat, mengedit, dan memilih hari aktif Quest.",
-      "tip": "Jangan menghapus data aplikasi untuk memperbaiki tampilan."
-    },
-    {
-      "tab": "quests",
-      "targets": [
-        "#v7-quest-manager"
+        "#v7-quest-manager",
+        "#quest-search-input"
       ],
       "icon": "🛡️",
       "title": "Clear All & Preset Habit",
-      "desc": "Clear All meminta konfirmasi. Jika hari sudah memiliki progres, penghapusan dijadwalkan setelah evaluasi. Preset Habit mengikuti urutan default.",
-      "tip": "Penghapusan terjadwal dapat dibatalkan dari Quest Board."
+      "desc": "Ikon tempat sampah menghapus Quest setelah konfirmasi. Gunakan Habit Preset untuk mengatur kebiasaan.",
+      "tip": ""
     },
     {
       "tab": "dungeon",
       "targets": [
-        "[data-dungeon-page=gateway] .r3-gateway-links",
-        "#dungeon-subtab-focus"
+        "[data-dungeon-page=gateway] .r3-gateway-links"
       ],
       "icon": "⏳",
       "title": "Dungeon Gateway",
-      "desc": "Pilih salah satu dari empat pintu Dungeon. Focus & Grimoire membuka timer fokus, musik dan PDF. Academy, Weekly Boss dan Shadow Conquest memiliki halaman tersendiri.",
-      "tip": "Mengakhiri sesi lebih awal dapat memicu penalti HP.",
+      "desc": "Pilih Focus & Grimoire, Hunter Academy, Weekly Boss atau Shadow Conquest.",
+      "tip": "",
       "submode": "gateway"
     },
     {
@@ -9507,31 +9372,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "🎧",
       "title": "Anime Lo-Fi & Focus",
-      "desc": "Pilih soundtrack dari Koleksi Musik di Dungeon untuk menemani sesi fokus. Semua musik bawaan dapat dimainkan tanpa internet.",
-      "tip": "Pilih lagu yang paling nyaman untuk belajar."
-    },
-    {
-      "tab": "dungeon",
-      "targets": [
-        "#v6-library-entry"
-      ],
-      "icon": "📚",
-      "title": "Knowledge Library",
-      "desc": "Buka Library untuk membaca materi pengembangan diri dan menyimpan catatan belajar.",
-      "tip": "Bahasa materi mengikuti ketersediaan terjemahan.",
-      "submode": "focus"
-    },
-    {
-      "tab": "dungeon",
-      "targets": [
-        "label[for=\"grimoire-pdf-input\"]",
-        "#grimoire-recent-heading"
-      ],
-      "icon": "📖",
-      "title": "PDF Reader",
-      "desc": "Buka satu atau beberapa PDF. Reader layar penuh mendukung swipe, pinch zoom, seleksi teks, dan riwayat bacaan.",
-      "tip": "Tutup reader untuk kembali; halaman terakhir disimpan.",
-      "submode": "focus"
+      "desc": "Atur durasi fokus dan mulai sesi. Musik Lo-Fi bersifat opsional.",
+      "tip": ""
     },
     {
       "tab": "dungeon",
@@ -9540,20 +9382,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "🎓",
       "title": "Hunter Academy",
-      "desc": "Latih kosakata, Kanji, listening, dan review kesalahan melalui pilihan mode Academy.",
-      "tip": "Pilih latihan sesuai kebutuhan belajar.",
-      "submode": "flashcard"
-    },
-    {
-      "tab": "dungeon",
-      "targets": [
-        "#v89-study h2",
-        "#dungeon-subtab-flashcard"
-      ],
-      "icon": "🃏",
-      "title": "Flashcard & Review",
-      "desc": "Belajar dengan Flashcard, pilihan jawaban, dan jadwal pengulangan. Buka mode Flashcard di Dungeon untuk membuat deck dan meninjau kartu jatuh tempo.",
-      "tip": "Latihan bebas tersedia untuk mengulang kartu di luar jadwal.",
+      "desc": "Pilih latihan Vocabulary, Flashcards atau Kanji sesuai tujuan belajar.",
+      "tip": "",
       "submode": "flashcard"
     },
     {
@@ -9564,65 +9394,19 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "🐉",
       "title": "Weekly Boss & Adaptive Raid",
-      "desc": "Daily Quest memberi serangan sekali per tanggal. Jatah maksimum 100 damage per hari aktif. Target Normal dan Challenge ditampilkan di bawah Battle Replay.",
-      "tip": "Quest baru dapat memakai sisa jatah damage hari ini."
+      "desc": "Daily Quest menghasilkan serangan. Tonton Battle untuk melihat serangan; klaim reward saat target tercapai.",
+      "tip": ""
     },
     {
       "tab": "dungeon",
       "targets": [
-        "#v7-raid-content .v97-character-choice select",
-        ".v7-arena-title"
-      ],
-      "icon": "🗡️",
-      "title": "Karakter Hunter",
-      "desc": "Pilih Male Hunter, Female Hunter atau Classic melalui kontrol karakter. Avatar registrasi menentukan karakter awal; kamu dapat menggantinya tanpa mengubah equipment, damage, atau reward.",
-      "tip": "Pergantian visual tidak menambah damage.",
-      "submode": "weekly"
-    },
-    {
-      "tab": "dungeon",
-      "submode": "weekly",
-      "targets": [
-        "#v7-watch-battle",
-        "#v7-visual-replay",
-        ".v7-arena-title"
-      ],
-      "icon": "⚔️",
-      "title": "Saksikan Pertarungan & Replay",
-      "desc": "Saksikan serangan yang menunggu untuk melihat HP Boss berkurang saat tebasan. Battle Replay boleh ditonton berkali-kali tanpa damage atau hadiah tambahan.",
-      "tip": "Centang ulang Quest yang sama tidak membuat serangan baru."
-    },
-    {
-      "tab": "dungeon",
-      "submode": "weekly",
-      "targets": [
-        ".v83-codex summary"
-      ],
-      "icon": "📖",
-      "title": "Abyss Codex & Boss Lore",
-      "desc": "Temui Boss dan kumpulkan kemenangan untuk membuka fragmen Lore. Baca cerita melalui Abyss Codex.",
-      "tip": "Cerita dan Raid Archive tersedia di menu Weekly Boss."
-    },
-    {
-      "tab": "dungeon",
-      "targets": [
-        "#v96-shadow"
+        "#v96-shadow-content"
       ],
       "icon": "🛡️",
       "title": "Shadow Conquest",
-      "desc": "Buka Shadow Conquest, tekan Begin Conquest jika belum punya target. Pilih satu kebiasaan dan target hari, lalu simpan. Durasi dihitung otomatis. Jika relapse, tekan Record Relapse dan isi lima kategori emoji. Tambahkan refleksi opsional. Simpan untuk memulai durasi dari nol. Buka Progress & History lalu pilih Insights untuk melihat pola pemicu, emosi, lokasi dan aktivitas. Kalender dan riwayat tersedia di panel yang sama.",
-      "tip": "Contoh: atasi bergadang selama 30 hari. Setelah target tercapai, conquest tetap berjalan.",
+      "desc": "Pilih kebiasaan dan target hari. Catat relapse jika terjadi; rekor tetap tersimpan.",
+      "tip": "",
       "submode": "shadow"
-    },
-    {
-      "tab": "shop",
-      "targets": [
-        "#r3-score-gold"
-      ],
-      "icon": "🪙",
-      "title": "Gold",
-      "desc": "Gold adalah mata uang game dari aktivitas dan reward. Lihat saldo di bagian atas sebelum membeli item.",
-      "tip": "Gold bukan uang sungguhan dan terpisah dari Treasury."
     },
     {
       "tab": "shop",
@@ -9633,7 +9417,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "🛒",
       "title": "System Shop",
       "desc": "Belanjakan Gold untuk Potion, Elixir, Streak Freeze, dan hadiah pribadi. Harga dasar item Survival terkunci.",
-      "tip": "Periksa saldo Gold sebelum membeli."
+      "tip": ""
     },
     {
       "tab": "shop",
@@ -9644,7 +9428,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "⚔️",
       "title": "Hunter Equipment",
       "desc": "Buka katalog Equipment, lihat efek pasif dan harga, beli lalu pasang di slot aktif. Maksimal tiga slot aktif.",
-      "tip": "Kosmetik berbeda dari equipment yang memiliki efek pasif."
+      "tip": ""
     },
     {
       "tab": "shop",
@@ -9655,7 +9439,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "💠",
       "title": "Raid Cosmetics & Hunter Appearance",
       "desc": "Atur Frame, Aura, Pedang, dan Fingerprint. Pilih item di kartu penampilan dan lihat preview sebelum membeli. Equipment memberi bonus pasif; kosmetik tidak.",
-      "tip": "Aura dan Frame hanya tampilan, bukan peningkat damage atau atribut."
+      "tip": ""
     },
     {
       "tab": "shop",
@@ -9666,17 +9450,17 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "🎁",
       "title": "Riwayat reward",
       "desc": "Lihat riwayat penukaran reward di bawah Shop. Gunakan item atau perlindungan sesuai keterangan yang tertera sebelum menukar.",
-      "tip": "Streak Shield memiliki batas stok dan aturan pemakaian."
+      "tip": ""
     },
     {
       "tab": "treasury",
       "targets": [
-        ".ma-tx-calc"
+        "#ma-treasury-calculator"
       ],
       "icon": "🧮",
       "title": "Kalkulator Treasury",
-      "desc": "Hitung 15.000 + 5.000, tekan = lalu Pakai Nominal untuk mengisi form transaksi.",
-      "tip": "Riwayat kalkulator bukan transaksi; simpan transaksi terpisah."
+      "desc": "Hitung nominal, tekan =, lalu pilih Pakai Nominal untuk mengisi form transaksi.",
+      "tip": ""
     },
     {
       "tab": "treasury",
@@ -9687,28 +9471,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "💸",
       "title": "Catat transaksi",
       "desc": "Pilih pemasukan/pengeluaran, tanggal, nominal, mata uang, kategori dan catatan opsional.",
-      "tip": "Contoh: pengeluaran IDR 20.000 kategori makanan."
-    },
-    {
-      "tab": "treasury",
-      "targets": [
-        "#v87-quick-title",
-        "#tx-note"
-      ],
-      "icon": "📝",
-      "title": "Smart Note & favorit",
-      "desc": "Gunakan catatan sebelumnya atau Favorite Transactions untuk mengisi form. Periksa nominal, kategori dan tanggal sebelum menyimpan; memilih favorit tidak langsung mencatat transaksi.",
-      "tip": "Periksa nominal, kategori dan tanggal sebelum menyimpan."
-    },
-    {
-      "tab": "treasury",
-      "targets": [
-        "#v87-submit"
-      ],
-      "icon": "✓",
-      "title": "Simpan & Undo",
-      "desc": "Tekan Simpan Transaksi. Jika salah, gunakan Undo yang muncul setelah penyimpanan jika tersedia.",
-      "tip": "Bonus RPG dibatasi per hari; transaksi tidak sama dengan gold."
+      "tip": ""
     },
     {
       "tab": "treasury",
@@ -9719,18 +9482,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "🗓️",
       "title": "Periode & mata uang",
       "desc": "Pilih harian, bulanan, tahunan, rentang tanggal atau semua. Pilih mata uang yang ingin dilihat pada filter.",
-      "tip": "Mata uang berbeda tidak dikonversi otomatis."
-    },
-    {
-      "tab": "treasury",
-      "targets": [
-        "#tr-net-balance",
-        "#tr-total-expense"
-      ],
-      "icon": "📊",
-      "title": "Dashboard arus kas",
-      "desc": "Lihat pemasukan, pengeluaran, saldo bersih dan rasio pada periode dan mata uang terpilih.",
-      "tip": "Saldo bersih = pemasukan − pengeluaran pada periode itu."
+      "tip": ""
     },
     {
       "tab": "treasury",
@@ -9741,144 +9493,60 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "📜",
       "title": "Riwayat transaksi",
       "desc": "Periksa catatan transaksi; gunakan edit atau hapus pada catatan yang tersedia. Kelola transaksi terhapus melalui keranjang.",
-      "tip": "Hapus permanen hanya setelah memastikan datanya tidak dibutuhkan."
-    },
-    {
-      "tab": "treasury",
-      "targets": [
-        "#tr-auto-insights-title",
-        "#tr-category-breakdown"
-      ],
-      "icon": "📈",
-      "title": "Analisis keuangan",
-      "desc": "Pilih grafik pengeluaran, pemasukan atau tren. Baca Insights untuk memahami pola kategori dari catatan yang tersedia.",
-      "tip": "Gunakan hasilnya untuk mengevaluasi pengeluaran rutin."
+      "tip": ""
     }
   ],
   "en": [
     {
       "tab": "status",
       "targets": [
-        "#oracle-quote-text",
-        "#btn-claim-oracle"
+        "#quick-oracle-card"
       ],
       "icon": "🔮",
       "title": "Oracle & Daily Wisdom",
-      "desc": "Read the daily quote and claim its reward once per day. After claiming, the small check confirms it. Open the three-dot menu to change the quote or add a personal quote.",
-      "tip": "Custom quotes keep the language in which you wrote them."
+      "desc": "Read the daily quote. Claim its bonus once a day; a check means claimed. Use the three-dot menu for quote options.",
+      "tip": ""
     },
     {
       "tab": "status",
       "targets": [
-        "#player-name-display"
+        "#quick-identity-card"
       ],
       "icon": "⚔️",
       "title": "Hunter Profile",
-      "desc": "Track HP, XP, Level, Rank, and STR/INT/WIS/CHR. HP can change after evaluations and certain activities.",
-      "tip": "Check your status before and after activities."
+      "desc": "Your profile shows avatar, rank, level and title. Tap the avatar to change appearance.",
+      "tip": ""
     },
     {
       "tab": "status",
       "targets": [
-        "#hp-bar",
-        "#player-name-display"
+        "#hp-bar"
       ],
       "icon": "❤️",
       "title": "HP and Streak Are Different",
-      "desc": "HP loss does not depend on your Streak target. 100% Habits = no penalty. Below 100%: 90–99% = −5, 80–89% = −10, 70–79% = −15, 50–69% = −20, 0–49% = −25 base HP (WIS may reduce damage).",
-      "tip": "Your adjustable Streak threshold only determines whether the Streak continues."
+      "desc": "The default Streak target is 70%. Complete every scheduled Daily Habit to avoid HP penalties.",
+      "tip": ""
     },
     {
       "tab": "status",
       "targets": [
-        "#xp-bar",
-        "#stats-radar-svg"
+        "#stats-radar-svg",
+        "#xp-bar"
       ],
       "icon": "⚡",
       "title": "EXP & attributes",
-      "desc": "Eligible quests and activities grant EXP. Check the EXP bar for level progress and the attributes panel for STR, INT, WIS and CHR.",
-      "tip": "Example: assign INT to a study quest."
+      "desc": "Quests grant EXP and attribute EXP. STR, INT, WIS and CHR reflect your growth.",
+      "tip": ""
     },
     {
       "tab": "status",
       "targets": [
-        "#btn-font-settings"
-      ],
-      "icon": "🎯",
-      "title": "Flexible Streak Target",
-      "desc": "Choose the completion percentage required to maintain your Streak. This target does not change daily HP penalties.",
-      "tip": "Current Streak target: {threshold}%."
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#v7-growth-toggle"
-      ],
-      "icon": "📈",
-      "title": "Hunter Growth",
-      "desc": "Open Hunter Growth to see activity statistics, attribute development and achievements.",
-      "tip": "Statistics follow recorded activity."
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#unified-history-content",
-        "#history-log-list"
+        "#unified-history-content"
       ],
       "icon": "📓",
-      "title": "Hunter Journal & History",
-      "desc": "Record reflections, mood, and tomorrow’s plan in Journal. History tracks activity and daily evaluations.",
-      "tip": "Journal is optional but useful for tracking growth."
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#unified-habit-tabs"
-      ],
-      "icon": "📊",
-      "title": "Habit analytics",
-      "desc": "Open Habit Statistics from Personal System. Habits shows individual habit performance, including known completion days, calendar and streaks. Tap a habit for detailed charts.",
-      "tip": "Use the data to identify patterns. Streak Freeze does not rewrite habit history."
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "[data-unified-habit=weekly]"
-      ],
-      "icon": "📊",
-      "title": "Weekly Insights & Hunter Chronicle",
-      "desc": "The Weekly tab summarizes recorded weekly activity. Chronicle opens your weekly stories and archive. Use the previous/next week controls to browse records. Statistics do not change rewards.",
-      "tip": "Incomplete records are marked as unavailable rather than guessed."
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#v82-sanctuary-entry"
-      ],
-      "icon": "🏠",
-      "title": "Hunter Sanctuary",
-      "desc": "Arrange permanent decorations and room ambience. Preview before buying.",
-      "tip": "Decorations do not affect damage or attributes."
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#btn-font-settings"
-      ],
-      "icon": "💾",
-      "title": "Settings: Save & Load Game",
-      "desc": "Open the gear for appearance, language, audio, tutorial, save slots and JSON export. Manual backups also include journal photos. On Android, automatic backup copies original PDFs into the PDF Library folder.",
-      "tip": "In-app slots can be lost if app data is cleared; keep an external backup too."
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#btn-font-settings"
-      ],
-      "icon": "🔔",
-      "title": "Reminders & Notifications",
-      "desc": "Set reminder times in Daily System & Reminders in Settings. Locked-screen delivery depends on Android alarm/notification permissions and battery restrictions.",
-      "tip": "If notifications are delayed, check permissions and battery settings."
+      "title": "Habit Tracker & History",
+      "desc": "Choose a date to view activity. Habit Statistics is available in Personal System.",
+      "tip": ""
     },
     {
       "tab": "quests",
@@ -9886,9 +9554,9 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         "#quest-list"
       ],
       "icon": "📋",
-      "title": "Quest Board & Streak Goal",
-      "desc": "Check off completed quests; they move to the bottom. The Streak target is adjustable in STATUS, not fixed at 80%.",
-      "tip": "Current target: {threshold}%."
+      "title": "Complete a Quest",
+      "desc": "Check off a completed quest. Tap a Daily Quest name to view its habit statistics.",
+      "tip": ""
     },
     {
       "tab": "quests",
@@ -9897,8 +9565,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "➕",
       "title": "Create a daily quest",
-      "desc": "Tap Add, enter a title, choose Daily Quest, an attribute, rewards and active days. Save when ready.",
-      "tip": "Example: Read 10 pages daily, assign INT."
+      "desc": "Tap New Quest. Choose category, time, attribute, rewards and active days.",
+      "tip": ""
     },
     {
       "tab": "quests",
@@ -9908,18 +9576,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "🎯",
       "title": "Main Quest",
-      "desc": "Choose Main Quest for a larger goal. Use the available schedule or plan for that mission type.",
-      "tip": "Example: prepare for a language exam."
-    },
-    {
-      "tab": "quests",
-      "targets": [
-        "#tab-quests button[onclick=\"toggleQuestForm()\"]"
-      ],
-      "icon": "📌",
-      "title": "One-time quest",
-      "desc": "In the Main Quest form, choose one-time mode, optionally set a deadline, then save. The quest is archived when completed.",
-      "tip": "Example: submit an application. Undo is available on the completion day only."
+      "desc": "Main Quests can recur or be one-time. Choose the appropriate type when creating one.",
+      "tip": ""
     },
     {
       "tab": "quests",
@@ -9929,38 +9587,28 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "🔎",
       "title": "Search & filters",
       "desc": "Enter a quest name in Search. Use category and status filters to find the tasks you need.",
-      "tip": "Example: search “read” to find your reading habit."
+      "tip": ""
     },
     {
       "tab": "quests",
       "targets": [
-        "#quest-list"
-      ],
-      "icon": "✋",
-      "title": "Reorder & Schedule Quests",
-      "desc": "Long-press a quest card to reorder it. You can also add, edit, and set active weekdays for quests.",
-      "tip": "Never clear app data just to fix the display."
-    },
-    {
-      "tab": "quests",
-      "targets": [
-        "#v7-quest-manager"
+        "#v7-quest-manager",
+        "#quest-search-input"
       ],
       "icon": "🛡️",
       "title": "Clear All & Habit Preset",
-      "desc": "Clear All requires confirmation. If progress is already recorded, removal is scheduled after evaluation. Habit Preset follows the default order.",
-      "tip": "Scheduled removal can be canceled on the Quest Board."
+      "desc": "The trash icon deletes quests after confirmation. Use Habit Preset to manage habits.",
+      "tip": ""
     },
     {
       "tab": "dungeon",
       "targets": [
-        "[data-dungeon-page=gateway] .r3-gateway-links",
-        "#dungeon-subtab-focus"
+        "[data-dungeon-page=gateway] .r3-gateway-links"
       ],
       "icon": "⏳",
       "title": "Dungeon Gateway",
-      "desc": "Choose one of four Dungeon gateways. Focus & Grimoire opens the timer, music and PDF. Academy, Weekly Boss and Shadow Conquest each have their own page.",
-      "tip": "Ending a session early may cause an HP penalty.",
+      "desc": "Choose Focus & Grimoire, Hunter Academy, Weekly Boss or Shadow Conquest.",
+      "tip": "",
       "submode": "gateway"
     },
     {
@@ -9972,31 +9620,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "🎧",
       "title": "Anime Lo-Fi & Focus",
-      "desc": "Choose a soundtrack from the Dungeon music library while focusing. Built-in tracks play offline.",
-      "tip": "Find a comfortable soundtrack for your sessions."
-    },
-    {
-      "tab": "dungeon",
-      "targets": [
-        "#v6-library-entry"
-      ],
-      "icon": "📚",
-      "title": "Knowledge Library",
-      "desc": "Open the Library to read learning material and keep study notes.",
-      "tip": "Material language depends on available translations.",
-      "submode": "focus"
-    },
-    {
-      "tab": "dungeon",
-      "targets": [
-        "label[for=\"grimoire-pdf-input\"]",
-        "#grimoire-recent-heading"
-      ],
-      "icon": "📖",
-      "title": "PDF Reader",
-      "desc": "Import one or more PDFs. The full-screen reader supports swipe, pinch zoom, text selection and reading history.",
-      "tip": "Close the reader to return; your last page is saved.",
-      "submode": "focus"
+      "desc": "Set a focus duration and start a session. Lo-Fi music is optional.",
+      "tip": ""
     },
     {
       "tab": "dungeon",
@@ -10005,20 +9630,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "🎓",
       "title": "Hunter Academy",
-      "desc": "Practice vocabulary, kanji, listening and mistakes using Academy modes.",
-      "tip": "Choose practice that matches your needs.",
-      "submode": "flashcard"
-    },
-    {
-      "tab": "dungeon",
-      "targets": [
-        "#v89-study h2",
-        "#dungeon-subtab-flashcard"
-      ],
-      "icon": "🃏",
-      "title": "Flashcards & Review",
-      "desc": "Study with flashcards, answer choices, and spaced review. Open Flashcards in Dungeon to create decks and review due cards.",
-      "tip": "Free practice lets you review outside the schedule.",
+      "desc": "Choose Vocabulary, Flashcards or Kanji according to your learning goal.",
+      "tip": "",
       "submode": "flashcard"
     },
     {
@@ -10029,65 +9642,19 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "🐉",
       "title": "Weekly Boss & Adaptive Raid",
-      "desc": "Daily Quests grant one attack per date, up to 100 damage per active day. Normal and Challenge targets are shown below Battle Replay.",
-      "tip": "New quests can use remaining daily damage."
+      "desc": "Daily Quests queue attacks. Watch Battle to see attacks; claim rewards once the target is reached.",
+      "tip": ""
     },
     {
       "tab": "dungeon",
       "targets": [
-        "#v7-raid-content .v97-character-choice select",
-        ".v7-arena-title"
-      ],
-      "icon": "🗡️",
-      "title": "Hunter character",
-      "desc": "Choose Male Hunter, Female Hunter or Classic in the character control. Your registration avatar sets the initial character; you can change it later without altering equipment, damage or rewards.",
-      "tip": "Visual changes do not add damage.",
-      "submode": "weekly"
-    },
-    {
-      "tab": "dungeon",
-      "submode": "weekly",
-      "targets": [
-        "#v7-watch-battle",
-        "#v7-visual-replay",
-        ".v7-arena-title"
-      ],
-      "icon": "⚔️",
-      "title": "Watch Battle & Replay",
-      "desc": "Watch queued attacks as the visible Boss HP drops at each strike. Battle Replay can be enjoyed unlimited times without awarding extra damage or rewards.",
-      "tip": "Rechecking the same Quest never gives a second attack."
-    },
-    {
-      "tab": "dungeon",
-      "submode": "weekly",
-      "targets": [
-        ".v83-codex summary"
-      ],
-      "icon": "📖",
-      "title": "Abyss Codex & Boss Lore",
-      "desc": "Encounter bosses and earn victories to unlock lore fragments in the Abyss Codex.",
-      "tip": "The story and Raid Archive are available from Weekly Boss."
-    },
-    {
-      "tab": "dungeon",
-      "targets": [
-        "#v96-shadow"
+        "#v96-shadow-content"
       ],
       "icon": "🛡️",
       "title": "Shadow Conquest",
-      "desc": "Open Shadow Conquest, tap Begin Conquest if you have no active target. Choose one habit and a day goal, then save. Duration is tracked automatically. If a relapse occurs, tap Record Relapse and select all five emoji categories. Add optional reflection, then save to restart the duration. Open Progress & History, then Insights to see trigger, emotion, location and activity patterns. Calendar and History are in the same panel.",
-      "tip": "Example: avoid staying up late for 30 days. Conquest continues after the goal.",
+      "desc": "Choose a habit and a day goal. Record a relapse if one occurs; your record is preserved.",
+      "tip": "",
       "submode": "shadow"
-    },
-    {
-      "tab": "shop",
-      "targets": [
-        "#r3-score-gold"
-      ],
-      "icon": "🪙",
-      "title": "Gold",
-      "desc": "Gold is in-game currency earned through activities and rewards. Check your balance before buying items.",
-      "tip": "Gold is not real money and is separate from Treasury."
     },
     {
       "tab": "shop",
@@ -10098,7 +9665,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "🛒",
       "title": "System Shop",
       "desc": "Spend Gold on Potions, Elixir, Streak Freeze, and personal rewards. Survival item base prices cannot be edited.",
-      "tip": "Check your Gold before buying."
+      "tip": ""
     },
     {
       "tab": "shop",
@@ -10109,7 +9676,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "⚔️",
       "title": "Hunter Equipment",
       "desc": "Open the Equipment catalog, check passive effects and price, buy and equip in an active slot. Up to three active slots.",
-      "tip": "Cosmetics are separate from equipment with passive effects."
+      "tip": ""
     },
     {
       "tab": "shop",
@@ -10120,7 +9687,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "💠",
       "title": "Raid Cosmetics & Hunter Appearance",
       "desc": "Choose frames, auras, swords and fingerprint styles in Appearance and preview before buying. Equipment grants passive bonuses; cosmetics do not.",
-      "tip": "Frames and Auras have no stat or damage bonuses."
+      "tip": ""
     },
     {
       "tab": "shop",
@@ -10131,17 +9698,17 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "🎁",
       "title": "Reward history",
       "desc": "Review redeemed rewards at the bottom of Shop. Read the item or protection description before redeeming.",
-      "tip": "Streak Shields have inventory and usage limits."
+      "tip": ""
     },
     {
       "tab": "treasury",
       "targets": [
-        ".ma-tx-calc"
+        "#ma-treasury-calculator"
       ],
       "icon": "🧮",
       "title": "Treasury calculator",
-      "desc": "Calculate 15,000 + 5,000, press = then Use Amount to fill the transaction form.",
-      "tip": "Calculator history is not a transaction; save the transaction separately."
+      "desc": "Calculate an amount, press =, then Use Amount to fill the transaction form.",
+      "tip": ""
     },
     {
       "tab": "treasury",
@@ -10152,28 +9719,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "💸",
       "title": "Record a transaction",
       "desc": "Choose income/expense, date, amount, currency, category and an optional note.",
-      "tip": "Example: IDR 20,000 expense, food category."
-    },
-    {
-      "tab": "treasury",
-      "targets": [
-        "#v87-quick-title",
-        "#tx-note"
-      ],
-      "icon": "📝",
-      "title": "Smart notes & favorites",
-      "desc": "Use previous notes or saved Favorite Transactions to fill the form. Review amount, category and date before saving; choosing a favorite does not immediately create a transaction.",
-      "tip": "Check amount, category and date before saving."
-    },
-    {
-      "tab": "treasury",
-      "targets": [
-        "#v87-submit"
-      ],
-      "icon": "✓",
-      "title": "Save & undo",
-      "desc": "Press Save Transaction. If you make a mistake, use Undo shown after saving when available.",
-      "tip": "RPG bonuses have a daily limit; transactions are not gold."
+      "tip": ""
     },
     {
       "tab": "treasury",
@@ -10184,18 +9730,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "🗓️",
       "title": "Period & currency",
       "desc": "Choose daily, monthly, yearly, date range or all. Select the currency you want to view.",
-      "tip": "Currencies are not automatically converted."
-    },
-    {
-      "tab": "treasury",
-      "targets": [
-        "#tr-net-balance",
-        "#tr-total-expense"
-      ],
-      "icon": "📊",
-      "title": "Cashflow dashboard",
-      "desc": "Review income, expenses, net balance and ratio for the selected period and currency.",
-      "tip": "Net balance = income minus expenses for that period."
+      "tip": ""
     },
     {
       "tab": "treasury",
@@ -10206,144 +9741,60 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "📜",
       "title": "Transaction history",
       "desc": "Review transaction records; use edit or delete on available entries. Manage deleted transactions in the trash.",
-      "tip": "Permanently delete only when you no longer need the data."
-    },
-    {
-      "tab": "treasury",
-      "targets": [
-        "#tr-auto-insights-title",
-        "#tr-category-breakdown"
-      ],
-      "icon": "📈",
-      "title": "Financial insights",
-      "desc": "Choose expense, income or trend charts. Read Insights to understand category patterns from recorded transactions.",
-      "tip": "Use the results to review recurring expenses."
+      "tip": ""
     }
   ],
   "ja": [
     {
       "tab": "status",
       "targets": [
-        "#oracle-quote-text",
-        "#btn-claim-oracle"
+        "#quick-oracle-card"
       ],
       "icon": "🔮",
       "title": "オラクルと今日の言葉",
-      "desc": "毎日の言葉を読み、報酬を1日1回受け取れます。チェックは受取済みです。三点メニューで言葉の変更や自分の引用の追加ができます。",
-      "tip": "自作の言葉は入力した言語のまま表示されます。"
+      "desc": "毎日の名言を読み、1日1回ボーナスを受け取ります。チェックは受取済みです。三点メニューから名言を操作できます。",
+      "tip": ""
     },
     {
       "tab": "status",
       "targets": [
-        "#player-name-display"
+        "#quick-identity-card"
       ],
       "icon": "⚔️",
       "title": "ハンターのプロフィール",
-      "desc": "HP、経験値、レベル、ランク、能力値を確認。HPは評価などで変化します。",
-      "tip": "活動の前後にステータスを確認しましょう。"
+      "desc": "プロフィールでアバター、ランク、レベル、称号を確認できます。アバターをタップして外見を変更します。",
+      "tip": ""
     },
     {
       "tab": "status",
       "targets": [
-        "#hp-bar",
-        "#player-name-display"
+        "#hp-bar"
       ],
       "icon": "❤️",
       "title": "HPとストリークの違い",
-      "desc": "HPの減少はストリーク目標と別です。習慣100%なら減少なし。90～99%：−5、80～89%：−10、70～79%：−15、50～69%：−20、0～49%：−25基本HP（WISで軽減可能）。",
-      "tip": "変更できるストリーク目標は連続記録の維持だけに関係します。"
+      "desc": "ストリークの初期目標は70%。HPペナルティを避けるには予定された毎日の習慣をすべて完了します。",
+      "tip": ""
     },
     {
       "tab": "status",
       "targets": [
-        "#xp-bar",
-        "#stats-radar-svg"
+        "#stats-radar-svg",
+        "#xp-bar"
       ],
       "icon": "⚡",
       "title": "経験値と能力値",
-      "desc": "対象のクエストや活動でEXPを獲得。EXPバーでレベル進捗、能力パネルでSTR・INT・WIS・CHRを確認できます。",
-      "tip": "例：勉強のクエストにはINTを設定。"
+      "desc": "クエストで経験値と属性経験値を獲得します。STR・INT・WIS・CHRで成長を確認できます。",
+      "tip": ""
     },
     {
       "tab": "status",
       "targets": [
-        "#btn-font-settings"
-      ],
-      "icon": "🎯",
-      "title": "ストリーク目標",
-      "desc": "ストリークを維持するための達成率を変更できます。この目標はHP減少量には影響しません。",
-      "tip": "現在のストリーク目標：{threshold}%。"
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#v7-growth-toggle"
-      ],
-      "icon": "📈",
-      "title": "ハンターの成長",
-      "desc": "ハンターの成長で活動統計、能力の成長、実績を確認できます。",
-      "tip": "統計は記録された活動に基づきます。"
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#unified-history-content",
-        "#history-log-list"
+        "#unified-history-content"
       ],
       "icon": "📓",
-      "title": "日記と履歴",
-      "desc": "日記に気分や振り返りを記録。履歴で活動と日次評価を確認できます。",
-      "tip": "日記は任意ですが、成長の振り返りに役立ちます。"
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#unified-habit-tabs"
-      ],
-      "icon": "📊",
-      "title": "習慣分析",
-      "desc": "Personal System から Habit Statistics を開きます。Habits で各習慣の達成記録、カレンダー、連続記録を確認し、詳細グラフを開けます。",
-      "tip": "傾向を把握しましょう。フリーズは習慣履歴を書き換えません。"
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "[data-unified-habit=weekly]"
-      ],
-      "icon": "📊",
-      "title": "週間分析とハンター記録",
-      "desc": "Weekly で週の活動を確認し、Chronicle で週ごとの記録を読みます。前週・次週ボタンで移動できます。統計は報酬に影響しません。",
-      "tip": "記録が不足する週は未集計として表示されます。"
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#v82-sanctuary-entry"
-      ],
-      "icon": "🏠",
-      "title": "ハンターの部屋",
-      "desc": "永久装飾と部屋の雰囲気を設定できます。購入前にプレビューしましょう。",
-      "tip": "装飾はダメージや能力値に影響しません。"
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#btn-font-settings"
-      ],
-      "icon": "💾",
-      "title": "設定：セーブとロード",
-      "desc": "歯車から表示、言語、音声、チュートリアル、セーブとJSON書き出しを設定できます。手動バックアップには日記写真も含まれます。",
-      "tip": "アプリデータ削除でスロットが消えるため、外部バックアップも保存しましょう。"
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#btn-font-settings"
-      ],
-      "icon": "🔔",
-      "title": "リマインダーと通知",
-      "desc": "STATUSで通知時刻を設定。画面ロック中の通知はAndroidの権限や省電力設定に左右されます。",
-      "tip": "通知が遅れる場合は権限と省電力設定を確認してください。"
+      "title": "Habit Tracker & History",
+      "desc": "日付を選んで活動を確認します。Habit StatisticsはPersonal Systemにあります。",
+      "tip": ""
     },
     {
       "tab": "quests",
@@ -10351,9 +9802,9 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         "#quest-list"
       ],
       "icon": "📋",
-      "title": "クエストとストリーク目標",
-      "desc": "完了したクエストは下に移動します。ストリークの目標は80%固定ではなく、STATUSで変更できます。",
-      "tip": "現在の目標：{threshold}%。"
+      "title": "クエストの完了",
+      "desc": "クエストが完了したらチェックします。Daily Questの名前をタップすると習慣の統計が開きます。",
+      "tip": ""
     },
     {
       "tab": "quests",
@@ -10362,8 +9813,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "➕",
       "title": "デイリークエスト作成",
-      "desc": "追加を押し、名前・デイリークエスト・能力・報酬・実施曜日を選び保存。",
-      "tip": "例：毎日10ページ読む、INTを設定。"
+      "desc": "New Questを押し、種類、時間、属性、報酬、実施曜日を選びます。",
+      "tip": ""
     },
     {
       "tab": "quests",
@@ -10373,18 +9824,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "🎯",
       "title": "メインクエスト",
-      "desc": "大きな目標にはメインクエストを選び、種類に合う日程や計画を設定。",
-      "tip": "例：語学試験の準備。"
-    },
-    {
-      "tab": "quests",
-      "targets": [
-        "#tab-quests button[onclick=\"toggleQuestForm()\"]"
-      ],
-      "icon": "📌",
-      "title": "一回限りのクエスト",
-      "desc": "メインクエスト作成で一回限りを選択し、必要なら期限を設定して保存。完了後はアーカイブされます。",
-      "tip": "例：応募書類提出。取り消しは完了当日のみ。"
+      "desc": "Main Questは繰り返しまたは一回限りを作成できます。作成時に種類を選びます。",
+      "tip": ""
     },
     {
       "tab": "quests",
@@ -10394,38 +9835,28 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "🔎",
       "title": "検索と絞り込み",
       "desc": "検索欄に名前を入力し、カテゴリや状態で絞り込みます。",
-      "tip": "例：「読む」で読書の習慣を探す。"
+      "tip": ""
     },
     {
       "tab": "quests",
       "targets": [
-        "#quest-list"
-      ],
-      "icon": "✋",
-      "title": "クエストの並び替えと曜日設定",
-      "desc": "クエストを長押しして並び替え。追加・編集・実行曜日の設定もできます。",
-      "tip": "表示の問題でアプリデータを消さないでください。"
-    },
-    {
-      "tab": "quests",
-      "targets": [
-        "#v7-quest-manager"
+        "#v7-quest-manager",
+        "#quest-search-input"
       ],
       "icon": "🛡️",
       "title": "全削除と習慣プリセット",
-      "desc": "全削除には確認が必要です。進行状況が記録済みの場合は評価後に削除されます。プリセットは初期順序に従います。",
-      "tip": "予約された削除はクエスト画面で取り消せます。"
+      "desc": "ごみ箱アイコンは確認後にクエストを削除します。Habit Presetで習慣を管理します。",
+      "tip": ""
     },
     {
       "tab": "dungeon",
       "targets": [
-        "[data-dungeon-page=gateway] .r3-gateway-links",
-        "#dungeon-subtab-focus"
+        "[data-dungeon-page=gateway] .r3-gateway-links"
       ],
       "icon": "⏳",
       "title": "ダンジョンゲート",
-      "desc": "4つの入口から選びます。集中・魔導書ではタイマー、音楽、PDFが使えます。アカデミー、週間ボス、シャドウ征服はそれぞれ専用ページです。",
-      "tip": "途中終了するとHPが減る場合があります。",
+      "desc": "Focus & Grimoire、Hunter Academy、Weekly Boss、Shadow Conquestを選びます。",
+      "tip": "",
       "submode": "gateway"
     },
     {
@@ -10437,31 +9868,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "🎧",
       "title": "アニメLo-Fiと集中モード",
-      "desc": "ダンジョンの音楽ライブラリから曲を選び、集中時間を楽しめます。標準楽曲はオフラインで再生できます。",
-      "tip": "集中しやすい曲を選びましょう。"
-    },
-    {
-      "tab": "dungeon",
-      "targets": [
-        "#v6-library-entry"
-      ],
-      "icon": "📚",
-      "title": "ナレッジライブラリ",
-      "desc": "ライブラリで学習資料を読み、メモを残しましょう。",
-      "tip": "資料の言語は翻訳の有無によります。",
-      "submode": "focus"
-    },
-    {
-      "tab": "dungeon",
-      "targets": [
-        "label[for=\"grimoire-pdf-input\"]",
-        "#grimoire-recent-heading"
-      ],
-      "icon": "📖",
-      "title": "PDFリーダー",
-      "desc": "PDFを複数選択できます。全画面でスワイプ、ピンチズーム、文字選択、閲覧履歴を利用できます。",
-      "tip": "閉じると元の画面に戻り、最後のページが保存されます。",
-      "submode": "focus"
+      "desc": "集中時間を設定してセッションを始めます。Lo-Fi音楽は任意です。",
+      "tip": ""
     },
     {
       "tab": "dungeon",
@@ -10470,20 +9878,8 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "🎓",
       "title": "ハンターアカデミー",
-      "desc": "語彙、漢字、リスニング、間違いの復習をモードから選べます。",
-      "tip": "目的に合う練習を選びましょう。",
-      "submode": "flashcard"
-    },
-    {
-      "tab": "dungeon",
-      "targets": [
-        "#v89-study h2",
-        "#dungeon-subtab-flashcard"
-      ],
-      "icon": "🃏",
-      "title": "フラッシュカードと復習",
-      "desc": "選択式フラッシュカードと間隔反復。ダンジョンでデッキを作成し、復習できます。",
-      "tip": "自由練習では予定外のカードも復習できます。",
+      "desc": "学習目的に合わせVocabulary、Flashcards、Kanjiを選びます。",
+      "tip": "",
       "submode": "flashcard"
     },
     {
@@ -10494,65 +9890,19 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "🐉",
       "title": "ウィークリーボス",
-      "desc": "デイリークエストの攻撃は1日1回、活動日ごとに最大100ダメージです。通常・チャレンジ目標はリプレイの下に表示されます。",
-      "tip": "新しいクエストは当日の残りダメージ枠を利用できます。"
+      "desc": "Daily Questで攻撃がたまります。Watch Battleで攻撃を確認し、目標達成後に報酬を受け取ります。",
+      "tip": ""
     },
     {
       "tab": "dungeon",
       "targets": [
-        "#v7-raid-content .v97-character-choice select",
-        ".v7-arena-title"
-      ],
-      "icon": "🗡️",
-      "title": "ハンターの外見",
-      "desc": "キャラクター設定で Male Hunter、Female Hunter、Classic を選択できます。登録時のアバターで初期設定されますが、装備・ダメージ・報酬を変えずに変更できます。",
-      "tip": "外見を変えてもダメージは増えません。",
-      "submode": "weekly"
-    },
-    {
-      "tab": "dungeon",
-      "submode": "weekly",
-      "targets": [
-        "#v7-watch-battle",
-        "#v7-visual-replay",
-        ".v7-arena-title"
-      ],
-      "icon": "⚔️",
-      "title": "バトルとリプレイ",
-      "desc": "未再生の攻撃を表示すると、命中時にボスHPの表示が減少します。リプレイは何度でも視聴できますが、追加ダメージや報酬はありません。",
-      "tip": "同じクエストの再チェックでは攻撃は増えません。"
-    },
-    {
-      "tab": "dungeon",
-      "submode": "weekly",
-      "targets": [
-        ".v83-codex summary"
-      ],
-      "icon": "📖",
-      "title": "深淵の図鑑と物語",
-      "desc": "ボスとの遭遇や勝利で物語の断片を解放し、深淵の図鑑で読めます。",
-      "tip": "週刊ボスの画面から物語とレイド履歴を開けます。"
-    },
-    {
-      "tab": "dungeon",
-      "targets": [
-        "#v96-shadow"
+        "#v96-shadow-content"
       ],
       "icon": "🛡️",
       "title": "シャドウ・コンクエスト",
-      "desc": "シャドウ・コンクエストを開き、目標がなければ開始ボタンを押す。習慣を一つ選び、目標日数を設定し保存。自動計測されます。 再発したら記録ボタンを押し、5つの絵文字カテゴリを入力。任意の振り返りを追加して保存すると日数がリセット。 進捗と履歴から分析を選ぶと、きっかけ・感情・場所・行動の傾向がわかります。同じパネルにカレンダーと履歴もあります。",
-      "tip": "例：30日間夜更かしを控える。達成後も継続。",
+      "desc": "習慣と目標日数を選びます。再発時は記録します。自己記録は保持されます。",
+      "tip": "",
       "submode": "shadow"
-    },
-    {
-      "tab": "shop",
-      "targets": [
-        "#r3-score-gold"
-      ],
-      "icon": "🪙",
-      "title": "ゴールド",
-      "desc": "ゴールドは活動や報酬で得るゲーム内通貨。購入前に残高を確認。",
-      "tip": "実際のお金とは別で、家計簿とは連動しません。"
     },
     {
       "tab": "shop",
@@ -10563,7 +9913,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "🛒",
       "title": "システムショップ",
       "desc": "ゴールドでポーション、エリクサー、ストリーク保護やご褒美を購入。回復アイテムの基本価格は固定です。",
-      "tip": "購入前にゴールド残高を確認しましょう。"
+      "tip": ""
     },
     {
       "tab": "shop",
@@ -10574,7 +9924,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "⚔️",
       "title": "ハンター装備",
       "desc": "装備カタログで効果と価格を確認し購入、アクティブスロットに装着。最大3枠。",
-      "tip": "外見アイテムとパッシブ効果のある装備は別です。"
+      "tip": ""
     },
     {
       "tab": "shop",
@@ -10585,7 +9935,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "💠",
       "title": "レイド装飾とハンターの外見",
       "desc": "外見でフレーム、オーラ、剣、指紋を選び購入前に確認できます。装備にはパッシブ効果がありますが、装飾にはありません。",
-      "tip": "装飾品に能力値やダメージの効果はありません。"
+      "tip": ""
     },
     {
       "tab": "shop",
@@ -10596,17 +9946,17 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "🎁",
       "title": "報酬履歴",
       "desc": "ショップ下部で交換履歴を確認。交換前にアイテムや保護効果の説明を読みましょう。",
-      "tip": "ストリークシールドには所持数と使用制限があります。"
+      "tip": ""
     },
     {
       "tab": "treasury",
       "targets": [
-        ".ma-tx-calc"
+        "#ma-treasury-calculator"
       ],
       "icon": "🧮",
       "title": "家計簿電卓",
-      "desc": "15,000＋5,000を計算し、＝を押して金額を反映すると取引フォームに入力されます。",
-      "tip": "計算履歴は取引ではありません。取引は別途保存。"
+      "desc": "金額を計算し、=を押してからUse Amountで取引フォームに入力します。",
+      "tip": ""
     },
     {
       "tab": "treasury",
@@ -10617,28 +9967,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "💸",
       "title": "取引を記録",
       "desc": "収入・支出、日付、金額、通貨、カテゴリ、任意のメモを入力。",
-      "tip": "例：食費20,000 IDRの支出。"
-    },
-    {
-      "tab": "treasury",
-      "targets": [
-        "#v87-quick-title",
-        "#tx-note"
-      ],
-      "icon": "📝",
-      "title": "スマートメモとお気に入り",
-      "desc": "以前のメモや Favorite Transactions でフォームを入力できます。金額・分類・日付を確認してから保存します。お気に入りを選ぶだけでは取引は登録されません。",
-      "tip": "保存前に金額・カテゴリ・日付を確認。"
-    },
-    {
-      "tab": "treasury",
-      "targets": [
-        "#v87-submit"
-      ],
-      "icon": "✓",
-      "title": "保存と取り消し",
-      "desc": "取引を保存。誤入力した場合は保存後に表示される取り消しを利用できます。",
-      "tip": "RPG報酬には日次上限があり、取引額はゴールドと別です。"
+      "tip": ""
     },
     {
       "tab": "treasury",
@@ -10649,18 +9978,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "🗓️",
       "title": "期間と通貨",
       "desc": "日・月・年・期間指定・すべてから選び、対象通貨を設定。",
-      "tip": "異なる通貨は自動換算されません。"
-    },
-    {
-      "tab": "treasury",
-      "targets": [
-        "#tr-net-balance",
-        "#tr-total-expense"
-      ],
-      "icon": "📊",
-      "title": "収支ダッシュボード",
-      "desc": "選択した期間と通貨の収入、支出、純収支、比率を確認。",
-      "tip": "純収支＝対象期間の収入−支出。"
+      "tip": ""
     },
     {
       "tab": "treasury",
@@ -10671,28 +9989,15 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "icon": "📜",
       "title": "取引履歴",
       "desc": "取引履歴を確認し、必要な項目を編集・削除。削除済みの取引はゴミ箱で管理。",
-      "tip": "不要と確認した場合だけ完全削除。"
-    },
-    {
-      "tab": "treasury",
-      "targets": [
-        "#tr-auto-insights-title",
-        "#tr-category-breakdown"
-      ],
-      "icon": "📈",
-      "title": "家計分析",
-      "desc": "支出・収入・推移グラフを選び、分析で記録済み取引のカテゴリ傾向を確認。",
-      "tip": "定期的な支出の見直しに活用。"
+      "tip": ""
     }
   ]
 };
 
     function detectActiveLang() {
         if(['id','en','ja'].includes(gameState?.language))return gameState.language;
-        if (document.getElementById('lang-btn-ja')?.style.borderColor.includes('6, 182, 212') ||
-            document.getElementById('lang-btn-ja')?.style.background.includes('8, 51, 68')) return 'ja';
-        if (document.getElementById('lang-btn-en')?.style.borderColor.includes('6, 182, 212') ||
-            document.getElementById('lang-btn-en')?.style.background.includes('8, 51, 68')) return 'en';
+        if (document.getElementById('lang-btn-ja')?.getAttribute('aria-pressed')==='true') return 'ja';
+        if (document.getElementById('lang-btn-en')?.getAttribute('aria-pressed')==='true') return 'en';
 
         const saved = (typeof gameState !== 'undefined' && gameState.language) ||
                       localStorage.getItem('system_rpg_lang') ||
@@ -10708,7 +10013,9 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         return 'id';
     }
 
+    const R340B_FEATURE_GUIDES={"en": {"focus": [{"tab": "dungeon", "submode": "focus", "targets": ["#dungeon-mode-selector"], "icon": "✦", "title": "Focus duration", "desc": "Choose a preset or custom duration before starting.", "tip": ""}, {"tab": "dungeon", "submode": "focus", "targets": ["#btn-start-dungeon"], "icon": "✦", "title": "Start Focus Raid", "desc": "Start the timer. Completing the session earns rewards; leaving early may incur HP penalties.", "tip": ""}, {"tab": "dungeon", "submode": "focus", "targets": ["#lofi-toggle-btn"], "icon": "✦", "title": "Anime Lo-Fi", "desc": "Play music and adjust volume while focusing.", "tip": ""}, {"tab": "dungeon", "submode": "focus", "targets": ["#v6-library-entry"], "icon": "✦", "title": "Knowledge Library", "desc": "Open your books or PDF collection.", "tip": ""}], "academy": [{"tab": "dungeon", "submode": "flashcard", "targets": ["#v89-academy-nav"], "icon": "✦", "title": "Choose a study mode", "desc": "Switch between flashcards, vocabulary and Kanji.", "tip": ""}, {"tab": "dungeon", "submode": "flashcard", "targets": ["#fc-card-wrapper"], "icon": "✦", "title": "Flashcards", "desc": "Tap the card to reveal the meaning, then rate your recall.", "tip": ""}, {"tab": "dungeon", "submode": "flashcard", "targets": ["#fc-status-filter"], "icon": "✦", "title": "Review filters", "desc": "Filter the deck to focus on cards you need to review.", "tip": ""}], "raid": [{"tab": "dungeon", "submode": "weekly", "targets": [".v7-arena-title"], "icon": "✦", "title": "Weekly Boss", "desc": "Read lore and view the current boss. Daily quests queue attacks.", "tip": ""}, {"tab": "dungeon", "submode": "weekly", "targets": ["#v7-raid-content"], "icon": "✦", "title": "Raid progress", "desc": "Check boss HP, available attacks, and rewards in the raid panel.", "tip": ""}], "shadow": [{"tab": "dungeon", "submode": "shadow", "targets": ["#v96-shadow-content [data-v96=new-shadow]", "#v96-shadow-content .v961-shadow"], "icon": "✦", "title": "Personal goal", "desc": "Choose a habit and target days. The timer continues after reaching the goal.", "tip": ""}, {"tab": "dungeon", "submode": "shadow", "targets": ["#v96-shadow-content [data-v96=reset-shadow]"], "icon": "✦", "title": "Relapse and reflection", "desc": "Record a relapse with the required selections. Reflection is optional; progress history remains.", "tip": ""}]}, "id": {"focus": [{"tab": "dungeon", "submode": "focus", "targets": ["#dungeon-mode-selector"], "icon": "✦", "title": "Durasi fokus", "desc": "Pilih durasi sebelum memulai.", "tip": ""}, {"tab": "dungeon", "submode": "focus", "targets": ["#btn-start-dungeon"], "icon": "✦", "title": "Mulai Focus Raid", "desc": "Mulai timer. Selesaikan sesi untuk reward; berhenti lebih awal dapat mengurangi HP.", "tip": ""}, {"tab": "dungeon", "submode": "focus", "targets": ["#lofi-toggle-btn"], "icon": "✦", "title": "Anime Lo-Fi", "desc": "Putar musik dan sesuaikan volume selama fokus.", "tip": ""}, {"tab": "dungeon", "submode": "focus", "targets": ["#v6-library-entry"], "icon": "✦", "title": "Knowledge Library", "desc": "Buka koleksi buku atau PDF.", "tip": ""}], "academy": [{"tab": "dungeon", "submode": "flashcard", "targets": ["#v89-academy-nav"], "icon": "✦", "title": "Pilih mode belajar", "desc": "Pilih flashcard, vocabulary atau Kanji.", "tip": ""}, {"tab": "dungeon", "submode": "flashcard", "targets": ["#fc-card-wrapper"], "icon": "✦", "title": "Flashcards", "desc": "Ketuk kartu untuk arti, lalu nilai ingatanmu.", "tip": ""}, {"tab": "dungeon", "submode": "flashcard", "targets": ["#fc-status-filter"], "icon": "✦", "title": "Filter review", "desc": "Saring kartu yang perlu diulang.", "tip": ""}], "raid": [{"tab": "dungeon", "submode": "weekly", "targets": [".v7-arena-title"], "icon": "✦", "title": "Weekly Boss", "desc": "Baca lore dan lihat boss. Daily Quest menyiapkan serangan.", "tip": ""}, {"tab": "dungeon", "submode": "weekly", "targets": ["#v7-raid-content"], "icon": "✦", "title": "Progres raid", "desc": "Periksa HP boss, serangan dan reward pada panel raid.", "tip": ""}], "shadow": [{"tab": "dungeon", "submode": "shadow", "targets": ["#v96-shadow-content [data-v96=new-shadow]", "#v96-shadow-content .v961-shadow"], "icon": "✦", "title": "Target pribadi", "desc": "Pilih kebiasaan dan target hari. Timer tetap berjalan setelah target tercapai.", "tip": ""}, {"tab": "dungeon", "submode": "shadow", "targets": ["#v96-shadow-content [data-v96=reset-shadow]"], "icon": "✦", "title": "Relapse dan refleksi", "desc": "Catat relapse dengan pilihan wajib. Refleksi opsional; riwayat tetap tersimpan.", "tip": ""}]}, "ja": {"focus": [{"tab": "dungeon", "submode": "focus", "targets": ["#dungeon-mode-selector"], "icon": "✦", "title": "集中時間", "desc": "開始前に時間を選びます。", "tip": ""}, {"tab": "dungeon", "submode": "focus", "targets": ["#btn-start-dungeon"], "icon": "✦", "title": "集中を開始", "desc": "完了で報酬を獲得。途中終了でHPが減る場合があります。", "tip": ""}, {"tab": "dungeon", "submode": "focus", "targets": ["#lofi-toggle-btn"], "icon": "✦", "title": "Anime Lo-Fi", "desc": "集中中に音楽と音量を調整できます。", "tip": ""}, {"tab": "dungeon", "submode": "focus", "targets": ["#v6-library-entry"], "icon": "✦", "title": "Knowledge Library", "desc": "書籍とPDFを開けます。", "tip": ""}], "academy": [{"tab": "dungeon", "submode": "flashcard", "targets": ["#v89-academy-nav"], "icon": "✦", "title": "学習モード", "desc": "単語カード・語彙・漢字を選択。", "tip": ""}, {"tab": "dungeon", "submode": "flashcard", "targets": ["#fc-card-wrapper"], "icon": "✦", "title": "単語カード", "desc": "カードをタップして意味を確認し、記憶を評価。", "tip": ""}, {"tab": "dungeon", "submode": "flashcard", "targets": ["#fc-status-filter"], "icon": "✦", "title": "復習フィルター", "desc": "復習したいカードを絞り込みます。", "tip": ""}], "raid": [{"tab": "dungeon", "submode": "weekly", "targets": [".v7-arena-title"], "icon": "✦", "title": "Weekly Boss", "desc": "ボスと物語を確認。デイリークエストで攻撃を準備。", "tip": ""}, {"tab": "dungeon", "submode": "weekly", "targets": ["#v7-raid-content"], "icon": "✦", "title": "レイド進捗", "desc": "ボスHP・攻撃・報酬を確認します。", "tip": ""}], "shadow": [{"tab": "dungeon", "submode": "shadow", "targets": ["#v96-shadow-content [data-v96=new-shadow]", "#v96-shadow-content .v961-shadow"], "icon": "✦", "title": "個人目標", "desc": "習慣と目標日数を選択。達成後も計測は継続します。", "tip": ""}, {"tab": "dungeon", "submode": "shadow", "targets": ["#v96-shadow-content [data-v96=reset-shadow]"], "icon": "✦", "title": "再発と振り返り", "desc": "必須項目で再発を記録。振り返りは任意、履歴は保持。", "tip": ""}]}};
     function getSteps() {
+        const feature=R340B_FEATURE_GUIDES[detectActiveLang()]?.[automaticTab];if(feature)return automaticTab==='shadow'&&!document.querySelector('#v96-shadow-content [data-v96=reset-shadow]')?feature.slice(0,1):feature;
         const steps=TUT_DATA[detectActiveLang()] || TUT_DATA.id;return automaticTab?steps.filter(s=>s.tab===automaticTab):steps;
     }
 
@@ -10744,6 +10051,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         box.querySelector('#sft-icon').textContent = item.icon;
         box.querySelector('#sft-title').textContent = item.title;
         box.querySelector('#sft-desc').textContent = item.desc.replaceAll('{threshold}', String(typeof getStreakThresholdPct === 'function' ? getStreakThresholdPct() : 80));
+        box.querySelector('#sft-tip').hidden=!item.tip;
         box.querySelector('#sft-tip').textContent = item.tip.replaceAll('{threshold}', String(typeof getStreakThresholdPct === 'function' ? getStreakThresholdPct() : 80));
 
         box.querySelector('#sft-skip').textContent = uiText.skip;
@@ -10761,7 +10069,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
 
         box.querySelector('.rc3-guide-copy').scrollTop=0;
         syncTutorialViewport();
-        if(automaticTab){progress()[automaticTab]={state:'inProgress',step:tutStep};saveState();}
+        if(contextTabs.includes(automaticTab)){progress()[automaticTab]={state:'inProgress',step:tutStep};saveState();}
         switchAndHighlightFeature(item.tab, item.targets, item.submode);
     }
 
@@ -10770,7 +10078,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         if(!silent)playTutorialSound(playDoneSound?'finish':'back');
         clearTutorialSpotlight();document.body.classList.remove('sysrpg-tutorial-active');document.body.style.removeProperty('--rc3-guide-spacer');
         const finishedTab=automaticTab;automaticTab=null;tutorialLaunchScheduled=false;tutorialIsOpen=false;
-        if(finishedTab){progress()[finishedTab]={state:playDoneSound?'completed':'paused',step:tutStep};if(gameState.contextTutorialTabs)gameState.contextTutorialTabs[finishedTab]=true;}
+        if(finishedTab){if(contextTabs.includes(finishedTab)){progress()[finishedTab]={state:playDoneSound?'completed':'paused',step:tutStep};if(gameState.contextTutorialTabs)gameState.contextTutorialTabs[finishedTab]=true;}}
         else {tutorialCompletedThisSession=true;freshProfileTutorial=false;if(playDoneSound&&gameState.contextTutorialTabs)contextTabs.forEach(k=>gameState.contextTutorialTabs[k]=true);try{localStorage.setItem(TUTORIAL_STORAGE_KEY,'true');}catch(_){}}
         if(gameState.contextTutorialTabs&&contextTabs.every(k=>gameState.contextTutorialTabs[k])){delete gameState.firstTutorialPendingRC3;freshProfileTutorial=false;}
         saveState();document.getElementById('sysrpg-force-tutorial')?.remove();
@@ -10793,7 +10101,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         if(gameState?.pendingDailyReport)return;
         if (typeof startIndex !== 'number') startIndex = 0;
         originTab=activeTab();automaticTab=contextTab;
-        if(contextTab&&gameState.contextTutorialTabs)gameState.contextTutorialTabs[contextTab]=true;
+        if(contextTabs.includes(contextTab)&&gameState.contextTutorialTabs)gameState.contextTutorialTabs[contextTab]=true;
         tutorialIsOpen = true;
         tutorialLaunchScheduled = true;
         document.body.classList.add('sysrpg-tutorial-active');
@@ -10869,7 +10177,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     };
 
     window.addEventListener('resize',()=>{if(tutorialIsOpen){syncTutorialViewport();if(highlightedEl?.isConnected)tutorialScrollTo(highlightedEl);}});
-    const tabTitle=k=>({status:'Status',quests:'Quest',dungeon:'Dungeon',shop:'Shop',treasury:'Treasury'}[k]||k);
+    const tabTitle=k=>({status:'Status',quests:'Quest',dungeon:'Dungeon',shop:'Shop',treasury:'Treasury',focus:'Focus & Grimoire',academy:'Hunter Academy',raid:'Weekly Boss',shadow:'Shadow Conquest'}[k]||k);
     // No permanent guide UI. Existing RC2 offers, skips and completions count as already visited.
     function eligibleFirstVisit(tab){
         if(!contextTabs.includes(tab)||!gameState.contextTutorialTabs||gameState.contextTutorialTabs[tab])return false;
@@ -11193,7 +10501,7 @@ function switchDungeonSubMode(mode, silent = false) {
         window.V89Academy?.refresh();
     }
     if (mode === 'pdf') void renderGrimoireRecent();
-    if (mode === 'shadow') { document.getElementById('v96-shadow').open=true; window.V96?.refresh(); }
+    if (mode === 'shadow') { window.V96?.refresh(); }
     if (!silent) {
         window.R3Surfaces?.resetPageScroll(target);
         const heading = target.querySelector('h2');
