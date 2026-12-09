@@ -108,6 +108,8 @@ def shop_and_lore(page, out):
             if fold.evaluate('e=>e.open'):
                 summary.click()
             expect(summary.locator('.r335-shop-caption')).to_be_visible()
+        page.locator('[data-shop-page=store] .ma-page-heading').evaluate(
+            "el => el.scrollIntoView({block:'start', behavior:'instant'})")
         page.screenshot(path=out / f'shop-{lang}.png')
         search.fill(potion)
         expect(page.locator('[data-r334-item=s1]')).to_be_visible()
@@ -145,12 +147,13 @@ def shop_and_lore(page, out):
     assert len(set(titles)) == 4 and all(t.strip() for t in titles), titles
     assert all(chapter.evaluate("el => parseFloat(getComputedStyle(el).borderTopWidth) > 0")
                for chapter in chapters.all())
+    chapters.first.evaluate("el => el.scrollIntoView({block:'start', behavior:'instant'})")
     page.screenshot(path=out / 'boss-lore.png')
     page.keyboard.press('Escape')
 
 
 def palettes_and_quests(page, out):
-    page.evaluate("gameState.player.name='QA Hunter'; renderAll(); R3Navigation.showShopPage('store'); window.scrollTo(0,0)")
+    page.evaluate("gameState.player.name='QA Hunter'; renderAll(); document.querySelector('main.r3-main').scrollTop=0; window.scrollTo(0,0)")
     backgrounds = {}
     for mode in ['dark', 'light']:
         page.evaluate('(mode) => v94SetMode(mode)', mode)
