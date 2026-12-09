@@ -74,28 +74,28 @@ class ReminderReceiver : BroadcastReceiver() {
 
         val title = when {
             lang.startsWith("en") -> when (slot) {
-                "Pagi" -> "[SYSTEM] Dawn Hunter Check-in, $playerName"
-                "Siang" -> "[SYSTEM] Noon Quest Check ($dailyPct%)"
-                "Petang" -> "[SYSTEM] Evening Quest Review ($dailyPct%)"
-                "Sore" -> "[SYSTEM] Afternoon Check ($dailyPct% Clear)"
-                "Malam" -> if (dailyPct >= 100) "[SYSTEM] Daily Quest Perfect Clear!" else "[PENALTY WARNING] Finish Quests Before 00:00!"
-                else -> "[SYSTEM] Daily Quest Reminder"
+                "Pagi" -> "Dawn Hunter Check-in, $playerName"
+                "Siang" -> "Noon Quest Check ($dailyPct%)"
+                "Petang" -> "Evening Quest Review ($dailyPct%)"
+                "Sore" -> "Afternoon Check ($dailyPct% Clear)"
+                "Malam" -> if (dailyPct >= 100) "Daily Quest Perfect Clear!" else "[PENALTY WARNING] Finish Quests Before 00:00!"
+                else -> "Daily Quest Reminder"
             }
             lang.startsWith("ja") -> when (slot) {
-                "Pagi" -> "[SYSTEM] 早朝のハンター点検、$playerName"
-                "Siang" -> "[SYSTEM] お昼のクエスト確認 ($dailyPct%)"
-                "Petang" -> "[SYSTEM] 夕方の進捗確認 ($dailyPct%)"
-                "Sore" -> "[SYSTEM] 夕方の進捗確認 (達成率 $dailyPct%)"
-                "Malam" -> if (dailyPct >= 100) "[SYSTEM] デイリークエスト完全達成！" else "[ペナルティ警告] 00:00までにクエストを完了せよ！"
-                else -> "[SYSTEM] デイリークエスト通知"
+                "Pagi" -> "早朝のハンター点検、$playerName"
+                "Siang" -> "お昼のクエスト確認 ($dailyPct%)"
+                "Petang" -> "夕方の進捗確認 ($dailyPct%)"
+                "Sore" -> "夕方の進捗確認 (達成率 $dailyPct%)"
+                "Malam" -> if (dailyPct >= 100) "デイリークエスト完全達成！" else "[ペナルティ警告] 00:00までにクエストを完了せよ！"
+                else -> "デイリークエスト通知"
             }
             else -> when (slot) {
-                "Pagi" -> "[SYSTEM] Check-in Subuh, $playerName"
-                "Siang" -> "[SYSTEM] Pantau Quest Siang ($dailyPct%)"
-                "Petang" -> "[SYSTEM] Evaluasi Petang ($dailyPct%)"
-                "Sore" -> "[SYSTEM] Evaluasi Sore ($dailyPct% Clear)"
-                "Malam" -> if (dailyPct >= 100) "[SYSTEM] Semua Habits Selesai!" else "[PERINGATAN PENALTI] Selesaikan Quest Sebelum 00:00!"
-                else -> "[SYSTEM] Pengingat Daily Quest"
+                "Pagi" -> "Check-in Subuh, $playerName"
+                "Siang" -> "Pantau Quest Siang ($dailyPct%)"
+                "Petang" -> "Evaluasi Petang ($dailyPct%)"
+                "Sore" -> "Evaluasi Sore ($dailyPct% Clear)"
+                "Malam" -> if (dailyPct >= 100) "Semua Habits Selesai!" else "[PERINGATAN PENALTI] Selesaikan Quest Sebelum 00:00!"
+                else -> "Pengingat Daily Quest"
             }
         }
 
@@ -206,7 +206,7 @@ class ReminderReceiver : BroadcastReceiver() {
             dailyPct >= 100 -> "$progressBody $completed"
             else -> "$prompt $progressBody"
         }
-        val safeTitle = if (!fresh || noQuests) listOf("[SYSTEM] Pengingat Hunter", "[SYSTEM] Hunter Reminder", "[SYSTEM] ハンター通知")[langIndex] else title
+        val safeTitle = if (!fresh || noQuests) listOf("Pengingat Hunter", "Hunter Reminder", "ハンター通知")[langIndex] else title
         try {
             showReminderNotification(context, safeTitle, body)
         } finally {
@@ -222,16 +222,16 @@ class ReminderReceiver : BroadcastReceiver() {
             return
         }
 
-        val channelId = "system_rpg_channel"
+        val channelId = "system_rpg_alpha_channel"
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 channelId,
-                "SYSTEM RPG Reminder",
+                "SYSTEM RPG · Daily Quest",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Notifikasi pop-up pengingat Daily Quest SYSTEM RPG"
+                description = "SYSTEM RPG Daily Quest reminders"
                 enableVibration(true)
                 enableLights(true)
             }
@@ -249,8 +249,8 @@ class ReminderReceiver : BroadcastReceiver() {
         )
 
         val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(title)
+            .setSmallIcon(R.drawable.ic_r339_notification)
+            .setContentTitle("SYSTEM RPG · $title")
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
