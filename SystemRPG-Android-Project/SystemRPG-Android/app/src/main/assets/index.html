@@ -145,7 +145,7 @@
 <div class="r3-surface r3-profile ma-clean" id="quick-identity-card">
 <div class="r3-profile-head">
 <div class="r3-profile-person">
-<button data-r3-label="editHunterPhoto" aria-label="Change Hunter photo" class="r3-portrait" id="player-portrait-btn" onclick="openAvatarModal()" title="Klik untuk ganti Avatar / Foto Hunter" type="button">
+<button data-r3-label="editHunterPhoto" translate="no" aria-label="Change Hunter photo" class="r3-portrait" id="player-portrait-btn" onclick="openAvatarModal()" title="Klik untuk ganti Avatar / Foto Hunter" type="button">
 <div id="player-portrait-render" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
 <svg class="icon" fill="none" height="28" stroke="#22d3ee" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="28"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>
 </div>
@@ -153,7 +153,7 @@
 <div>
 <div class="r3-profile-name">
 <h2 class="font-display" id="player-name-display" style="font-weight: 700; font-size: 1.25rem; color: #fff;">Hunter Name</h2>
-<button onclick="openEditNameModal()" style="color: var(--text-muted); padding: 4px;" data-r3-label="editHunterName" title="Edit Nama" type="button">
+<button onclick="openEditNameModal()" style="color: var(--text-muted); padding: 4px;" data-r3-label="editHunterName" translate="no" title="Edit Nama" type="button">
 <svg class="icon" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="14"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
 </button>
 </div>
@@ -995,7 +995,7 @@
 <!-- Search Bar Shop -->
 <div style="position: relative;">
 <svg class="icon" fill="none" height="14" stroke="#64748b" stroke-width="2.2" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%);" viewbox="0 0 24 24" width="14"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line></svg>
-<input class="input-cyber" id="shop-search-input" data-r3-label="searchShop" data-r331-placeholder="searchShop" oninput="handleShopSearch(this.value)" placeholder="Search items or rewards…" type="search"/>
+<input class="input-cyber" id="shop-search-input" translate="no" data-r3-label="searchShop" data-r331-placeholder="searchShop" oninput="handleShopSearch(this.value)" placeholder="Search items or rewards…" type="search"/>
 <button class="hidden" id="btn-clear-shop-search" data-r3-label="clearShopSearch" onclick="clearShopSearch()" type="button">✕</button>
 </div>
 </div>
@@ -1033,7 +1033,7 @@
 </div>
 <div>
 <label style="display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;" data-r3-text="rewardName" translate="no">Nama Item / Reward</label>
-<input class="input-cyber" id="s-title" data-r331-placeholder="rewardPlaceholder" placeholder="Contoh: Nonton 1 Episode Anime / Beli Kopi" required="" type="text"/>
+<input class="input-cyber" id="s-title" translate="no" data-r331-placeholder="rewardPlaceholder" placeholder="Contoh: Nonton 1 Episode Anime / Beli Kopi" required="" type="text"/>
 </div>
 <div class="grid grid-cols-2 gap-2-5">
 <div>

@@ -239,7 +239,7 @@ def library_case(p,out):
     tab(p,'dungeon');p.locator('#dungeon-subtab-focus').click();p.locator('#v6-library-entry').click()
     expect(p.locator('#v6-overlay')).to_be_visible();shot(p,out/'library-list.png')
     header=p.locator('#v6-heading');expected=header.inner_text()
-    expect(header).to_have_text(re.compile('KNOWLEDGE LIBRARY|知識ライブラリー',re.I))
+    expect(header).to_have_text(re.compile('KNOWLEDGE LIBRARY|PERPUSTAKAAN PENGETAHUAN|知識ライブラリー',re.I))
     p.locator('[data-ec-bookmark="atomic"]').click();p.locator('#v6-category').select_option('__bookmarked')
     expect(p.locator('.ec-library-book')).to_have_count(1)
     expect(p.locator('[data-ec-bookmark="atomic"] svg')).to_be_visible()

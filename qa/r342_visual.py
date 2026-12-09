@@ -150,6 +150,7 @@ def shop_and_lore(page, out):
 
 
 def palettes_and_quests(page, out):
+    page.evaluate("gameState.player.name='QA Hunter'; renderAll(); R3Navigation.showShopPage('store'); window.scrollTo(0,0)")
     backgrounds = {}
     for mode in ['dark', 'light']:
         page.evaluate('(mode) => v94SetMode(mode)', mode)
