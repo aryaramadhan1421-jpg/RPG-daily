@@ -464,6 +464,7 @@ function renderHistory() {
     }
 
     logListEl.innerHTML = '';
+    logListEl.style.removeProperty('--r346-history-height');
     const journals = (gameState.history?.journals || []).filter(j => (!window.V86Treasury || V86Treasury.showJournal(j)) && (showAllHistoryLogs ? (!v84HistoryMonth || String(j.dateStr).startsWith(v84HistoryMonth)) : j.dateStr === activeDateStr));
     if (!window.V86Treasury && displayedLogs.length === 0 && journals.length === 0 && !Object.keys((()=>{try{return JSON.parse(localStorage.getItem("system_rpg_v6_journal")||"{}")}catch(_){return {}}})()).some(day => showAllHistoryLogs ? (!v84HistoryMonth || day.startsWith(v84HistoryMonth)) : day === activeDateStr)) {
         logListEl.innerHTML = `<p style="font-size: 0.75rem; color: #64748b; text-align: center; padding: 0.75rem 0;">${statusText('noQuests', {date:activeDateStr})}</p>`;
@@ -536,7 +537,7 @@ function renderHistory() {
             <div class="flex items-center gap-2 shrink-0">
                 <div class="text-right font-display" style="font-weight: 700; font-size: 11px;">
                     <span style="color: var(--cyan-400); display: block;">+${item.xp} XP</span>
-                    <span style="color: var(--purple-400); font-size: 10px;">+${item.stat}</span>
+                    <span class="r346-history-stat" data-stat="${['STR','INT','WIS','CHR'].includes(item.stat)?item.stat:''}" style="font-size: 10px;">+${escapeHtml(item.stat||'')}</span>
                 </div>
 
             </div>
@@ -544,6 +545,16 @@ function renderHistory() {
         logListEl.appendChild(row);
     });
     if(window.V86Treasury) V86Treasury.appendHistory(logListEl,activeDateStr,showAllHistoryLogs,v84HistoryMonth);
+    // Keep all records, but measure a viewport of three rows (including wrapped titles).
+    if(!logListEl._r346Resize && typeof ResizeObserver==='function'){
+        logListEl._r346Resize=new ResizeObserver(()=>{
+            const children=Array.from(logListEl.children);
+            if(children.length<=3){logListEl.style.removeProperty('--r346-history-height');return;}
+            const first=children[0].getBoundingClientRect(), third=children[2].getBoundingClientRect();
+            if(third.bottom>first.top){const height=Math.ceil(third.bottom-first.top+2)+'px';if(logListEl.style.getPropertyValue('--r346-history-height')!==height)logListEl.style.setProperty('--r346-history-height',height);}
+        });
+    }
+    if(logListEl._r346Resize){logListEl._r346Resize.disconnect();Array.from(logListEl.children).slice(0,3).forEach(el=>logListEl._r346Resize.observe(el));}
     // History analytics is display-only; no Quest or reward settlement here.
     if (window.V7Chronicle) window.V7Chronicle.render();
 }

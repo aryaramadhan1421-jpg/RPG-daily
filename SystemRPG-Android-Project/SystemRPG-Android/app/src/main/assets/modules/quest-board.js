@@ -763,7 +763,7 @@ function questMutation(action) {
     const before=JSON.stringify(gameState); let committed=false;
     const feedback=[];questMutationFeedback=feedback;
     V8Core.batch=true;
-    try { action(); V8Core.batch=false; questCommitInProgress=true; committed=saveState()===true; }
+    try { action(); gameState.history=gameState.history||{}; gameState.history.questTouchedDate=formatDateKey(new Date()); V8Core.batch=false; questCommitInProgress=true; committed=saveState()===true; }
     catch(e){ console.warn('Quest transaction:',e); }
     finally { V8Core.batch=false;questCommitInProgress=false;questMutationFeedback=null; }
     if(!committed){gameState=JSON.parse(before);spawnFloatingReward(v6Text('Quest gagal disimpan. Progres sebelumnya dipertahankan.','Quest save failed. Previous progress retained.','クエストの保存に失敗しました。以前の進捗を保持します。'));}

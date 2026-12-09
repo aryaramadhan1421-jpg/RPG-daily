@@ -174,6 +174,8 @@
         syncPanel();
         const root=document.getElementById('v7cj');if(!root||typeof gameState==='undefined'||!gameState)return;
         const wk=weekForOffset(),summary=buildWeek(wk,gameState),snap=gameState.history&&gameState.history.chronicles&&gameState.history.chronicles[wk];
+        const futureDays=summary.days.filter(d=>d.date>today()).length, elapsedDays=7-futureDays;
+        const missingElapsed=summary.days.filter(d=>d.date<today()&&d.kind==='missing').length;
         const tInsights=document.getElementById('v7cj-tab-insights'),tChronicle=document.getElementById('v7cj-tab-chronicle');
         if(tInsights){tInsights.textContent=txt('insights');}
         if(tChronicle){tChronicle.textContent=txt('chronicle');}
@@ -190,11 +192,11 @@
             const avg=summary.average===null?'—':summary.average+'%';
             const cards=[[txt('completed'),`${summary.done} / ${summary.total}`],[txt('average'),avg],
                 [txt('activeDays'),String(summary.activeDays)],[txt('targetDays'),String(summary.metDays)],
-                [txt('coverage'),`${7-summary.missingDays} / 7`],
+                [txt('coverage'),`${7-summary.missingDays} / ${elapsedDays}`],
                 [txt('bestDay'),summary.bestDate?dateLabel(summary.bestDate,{weekday:'short',day:'numeric',month:'short'})+' · '+summary.bestPct+'%':'—']];
             const days=summary.days.map(d=>{
                 const max=cap(d.pct,0,100);
-                const label=d.kind==='missing'?txt('missing'):d.kind==='rest'?txt('noTasks'):`${d.done}/${d.total} · ${d.pct}%`;
+                const label=d.date>today()?tSafe('Belum tiba','Upcoming','予定日'):d.date===today()&&d.kind==='missing'?tSafe('Sedang berjalan','In progress','進行中'):d.kind==='missing'?txt('missing'):d.kind==='rest'?txt('noTasks'):`${d.done}/${d.total} · ${d.pct}%`;
                 return `<div class="v7cj-day" title="${safeText(label)}"><span>${safeText(dateLabel(d.date,{weekday:'short'}))}</span>`+
                    `<div class="v7cj-bar-track"><div class="v7cj-bar ${d.kind==='estimated'?'v7cj-estimated':''}" style="height:${d.kind==='missing'||d.kind==='rest'?0:max}%"></div></div>`+
                    `<small>${d.kind==='missing'?'—':d.kind==='rest'?'·':Math.round(d.pct)+'%'}</small></div>`;
@@ -206,10 +208,10 @@
                 `<p class="v7cj-note">${safeText(txt('topNone'))}</p>`;
             body.innerHTML=`<div class="v7cj-stats">${cards.map(([k,v])=>`<div class="v7cj-stat"><small>${safeText(k)}</small><strong>${safeText(v)}</strong></div>`).join('')}</div>`+
                 `<div class="v7cj-bars" aria-label="${safeText(txt('insights'))}">${days}</div>`+
-                `${summary.missingDays?`<p class="v7cj-warning">⚠️ ${safeText(txt('partial'))}: ${summary.missingDays}/7</p>`:''}`+
+                `${missingElapsed?`<p class="v7cj-warning">⚠️ ${safeText(txt('partial'))}: ${missingElapsed}/${summary.days.filter(d=>d.date<today()).length}</p>`:''}`+
                 `${summary.estimatedDays?`<p class="v7cj-warning">⚠️ ${safeText(txt('legacy'))}</p>`:''}`+
                 `<p class="v7cj-note">${safeText(txt('notes'))}</p>`+
-                `<div class="v7cj-top"><strong>${safeText(txt('top'))}</strong><ul>${top}</ul><small>${safeText(txt('snapNote'))}</small></div>`;
+                `<div class="v7cj-top"><strong>${safeText(txt('top'))}</strong>${snapList.length?`<ul>${top}</ul>`:top}<small>${safeText(txt('snapNote'))}</small></div>`;
         } else if(snap && snap.version===1) {
             const avg=snap.average===null?0:Number(snap.average)||0;
             const title=snap.total===0?txt('storyRest'):avg>=70?txt('storyGood'):avg>=40?txt('storyMedium'):txt('storyLow');
@@ -229,11 +231,17 @@
                 `<small>${safeText(txt('archiveHint'))}</small></article>`;
         } else if(summary.verifiedDays>0||summary.estimatedDays>0) {
             const lead=tSafe('Catatan sementara','Provisional Chronicle','暫定年代記');
-            body.innerHTML=`<article class="v7cj-story"><div class="v7cj-kicker">${safeText(lead)}</div><p>${safeText(fmt(txt('storyLead'),{done:summary.done,total:summary.total,days:summary.activeDays}))}</p><p>${safeText(fmt(txt('storyStreak'),{met:summary.metDays,shield:summary.protectedDays}))}</p><small>${safeText(txt('coverage'))}: ${7-summary.missingDays}/7 · ${safeText(txt('partial'))}. ${safeText(txt('notes'))}</small></article>`;
+            body.innerHTML=`<article class="v7cj-story"><div class="v7cj-kicker">${safeText(lead)}</div><p>${safeText(fmt(txt('storyLead'),{done:summary.done,total:summary.total,days:summary.activeDays}))}</p><p>${safeText(fmt(txt('storyStreak'),{met:summary.metDays,shield:summary.protectedDays}))}</p><small>${safeText(txt('coverage'))}: ${7-summary.missingDays}/${elapsedDays} · ${safeText(txt('partial'))}. ${safeText(txt('notes'))}</small></article>`;
         } else {
             body.innerHTML=`<div class="v7cj-empty"><strong>📖 ${safeText(txt('notReady'))}</strong><p>${safeText(offset===0?txt('noStoryCurrent'):txt('missingStory'))}</p></div>`;
         }
-        if(offset===0){const streak=document.createElement('div');streak.className='v90-streak-summary';streak.textContent='🔥 '+tSafe('Streak aktif','Active streak','現在の連続記録')+': '+Math.max(0,Number(gameState.player.streak)||0)+' '+tSafe('hari','days','日');body.prepend(streak);}
+        if(tab==='insights'&&offset===0&&gameState.lastRealDate===today()&&!validEval(gameState.history?.evaluations?.[today()])){
+            const qs=(gameState.quests||[]).filter(q=>q.category==='Daily Quest'&&isQuestActiveOnDate(q,today()));
+            const credit=qs.reduce((n,q)=>n+V8Core.credit(q),0);
+            const live=document.createElement('section');live.className='r346-live-progress';
+            live.innerHTML=`<small>${safeText(tSafe('Hari ini · Sedang berjalan','Today · In progress','今日・進行中'))}</small><strong>${qs.length?Math.round(100*credit/qs.length)+'%':'—'} · ${Math.round(credit*10)/10}/${qs.length}</strong><small>${safeText(tSafe('Belum termasuk evaluasi tersimpan.','Not included in saved evaluations yet.','確定済み評価にはまだ含まれません。'))}</small>`;body.prepend(live);
+        }
+        if(offset===0){const streak=document.createElement('div');streak.className='v90-streak-summary';streak.textContent='🔥 '+tSafe('Streak aktif','Active streak','現在の連続記録')+': '+Math.max(0,Number(gameState.player.streak)||0)+' '+tSafe('hari',Number(gameState.player.streak)===1?'day':'days','日');body.prepend(streak);}
         if(tab==='insights'){const line=document.createElement('p');line.className='v7cj-note';line.textContent=tSafe('Evaluasi minggu yang dipilih: target tercapai '+summary.metDays+' hari · terlindungi '+summary.protectedDays+' hari. Berbeda dari streak aktif.','Selected week: target met '+summary.metDays+' days · protected '+summary.protectedDays+' days. Separate from active streak.','選択週：目標達成 '+summary.metDays+'日・保護 '+summary.protectedDays+'日。現在の連続記録とは別です。');body.append(line);if(window.V8){const fold=document.createElement('details');fold.id='v90-week-analysis';fold.className='v874-fold';fold.open=insightOpen;const title=document.createElement('summary');title.textContent='🧠 '+tSafe('Analisis Quest Mingguan','Weekly Quest Analysis','週間クエスト分析');fold.append(title);window.V8.appendAnalysis(fold,wk);body.append(fold);}}
 
         if (tab==='chronicle' && window.V7Growth) {window.V7Growth.appendChronicle(body,wk);const g=body.querySelector('#v7-growth-chronicle');if(g){g.open=growthOpen;const list=g.querySelector('ul');if(list)list.scrollTop=growthScroll;}}

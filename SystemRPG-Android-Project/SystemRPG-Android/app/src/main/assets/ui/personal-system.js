@@ -14,15 +14,16 @@ function localizeEntry(){for(const [id,label] of [['ref-notes-title',t('Hunter N
 
 let habitTab='gateway',financeTab='expense';
 function habitView(tab=habitTab){
- habitTab=['gateway','habit','weekly','chronicle'].includes(tab)?tab:'gateway';
+ const previous=habitTab;habitTab=['gateway','habit','weekly','chronicle'].includes(tab)?tab:'gateway';
  const labels={habit:[t('Kebiasaan','Habits','習慣'),t('Konsistensi bulanan','Monthly consistency','月間の達成状況'),'chart'],weekly:[t('Mingguan','Weekly','週間'),t('Laporan Hunter & performa','Hunter Report & performance','ハンターレポートと実績'),'calendar'],chronicle:[t('Kronik','Chronicle','記録'),t('Evaluasi & riwayat pertumbuhan','Evaluations & growth history','評価と成長履歴'),'book']};
  const gateway=habitTab==='gateway';E('unified-habit-tabs').hidden=!gateway;
  for(const b of document.querySelectorAll('[data-unified-habit]')){const k=b.dataset.unifiedHabit;const [title,desc,icon]=labels[k];b.setAttribute('aria-pressed',String(k===habitTab));b.innerHTML=`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#r3-icon-${icon==='calendar'?'clock':icon}"></use></svg><span><strong>${title}</strong><small>${desc}</small></span><span aria-hidden="true">›</span>`;}
- const back=E('r344-habit-back');back.hidden=gateway;back.textContent='‹ '+t('Statistik Kebiasaan','Habit Statistics','習慣統計');
+ const title=document.querySelector('#tab-analytics .ma-page-heading h2');if(title){if(gateway)title.setAttribute('data-r3-text','analytics');else title.removeAttribute('data-r3-text');title.textContent=gateway?t('Statistik Kebiasaan','Habit Statistics','習慣統計'):labels[habitTab][0];}
  E('unified-habit-habit').hidden=habitTab!=='habit';E('unified-habit-weekly').hidden=gateway||habitTab==='habit';E('v96-habit').open=true;
  if(habitTab==='habit')window.V96?.refresh();else if(!gateway){if(E('v8-status'))E('v8-status').hidden=habitTab==='chronicle';window.V7Chronicle?.setTab(habitTab==='weekly'?'insights':'chronicle');}
+ if(previous!==habitTab)requestAnimationFrame(()=>{const heading=document.querySelector('#tab-analytics:not(.hidden) .ma-page-heading');heading?.scrollIntoView({block:'start',behavior:'instant'});});
 }
-function init(){localizeEntry();for(const b of document.querySelectorAll('[data-unified-habit]'))b.onclick=()=>{sound();habitView(b.dataset.unifiedHabit);};E('r344-habit-back').onclick=()=>{sound();habitView('gateway');};habitView();renderTreasury();}
+function init(){localizeEntry();for(const b of document.querySelectorAll('[data-unified-habit]'))b.onclick=()=>{sound();habitView(b.dataset.unifiedHabit);};habitView();renderTreasury();}
 function categories(items,type,currency){const map=new Map();for(const a of items)if(a.type===type){const n=V87Treasury.minor(a.amount,currency);if(n>0n)map.set(a.category,(map.get(a.category)||0n)+n);}return [...map].sort((a,b)=>a[1]===b[1]?String(a[0]).localeCompare(String(b[0])):a[1]>b[1]?-1:1);}
 const svg=(tag,attrs)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;};
 const svgText=(parent,text,x,y,size,fill)=>{const e=svg('text',{x,y,'font-size':size,fill,'text-anchor':'middle'});e.textContent=text;parent.append(e);return e;};

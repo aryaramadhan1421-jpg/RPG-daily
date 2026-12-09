@@ -78,11 +78,17 @@
   function canClearNow(){
     const key=typeof formatDateKey==='function'?formatDateKey(new Date()):'';
     const h=gameState.history||{};
-    // Only an untouched day can change its denominator immediately. Existing gameplay is scheduled for next day.
-    return gameState.lastRealDate===key && !gameState.pendingDailyReport && !gameState.quests.some(q=>q.completed||Number(q.currentCount)>0||q.v8Tier) &&
-      gameState.lastStreakDate!==key && !(gameState.dailyScheduleSnapshots?.[key]?.completedIds||[]).length &&
+    // Preserve settled history; only today's untouched schedule may be cleared.
+    const qs=gameState.quests||[], raid=gameState.v7Raid||{};
+    return !!key && gameState.lastRealDate===key && !gameState.pendingDailyReport &&
+      !h.evaluations?.[key] && h.questTouchedDate!==key && gameState.lastStreakDate!==key &&
+      !qs.some(q=>q.rewardCritDate===key||q.completedAt===key||((q.repeatType!=='once'||!q.completedAt)&&(q.completed||Number(q.currentCount)>0||q.v8Tier))) &&
+      !(gameState.dailyScheduleSnapshots?.[key]?.completedIds||[]).length && !(gameState.dailyScheduleSnapshots?.[key]?.partialIds||[]).length &&
       !Object.keys(h.slotCombosClaimed||{}).some(k=>k.startsWith(key+'_')) &&
-      !Object.keys(h.evaluations||{}).length && !(h.dailyCounts?.[key]>0) && Number(gameState.player?.level||1)===1 && Number(gameState.player?.streak||0)===0;
+      !Object.keys(raid.questHitLedger||{}).some(k=>k.startsWith(key+'|')) &&
+      !Object.keys(raid.active?.hits||{}).some(k=>k.startsWith(key+'|')) &&
+      !(h.dailyCounts?.[key]>0) &&
+      !(typeof V84History!=='undefined' && V84History.onDate(gameState,'logs',key).some(l=>l.questId!=null));
   }
   async function clearAll(){
     const ids=gameState.quests.map(q=>String(q.id));if(!ids.length)return false;
