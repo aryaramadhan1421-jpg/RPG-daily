@@ -178,8 +178,8 @@
         if(tInsights){tInsights.textContent=txt('insights');}
         if(tChronicle){tChronicle.textContent=txt('chronicle');}
         const prev=document.getElementById('v7cj-prev'),next=document.getElementById('v7cj-next');
-        if(prev){prev.textContent='‹ '+txt('previous');prev.disabled=offset>=104;}
-        if(next){next.textContent=txt('next')+' ›';next.disabled=offset===0;}
+        if(prev){prev.textContent='‹';prev.setAttribute('aria-label',txt('previous'));prev.disabled=offset>=104;}
+        if(next){next.textContent='›';next.setAttribute('aria-label',txt('next'));next.disabled=offset===0;}
         const head=document.getElementById('v7cj-week');
         if(head)head.textContent=`${dateLabel(wk)} – ${dateLabel(addDays(wk,6))} · ${offset===0?txt('current'):txt('closed')}`;
         const body=document.getElementById('v7cj-body');if(!body)return;

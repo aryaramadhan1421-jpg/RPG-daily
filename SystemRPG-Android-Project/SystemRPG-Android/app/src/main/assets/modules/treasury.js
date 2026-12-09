@@ -352,7 +352,7 @@ function renderTreasury() {
     if (autoTitle) autoTitle.textContent = treasuryUi('auto');
     if (autoHint) autoHint.textContent = treasuryUi('autoHint');
     const amountInput = document.getElementById('tx-amount');
-    if (amountInput) amountInput.placeholder = currency === 'IDR' || currency === 'JPY' ? '1.250.000' : '1.250,50';
+    if (amountInput) amountInput.placeholder = currency === 'IDR' ? '125.000' : currency === 'JPY' ? '12.500' : '125,00';
     const todayKey = getCurrentGameDateKey();
     const quotaUsed = tr.dailyBonusCounts[todayKey] || 0;
     window.V87Treasury?.refresh();

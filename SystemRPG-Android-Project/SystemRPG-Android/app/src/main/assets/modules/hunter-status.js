@@ -81,7 +81,7 @@ function renderStatus(questOnly=false) {
 
     document.getElementById('player-name-display').textContent = p.name||v6Text("Nama Hunter","Hunter Name","ハンター名");
     const jobDisp = document.getElementById('player-job-display');
-    if (jobDisp) jobDisp.textContent = p.job || 'Shadow Monarch';
+    if (jobDisp) jobDisp.textContent = window.R3Evolution?.job(p) || p.job || 'Shadow Monarch';
     document.getElementById('player-level').textContent = p.level;
 
     const rankBadge = document.getElementById('player-rank-badge');
@@ -186,7 +186,7 @@ function renderStatus(questOnly=false) {
     const titleNameEl = document.getElementById('active-title-name');
     const unlockedCountEl = document.getElementById('unlocked-titles-count');
     const totalTitlesEl = document.getElementById('total-titles-count');
-    if (titleNameEl) titleNameEl.textContent = activeTitle.name;
+    if (titleNameEl) titleNameEl.textContent = r344TitleName(activeTitle);
     if (unlockedCountEl) unlockedCountEl.textContent = unlockedCount;
     if (totalTitlesEl) totalTitlesEl.textContent = TITLES_CATALOG.length;
 }

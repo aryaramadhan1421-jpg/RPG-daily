@@ -1086,10 +1086,10 @@ function openTitlesModal() {
                 <div>
                     <div class="flex items-center gap-1-5">
                         <span style="font-size: 0.875rem;">${unlocked ? '👑' : '🔒'}</span>
-                        <h4 class="font-display" style="font-size: 0.875rem; font-weight: 700; color: ${isActive ? '#fcd34d' : '#fff'};">${t.name}</h4>
+                        <h4 class="font-display" style="font-size: 0.875rem; font-weight: 700; color: ${isActive ? '#fcd34d' : '#fff'};">${r344TitleName(t)}</h4>
                     </div>
-                    <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">${t.reqText}</p>
-                    <p class="font-display" style="font-size: 10px; font-weight: 700; color: var(--cyan-400); margin-top: 4px;">${t.buffText}</p>
+                    <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">${r344TitleReq(t)}</p>
+                    <p class="font-display" style="font-size: 10px; font-weight: 700; color: var(--cyan-400); margin-top: 4px;">${r344TitleBuff(t)}</p>
                 </div>
                 <button onclick="selectActiveTitle('${t.id}')" ${!unlocked || isActive ? 'disabled' : ''} class="font-display shrink-0"
                     style="padding: 6px 10px; border-radius: 0.5rem; font-size: 11px; font-weight: 700; ${isActive ? 'background: var(--amber-500); color: #020617;' : (unlocked ? 'background: var(--bg-slate-800); color: #67e8f9; border: 1px solid #334155;' : 'background: var(--bg-slate-900); color: #475569;')}">
@@ -1112,7 +1112,7 @@ function selectActiveTitle(titleId) {
     saveState();
     renderStatus();
     openTitlesModal();
-    spawnFloatingReward(`👑 Gelar Aktif: ${titleObj.name}`);
+    spawnFloatingReward(`👑 ${v6Text("Gelar Aktif","Active Title","装備中の称号")}: ${r344TitleName(titleObj)}`);
 }
 
 function cycleActiveTitle() {
@@ -1130,7 +1130,7 @@ function cycleActiveTitle() {
     gameState.player.activeTitle = nextTitle.id;
     saveState();
     renderStatus();
-    spawnFloatingReward(`👑 Title: ${nextTitle.name} (${nextTitle.buffText})`);
+    spawnFloatingReward(`👑 Title: ${r344TitleName(nextTitle)} (${r344TitleBuff(nextTitle)})`);
 }
 
 function getDayAdvanceBlockedMessage() {
@@ -1725,6 +1725,7 @@ window.systemReaderBack=()=>{
     const treasuryDialog=document.getElementById('v86-dialog');if(treasuryDialog?.open){treasuryDialog.close();return true;}
     if(window.RPGUnified?.back())return true;
     if(window.HabitAnalytics?.back())return true;
+    if(document.getElementById("v7-story-overlay")){window.V7Raid?.closeBossStory?.();return true;}
     if(window.V7Raid?.closeCosmeticPreview?.())return true;
     if(window.SanctuaryViewer?.back())return true;
     if(window.V8?.back?.())return true;
@@ -2481,8 +2482,8 @@ window.showHunterRegistration=function(){
  host.setAttribute('role','dialog');host.setAttribute('aria-modal','true');host.setAttribute('aria-labelledby','hr-title');host.tabIndex=-1;
  host.innerHTML=`<div class="hr-panel"><div class="hr-system" data-hr="system"></div><div class="hr-identity"><svg viewBox="0 0 180 155" aria-hidden="true"><circle cx="90" cy="77" r="60" fill="none" stroke="currentColor" opacity=".35" stroke-dasharray="15 5"/><circle cx="90" cy="77" r="49" fill="none" stroke="currentColor" opacity=".2"/><path d="M47 43V29H61M119 29H133V43M47 111V125H61M119 125H133V111" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="90" cy="57" r="17" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M57 109V100Q57 81 90 81Q123 81 123 100V109Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path class="hr-scan" d="M43 76H137" stroke="currentColor" stroke-dasharray="4 4"/></svg><small data-hr="registration"></small><h2 id="hr-title" data-hr="welcome"></h2><p data-hr="tagline"></p></div><form class="hr-form"><label for="hr-name" data-hr="name"></label><input id="hr-name" required maxlength="50" autocomplete="off"><label for="hr-lang" data-hr="language"></label><select id="hr-lang"><option value="en">English</option><option value="id">Indonesia</option><option value="ja">日本語</option></select><button type="submit" id="hr-begin" disabled data-hr="begin"></button><p id="hr-error" role="alert"></p></form><small class="hr-system" data-hr="awaiting"></small></div>`;
  document.body.appendChild(host);window.R3Surfaces?.refresh();host.focus({preventScroll:true});const avatarDraft=window.R3Evolution?.registration(host);const input=host.querySelector('#hr-name'),select=host.querySelector('#hr-lang'),button=host.querySelector('#hr-begin'),err=host.querySelector('#hr-error');
- const words={en:['SYSTEM INITIALIZED','HUNTER REGISTRATION','Welcome, Hunter.','Every legend begins with a name.','Hunter Name','System Language','BEGIN ADVENTURE','AWAITING HUNTER IDENTITY','Enter your name','Save failed. Try again.'],id:['SISTEM AKTIF','REGISTRASI HUNTER','Selamat datang, Hunter.','Setiap legenda dimulai dengan sebuah nama.','Nama Hunter','Bahasa Sistem','MULAI PETUALANGAN','MENUNGGU IDENTITAS HUNTER','Masukkan namamu','Gagal menyimpan. Coba lagi.'],ja:['システム起動','ハンター登録','ようこそ、ハンター。','すべての伝説は名前から始まる。','ハンター名','システム言語','冒険を始める','ハンター情報を待機中','名前を入力','保存に失敗しました。再試行してください。']};
- const refresh=()=>{const w=words[select.value];['system','registration','welcome','tagline','name','language','begin','awaiting'].forEach((k,i)=>host.querySelector('[data-hr="'+k+'"]').textContent=k==='tagline'?words.en[i]:w[i]);input.placeholder=w[8];avatarDraft?.refresh(select.value);};
+ const words={en:['SYSTEM INITIALIZED','HUNTER REGISTRATION','Welcome, Hunter.','Your journey begins here.','Hunter Name','System Language','BEGIN ADVENTURE','AWAITING HUNTER IDENTITY','Enter your name','Save failed. Try again.'],id:['SISTEM AKTIF','REGISTRASI HUNTER','Selamat datang, Hunter.','Perjalananmu dimulai di sini.','Nama Hunter','Bahasa Sistem','MULAI PETUALANGAN','MENUNGGU IDENTITAS HUNTER','Masukkan namamu','Gagal menyimpan. Coba lagi.'],ja:['システム起動','ハンター登録','ようこそ、ハンター。','ここから君の旅が始まる。','ハンター名','システム言語','冒険を始める','ハンター情報を待機中','名前を入力','保存に失敗しました。再試行してください。']};
+ const refresh=()=>{const w=words[select.value];['system','registration','welcome','tagline','name','language','begin','awaiting'].forEach((k,i)=>host.querySelector('[data-hr="'+k+'"]').textContent=w[i]);input.placeholder=w[8];avatarDraft?.refresh(select.value);};
  select.value=gameState.language||'en';if(!words[select.value])select.value='en';refresh();select.onchange=()=>{SoundFX.playClick();refresh();};input.oninput=()=>{button.disabled=!input.value.trim();};
  host.querySelector('form').onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(!name||button.disabled)return;button.disabled=true;const before=gameState.player.name,oldLang=gameState.language,undoAvatar=avatarDraft?.apply();gameState.player.name=name;gameState.language=select.value;delete gameState.hunterRegistrationPending;if(saveState()!==true){undoAvatar?.();gameState.player.name=before;gameState.language=oldLang;gameState.hunterRegistrationPending=true;err.textContent=words[select.value][9];button.disabled=false;return;}
  const oldQuiet=window.rpgQuietNavigation;window.rpgQuietNavigation=true;try{window.setAppLanguage?.(select.value,true);switchTab('status',true);renderAll();}finally{window.rpgQuietNavigation=oldQuiet;}

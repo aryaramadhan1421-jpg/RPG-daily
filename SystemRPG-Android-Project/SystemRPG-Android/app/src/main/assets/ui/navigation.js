@@ -272,6 +272,7 @@
     }
 
     function returnToTab() {
+        if(!document.getElementById('tab-analytics')?.classList.contains('hidden')&&window.RPGUnified?.habitBack?.())return true;
         const previous = history.pop();
         if (!previous) return false;
         switchTab(previous.tab, true);
@@ -285,6 +286,7 @@
 
     function openPersonalPage(name) {
         switchTab(name);
+        if(name==='analytics')window.RPGUnified?.habitView('gateway');
         document.querySelector(`#tab-${name} h2`)?.focus({ preventScroll: true });
     }
 

@@ -126,7 +126,7 @@ function installTutorial() {
         if (treasuryPage && targetNode.closest('[data-treasury-page]').classList.contains('hidden')) {
             window.R3Navigation?.showTreasuryPage(treasuryPage, false);
         }
-        if(targetSelectors.includes('#unified-habit-tabs')||targetSelectors.includes('[data-unified-habit=weekly]'))quiet(()=>window.RPGUnified?.habitView(targetSelectors.includes('[data-unified-habit=weekly]')?'weekly':'habit'));
+        if(targetSelectors.includes('#unified-habit-tabs')||targetSelectors.includes('[data-unified-habit=weekly]'))quiet(()=>window.RPGUnified?.habitView('gateway'));
         if (tabName === 'sanctuary' && !targetNode?.querySelector('#v8-room-theme')) window.V8?.openSanctuary();
         // Custom panels are not native <details>; open via their existing controllers.
         if(targetSelectors.includes('#v7-growth-toggle')){

@@ -949,7 +949,7 @@ function renderAppearance() {
             <button type="button" class="v7-story-close" aria-label="${esc(t('Tutup kisah','Close story','物語を閉じる'))}" onclick="V7Raid.closeBossStory()">✕</button></header>
           <div class="v7-story-scroll"><img src="images/bosses/${esc(b.id)}.webp" alt="${esc(b.name)}" class="v7-story-cover" loading="lazy">
           <p class="v7-story-intro">${esc(t('Kisah terbuka saat target Normal tercapai, tanpa menunggu Senin. Satu kemenangan per Boss per minggu. Fragmen berikutnya membutuhkan 2 dan 3 kemenangan.','Chapters unlock when the Normal target is reached, without waiting for Monday. One victory per Boss per week. Later chapters require 2 and 3 victories.','通常目標を達成すると月曜日を待たずに解放されます。勝利はボスごとに週1回。続編は2回と3回の勝利で解放されます。'))}</p>
-          ${chapters}</div>
+          <div class="r344-boss-summary"><span>${progress.victories} ${esc(t('kemenangan','wins','勝'))}</span><span>${open.filter(Boolean).length}/4 ${esc(t('fragmen terbuka','chapters unlocked','解放済みの断片'))}</span></div>${chapters}</div>
           <footer><button type="button" class="v7-raid-btn" onclick="V7Raid.closeBossStory()">${esc(t('Tutup Buku','Close Book','本を閉じる'))}</button></footer>
           </div>`;
         document.body.appendChild(overlay);
@@ -1026,9 +1026,8 @@ function renderAppearance() {
         const v=state();
         const rows=ROSTER.map(b=>{
             const p=bossProgress(b,v),u=p.met;
-            const locks=[u,p.victories>=1,p.victories>=2,p.victories>=3];
-            return `<details class="v7-codex-row" data-raid-fold="codex-${b.id}"><summary>${u?`<img src="images/bosses/${esc(b.id)}.webp" alt="" loading="lazy">`:'<span class="r339-codex-lock" aria-hidden="true">🔒</span>'}<strong>${esc(u?b.name:'???')}</strong><small>${u?`· ${p.victories} ${esc(t('kemenangan','wins','勝'))}`:'· '+esc(t('Belum ditemukan','Undiscovered','未発見'))}</small></summary>
-            ${u?`<p class="v7-muted">${esc(b.epithets?t(b.epithets.id,b.epithets.en,b.epithets.ja):b.epithet)}</p><p class="v7-muted">📖 ${locks.filter(Boolean).length}/4 ${esc(t('fragmen terbuka','chapters unlocked','解放済みの断片'))}</p><button type="button" class="v7-raid-btn v7-read-story-btn" onclick="V7Raid.openBossStory('${b.id}')">${esc(t('📖 Baca Kisah Lengkap','📖 Read Story','📖 物語を読む'))}</button>`:esc(t('Temui Boss ini dalam Weekly Raid untuk membuka Lore.','Encounter this boss to discover its lore.','ボスとの遭遇で解放。'))}</details>`;
+            const content=`${u?`<img src="images/bosses/${esc(b.id)}.webp" alt="" loading="lazy">`:'<span class="r339-codex-lock" aria-hidden="true">🔒</span>'}<strong>${esc(u?b.name:'???')}</strong><small>${u?`· ${p.victories} ${esc(t('kemenangan','wins','勝'))}`:'· '+esc(t('Belum ditemukan','Undiscovered','未発見'))}</small>`;
+            return u?`<button type="button" class="v7-codex-row r344-codex-card" onclick="V7Raid.openBossStory('${b.id}')">${content}</button>`:`<div class="v7-codex-row r344-codex-card r344-locked">${content}</div>`;
         }).join('');
         return `<details class="v7-raid-panel v83-codex" data-raid-fold="codex-all"><summary class="font-display">📜 ${esc(t('KODEKS ABYSS','ABYSS CODEX','深淵の図鑑'))} <small>${ROSTER.filter(b=>bossProgress(b,v).met).length}/${ROSTER.length}</small></summary><div class="v83-codex-list">${rows}</div></details>`;
     }

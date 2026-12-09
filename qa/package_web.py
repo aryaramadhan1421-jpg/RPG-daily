@@ -1,5 +1,6 @@
 """Package the shared local Web preview from the app's checked-in assets."""
 import argparse
+import hashlib
 import json
 import subprocess
 from tempfile import TemporaryDirectory
@@ -40,6 +41,26 @@ def verify_entry(assets):
             raise FileNotFoundError(ref)
 
 
+def prepare_offline(assets):
+    # Web output only; the Android bundle and its native bridge are unchanged.
+    index = assets / "index.html"
+    html = index.read_text()
+    registration = """<script>if('serviceWorker' in navigator && !window.AndroidBridge){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(e=>console.warn('Offline setup unavailable',e)));}</script>"""
+    if '</body>' not in html:
+        raise ValueError('Missing body end for Web offline registration')
+    index.write_text(html.replace('</body>', registration + '\n</body>', 1))
+    files = sorted(file for file in assets.rglob('*') if file.is_file())
+    template = (Path(__file__).with_name('web_offline_worker.js')).read_text()
+    digest = hashlib.sha256(template.encode())
+    paths = []
+    for file in files:
+        path = file.relative_to(assets).as_posix()
+        paths.append(path)
+        digest.update(path.encode() + b'\0' + file.read_bytes())
+    worker = template.replace('__R344_VERSION__', json.dumps('r344-' + digest.hexdigest()[:20])).replace('__R344_FILES__', json.dumps(paths, ensure_ascii=False))
+    (assets / 'sw.js').write_text(worker)
+
+
 def write_package(assets, output):
     verify_entry(assets)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -68,6 +89,7 @@ def main():
     with TemporaryDirectory(prefix='rpg-web-assets-') as output:
         prepared = Path(output)
         subprocess.run([java_command(), str(BUNDLER), str(args.assets), str(prepared)], check=True)
+        prepare_offline(prepared)
         write_package(prepared, args.output)
 
 
