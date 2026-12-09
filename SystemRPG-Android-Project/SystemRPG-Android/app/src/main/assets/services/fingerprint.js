@@ -4,7 +4,7 @@ function fpRamp(to,ms,done){clearInterval(fpFade);fpFade=null;const a=rpgSplashA
 
 function startAutoSplashFantasyBGM(){
  if(!fpCanPlay()||isSplashBgmPlaying||SoundFX.muted||V8Core.awakeningVolume()<=0)return;
- const url=V8Core.awakeningUrl||'awakening-dark-remaster.mp3';
+ const url=V8Core.awakeningUrl||'audio/awakening/awakening-dark-remaster.mp3';
  if(rpgSplashAudio&&rpgSplashAudio.getAttribute('src')!==url){stopAutoSplashFantasyBGM();rpgSplashAudio=null;}
  if(!rpgSplashAudio){rpgSplashAudio=new Audio(url);rpgSplashAudio.loop=true;rpgSplashAudio.preload='auto';}
  const a=rpgSplashAudio,gen=++fpPlayGeneration;a.volume=0;isSplashBgmPlaying=true;

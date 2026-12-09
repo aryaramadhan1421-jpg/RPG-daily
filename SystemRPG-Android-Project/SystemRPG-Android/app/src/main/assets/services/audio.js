@@ -96,7 +96,7 @@ const SoundFX = {
         ];
         for (const name of names) {
             try {
-                const clip = new Audio('sfx/' + name + '.ogg');
+                const clip = new Audio('audio/effects/' + name + '.ogg');
                 clip.preload = 'auto';
                 clip.load();
                 this._combatClips[name] = clip;
@@ -517,7 +517,7 @@ function selectRpgLofiTrack(value) {
     const audio = document.getElementById('lofi-local-audio-player');
     if (audio && audio.src.startsWith('blob:') && rpgLofiTrack !== 'custom') URL.revokeObjectURL(audio.src);
     if (Object.hasOwn(RPG_LOFI_LIBRARY,rpgLofiTrack)) {
-        if (audio) {audio.src = RPG_LOFI_LIBRARY[rpgLofiTrack];audio.load();}
+        if (audio) {audio.src = `audio/lofi/${RPG_LOFI_LIBRARY[rpgLofiTrack]}`;audio.load();}
         lofiUseLocalFile = true;
     } else {
         lofiUseLocalFile = !!(audio && audio.src && audio.src.startsWith('blob:'));

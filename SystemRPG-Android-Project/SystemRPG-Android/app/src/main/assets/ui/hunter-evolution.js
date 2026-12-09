@@ -10,7 +10,7 @@ const chrome={en:['Hunter Appearance','Select an avatar or upload your photo','P
 function localizeChrome(){const w=chrome[gameState.language]||chrome.en;['heading','subtitle','photo-title','photo-note','photo-button','close'].forEach((id,i)=>{const el=document.getElementById('r3-avatar-'+id);if(el)el.textContent=w[i];});}
 const rankIndex=(p)=>Math.max(0,ranks.indexOf(getPlayerRank(p.level,p.stats).rankCode));
 const valid=(id)=>ids.includes(id);
-const url=(id,i)=>`hunter-evolution/${id}-${i}.webp`;
+const url=(id,i)=>`images/hunter-evolution/${id}-${i}.webp`;
 const pic=(id,i)=>`<img src="${url(id,i)}" alt="${names[ids.indexOf(id)]} · ${labels[i]}" width="144" height="144" decoding="async">`;
 const current=(p)=>p.avatarType==='evolution'&&valid(p.avatarEvolutionId)?p.avatarEvolutionId:null;
 let draft=null,preview=0;
