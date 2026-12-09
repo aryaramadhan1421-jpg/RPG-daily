@@ -16,18 +16,18 @@
 <link href="icon-512.png?v=r340c" rel="apple-touch-icon"/>
 <script src="core/appearance.js?v=r344"></script>
     <!-- bundle:styles:start -->
-<link rel="stylesheet" href="styles/foundation-layout.css?v=r347">
-<link rel="stylesheet" href="styles/feature-layout.css?v=r347">
+<link rel="stylesheet" href="styles/foundation-layout.css?v=r348">
+<link rel="stylesheet" href="styles/feature-layout.css?v=r348">
 <link rel="stylesheet" href="styles/specialized-layout.css?v=r347">
 <link rel="stylesheet" href="styles/themes.css?v=r347">
-<link rel="stylesheet" href="styles/application.css?v=r347">
-<link rel="stylesheet" href="styles/component-controls.css?v=r347">
+<link rel="stylesheet" href="styles/application.css?v=r348">
+<link rel="stylesheet" href="styles/component-controls.css?v=r348">
     <!-- bundle:styles:end -->
 <style id="r334-first-paint">html,body{background:var(--r3-bg,#101014)}</style></head>
 <body>
 <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
 <div aria-labelledby="fp-system-title" aria-modal="true" id="system-splash-screen" role="dialog">
-<div aria-hidden="true" class="rpg-gate-fx"><div class="gate-grid"></div><div class="gate-ring"></div><i class="gate-particle" style="--x:15%;--y:21%;--delay:-0s"></i><i class="gate-particle" style="--x:82%;--y:22%;--delay:-1s"></i><i class="gate-particle" style="--x:10%;--y:50%;--delay:-2s"></i><i class="gate-particle" style="--x:89%;--y:53%;--delay:-3s"></i><i class="gate-particle" style="--x:23%;--y:75%;--delay:-4s"></i><i class="gate-particle" style="--x:78%;--y:78%;--delay:-0s"></i><i class="gate-particle" style="--x:36%;--y:14%;--delay:-1s"></i><i class="gate-particle" style="--x:63%;--y:86%;--delay:-2s"></i></div>
+<div aria-hidden="true" class="rpg-gate-fx"><div class="gate-grid"></div><div class="gate-edge"></div><i class="gate-particle" style="--x:15%;--y:21%;--delay:-0s"></i><i class="gate-particle" style="--x:82%;--y:22%;--delay:-1s"></i><i class="gate-particle" style="--x:10%;--y:50%;--delay:-2s"></i><i class="gate-particle" style="--x:89%;--y:53%;--delay:-3s"></i><i class="gate-particle" style="--x:23%;--y:75%;--delay:-4s"></i><i class="gate-particle" style="--x:78%;--y:78%;--delay:-0s"></i><i class="gate-particle" style="--x:36%;--y:14%;--delay:-1s"></i><i class="gate-particle" style="--x:63%;--y:86%;--delay:-2s"></i></div>
 <!-- Adaptive App Launcher Icon -->
 <div class="launcher-icon-box">
 <img alt="SYSTEM RPG" class="splash-brand-logo" src="images/branding/gate-logo.webp?v=r344"/>
@@ -64,7 +64,7 @@
         </p>
 </div>
 <!-- Floating Notifications Container -->
-<div id="floating-container" style="position: fixed; top: 4.2rem; left: 50%; transform: translateX(-50%); z-index: 60; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; width: 100%; max-width: 21rem;"></div>
+<div id="floating-container"></div>
 <svg aria-hidden="true" class="r3-icon-library" xmlns="http://www.w3.org/2000/svg">
 <symbol fill="none" id="r3-icon-menu" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></symbol>
 <symbol fill="none" id="r3-icon-shield" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></symbol>
@@ -108,7 +108,7 @@
 <div class="r3-score r3-score-gold"><svg aria-hidden="true" class="icon r334-resource-icon" viewbox="0 0 32 32"><circle cx="16" cy="16" fill="#f6d57d" r="12" stroke="#a96c24" stroke-width="2"></circle><circle cx="16" cy="16" fill="none" r="8.5" stroke="#a96c24"></circle><path d="M18.5 11h-4a2.6 2.6 0 0 0 0 5.2h3a2.6 2.6 0 0 1 0 5.2h-4M16 9v14" fill="none" stroke="#a96c24" stroke-width="1.8"></path></svg><div><b><span id="r3-score-gold">0</span></b><small data-r3-text="gold" translate="no">Gold</small></div></div>
 <div class="r3-score r3-score-crystals"><svg aria-hidden="true" class="icon r334-resource-icon" viewbox="0 0 32 32"><path d="M16 2 27 11 23 25 16 30 9 25 5 11Z" fill="#bfaeff" stroke="#6e50c7"></path><path d="m16 2-4 11 4 17 5-17z" fill="#6e50c7"></path><path d="m5 11 7 2h9l6-2" fill="none" stroke="#f2eaff"></path></svg><div><b><span id="r3-score-crystals">0</span></b><small data-r3-text="hudCrystals" translate="no">Crystals</small></div></div>
 <div class="r3-score r3-score-shields"><svg aria-hidden="true" class="icon r334-resource-icon" viewbox="0 0 32 32"><path d="M16 2 29 8 26 22 16 30 6 22 3 8Z" fill="#244c70" stroke="#9cddff" stroke-width="1.6"></path><path d="M16 5 25 10 23 21 16 27 9 21 7 10Z" fill="#4b86b0"></path><g fill="none" stroke="#e7f8ff" stroke-linecap="round" stroke-width="1.7"><path d="M16 8v16M9 12l14 8M9 20l14-8M13 9l3 3 3-3M13 23l3-3 3 3M9 15l3 0 0-4M23 17l-3 0 0 4M9 17l3 0 0 4M23 15l-3 0 0-4"></path></g></svg><div><b><span id="r3-score-shields">0</span> / 2</b><small data-r3-text="hudFreeze" translate="no">Freeze</small></div></div>
-<div class="r3-score r3-score-streak"><svg aria-hidden="true" class="icon r334-resource-icon" viewbox="0 0 32 32"><path d="M17 1c5 10-2 13 4 17l4-8c12 15 1 22-9 22#ffcf81 32 0 19 8 12c-1 8 4 9 5 5z" fill="#d45c3c"></path><path d="M16 15c-1 7 9 9 5 14-9 7-15-6-5-14z" fill="#ffcf81"></path></svg><div><b><span id="r3-score-streak">0</span></b><small data-r3-text="hudStreak" translate="no">Streak</small></div></div>
+<div class="r3-score r3-score-streak"><svg aria-hidden="true" class="icon r334-resource-icon" viewbox="0 0 32 32"><path d="M17 1c5 10-2 13 4 17l4-8c12 15 1 22-9 22C5 32 0 19 8 12c-1 8 4 9 5 5z" fill="#d45c3c"></path><path d="M16 15c-1 7 9 9 5 14-9 7-15-6-5-14z" fill="#ffcf81"></path></svg><div><b><span id="r3-score-streak">0</span></b><small data-r3-text="hudStreak" translate="no">Streak</small></div></div>
 </div>
 </header>
 <!-- Main Content Area -->
@@ -222,17 +222,17 @@
 <!-- 3 Key Analytics Metrics -->
 <div class="r3-metrics ma-clean">
 <div class="r3-metric">
-<svg aria-hidden="true" class="icon" height="18" width="18"><use href="#r3-icon-fire"></use></svg>
+<svg aria-hidden="true" class="icon r348-metric-fire" height="18" width="18" viewBox="0 0 18 18"><path fill="#f6b46b" stroke="none" d="M9 0c3 6-1 7 2 10l3-5c7 8 0 13-5 13C2 18 0 10 5 6c0 4 2 5 3 2z"/></svg>
 <span class="font-display" id="metric-longest-streak" style="font-size: 0.875rem; font-weight: 800; color: #fb923c;">0 Hari</span>
 <small>Longest Streak</small>
 </div>
 <div class="r3-metric">
-<svg aria-hidden="true" class="icon" height="18" width="18"><use href="#r3-icon-clock"></use></svg>
+<svg aria-hidden="true" class="icon r348-metric-focus" height="18" width="18" viewBox="0 0 18 18"><g fill="none" stroke="#b8a4f0" stroke-width="1.6"><circle cx="9" cy="9" r="7"/><path d="M9 4v5l4 2M6 1h6M9 16v2"/></g></svg>
 <span class="font-display" id="metric-dungeon-hours" style="font-size: 0.875rem; font-weight: 800; color: #d8b4fe;">0.0 Jam</span>
 <small>Dungeon Focus</small>
 </div>
 <div class="r3-metric">
-<svg aria-hidden="true" class="icon" height="18" width="18"><use href="#r3-icon-chart"></use></svg>
+<svg aria-hidden="true" class="icon r348-metric-week" height="18" width="18" viewBox="0 0 18 18"><g stroke="#79d3b4" stroke-width="2" fill="none" stroke-linecap="round"><path d="M3 15V9M9 15V5M15 15V2M2 17h14"/></g></svg>
 <span class="font-display" id="metric-weekly-rate" style="font-size: 0.875rem; font-weight: 800; color: #34d399;">0%</span>
 <small>Rate Minggu Ini</small>
 </div>
@@ -816,9 +816,9 @@
 </div>
 <!-- Search & Filter -->
 <div class="ma-academy-search">
-<input class="input-cyber" id="fc-search-input" oninput="handleFlashcardFilterChange()" placeholder="Cari kata, romaji, atau arti..." style="font-size: 12px; padding: 0.45rem 0.65rem;" type="search"/>
+<input class="input-cyber" id="fc-search-input" oninput="handleFlashcardSearchChange()" placeholder="Cari kata, romaji, atau arti..." style="font-size: 12px; padding: 0.45rem 0.65rem;" type="search"/>
 <select class="input-cyber" id="fc-status-filter" onchange="handleFlashcardFilterChange()" style="max-width: 8.5rem; font-size: 11px; padding: 0.45rem 0.5rem;">
-<option data-fc-i18n="fc_filter_all" value="ALL">Semua Kartu</option>
+<option data-fc-i18n="fc_filter_all" value="ALL">Semua Kartu</option><option id="fc-session-five" value="SESSION5">Sesi · 5 kartu</option>
 <option data-fc-i18n="fc_filter_queue" value="QUEUE">Antrean Sesi</option>
 <option data-fc-i18n="fc_filter_mastered" value="MASTERED">Sudah Ingat</option>
 <option data-fc-i18n="fc_filter_review" value="REVIEW">Perlu Diulang</option>
@@ -1146,20 +1146,20 @@
 <details aria-hidden="true" class="system-card v87-compact r335-calc-history-hidden" hidden="" id="v87-calc-history"><summary id="v87-calc-history-title">Riwayat perhitungan</summary><div id="v87-calc-history-body"></div></details>
 </section><form class="r3-surface r335-tx-form" onsubmit="handleAddTreasuryTx(event)">
 <h3 data-r3-text="treasuryRecord" translate="no">Record Transaction</h3><div class="r335-tx-top"><div><label data-r3-text="treasuryType" for="tx-type" translate="no">Cashflow Type</label><select class="input-cyber" id="tx-type" onchange="updateTreasuryCategoryOptions()"><option data-r3-text="treasuryExpense" translate="no" value="expense">Expense</option><option data-r3-text="treasuryIncome" translate="no" value="income">Income</option></select></div><div><label data-r3-text="treasuryDate" for="tx-date" translate="no">Date</label><input class="input-cyber" id="tx-date" required="" type="date"/></div></div><div>
-<label for="tx-amount" id="tx-amount-label">Nominal</label>
+<div class="r348-amount-labels"><label for="tx-amount" id="tx-amount-label">Nominal</label><label for="tx-currency" id="tx-currency-label">Mata Uang</label></div>
 <div class="treasury-amount-pair">
-<input autocomplete="off" class="input-cyber" id="tx-amount" inputmode="decimal" oninput="handleTreasuryAmountInput(this, event)" placeholder="1.250.000" required="" type="text"/>
+<input autocomplete="off" class="input-cyber" id="tx-amount" inputmode="decimal" oninput="handleTreasuryAmountInput(this, event)" placeholder="0" required="" type="text"/>
 <select aria-label="Mata uang" class="input-cyber" id="tx-currency" onchange="setTreasuryCurrency(this.value)" style="font-size:0.72rem; min-width:0;">
 <option value="IDR">IDR</option><option value="USD">USD</option><option value="JPY">JPY</option><option value="AUD">AUD</option><option value="SGD">SGD</option>
 </select>
 </div>
-<span class="treasury-currency-assist" id="tx-currency-label">Mata Uang</span><small class="v86-note" id="v87-number-hint" style="display:block;margin-top:4px">Titik = ribuan</small>
+
 </div><div class="r335-category"><label data-r3-text="treasuryCategory" for="tx-category" translate="no">Category</label><select class="input-cyber" id="tx-category"></select></div>
 <div>
 <label for="tx-note" id="v87-note-label" style="display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px;">Catatan / Keterangan (opsional)</label>
 <input class="input-cyber" id="tx-note" maxlength="500" placeholder="Contoh: Makan siang ayam geprek / Gaji bulanan" style="font-size: 0.75rem;" type="text"/>
 </div>
-<div class="v86-tools" id="v87-suggestions"></div><section class="v87-compact" id="v87-quick"><h4 id="v87-quick-title">Transaksi favorit</h4><div id="v87-quick-body"></div></section><button class="r3-button r335-save" id="v87-submit" type="submit">
+<div class="v86-tools" id="v87-suggestions"></div><button class="r3-button r335-save" id="v87-submit" type="submit">
                     SIMPAN TRANSAKSI (+10 XP &amp; +10 WIS)
                 </button><div class="ref-undo hidden" id="ref-undo-box" role="status"><span id="ref-undo-message"></span><button class="v86-btn hidden" id="v87-undo" onclick="V87Treasury.undo()" type="button">Undo</button><button aria-label="Close" class="v86-btn" id="ref-undo-dismiss" onclick="V87Treasury.dismissUndo()" type="button">×</button></div>
 </form><section class="r3-surface r335-dashboard">
@@ -1303,7 +1303,7 @@
 <p class="font-display">SYSTEM NOTIFICATION</p>
 <h3 class="font-display">LEVEL UP!</h3>
 <p>
-                Selamat! Kamu telah mencapai <span id="levelup-new-lvl">Level 2</span>.
+                <span id="r348-levelup-intro">Congratulations! You reached</span> <span id="levelup-new-lvl">Level 2</span>.
             </p>
 <div class="space-y-1 r340b-notice-details">
 <p aria-live="polite" id="levelup-hp-recovery"></p>

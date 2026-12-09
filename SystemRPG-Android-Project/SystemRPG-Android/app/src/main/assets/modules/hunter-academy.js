@@ -26,6 +26,7 @@ function buildDefaultFlashcardDeck(lang) {
 }
 
 function loadFlashcardState() {
+    r348FlashSession=null;
     try {
         const raw = localStorage.getItem(FLASHCARD_STORAGE_KEY);
         if (raw) {
@@ -64,6 +65,7 @@ function applyFlashcardLanguage() {
         const key = el.getAttribute('data-fc-i18n');
         if (dict[key]) el.textContent = dict[key];
     });
+    const sessionOption=document.getElementById('fc-session-five'); if(sessionOption)sessionOption.textContent=({id:'Sesi · 5 kartu',en:'Session · 5 cards',ja:'セッション・5枚'})[uiLang]||'Session · 5 cards';
     const searchInput = document.getElementById('fc-search-input');
     if (searchInput && dict.fc_search_ph) {
         searchInput.placeholder = dict.fc_search_ph;
@@ -98,9 +100,12 @@ function switchDungeonSubMode(mode, silent = false) {
     return true;
 }
 
+let r348FlashSession=null;
+function r348StartFlashSession(){const lang=flashcardState.activeDeck;r348FlashSession={lang,ids:[...(flashcardState.queues[lang]||[])].slice(0,5),repeated:new Set()};}
 function setFlashcardDeck(lang) {
     if (typeof SoundFX !== 'undefined' && SoundFX.playClick) SoundFX.playClick();
     flashcardState.activeDeck = lang === 'jp' ? 'jp' : 'en';
+    r348FlashSession=null;
     flashcardState.isFlipped = false;
     saveFlashcardState();
     renderFlashcardUI();
@@ -161,6 +166,7 @@ function getFilteredActiveQueueIds() {
     const query = (document.getElementById('fc-search-input')?.value || '').trim().toLowerCase();
     const filter = document.getElementById('fc-status-filter')?.value || 'ALL';
     const byId = new Map(deck.map(c => [c.id, c]));
+    if(filter==='SESSION5'){if(!r348FlashSession||r348FlashSession.lang!==lang)r348StartFlashSession();return r348FlashSession.ids.filter(id=>{const card=byId.get(id);return card&&(!query||`${card.word} ${card.romaji||""} ${card.meaning}`.toLowerCase().includes(query));});}
     const ids = (filter === 'MASTERED' || filter === 'REVIEW' || filter === 'CUSTOM' || query)
         ? deck.map(c => c.id) : queue;
     return ids.filter(id => {
@@ -249,7 +255,8 @@ function rateCurrentFlashcard(rating) {
     const search = document.getElementById('fc-search-input');
     if (search && search.value.trim()) search.value = '';
     const filter = document.getElementById('fc-status-filter');
-    if (filter && filter.value !== 'ALL' && filter.value !== 'QUEUE') filter.value = 'QUEUE';
+    if(filter?.value==='SESSION5'&&r348FlashSession){const ses=r348FlashSession;ses.ids=ses.ids.filter(id=>id!==card.id);if((rating==='forgot'||rating==='dont_know')&&!ses.repeated.has(card.id)){ses.repeated.add(card.id);ses.ids.push(card.id);}}
+    else if (filter && filter.value !== 'ALL' && filter.value !== 'QUEUE') filter.value = 'QUEUE';
     refreshDueFlashcardQueue(lang);
     saveFlashcardState();
     renderFlashcardUI();
@@ -269,12 +276,14 @@ function restartFlashcardSessionQueue(freePractice = false) {
     const search = document.getElementById('fc-search-input');
     const filter = document.getElementById('fc-status-filter');
     if (search) search.value = '';
-    if (filter) filter.value = 'ALL';
+    if(filter?.value==='SESSION5')r348StartFlashSession();else if (filter) filter.value = 'ALL';
     saveFlashcardState();
     renderFlashcardUI();
 }
 
+function handleFlashcardSearchChange(){flashcardState.isFlipped=false;renderFlashcardUI();}
 function handleFlashcardFilterChange() {
+    r348FlashSession=null;
     flashcardState.isFlipped = false;
     renderFlashcardUI();
 }
@@ -316,7 +325,7 @@ function renderFlashcardUI() {
         const uiLang = localStorage.getItem('system_rpg_lang') || localStorage.getItem('sysrpg_lang') || 'id';
         const text = FC_I18N_MAP[uiLang] || FC_I18N_MAP.id;
         const emptyDesc = document.getElementById('fc-empty-desc');
-        if (emptyDesc) emptyDesc.textContent = text.fc_no_due;
+        if (emptyDesc) emptyDesc.textContent = document.getElementById('fc-status-filter')?.value==='SESSION5' && !document.getElementById('fc-search-input')?.value.trim() ? (({id:'Sesi selesai. Muat sesi berikutnya untuk melanjutkan.',en:'Session complete. Load the next session to continue.',ja:'セッション完了。次のセッションを読み込んでください。'})[uiLang]||'Session complete.') : text.fc_no_due;
         return;
     }
 
@@ -525,6 +534,7 @@ function confirmResetFlashcards() {
         closeResetModal();
         if (typeof SoundFX !== 'undefined' && SoundFX.playDamage) SoundFX.playDamage();
 
+        r348FlashSession=null;
         flashcardState.decks[lang] = buildDefaultFlashcardDeck(lang);
         flashcardState.queues[lang] = shuffleFlashcardIds(flashcardState.decks[lang].map(c => c.id));
         if (!flashcardState.freePracticeByDeck) flashcardState.freePracticeByDeck = { en: false, jp: false };

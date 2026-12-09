@@ -347,16 +347,12 @@
 .v7-replay-stage[data-weapon-fx=sakura] .v7-replay-slash{box-shadow:0 4px 0 var(--rpg98-fx),0 -4px 12px var(--rpg98-fx)}
 @keyframes v7PhantomStrike{0%,100%{transform:translateX(0);opacity:1;filter:drop-shadow(0 0 5px var(--identity-glow,#67e8f9))}24%{transform:translateX(28px);opacity:.3;filter:blur(2px)}42%{transform:translateX(108px) scaleX(-1);opacity:1;filter:drop-shadow(-12px 0 4px var(--rpg98-fx,#67e8f9))}61%{transform:translateX(77px) scaleX(-1)}75%{transform:translateX(22px);opacity:.35}}
 .identity-gate-trial.v976-gate-preview{position:fixed;inset:0;z-index:100001;padding:24px!important;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;text-align:center;overflow:auto}
-.identity-gate-trial .gate-ring{width:min(84vw,510px);top:47%}
 .identity-gate-trial .launcher-icon-box{animation:none!important}
 .identity-gate-trial .launcher-icon-box::before{content:none!important}
 .identity-gate-title h1{margin:.3rem 0}
 .identity-gate-trial .v976-pad{touch-action:none;cursor:pointer;margin-top:1rem}
 .identity-gate-trial .identity-gate-close{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;z-index:8}
-.identity-gate-trial.identity-gate-success .gate-ring{animation:gate-release .55s ease-out both}
-@media (prefers-reduced-motion:reduce){
-.identity-gate-trial.identity-gate-success .gate-ring{animation:none!important}
-}
+
 .v7-replay-stage[data-weapon-fx=sunfire] .v7-replay-impact::after{border-color:var(--rpg98-fx);box-shadow:0 0 18px var(--rpg98-fx),inset 0 0 12px var(--rpg98-fx)}
 .v7-replay-stage[data-weapon-fx=iron] .v7-replay-slash{box-shadow:0 0 8px var(--rpg98-fx)}
 #grimoire-reader-workspace.rpg-reader-full:not(.hidden){padding:0;gap:0}

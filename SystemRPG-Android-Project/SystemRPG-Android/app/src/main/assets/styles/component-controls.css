@@ -187,7 +187,7 @@
 #v7-raid-content .r344-codex-card.r344-locked .r339-codex-lock{background:radial-gradient(ellipse,color-mix(in srgb,var(--r3-accent) 12%,var(--r3-bg)),var(--r3-bg));color:var(--r3-muted);}
 .r344-boss-summary{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin:10px 0;padding:10px;border:1px solid var(--r3-line);border-radius:10px;font-size:.85rem;}
 /* Compact Habit Statistics gateway and a back route, preserving existing calculation views. */
-#tab-analytics #unified-habit-tabs[hidden],#tab-analytics #unified-habit-habit[hidden],#tab-analytics #unified-habit-weekly[hidden],#v87-quick[hidden],#tr-currency-note[hidden]{display:none!important}
+#tab-analytics #unified-habit-tabs[hidden],#tab-analytics #unified-habit-habit[hidden],#tab-analytics #unified-habit-weekly[hidden],#tr-currency-note[hidden]{display:none!important}
 #tab-analytics #unified-habit-tabs:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;}
 #tab-analytics #unified-habit-tabs button{display:grid!important;grid-template-columns:32px minmax(0,1fr) 14px;gap:10px;text-align:start;align-items:center;min-height:68px;padding:10px 12px!important;border-radius:12px!important;background:linear-gradient(115deg,color-mix(in srgb,var(--r344-feature) 8%,var(--r3-panel)),var(--r3-panel))!important;}
 #tab-analytics #unified-habit-tabs button .icon{width:26px;height:26px;color:var(--r344-feature)}
@@ -223,7 +223,7 @@
 #system-splash-screen .launcher-icon-box::before{content:none!important;}
 #system-splash-screen .splash-brand-logo{object-fit:contain;filter:drop-shadow(0 0 13px #6289c54d);}
 #system-splash-screen .r344-gate-tagline{color:#b0c8e0;font-size:.77rem;font-weight:500;letter-spacing:.08em;margin-top:.3rem;}
-#tab-treasury #v87-quick-title::before{content:""!important;}
+
 #tab-treasury #ref-undo-box:not(.hidden){position:fixed!important;bottom:calc(76px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:101;width:min(calc(100vw - 28px),440px);margin:0!important;box-shadow:0 6px 20px #0004;}
 #tab-treasury #ref-undo-box button{min-height:44px;}
 /* Additional local-font roles. Readable body unchanged; no extra font payload. */
@@ -256,9 +256,6 @@
 :root[data-mode=light][data-r344-effects=immersive] main :is(.ma-page-heading,.r334-heading,.r3-quest-heading,.r3-profile.ma-clean){border-color:color-mix(in srgb,var(--r344-feature) 58%,var(--r3-line))!important;box-shadow:inset 2px 0 0 var(--r344-feature)!important}
 /* The same gate styles apply to live authentication and cosmetic trials, independent of profile frames. */
 :root[data-r344-effects=minimal] :is(#system-splash-screen,.identity-gate-trial) .gate-particle{opacity:0!important;animation:none!important}
-:root[data-r344-effects=minimal] :is(#system-splash-screen,.identity-gate-trial) .gate-ring{opacity:.24;animation:none!important}
-:root[data-r344-effects=balanced] :is(#system-splash-screen,.identity-gate-trial) .gate-ring{border-color:color-mix(in srgb,var(--gate-ink,#b9d9ef) 53%,transparent)!important;box-shadow:0 0 35px color-mix(in srgb,var(--gate-ink,#b9d9ef) 23%,transparent)!important}
-:root[data-r344-effects=immersive] :is(#system-splash-screen,.identity-gate-trial) .gate-ring{border-color:color-mix(in srgb,var(--gate-ink,#b9d9ef) 82%,transparent)!important;box-shadow:0 0 48px color-mix(in srgb,var(--gate-ink,#b9d9ef) 37%,transparent),inset 0 0 28px color-mix(in srgb,var(--gate-ink,#b9d9ef) 20%,transparent)!important}
 :root[data-r344-effects=immersive] :is(#system-splash-screen,.identity-gate-trial) .gate-particle{opacity:.9!important;box-shadow:0 0 12px var(--gate-ink,#b9d9ef)!important}
 :root[data-r344-effects=immersive] :is(#system-splash-screen,.identity-gate-trial) .v976-pad{box-shadow:0 0 24px color-mix(in srgb,var(--v976-ink,#b9d9ef) 42%,transparent),inset 0 0 13px color-mix(in srgb,var(--v976-ink,#b9d9ef) 23%,transparent)!important}
 :root:not([data-r344-effects=minimal]) :is(#system-splash-screen,.identity-gate-trial) .v976-pad:is(.scanning,.v973-scanning){box-shadow:0 0 36px color-mix(in srgb,var(--v976-ink,#b9d9ef) 75%,transparent),inset 0 0 18px color-mix(in srgb,var(--v976-ink,#b9d9ef) 42%,transparent)!important}
@@ -266,7 +263,7 @@
 @keyframes r345-scan-energy{from{filter:brightness(1)}to{filter:brightness(1.32)}}
 @media(prefers-reduced-motion:reduce){:root[data-r344-effects=immersive] :is(#system-splash-screen,.identity-gate-trial) .v976-pad{animation:none!important}}
 /* The equipped frame extends 9px outside the square. Reserve a gutter before text. */
-#tab-status .r3-profile-person:has(>.v973-has-frame),.r345-frame-status .r3-profile-person:has(>.v973-has-frame){gap:19px!important;padding-inline-start:5px;box-sizing:border-box}
+#tab-status .r3-profile-person:has(>.v973-has-frame),.r345-frame-status .r3-profile-person:has(>.v973-has-frame){gap:19px!important;padding-inline-start:9px;box-sizing:border-box}
 #tab-status .r3-profile-person>div,.r345-frame-status .r3-profile-person>div{min-width:0}
 @media(max-width:350px){#tab-status .r3-profile-person:has(>.v973-has-frame),.r345-frame-status .r3-profile-person:has(>.v973-has-frame){gap:15px!important}}
 .r345-frame-status{padding:12px!important;min-width:0;max-width:100%;box-sizing:border-box;color:var(--r3-ink);text-align:start}
@@ -290,10 +287,7 @@
 #ma-cosmetics-catalog .r345-currency-icon{width:1.15em;height:1.15em;vertical-align:-.19em;display:inline-block;flex:none}
 /* Selected feature gateways and principal shop/calculator surfaces get a quiet edge as well. */
 :root[data-mode=dark][data-r344-effects=immersive] main :is(.r3-gateway-links>button,.ma-shop-panel,.r334-calc-inline){border-color:color-mix(in srgb,var(--r344-feature) 56%,var(--r3-line))!important;box-shadow:0 0 9px color-mix(in srgb,var(--r344-feature) 12%,transparent)!important}
-:root[data-r344-effects=minimal] :is(#system-splash-screen,.identity-gate-trial) .gate-ring::before,:root[data-r344-effects=minimal] :is(#system-splash-screen,.identity-gate-trial) .gate-ring::after{animation:none!important}
-:root[data-r344-effects=immersive]:not([data-r331-motion=off]) :is(#system-splash-screen.unlocked,.identity-gate-trial.identity-gate-success) .gate-ring{animation:r345-gate-pulse .32s ease-out both!important}
-@keyframes r345-gate-pulse{0%{opacity:1;transform:translate(-50%,-50%) scale(.96)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.16)}}
-@media(prefers-reduced-motion:reduce){:root[data-r344-effects=immersive]:not([data-r331-motion=off]) :is(#system-splash-screen.unlocked,.identity-gate-trial.identity-gate-success) .gate-ring{animation:none!important}}
+
 .r345-frame-status #r345-preview-player-portrait-render .r3-evolution-status-img,.r345-frame-status #r345-preview-player-portrait-render img{width:100%;height:100%;object-fit:cover;display:block}
 
 /* R346: presentation of newly introduced groups and previously unstyled report surfaces. */
@@ -323,3 +317,47 @@
 #v6-body .journal-head>.v85-j-tabs button{width:44px;min-width:44px;}
 #v6-body .journal-head{gap:6px;}
 #v6-body .journal-head h3{flex:1 1 100px;}
+
+/* R348 component state and local layout ownership. */
+:root[data-mode=light] .r3-evo-register [data-evo=kaze] .r344-job{color:#54408b}
+:root[data-mode=light] .r3-evo-register [data-evo=ryujin] .r344-job{color:#9a364a}
+:root[data-mode=light] .r3-evo-register [data-evo=alden] .r344-job{color:#785619}
+:root[data-mode=light] .r3-evo-register [data-evo=shirayuki] .r344-job{color:#175b88}
+:root[data-mode=light] .r3-evo-register [data-evo=ayame] .r344-job{color:#85367e}
+:root[data-mode=light] .r3-evo-register [data-evo=mizuki] .r344-job{color:#176a55}
+
+#sysrpg-force-tutorial #sft-spotlight.r348-guide-action{pointer-events:auto;cursor:pointer;border:2px solid var(--r3-accent)!important}
+#sysrpg-force-tutorial #sft-next:disabled{opacity:.55!important;cursor:default}
+:is(#system-splash-screen,.identity-gate-trial) .v976-pad{outline:1px dashed color-mix(in srgb,var(--gate-ink,#b9d9ef) 65%,transparent);outline-offset:8px}
+:root[data-r344-effects=minimal] :is(#system-splash-screen,.identity-gate-trial) .v976-pad{outline-color:color-mix(in srgb,var(--gate-ink,#b9d9ef) 35%,transparent)}
+:is(#system-splash-screen,.identity-gate-trial) .v976-pad:is(.scanning,.v973-scanning){outline:2px solid var(--gate-ink,#b9d9ef);outline-offset:9px}
+:is(#system-splash-screen,.identity-gate-trial) .v976-pad:is(.verified,.v973-scanning){box-shadow:0 0 28px color-mix(in srgb,var(--gate-ink,#b9d9ef) 35%,transparent)!important}
+:root[data-r344-effects=immersive]:not([data-r331-motion=off]) :is(#system-splash-screen.unlocked,.identity-gate-trial.identity-gate-success) .gate-edge{animation:r348-edge-release .35s ease-out both}
+@keyframes r348-edge-release{0%{opacity:1;box-shadow:inset 0 0 55px var(--gate-ink)}100%{opacity:.15}}
+@media(prefers-reduced-motion:reduce){:root[data-r344-effects=immersive]:not([data-r331-motion=off]) :is(#system-splash-screen.unlocked,.identity-gate-trial.identity-gate-success) .gate-edge{animation:none}}
+
+.r3-evo-register [data-evo=kaze] .r344-job{color:#b8a5ff}.r3-evo-register [data-evo=ryujin] .r344-job{color:#f09b9d}.r3-evo-register [data-evo=alden] .r344-job{color:#e9c66e}.r3-evo-register [data-evo=shirayuki] .r344-job{color:#8edaff}.r3-evo-register [data-evo=ayame] .r344-job{color:#e1a0ee}.r3-evo-register [data-evo=mizuki] .r344-job{color:#82d7bd}
+.r3-evo-register [data-evo][aria-pressed=true]{outline:2px solid var(--r3-accent);outline-offset:-2px}
+:is(main,#font-settings-modal,#ma-menu,#hunter-registration,.modal-backdrop) button[aria-pressed=true]:not(:disabled):not(#player-portrait-btn){outline:1px solid var(--r3-accent);outline-offset:-2px}
+.lofi-modern .lofi-icon-btn[aria-pressed=true]{background:var(--r3-raised)!important;color:var(--r3-accent)!important;box-shadow:inset 0 0 0 2px var(--r3-accent)}
+.lofi-modern :is(#lofi-favorite,.lofi-fav-button)[aria-pressed=true] svg{fill:#ef809f;stroke:#ef809f}
+.lofi-modern #lofi-toggle-btn[data-playing=true]{box-shadow:inset 0 0 0 2px var(--r3-accent)}
+#tab-treasury .r348-amount-labels{display:grid;grid-template-columns:minmax(0,1fr) minmax(66px,24%);gap:7px;align-items:end}
+#tab-treasury .r348-previous-note{font-size:.72rem;color:var(--r3-muted)}
+#tab-treasury #v87-suggestions .v86-btn{flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#v89-academy-panel .r348-kanji-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#v89-academy-panel .r348-kanji-menu button{min-height:44px;white-space:normal;overflow-wrap:normal}
+#v89-academy-panel .v89-hero .v89-kanji-char{font-size:clamp(3rem,17vw,5rem);line-height:1.15;font-family:system-ui,sans-serif}
+#v89-academy-panel .v89-stats>div{background:var(--r3-raised);border:1px solid var(--r3-line);border-radius:10px;min-width:0}
+#floating-container{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--r3-nav-height,72px) + env(safe-area-inset-bottom) + 12px);z-index:60;pointer-events:none;width:min(92vw,360px);display:grid;justify-items:center}
+.r348-reward-toast>div+div{border-top:1px solid var(--r3-line);padding-top:4px;margin-top:4px}
+.r348-reward-toast{padding:9px 14px;border-radius:12px;background:var(--r3-panel);border:1px solid var(--r3-accent);color:var(--r3-ink);font-size:.8rem;font-weight:650;text-align:center;max-width:100%;overflow-wrap:anywhere;box-shadow:0 4px 15px #0005}
+#modal-levelup .r340b-levelup .r340b-notice-icon{color:var(--r3-accent);box-shadow:0 0 18px color-mix(in srgb,var(--r3-accent) 23%,transparent)}
+#modal-levelup .r340b-levelup #v7-growth-level-summary:not(:empty){padding:10px;border:1px solid var(--r3-line);border-radius:10px;background:var(--r3-raised)}
+
+#v7-raid-content .r348-raid-queue{padding:10px 12px;margin:9px 0;border:1px solid var(--r3-line);border-radius:12px;background:var(--r3-raised);min-width:0;overflow-wrap:anywhere}
+#v7-raid-content .r348-raid-queue p{margin:3px 0}
+
+:root[data-mode=light] .r348-metric-fire path{fill:#a95b18}
+:root[data-mode=light] .r348-metric-focus g{stroke:#6950a2}
+:root[data-mode=light] .r348-metric-week g{stroke:#176b53}

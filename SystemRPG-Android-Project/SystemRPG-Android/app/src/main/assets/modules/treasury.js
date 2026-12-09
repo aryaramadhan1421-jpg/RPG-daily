@@ -343,6 +343,7 @@ function renderTreasury() {
     const currencyLabel = document.getElementById('tx-currency-label');
     const amountLabel = document.getElementById('tx-amount-label');
     if (currencyLabel) currencyLabel.textContent = treasuryUi('currency');
+    if(currencyEl)currencyEl.setAttribute('aria-label',treasuryUi('currency'));
     if (amountLabel) amountLabel.textContent = treasuryUi('amount');
     document.getElementById('ma-treasury-currency').textContent = currency;
     const currencyNote = document.getElementById('tr-currency-note');
@@ -352,7 +353,7 @@ function renderTreasury() {
     if (autoTitle) autoTitle.textContent = treasuryUi('auto');
     if (autoHint) autoHint.textContent = treasuryUi('autoHint');
     const amountInput = document.getElementById('tx-amount');
-    if (amountInput) amountInput.placeholder = currency === 'IDR' ? '125.000' : currency === 'JPY' ? '12.500' : '125,00';
+    if (amountInput) amountInput.placeholder = '0';
     const todayKey = getCurrentGameDateKey();
     const quotaUsed = tr.dailyBonusCounts[todayKey] || 0;
     window.V87Treasury?.refresh();

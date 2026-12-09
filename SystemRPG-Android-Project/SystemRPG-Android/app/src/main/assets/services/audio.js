@@ -82,6 +82,14 @@ const SoundFX = {
         } catch (_) {} // Sound must never interfere with saving or Quest progress.
     },
 
+    playChoice() { this.playAcademyFeedback('good'); },
+    playAcademyFeedback(kind) {
+        if(window.rpgQuietNavigation||this.muted||this.uiVolume<=0)return;
+        try { this.init(); const ctx=this.ctx; const notes=kind==='bad'?[392,233]:kind==='done'?[523,659,784,1047]:kind==='master'?[659,880,1047,1319]:[880,1175];
+            const play=()=>{if(this.muted||this.uiVolume<=0||document.hidden)return;const start=ctx.currentTime;notes.forEach((f,i)=>{const at=start+i*.075,o=ctx.createOscillator(),g=ctx.createGain();o.type=kind==='bad'?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.10*Math.min(1,this.uiVolume/.9),at);g.gain.exponentialRampToValueAtTime(.001,at+.15);o.connect(g);g.connect(this.sfxOutput);o.start(at);o.stop(at+.16);});};
+            if(ctx.state==='suspended')ctx.resume().then(play).catch(()=>{});else play();
+        }catch(_){}
+    },
     // Original offline sword and Boss sounds. Playing them NEVER writes gameState.
     _combatClips: null,
     primeCombatClips() {

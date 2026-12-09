@@ -1001,12 +1001,12 @@ function renderAppearance() {
             </div>
             <div id="v7-victory-slot">${renderVictory(w,p)}</div>
             ${activeClaimable(v,w)?`<div class="v7-live-claim">${button(modeCleared(w)?(normalPaid(w)?t('🎁 Klaim tambahan · 4 Kristal','🎁 Claim upgrade · 4 Crystals','🎁 追加報酬 · 4個'):t('🎁 Klaim Challenge · 10 Kristal','🎁 Claim Challenge · 10 Crystals','🎁 チャレンジ報酬 · 10個')):t('🎁 Klaim Normal · 6 Kristal','🎁 Claim Normal · 6 Crystals','🎁 通常報酬 · 6個'),`V7Raid.requestClaim('${esc(w.week)}')`,'v7-claim-btn')+`<small class="v7-muted">${esc(t('Damage tercatat','Recorded damage','記録ダメージ'))}: ${damageLabel(w.damage)} / ${damageLabel(w.maxDamage)}</small>`}</div>`:w.rewardClaimed?`<p class="v7-live-claim">${esc(normalPaid(w)?t('✓ Normal diklaim · lanjutkan Challenge','✓ Normal claimed · continue Challenge','✓ 通常報酬受取済み・チャレンジ継続'):t('✓ Hadiah sudah diklaim · Boss baru Senin','✓ Reward claimed · New Boss Monday','✓ 受取済み・次のボスは月曜日'))}</p>`:''}
-            <p class="v7-muted" id="v7-pending-hits">${p.pending.length} ${esc(t('serangan menunggu','attacks queued','未再生の攻撃'))}</p>
+            <div class="r348-raid-queue"><p class="v7-muted" id="v7-pending-hits">${p.pending.length} ${esc(t('serangan menunggu','attacks queued','未再生の攻撃'))}</p>
             <p class="v7-result">${p.max===0?esc(t('Tidak ada Habits terjadwal saat minggu dimulai.','No habits scheduled at week start.','週の開始時点で予定された習慣はありません。')):
               p.pending.length?esc(t('⚔️ Serangan tersimpan. Tekan tombol untuk menyaksikan!','⚔️ Attacks saved. Tap to watch!','⚔️ 攻撃を保存しました。ボタンを押して戦闘を再生！')):
               challenge?esc(t('✨ CHALLENGE CLEAR!','✨ CHALLENGE CLEAR!','✨ チャレンジ達成！')):
               normal?esc(normalPaid(w)?t('🔥 Normal diklaim · lanjutkan Challenge','🔥 Normal claimed · continue Challenge','🔥 通常報酬受取済み・チャレンジ継続'):t('🔥 Normal tercapai · klaim atau lanjutkan Challenge','🔥 Normal reached · claim or continue Challenge','🔥 通常達成・受取またはチャレンジ継続')):
-              esc(t('Selesaikan Habits untuk menyiapkan serangan.','Complete habits to queue attacks.','習慣達成で攻撃が貯まります。'))}</p>
+              esc(t('Selesaikan Habits untuk menyiapkan serangan.','Complete habits to queue attacks.','習慣達成で攻撃が貯まります。'))}</p></div>
             <div class="v7-button-row v7-battle-actions">
               ${p.pending.length?
                 `<button type="button" id="v7-watch-battle" class="v7-raid-btn v7-watch-btn" onclick="V7Raid.replay()">${esc(t('▶ Saksikan Pertarungan','▶ Watch Battle','▶ バトルを見る'))} (${p.pending.length})</button>
@@ -1140,7 +1140,7 @@ function renderArchive() {
         el.style.removeProperty('--v7-frame-color');
         const ink=fingerprint?v973Color(fingerprint):'#b9d9ef';
         el.style.setProperty('--v976-ink',ink);
-        el.closest('#system-splash-screen,.v976-auth-preview,.identity-gate-trial')?.style.setProperty('--gate-ink',ink);
+        const gate=el.closest('#system-splash-screen,.v976-auth-preview,.identity-gate-trial');if(gate){gate.style.setProperty('--gate-ink',ink);gate.dataset.r348Cosmetic=fingerprint?String(v973Index(fingerprint)%3):'default';}
         v973Overlay(el,null,'frame');v973Overlay(el,fingerprint,'scanner');
     }
     function v973AuthPreview(){return `<div class="v976-auth-preview"><div class="v976-pad v973-auth-pad" aria-hidden="true">${v973Fingerprint()}<i class="v973-scan"></i></div><small>${esc(t('Fingerprint Awakening · Ukuran asli','Awakening fingerprint · Actual size','覚醒指紋 · 実寸'))}</small></div>`;}

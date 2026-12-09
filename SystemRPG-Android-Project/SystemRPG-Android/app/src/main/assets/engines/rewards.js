@@ -95,7 +95,8 @@ function addRewards(baseXp, baseGold, statType = null, statXpGain = 15, silentFl
         setTimeout(() => {
             if (gameState.player !== player || (onCommit && rewardsSaved !== true)) return;
             if(!suppressLevelSound)SoundFX.playLevelUp();
-            document.getElementById('levelup-new-lvl').textContent = `Level ${newLevel}`;
+            document.getElementById('levelup-new-lvl').textContent = v6Text(`Level ${newLevel}`,`Level ${newLevel}`,`レベル ${newLevel}`);
+            document.getElementById('r348-levelup-intro').textContent=v6Text('Selamat! Kamu telah mencapai','Congratulations! You reached','おめでとうございます！到達：');
             const recoveryLine = document.getElementById('levelup-hp-recovery');
             if (recoveryLine) recoveryLine.textContent = progressionHealText(hpRecovered, rankBonus, eligibleHeal);
             document.getElementById('levelup-new-rank').textContent = promoted

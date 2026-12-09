@@ -1353,15 +1353,13 @@ function confirmResetData() {
 // ==========================================
 
 
+let r348RewardTimer=null;
 function spawnFloatingReward(text) {
     if(questMutationFeedback){questMutationFeedback.push(()=>spawnFloatingReward(text));return;}
-    const container = document.getElementById('floating-container');
-    const badge = document.createElement('div');
-    badge.className = 'animate-float-reward font-display shadow-neon-blue';
-    badge.style.cssText = 'padding: 0.5rem 1rem; border-radius: 9999px; background: rgba(15,23,42,0.95); border: 1px solid #22d3ee; color: #67e8f9; font-weight: 700; font-size: 0.75rem; text-align: center;';
-    badge.textContent = text;
-    container.appendChild(badge);
-    setTimeout(() => badge.remove(), 1850);
+    const container=document.getElementById('floating-container');if(!container)return;
+    let toast=container.querySelector('.r348-reward-toast');if(!toast){toast=document.createElement('div');toast.className='r348-reward-toast font-display';toast.setAttribute('role','status');container.replaceChildren(toast);}
+    const row=document.createElement('div');row.textContent=String(text);toast.append(row);while(toast.children.length>2)toast.firstElementChild.remove();
+    clearTimeout(r348RewardTimer);r348RewardTimer=setTimeout(()=>{toast.remove();r348RewardTimer=null;},1850);
 }
 
 function playDeathCinematic(onComplete) {
@@ -2487,7 +2485,7 @@ window.showHunterRegistration=function(){
  select.value=gameState.language||'en';if(!words[select.value])select.value='en';refresh();select.onchange=()=>{SoundFX.playClick();refresh();};input.oninput=()=>{button.disabled=!input.value.trim();};
  host.querySelector('form').onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(!name||button.disabled)return;button.disabled=true;const before=gameState.player.name,oldLang=gameState.language,undoAvatar=avatarDraft?.apply();gameState.player.name=name;gameState.language=select.value;delete gameState.hunterRegistrationPending;if(saveState()!==true){undoAvatar?.();gameState.player.name=before;gameState.language=oldLang;gameState.hunterRegistrationPending=true;err.textContent=words[select.value][9];button.disabled=false;return;}
  const oldQuiet=window.rpgQuietNavigation;window.rpgQuietNavigation=true;try{window.setAppLanguage?.(select.value,true);switchTab('status',true);renderAll();}finally{window.rpgQuietNavigation=oldQuiet;}
- host.replaceChildren();const done=document.createElement('div');done.className='hr-panel rc2-identity-done';const mark=document.createElement('div');mark.className='rc2-identity-check';mark.textContent='✓';const heading=document.createElement('h2');heading.id='hr-title';heading.textContent=v6Text('Identitas terdaftar','Identity Registered','登録完了');const welcome=document.createElement('p');welcome.textContent=v6Text('Selamat datang, ','Welcome, ','ようこそ、')+name;done.append(mark,heading,welcome);host.append(done);try{SoundFX.playQuestComplete();}catch(_){}
+ host.replaceChildren();const done=document.createElement('div');done.className='hr-panel rc2-identity-done';const mark=document.createElement('div');mark.className='rc2-identity-check';mark.textContent='✓';const heading=document.createElement('h2');heading.id='hr-title';heading.textContent=v6Text('Identitas terdaftar','Identity Registered','登録完了');const welcome=document.createElement('p');welcome.textContent=v6Text('Selamat datang, ','Welcome, ','ようこそ、')+name;done.append(mark,heading,welcome);host.append(done);try{SoundFX.triggerHaptic('complete');SoundFX.playAcademyFeedback('done');}catch(_){}
  setTimeout(()=>{host.remove();window.R3Surfaces?.refresh();showPendingDailyReport();window.systemResumeFirstTutorial?.();},1000);};
 };
 

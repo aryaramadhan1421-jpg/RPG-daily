@@ -65,13 +65,6 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:30}
 .calc-btn{padding:0.6rem 0.25rem;text-align:center}
 #grimoire-empty-hint{white-space:normal}
 .pdf-viewport-box{width:100%;max-height:26rem;overflow:auto;padding:0.5rem;display:flex;justify-content:center;align-items:flex-start;background:#020617;border:1px solid rgba(168, 85, 247, 0.4);border-radius:0.75rem}
-@keyframes floatUp {
-    0% { opacity: 0; transform: translateY(15px) scale(0.92); }
-    20% { opacity: 1; transform: translateY(0) scale(1.04); }
-    80% { opacity: 1; transform: translateY(-20px) scale(1); }
-    100% { opacity: 0; transform: translateY(-35px) scale(0.95); }
-}
-.animate-float-reward{animation:floatUp 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards}
 @keyframes firePulse {
     0%, 100% { filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.6)); transform: scale(1); }
     50% { filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.95)); transform: scale(1.08); }
@@ -303,7 +296,7 @@ header>div:last-child{gap:3px}
 }
 .v7-boss-card{text-align:left}
 .v7-battle-arena{overflow:hidden;margin:10px 0;border:1px solid rgba(192,132,252,.4);border-radius:14px;background:#040817}
-.v7-arena-title{display:flex;flex-direction:column;gap:2px;padding:10px 12px 5px;text-align:center}
+.v7-arena-title{display:flex;flex-direction:column;gap:4px;padding:12px;text-align:center}
 .v7-battle-arena .v7-replay-stage{height:255px;margin:0;padding:0;border:0;border-radius:0;}
 
 .v7-battle-arena .v7-replay-hunter{left:4%;bottom:59px;width:75px;height:123px}
@@ -471,7 +464,7 @@ header>div:last-child{gap:3px}
 .v7-story-chapter p{margin:0;}
 .v7-story-locked{opacity:.7}
 .v7-story-reader footer{display:flex;justify-content:flex-end;padding:10px 18px 15px}
-.v7-boss-story-link{align-self:start;padding:5px 9px;cursor:pointer}
+.v7-boss-story-link{align-self:center;padding:5px 12px;cursor:pointer;min-height:36px;max-width:100%;margin-top:5px}
 .v7-read-story-btn{margin-top:5px}
 .v7-intro .v7-button-row{margin-top:9px;flex-wrap:wrap}
 .v7-battle-arena .v7-replay-stage{background:radial-gradient(ellipse at 73% 42%,rgba(75,30,133,.36),transparent 65%),linear-gradient(160deg,#080d23,#030713)}
@@ -600,7 +593,7 @@ body.sysrpg-tutorial-active main::after{content:"";display:block;height:calc(min
 @media (max-width:480px){
 .treasury-amount-category-grid{grid-template-columns:minmax(0,1fr)}
 }
-.treasury-currency-assist{display:block;margin-top:4px}
+
 .treasury-auto-panel{padding:.65rem .8rem;margin-top:.25rem}
 .treasury-auto-summary{cursor:pointer;display:flex;flex-direction:column;gap:.2rem}
 .treasury-auto-body{padding-top:.8rem}
@@ -923,7 +916,7 @@ div:not(.lofi-main-controls):has(> #lofi-toggle-btn):has(~#v8-music.v83-music-re
 #tab-treasury .v87-compact{padding:.65rem}
 #tab-treasury .v87-compact>summary{cursor:pointer;min-height:30px}
 #v87-calc-history-body>.v86-btn{width:100%;text-align:right;margin:.2rem 0;overflow-wrap:anywhere}
-#v87-suggestions .v86-btn,#v87-quick-body .v86-btn{max-width:100%;overflow-wrap:anywhere}
+
 #v87-suggestions:empty{display:none}
 #v87-range{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.35rem}
 #v87-range.hidden{display:none}
@@ -1105,22 +1098,15 @@ header.hunter-hud .hunter-hud-controls{grid-area:controls;justify-self:end}
 #system-splash-screen{isolation:isolate;overflow:hidden}
 :is(#system-splash-screen,.v976-gate-preview)>.rpg-gate-fx{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .rpg-gate-fx .gate-grid{position:absolute;inset:0;mask-image:radial-gradient(ellipse,#000 0%,transparent 76%);background:linear-gradient(90deg,color-mix(in srgb,var(--gate-ink,#22d3ee) 4%,transparent) 1px,transparent 1px),linear-gradient(color-mix(in srgb,var(--gate-ink,#22d3ee) 4%,transparent) 1px,transparent 1px);background-size:44px 44px}
-.rpg-gate-fx .gate-ring{position:absolute;left:50%;top:47%;width:min(84vw,510px);aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid color-mix(in srgb,var(--gate-ink,#22d3ee) 18%,transparent);border-radius:50%;box-shadow:0 0 38px color-mix(in srgb,var(--gate-ink,#22d3ee) 8%,transparent),inset 0 0 28px color-mix(in srgb,var(--gate-ink,#22d3ee) 8%,transparent)}
-.rpg-gate-fx .gate-ring::before,.rpg-gate-fx .gate-ring::after{content:"";position:absolute;inset:7%;animation:gate-orbit 38s linear infinite;border:1px dashed color-mix(in srgb,var(--gate-ink,#22d3ee) 27%,transparent);border-radius:50%}
-.rpg-gate-fx .gate-ring::after{inset:-7%;animation-direction:reverse;animation-duration:52s;border-style:dotted;border-color:color-mix(in srgb,var(--gate-ink,#22d3ee) 28%,transparent)}
 .rpg-gate-fx .gate-particle{position:absolute;left:var(--x);top:var(--y);width:3px;height:3px;animation:gate-float 5s ease-in-out infinite alternate;animation-delay:var(--delay);opacity:.45;background:var(--gate-ink,#22d3ee);border-radius:50%;box-shadow:0 0 10px var(--gate-ink,#22d3ee)}
-@keyframes gate-orbit{to{transform:rotate(360deg)}}
+
 @keyframes gate-float{to{transform:translateY(-20px);opacity:.15}}
 @media (prefers-reduced-motion:reduce){
 :is(#system-splash-screen,.v976-gate-preview) .rpg-gate-fx * ,:is(#system-splash-screen,.v976-gate-preview) .rpg-gate-fx *::before,:is(#system-splash-screen,.v976-gate-preview) .rpg-gate-fx *::after{animation:none!important}
 }
 .v976-gate-preview{position:relative;isolation:isolate;overflow:hidden;min-height:160px;padding:22px 10px 12px!important;align-content:center!important}
-.v976-gate-preview .gate-ring{width:min(85%,210px);top:45%}
-#system-splash-screen.unlocked .gate-ring{animation:gate-release .35s ease-out both}
-@keyframes gate-release{to{transform:translate(-50%,-50%) scale(1.35);opacity:0}}
-@media (prefers-reduced-motion:reduce){
-#system-splash-screen.unlocked .gate-ring{animation:none!important}
-}
+
+
 html body #sysrpg-force-tutorial #sft-next{opacity:1!important;min-height:44px;min-width:86px}
 #sysrpg-force-tutorial #sft-prev,#sysrpg-force-tutorial #sft-skip{min-height:44px}
 #sysrpg-force-tutorial #sft-spotlight{position:fixed;pointer-events:none;z-index:0;box-sizing:border-box}
@@ -1188,3 +1174,15 @@ body.sysrpg-tutorial-active nav:has(.nav-btn){z-index:1000000}
 .daily-backup-pdf input{flex:none}
 #v6-body .v6-article>p.v6-chapter-text{text-align:justify;overflow-wrap:anywhere;margin:0 0 1em}
 #v6-body .v6-article>h4.v6-chapter-text,#v6-body .v6-article ul,#v6-body .v6-article ol{text-align:left}
+
+/* Ambient Border — gate layer; actual cosmetic ink is provided by existing renderer. */
+.rpg-gate-fx .gate-edge{position:absolute;inset:9px;border:1px solid color-mix(in srgb,var(--gate-ink,#83a9c2) 23%,transparent);border-radius:25px;box-shadow:inset 0 0 24px color-mix(in srgb,var(--gate-ink,#83a9c2) 9%,transparent);background:linear-gradient(var(--gate-ink,#83a9c2),var(--gate-ink,#83a9c2)) top 12px left 12px/28px 2px no-repeat,linear-gradient(var(--gate-ink,#83a9c2),var(--gate-ink,#83a9c2)) top 12px left 12px/2px 28px no-repeat,linear-gradient(var(--gate-ink,#83a9c2),var(--gate-ink,#83a9c2)) top 12px right 12px/28px 2px no-repeat,linear-gradient(var(--gate-ink,#83a9c2),var(--gate-ink,#83a9c2)) top 12px right 12px/2px 28px no-repeat,linear-gradient(var(--gate-ink,#83a9c2),var(--gate-ink,#83a9c2)) bottom 12px left 12px/28px 2px no-repeat,linear-gradient(var(--gate-ink,#83a9c2),var(--gate-ink,#83a9c2)) bottom 12px left 12px/2px 28px no-repeat,linear-gradient(var(--gate-ink,#83a9c2),var(--gate-ink,#83a9c2)) bottom 12px right 12px/28px 2px no-repeat,linear-gradient(var(--gate-ink,#83a9c2),var(--gate-ink,#83a9c2)) bottom 12px right 12px/2px 28px no-repeat;opacity:.68;pointer-events:none}
+.rpg-gate-fx{background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--gate-ink,#83a9c2) 12%,transparent),transparent 60%)}
+:root[data-r344-effects=minimal] .gate-edge{opacity:.35;box-shadow:none}
+:root[data-r344-effects=immersive] .gate-edge{opacity:1;box-shadow:inset 0 0 35px color-mix(in srgb,var(--gate-ink,#83a9c2) 20%,transparent)}
+:is(#system-splash-screen,.identity-gate-trial):has(.v976-pad:is(.scanning,.v973-scanning)) .gate-edge{opacity:1;box-shadow:inset 0 0 35px color-mix(in srgb,var(--gate-ink,#83a9c2) 32%,transparent)}
+
+
+[data-r348-cosmetic="1"] .gate-edge{border-style:dashed}
+[data-r348-cosmetic="2"] .gate-edge{border-style:double;border-width:3px}
+:root[data-r344-effects=minimal] .rpg-gate-fx .gate-particle{animation:none!important;opacity:.22}

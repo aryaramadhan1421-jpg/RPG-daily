@@ -3,7 +3,7 @@ function installTutorial() {
     let highlightedEl = null;
     let tutorialLaunchScheduled = false;
     let tutorialIsOpen = false;
-    let tutorialCompletedThisSession = false, automaticTab=null, originTab=null;
+    let tutorialCompletedThisSession = false, automaticTab=null, originTab=null, originPage=null, originShop=null, originScroll=0, originScrollNodes=[], guideAction=null, guideSteps=null;
     const progress=()=>gameState.rc2TutorialProgress||(gameState.rc2TutorialProgress={});
     const quiet=(fn)=>{const was=window.rpgQuietNavigation;window.rpgQuietNavigation=true;try{return fn();}finally{window.rpgQuietNavigation=was;}};
     const contextTabs=['status','quests','dungeon','shop','treasury'];
@@ -922,11 +922,18 @@ function installTutorial() {
     }
 
     const R340B_FEATURE_GUIDES={"en": {"focus": [{"tab": "dungeon", "submode": "focus", "targets": ["#dungeon-mode-selector"], "icon": "✦", "title": "Focus duration", "desc": "Choose a preset or custom duration before starting.", "tip": ""}, {"tab": "dungeon", "submode": "focus", "targets": ["#btn-start-dungeon"], "icon": "✦", "title": "Start Focus Raid", "desc": "Start the timer. Completing the session earns rewards; leaving early may incur HP penalties.", "tip": ""}, {"tab": "dungeon", "submode": "focus", "targets": ["#lofi-toggle-btn"], "icon": "✦", "title": "Anime Lo-Fi", "desc": "Play music and adjust volume while focusing.", "tip": ""}, {"tab": "dungeon", "submode": "focus", "targets": ["#v6-library-entry"], "icon": "✦", "title": "Knowledge Library", "desc": "Open your books or PDF collection.", "tip": ""}], "academy": [{"tab": "dungeon", "submode": "flashcard", "targets": ["#v89-academy-nav"], "icon": "✦", "title": "Choose a study mode", "desc": "Switch between flashcards, vocabulary and Kanji.", "tip": ""}, {"tab": "dungeon", "submode": "flashcard", "targets": ["#fc-card-wrapper"], "icon": "✦", "title": "Flashcards", "desc": "Tap the card to reveal the meaning, then rate your recall.", "tip": ""}, {"tab": "dungeon", "submode": "flashcard", "targets": ["#fc-status-filter"], "icon": "✦", "title": "Review filters", "desc": "Filter the deck to focus on cards you need to review.", "tip": ""}], "raid": [{"tab": "dungeon", "submode": "weekly", "targets": [".v7-arena-title"], "icon": "✦", "title": "Weekly Boss", "desc": "Read lore and view the current boss. Daily quests queue attacks.", "tip": ""}, {"tab": "dungeon", "submode": "weekly", "targets": ["#v7-raid-content"], "icon": "✦", "title": "Raid progress", "desc": "Check boss HP, available attacks, and rewards in the raid panel.", "tip": ""}], "shadow": [{"tab": "dungeon", "submode": "shadow", "targets": ["#v96-shadow-content [data-v96=new-shadow]", "#v96-shadow-content .v961-shadow"], "icon": "✦", "title": "Personal goal", "desc": "Choose a habit and target days. The timer continues after reaching the goal.", "tip": ""}, {"tab": "dungeon", "submode": "shadow", "targets": ["#v96-shadow-content [data-v96=reset-shadow]"], "icon": "✦", "title": "Relapse and reflection", "desc": "Record a relapse with the required selections. Reflection is optional; progress history remains.", "tip": ""}]}, "id": {"focus": [{"tab": "dungeon", "submode": "focus", "targets": ["#dungeon-mode-selector"], "icon": "✦", "title": "Durasi fokus", "desc": "Pilih durasi sebelum memulai.", "tip": ""}, {"tab": "dungeon", "submode": "focus", "targets": ["#btn-start-dungeon"], "icon": "✦", "title": "Mulai Focus Raid", "desc": "Mulai timer. Selesaikan sesi untuk reward; berhenti lebih awal dapat mengurangi HP.", "tip": ""}, {"tab": "dungeon", "submode": "focus", "targets": ["#lofi-toggle-btn"], "icon": "✦", "title": "Anime Lo-Fi", "desc": "Putar musik dan sesuaikan volume selama fokus.", "tip": ""}, {"tab": "dungeon", "submode": "focus", "targets": ["#v6-library-entry"], "icon": "✦", "title": "Knowledge Library", "desc": "Buka koleksi buku atau PDF.", "tip": ""}], "academy": [{"tab": "dungeon", "submode": "flashcard", "targets": ["#v89-academy-nav"], "icon": "✦", "title": "Pilih mode belajar", "desc": "Pilih flashcard, vocabulary atau Kanji.", "tip": ""}, {"tab": "dungeon", "submode": "flashcard", "targets": ["#fc-card-wrapper"], "icon": "✦", "title": "Flashcards", "desc": "Ketuk kartu untuk arti, lalu nilai ingatanmu.", "tip": ""}, {"tab": "dungeon", "submode": "flashcard", "targets": ["#fc-status-filter"], "icon": "✦", "title": "Filter review", "desc": "Saring kartu yang perlu diulang.", "tip": ""}], "raid": [{"tab": "dungeon", "submode": "weekly", "targets": [".v7-arena-title"], "icon": "✦", "title": "Weekly Boss", "desc": "Baca lore dan lihat boss. Daily Quest menyiapkan serangan.", "tip": ""}, {"tab": "dungeon", "submode": "weekly", "targets": ["#v7-raid-content"], "icon": "✦", "title": "Progres raid", "desc": "Periksa HP boss, serangan dan reward pada panel raid.", "tip": ""}], "shadow": [{"tab": "dungeon", "submode": "shadow", "targets": ["#v96-shadow-content [data-v96=new-shadow]", "#v96-shadow-content .v961-shadow"], "icon": "✦", "title": "Target pribadi", "desc": "Pilih kebiasaan dan target hari. Timer tetap berjalan setelah target tercapai.", "tip": ""}, {"tab": "dungeon", "submode": "shadow", "targets": ["#v96-shadow-content [data-v96=reset-shadow]"], "icon": "✦", "title": "Relapse dan refleksi", "desc": "Catat relapse dengan pilihan wajib. Refleksi opsional; riwayat tetap tersimpan.", "tip": ""}]}, "ja": {"focus": [{"tab": "dungeon", "submode": "focus", "targets": ["#dungeon-mode-selector"], "icon": "✦", "title": "集中時間", "desc": "開始前に時間を選びます。", "tip": ""}, {"tab": "dungeon", "submode": "focus", "targets": ["#btn-start-dungeon"], "icon": "✦", "title": "集中を開始", "desc": "完了で報酬を獲得。途中終了でHPが減る場合があります。", "tip": ""}, {"tab": "dungeon", "submode": "focus", "targets": ["#lofi-toggle-btn"], "icon": "✦", "title": "Anime Lo-Fi", "desc": "集中中に音楽と音量を調整できます。", "tip": ""}, {"tab": "dungeon", "submode": "focus", "targets": ["#v6-library-entry"], "icon": "✦", "title": "Knowledge Library", "desc": "書籍とPDFを開けます。", "tip": ""}], "academy": [{"tab": "dungeon", "submode": "flashcard", "targets": ["#v89-academy-nav"], "icon": "✦", "title": "学習モード", "desc": "単語カード・語彙・漢字を選択。", "tip": ""}, {"tab": "dungeon", "submode": "flashcard", "targets": ["#fc-card-wrapper"], "icon": "✦", "title": "単語カード", "desc": "カードをタップして意味を確認し、記憶を評価。", "tip": ""}, {"tab": "dungeon", "submode": "flashcard", "targets": ["#fc-status-filter"], "icon": "✦", "title": "復習フィルター", "desc": "復習したいカードを絞り込みます。", "tip": ""}], "raid": [{"tab": "dungeon", "submode": "weekly", "targets": [".v7-arena-title"], "icon": "✦", "title": "Weekly Boss", "desc": "ボスと物語を確認。デイリークエストで攻撃を準備。", "tip": ""}, {"tab": "dungeon", "submode": "weekly", "targets": ["#v7-raid-content"], "icon": "✦", "title": "レイド進捗", "desc": "ボスHP・攻撃・報酬を確認します。", "tip": ""}], "shadow": [{"tab": "dungeon", "submode": "shadow", "targets": ["#v96-shadow-content [data-v96=new-shadow]", "#v96-shadow-content .v961-shadow"], "icon": "✦", "title": "個人目標", "desc": "習慣と目標日数を選択。達成後も計測は継続します。", "tip": ""}, {"tab": "dungeon", "submode": "shadow", "targets": ["#v96-shadow-content [data-v96=reset-shadow]"], "icon": "✦", "title": "再発と振り返り", "desc": "必須項目で再発を記録。振り返りは任意、履歴は保持。", "tip": ""}]}};
-    function getSteps() {
+    function rawSteps() {
         const feature=R340B_FEATURE_GUIDES[detectActiveLang()]?.[automaticTab];if(feature)return automaticTab==='shadow'&&!document.querySelector('#v96-shadow-content [data-v96=reset-shadow]')?feature.slice(0,1):feature;
         const steps=TUT_DATA[detectActiveLang()] || TUT_DATA.id;return automaticTab?steps.filter(s=>s.tab===automaticTab):steps;
     }
 
+    function getSteps(){return guideSteps||rawSteps();}
+    function buildGuideSteps(){const result=[];let mode=originTab==='dungeon'?originPage:null;const nav={focus:'dungeon-subtab-focus',flashcard:'dungeon-subtab-flashcard',weekly:'dungeon-subtab-weekly',shadow:'dungeon-subtab-shadow'};
+        for(const item of rawSteps()){const actual=item.targets.map(x=>{try{return document.querySelector(x)?.closest('[data-dungeon-page]')?.dataset.dungeonPage;}catch(_){return null;}}).find(Boolean)||item.submode;
+            if(item.tab==='dungeon'&&nav[actual]&&actual!==mode){result.push({tab:'dungeon',submode:'gateway',targets:['#'+nav[actual]],icon:'➜',title:v6Text('Buka fitur Dungeon','Open Dungeon feature','ダンジョン機能を開く'),desc:v6Text('Tekan tombol yang disorot untuk membuka fitur.','Tap the highlighted button to open the feature.','強調されたボタンを押して機能を開きます。'),tip:''});mode=actual;}
+            result.push(item);if(item.tab!=='dungeon')mode=null;
+        }return result;
+    }
     function updateTutorialTriggerButtonLabel() {
         const lang = detectActiveLang();
         const labels = {
@@ -978,19 +985,28 @@ function installTutorial() {
         box.querySelector('.rc3-guide-copy').scrollTop=0;
         syncTutorialViewport();
         if(contextTabs.includes(automaticTab)){progress()[automaticTab]={state:'inProgress',step:tutStep};saveState();}
-        switchAndHighlightFeature(item.tab, item.targets, item.submode);
+        guideAction=null;const marker=box.querySelector('#sft-spotlight');marker.removeAttribute('role');marker.removeAttribute('tabindex');marker.setAttribute('aria-hidden','true');marker.classList.remove('r348-guide-action');
+        const safe=['dungeon-subtab-focus','dungeon-subtab-flashcard','dungeon-subtab-weekly','dungeon-subtab-shadow'];
+        const target=item.targets.map(x=>{try{return document.querySelector(x);}catch(_){return null;}}).find(x=>x&&safe.includes(x.id));
+        if(target&&item.tab==='dungeon'){
+            quiet(()=>{if(activeTab()!=='dungeon')switchTab('dungeon',true);switchDungeonSubMode('gateway',true);});
+            guideAction=target.id;nextBtn.disabled=true;marker.classList.add("r348-guide-action");marker.setAttribute("role","button");marker.tabIndex=0;marker.removeAttribute("aria-hidden");marker.setAttribute("aria-label",target.innerText.trim()||target.id);
+            const tip=box.querySelector('#sft-tip');tip.hidden=false;tip.textContent=v6Text('Tekan tombol yang disorot untuk melanjutkan.','Tap the highlighted button to continue.','強調されたボタンを押して進みます。');
+            switchAndHighlightFeature('dungeon',['#'+target.id],'gateway');
+        }else{nextBtn.disabled=false;switchAndHighlightFeature(item.tab, item.targets, item.submode);}
     }
 
     function closeTutorialTour(playDoneSound, silent=false) {
         tutorialSpotlightRequest++;
         if(!silent)playTutorialSound(playDoneSound?'finish':'back');
+        tutorialScrollGeneration++;guideAction=null;guideSteps=null;
         clearTutorialSpotlight();document.body.classList.remove('sysrpg-tutorial-active');document.body.style.removeProperty('--rc3-guide-spacer');
         const finishedTab=automaticTab;automaticTab=null;tutorialLaunchScheduled=false;tutorialIsOpen=false;
         if(finishedTab){if(contextTabs.includes(finishedTab)){progress()[finishedTab]={state:playDoneSound?'completed':'paused',step:tutStep};if(gameState.contextTutorialTabs)gameState.contextTutorialTabs[finishedTab]=true;}}
         else {tutorialCompletedThisSession=true;freshProfileTutorial=false;if(playDoneSound&&gameState.contextTutorialTabs)contextTabs.forEach(k=>gameState.contextTutorialTabs[k]=true);try{localStorage.setItem(TUTORIAL_STORAGE_KEY,'true');}catch(_){}}
         if(gameState.contextTutorialTabs&&contextTabs.every(k=>gameState.contextTutorialTabs[k])){delete gameState.firstTutorialPendingRC3;freshProfileTutorial=false;}
         saveState();document.getElementById('sysrpg-force-tutorial')?.remove();
-        if(!silent&&!finishedTab&&originTab&&activeTab()!==originTab)quiet(()=>switchTab(originTab,true));
+        if(!silent&&originTab){quiet(()=>{if(activeTab()!==originTab)switchTab(originTab,true);if(originTab==='dungeon'&&originPage)switchDungeonSubMode(originPage,true);if(originTab==='shop'&&originShop)window.R3Navigation?.showShopPage(originShop);});const y=originScroll,nodes=originScrollNodes.slice();requestAnimationFrame(()=>{for(const [n,pos] of nodes)if(n.isConnected)n.scrollTop=pos;window.scrollTo({top:y,behavior:'instant'});});}
         if(playDoneSound)spawnFloatingReward(v6Text('Panduan selesai','Guide complete','ガイド完了'));
         setTimeout(()=>window.V7Motivation?.offer(),500);
     }
@@ -1008,7 +1024,7 @@ function installTutorial() {
         if(briefing&&!briefing.classList.contains('hidden')&&briefing.style.display!=='none')return;
         if(gameState?.pendingDailyReport)return;
         if (typeof startIndex !== 'number') startIndex = 0;
-        originTab=activeTab();automaticTab=contextTab;
+        originTab=activeTab();originPage=document.querySelector('[data-dungeon-page]:not(.hidden)')?.dataset.dungeonPage;originShop=document.querySelector('[data-shop-page]:not(.hidden)')?.dataset.shopPage;originScroll=window.scrollY;originScrollNodes=[document.scrollingElement,document.querySelector("main.r3-main"),document.querySelector(".tab-content:not(.hidden)")].filter(Boolean).map(n=>[n,n.scrollTop]);automaticTab=contextTab;guideSteps=buildGuideSteps();
         if(contextTabs.includes(contextTab)&&gameState.contextTutorialTabs)gameState.contextTutorialTabs[contextTab]=true;
         tutorialIsOpen = true;
         tutorialLaunchScheduled = true;
@@ -1050,8 +1066,13 @@ function installTutorial() {
 
             box.addEventListener('click', function (e) {
                 e.stopPropagation();
+                if(!guideAction||e.target.closest('.ma-tour-panel'))return;
+                const target=document.getElementById(guideAction),r=target?.getBoundingClientRect();
+                if(!r||(e.target.id!=='sft-spotlight'&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)))return;
+                guideAction=null;quiet(()=>target.click());box.querySelector('#sft-next').disabled=false;box.querySelector('#sft-next').click();
             });
 
+            marker.addEventListener('keydown',e=>{if(guideAction&&(e.key==='Enter'||e.key===' ')){e.preventDefault();marker.click();}});
             box.querySelector('#sft-skip').onclick = function (e) {
                 e.preventDefault();
                 e.stopPropagation();
