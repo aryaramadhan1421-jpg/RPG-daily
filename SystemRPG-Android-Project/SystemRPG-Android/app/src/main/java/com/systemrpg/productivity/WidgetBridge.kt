@@ -80,7 +80,7 @@ object WidgetHistory {
     fun accent(p:android.content.SharedPreferences):Int=android.graphics.Color.parseColor(when(p.getString("theme","cyber")){"solar"->"#FB923C";"crimson"->"#FB7185";"cobalt"->"#7DD3FC";"cursed"->"#C4B5FD";"emerald"->"#6EE7B7";"monarch"->"#FCD34D";else->"#22D3EE"})
 }
 
-/** Theme surfaces mirrored from modern_awakening.css for launcher rendering. */
+/** Theme surfaces mirrored from styles/themes.css for launcher rendering. */
 internal data class WidgetPalette(val panel: Int, val raised: Int, val ink: Int, val muted: Int, val accent: Int) {
     companion object {
         fun paint(views: android.widget.RemoteViews, id: Int, fallback: Int, color: Int?) {
