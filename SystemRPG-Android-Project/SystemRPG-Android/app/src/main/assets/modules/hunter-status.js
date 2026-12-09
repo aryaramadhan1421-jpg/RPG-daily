@@ -46,39 +46,10 @@ function renderStatus(questOnly=false) {
         ? v6Text('Bonus EXP Daily aktif', 'Daily EXP bonus active', 'デイリーEXPボーナス有効')
         : v6Text('Balanced Stat mulai besok', 'Balanced Stat starts next day', 'バランス型能力値：翌日開始');
 
-    const hudGoldEl = document.getElementById('header-gold');
-    if (hudGoldEl) {
-        const exactGold = Math.max(0, Math.floor(Number(p.gold) || 0));
-        const compactGold = (amount) => {
-            if (amount < 10000) return String(amount);
-            const units = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
-            const [divisor, symbol] = units.find(([value]) => amount >= value);
-            const whole = amount / divisor;
-            // Always round DOWN: never overstate the player's real Gold balance.
-            const roundedDown = whole < 10 ? Math.floor(whole * 10) / 10 : Math.floor(whole);
-            return String(roundedDown) + symbol;
-        };
-        hudGoldEl.textContent = compactGold(exactGold);
-        const hudGoldPill = hudGoldEl.closest('.pill-gold');
-        if (hudGoldPill) {
-            hudGoldPill.title = 'Gold: ' + exactGold.toLocaleString();
-            hudGoldPill.setAttribute('aria-label', 'Gold: ' + exactGold.toLocaleString());
-        }
-    }
-    document.getElementById('header-streak').textContent = p.streak;
     document.getElementById('r3-score-streak').textContent = p.streak;
     document.getElementById('r3-score-shields').textContent = p.shields || 0;
     document.getElementById('r3-score-gold').textContent = Math.max(0, Math.floor(Number(p.gold) || 0)).toLocaleString(statusLocale());
     document.getElementById('r3-shop-gold').textContent = document.getElementById('r3-score-gold').textContent;
-    const shieldWrap = document.getElementById('header-shield-wrap');
-    const shieldCountEl = document.getElementById('header-shields');
-    if (shieldWrap && shieldCountEl) {
-        const shields = p.shields || 0;
-        shieldCountEl.textContent = shields;
-        if (shields > 0) shieldWrap.classList.remove('hidden');
-        else shieldWrap.classList.add('hidden');
-    }
-
     document.getElementById('player-name-display').textContent = p.name||v6Text("Nama Hunter","Hunter Name","ハンター名");
     const jobDisp = document.getElementById('player-job-display');
     if (jobDisp) jobDisp.textContent = window.R3Evolution?.job(p) || p.job || 'Shadow Monarch';

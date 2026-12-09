@@ -1251,8 +1251,7 @@ function renderExchange() {
             const el=document.getElementById(id);
             if(el && el.textContent!==label)el.textContent=label;
         }
-        const pill=document.getElementById('v7-crystal-pill');
-        if(pill)pill.title=t('Kristal Raid · Hadiah Weekly Boss','Raid Crystals · Weekly Boss rewards','レイドクリスタル · 週間ボス報酬');
+
     }
     document.addEventListener('click',e=>{const btn=e.target.closest?.('[data-cosmetic-preview]');if(btn){e.preventDefault();previewCosmetic(btn.dataset.cosmeticPreview);}});
     document.addEventListener('click',e=>{const b=e.target.closest?.('[data-cosmetic-kind]');if(!b||!['weapons','frames','fingerprints','auras'].includes(b.dataset.cosmeticKind))return;cosmeticKind=b.dataset.cosmeticKind;clearShopSearch();renderShopExchange();});
@@ -1283,7 +1282,7 @@ function renderExchange() {
         syncStaticLabels();
         renderAppearance();
         const crystals = String(state().raidCrystals);
-        for (const id of ['header-raid-crystals', 'r3-score-crystals', 'r3-shop-crystals']) {
+        for (const id of ['r3-score-crystals', 'r3-shop-crystals']) {
             const counter = document.getElementById(id);
             if (counter) counter.textContent = crystals;
         }
