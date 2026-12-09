@@ -676,7 +676,8 @@ const CYBER_AVATARS_CATALOG = [
 ];
 
 const DEFAULT_STATE = {
-    uiTheme: 'cursed',
+    uiTheme: 'cyber',
+    r331Motion: 'immersive',
     reminders: {enabled:true, times:{}, lastFired:{}},
     player: {
         name: '',
@@ -1008,8 +1009,8 @@ function getAllQuotesPool() {
     const original = SYSTEM_QUOTES_CATALOG.slice(0,14);
     const translations = V6_CONTENT_LOCALES.oracle[key];
     const localizedOriginal = original.map((q,i)=>({...q,text:key==='id'?q.text:(translations?.[i] || q.text)}));
-    const localizedExtras = [...ORACLE_ADDITIONAL_CLASSICS,...ORACLE_EXTRA_LOCALIZED].map(q=>({text:q[key] || q.id,author:q.author,tag:q.tag}));
-    return [...custom,...localizedOriginal,...localizedExtras];
+    const localizedExtras = [...ORACLE_ADDITIONAL_CLASSICS].map(q=>({text:q[key] || q.id,author:q.author,tag:q.tag}));
+    return [...custom,...localizedOriginal.filter((_,i)=>[0,1,6,9,10].includes(i)),...localizedExtras];
 }
 
 function inferQuestTimeSlot(quest) {
@@ -1153,12 +1154,12 @@ function renderOracle() {
     const claimedToday = gameState.lastOracleClaimDate === todayStr;
     if (claimBtn) {
         if (claimedToday) {
-            claimBtn.textContent = v6Text('✓ Petuah diterima hari ini','✓ Wisdom claimed today','✓ 今日の言葉を受け取りました');
+            claimBtn.textContent = '✓'; claimBtn.title = v6Text('Petuah diterima hari ini','Wisdom claimed today','今日の言葉を受け取りました'); claimBtn.setAttribute('aria-label',claimBtn.title);
             claimBtn.style.opacity = '0.6';
             claimBtn.disabled = true;
         } else {
             claimBtn.textContent = v6Text('✨ Terima petuah (+5 XP / +5 G)','✨ Claim wisdom (+5 XP / +5 G)','✨ 言葉を受け取る (+5 XP / +5 G)');
-            claimBtn.style.opacity = '1';
+            claimBtn.removeAttribute('aria-label'); claimBtn.removeAttribute('title'); claimBtn.style.opacity = '1';
             claimBtn.disabled = false;
         }
     }
@@ -6491,8 +6492,8 @@ let grimoireFitScale = 1, grimoireCopyAllowed = true, grimoireTextState = 'loadi
 function grimoireTextHint(state=grimoireTextState){
     grimoireTextState=state;
     const hint=document.getElementById('grimoire-text-hint'),gesture=document.getElementById('grimoire-gesture-hint');
-    if(gesture)gesture.textContent=grimoireT('Geser kiri/kanan saat Fit untuk ganti halaman. Cubit untuk zoom.','Swipe left/right at Fit to turn pages. Pinch to zoom.','幅に合わせた表示で左右にスワイプするとページ移動。ピンチで拡大・縮小。');
-    const close=document.getElementById('grimoire-close-reader');if(close)close.textContent=grimoireT('Tutup menu ×','Close menu ×','メニューを閉じる ×');const exit=document.getElementById('grimoire-exit-reader');if(exit)exit.textContent=grimoireT('Keluar dari PDF Reader','Exit PDF Reader','PDFリーダーを終了');
+    if(gesture)gesture.textContent=grimoireT('Geser kiri/kanan untuk ganti halaman. Saat zoom, geser hingga tepi lalu lanjutkan. Cubit untuk zoom.','Swipe to turn pages. When zoomed, pan to the edge and swipe again. Pinch to zoom.','左右にスワイプでページ移動。拡大中は端まで移動してから再度スワイプ。ピンチで拡大・縮小。');
+    const close=document.getElementById('grimoire-close-reader');if(close){close.textContent='×';close.setAttribute('aria-label',grimoireT('Tutup menu','Close menu','メニューを閉じる'));}const exit=document.getElementById('grimoire-exit-reader');if(exit)exit.textContent=grimoireT('Keluar dari PDF Reader','Exit PDF Reader','PDFリーダーを終了');
     const more=document.getElementById('grimoire-more-pdfs');if(more)more.textContent=grimoireT('Pilih PDF','Choose PDFs','PDFを選択');
     const select=document.getElementById('grimoire-reader-books');if(select?.options[0])select.options[0].textContent=grimoireT('Riwayat PDF','PDF history','PDF履歴');
     const jump=document.getElementById('grimoire-jump-label');if(jump)jump.textContent=grimoireT('Hal','Page','ページ');
@@ -6580,10 +6581,10 @@ function initGrimoireGestures(){
     // A short horizontal single-finger swipe at fit width changes pages, never a pinch or selection.
     let swipe=null;
     const selectionActive=()=>{const sel=window.getSelection?.();return !!(sel&&!sel.isCollapsed&&document.getElementById('grimoire-text-layer')?.contains(sel.anchorNode));};
-    box.addEventListener('touchstart',e=>{swipe=null;if(e.touches.length!==1||grimoirePinch||!grimoireReady||grimoireOpenBusy||selectionActive())return;const p=e.touches[0];swipe={id:p.identifier,x:p.clientX,y:p.clientY,time:performance.now(),left:box.scrollLeft<=3,right:box.scrollLeft>=box.scrollWidth-box.clientWidth-3,top:box.scrollTop};},{passive:true});
-    box.addEventListener('touchmove',e=>{if(!swipe)return;if(e.touches.length!==1||grimoirePinch||Math.abs(e.touches[0].clientY-swipe.y)>35)swipe=null;},{passive:true});
+    box.addEventListener('touchstart',e=>{swipe=null;if(e.touches.length!==1||grimoirePinch||!grimoireReady||grimoireOpenBusy||selectionActive())return;const p=e.touches[0];swipe={id:p.identifier,x:p.clientX,y:p.clientY,time:performance.now(),left:box.scrollLeft<=3,right:box.scrollLeft>=box.scrollWidth-box.clientWidth-3,top:box.scrollTop,edgeX:null};},{passive:true});
+    box.addEventListener('touchmove',e=>{if(!swipe)return;if(e.touches.length!==1||grimoirePinch||Math.abs(e.touches[0].clientY-swipe.y)>35){swipe=null;return;}const x=e.touches[0].clientX,dx=x-swipe.x;const atEdge=dx<0?box.scrollLeft>=box.scrollWidth-box.clientWidth-3:box.scrollLeft<=3;if(atEdge&&swipe.edgeX===null)swipe.edgeX=x;else if(!atEdge)swipe.edgeX=null;},{passive:true});
     box.addEventListener('touchcancel',()=>{swipe=null;},{passive:true});
-    box.addEventListener('touchend',e=>{const start=swipe;swipe=null;if(!start||e.touches.length||selectionActive()||grimoirePinch||!grimoireReady||grimoireOpenBusy||performance.now()-start.time>450)return;const p=Array.from(e.changedTouches).find(t=>t.identifier===start.id);if(!p)return;const dx=p.clientX-start.x,dy=p.clientY-start.y;if(Math.abs(dx)>=65&&Math.abs(dx)>Math.abs(dy)*2&&Math.abs(box.scrollTop-start.top)<12&&(dx<0?start.right:start.left)){if(e.cancelable)e.preventDefault();void changeGrimoirePage(dx<0?1:-1);}},{passive:false});
+    box.addEventListener('touchend',e=>{const start=swipe;swipe=null;if(!start||e.touches.length||selectionActive()||grimoirePinch||!grimoireReady||grimoireOpenBusy||performance.now()-start.time>450)return;const p=Array.from(e.changedTouches).find(t=>t.identifier===start.id);if(!p)return;const dx=p.clientX-start.x,dy=p.clientY-start.y;if(Math.abs(dx)>=65&&Math.abs(dx)>Math.abs(dy)*2&&Math.abs(box.scrollTop-start.top)<12&&((dx<0?start.right:start.left)||(start.edgeX!==null&&Math.abs(p.clientX-start.edgeX)>=45))){if(e.cancelable)e.preventDefault();void changeGrimoirePage(dx<0?1:-1);}},{passive:false});
     grimoireTextHint();
 }
 
@@ -6810,7 +6811,7 @@ async function removeGrimoireRecent(key) {
     await renderGrimoireRecent();
 }
 async function openGrimoireRecent(key){
-    SoundFX.playClick();if(grimoireOpenBusy)return;grimoireOpenBusy=true;grimoirePendingRemove=null;grimoireStatus('');
+    SoundFX.playClick();if(grimoireOpenBusy)return;grimoireOpenBusy=true;grimoirePendingRemove=null;grimoireStatus(grimoireT('Memuat PDF…','Loading PDF…','PDFを読み込み中…'));
     try{
         const meta=await grimoireRead('books',key),file=await grimoireRead('files',key);
         if(!meta||!file)throw new Error('Missing cached PDF');
@@ -6837,7 +6838,7 @@ function openGrimoireWorkspace(){
 async function closeGrimoireReader(){
     const node=document.getElementById('grimoire-reader-workspace');
     if(!node||node.classList.contains('hidden')||grimoireClosing||grimoireOpenBusy)return false;
-    SoundFX.playClick();grimoireClosing=true;grimoireOpenBusy=true;
+    SoundFX.playClick();grimoireClosing=true;grimoireOpenBusy=true;document.getElementById('grimoire-reader-workspace').removeAttribute('aria-busy');
     const doc=grimoirePdfDoc,key=grimoireRecentKey,page=grimoireLastRenderedPage,total=grimoireTotalPages;
     ++grimoireRenderVersion;grimoireClearWarm();grimoireReady=false;grimoireEndPreview();grimoireClearSelection();grimoireCancelText();
     grimoireShowControls(false);
@@ -6929,7 +6930,7 @@ async function renderGrimoirePage(pageNum,anchor=null) {
     const doc=grimoirePdfDoc,version=++grimoireRenderVersion;
     const target=Math.max(1,Math.min(grimoireTotalPages,pageNum));
     const previous=grimoireLastRenderedPage;grimoireCurrentPage=target;
-    grimoireReady=false;grimoireEndPreview();grimoireClearSelection();grimoireCancelText();grimoireTextHint('loading');
+    grimoireReady=false;grimoireEndPreview();grimoireClearSelection();grimoireCancelText();grimoireTextHint('loading');document.querySelector('#r339-pdf-loading b').textContent=grimoireT('Memuat halaman…','Loading page…','ページを読み込み中…');document.getElementById('grimoire-reader-workspace').setAttribute('aria-busy','true');
     try{
         const page=await grimoireGetPage(doc,target);if(version!==grimoireRenderVersion)return;
         if(grimoireRenderTask){try{grimoireRenderTask.cancel();await grimoireRenderTask.promise;}catch(_){} }
@@ -6954,7 +6955,7 @@ async function renderGrimoirePage(pageNum,anchor=null) {
         document.getElementById('grimoire-zoom-label').textContent=Math.round(grimoireScale*100)+'%';
         grimoireWarmNext(doc,target,version);
         if(grimoireRecentKey){try{await grimoireSavePosition(grimoireRecentKey,target,doc.numPages);}catch(err){grimoireStatus(grimoireT('Halaman terakhir gagal disimpan.','Last page could not be saved.','最終ページを保存できませんでした。'));}}
-    }catch(err){if(version!==grimoireRenderVersion||err?.name==='RenderingCancelledException')return;grimoireCurrentPage=grimoireLastRenderedPage;grimoireSyncPageControl();console.warn('PDF render:',err);grimoireStatus(grimoireT('Halaman PDF gagal ditampilkan.','Could not render PDF page.','PDFページを表示できませんでした。'));if(grimoireOpenBusy)throw err;}
+    }catch(err){if(version!==grimoireRenderVersion||err?.name==='RenderingCancelledException')return;grimoireCurrentPage=grimoireLastRenderedPage;grimoireSyncPageControl();console.warn('PDF render:',err);grimoireStatus(grimoireT('Halaman PDF gagal ditampilkan.','Could not render PDF page.','PDFページを表示できませんでした。'));if(grimoireOpenBusy)throw err;}finally{if(version===grimoireRenderVersion)document.getElementById('grimoire-reader-workspace').removeAttribute('aria-busy');}
 }
 window.addEventListener('system-language-changed',renderGrimoireRecent);
 window.addEventListener('system-language-changed',()=>grimoireTextHint());
@@ -7118,7 +7119,7 @@ function applySavedFontSettings() {
     document.documentElement.style.setProperty('--app-font-scale', FONT_SCALES[scaleKey] || '15px');
     document.documentElement.dataset.rpgTextScale=scaleKey;
     document.documentElement.dataset.r3Font = ['clean','cyber','tactical'].includes(famKey)?famKey:'clean';
-    document.documentElement.style.setProperty('--app-display-font', famKey==='cyber'?'Outfit, Inter, sans-serif':famKey==='tactical'?'Inter, Arial, sans-serif':'Inter, Arial, sans-serif');
+    document.documentElement.style.setProperty('--app-display-font', famKey==='cyber'?'Outfit, Inter, sans-serif':famKey==='tactical'?'ui-monospace, monospace':'Inter, Arial, sans-serif');
 
     const btnInactive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-line); background: var(--v941-panel); font-size: 11px; font-weight: 700; color: var(--text-main);';
     const btnActive = 'padding: 0.55rem 0.25rem; border-radius: 0.5rem; border: 1px solid var(--v941-a); background: var(--v941-accent-surface); font-size: 11px; font-weight: 700; color: var(--v941-a);';
@@ -9222,7 +9223,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         const started=performance.now();
         function move(now){
             if(generation!==tutorialScrollGeneration||request!==tutorialSpotlightRequest||!tutorialIsOpen||!el.isConnected)return;
-            const t=Math.min(1,Math.max(0,(now-started)/180));
+            const t=Math.min(1,Math.max(0,(now-started)/260));
             writeScroll(start+delta*(1-Math.pow(1-t,3)));
             showMarker();
             if(t<1)requestAnimationFrame(move);
@@ -9259,6 +9260,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
         if (treasuryPage && targetNode.closest('[data-treasury-page]').classList.contains('hidden')) {
             window.R3Navigation?.showTreasuryPage(treasuryPage, false);
         }
+        if(targetSelectors.includes('#unified-habit-tabs')||targetSelectors.includes('[data-unified-habit=weekly]'))quiet(()=>window.RPGUnified?.habitView(targetSelectors.includes('[data-unified-habit=weekly]')?'weekly':'habit'));
         if (tabName === 'sanctuary' && !targetNode?.querySelector('#v8-room-theme')) window.V8?.openSanctuary();
         // Custom panels are not native <details>; open via their existing controllers.
         if(targetSelectors.includes('#v7-growth-toggle')){
@@ -9284,11 +9286,22 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
             }
             if(attempt<7)setTimeout(()=>findTarget(attempt+1),100);else document.getElementById('sft-spotlight')?.setAttribute('hidden','');
         }
-        setTimeout(findTarget,70);
+        setTimeout(findTarget,160);
     }
 
     const TUT_DATA = {
   "id": [
+    {
+      "tab": "status",
+      "targets": [
+        "#oracle-quote-text",
+        "#btn-claim-oracle"
+      ],
+      "icon": "🔮",
+      "title": "Oracle & Petuah Harian",
+      "desc": "Baca kutipan harian dan klaim bonus sekali sehari. Centang kecil menandakan bonus sudah diterima. Buka menu tiga titik untuk mengganti kutipan atau menambah kutipan pribadi.",
+      "tip": "Kutipan buatan sendiri tetap tampil sesuai bahasa saat kamu menulisnya."
+    },
     {
       "tab": "status",
       "targets": [
@@ -9334,34 +9347,12 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        "#oracle-quote-text",
-        "#btn-claim-oracle"
-      ],
-      "icon": "🔮",
-      "title": "Oracle & Petuah Harian",
-      "desc": "Oracle menampilkan petuah sesuai bahasa aplikasi. Ganti kutipan untuk inspirasi baru dan klaim bonus harian satu kali.",
-      "tip": "Kutipan buatan sendiri tetap tampil sesuai bahasa saat kamu menulisnya."
-    },
-    {
-      "tab": "status",
-      "targets": [
         "#v7-growth-toggle"
       ],
       "icon": "📈",
       "title": "Hunter Growth",
       "desc": "Buka Hunter Growth untuk melihat statistik, perkembangan atribut, dan pencapaian.",
       "tip": "Statistik mengikuti aktivitas yang tercatat."
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#v96-habit summary",
-        "#unified-habit-tabs"
-      ],
-      "icon": "📊",
-      "title": "Analisis habit",
-      "desc": "Buka Habit Analytics, pilih semua habit atau satu habit, lalu lihat kalender dan statistik penyelesaian berdasarkan jadwal.",
-      "tip": "Gunakan data untuk melihat pola, bukan menghukum diri. Streak Freeze tidak mengubah riwayat habit."
     },
     {
       "tab": "status",
@@ -9377,11 +9368,21 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        "#v7cj-tab-insights"
+        "#unified-habit-tabs"
+      ],
+      "icon": "📊",
+      "title": "Analisis habit",
+      "desc": "Buka Habit Statistics dari Personal System. Habits menampilkan performa setiap kebiasaan, termasuk hari dengan hasil tercatat, kalender, dan streak. Tekan habit untuk grafik rinci.",
+      "tip": "Gunakan data untuk melihat pola, bukan menghukum diri. Streak Freeze tidak mengubah riwayat habit."
+    },
+    {
+      "tab": "status",
+      "targets": [
+        "[data-unified-habit=weekly]"
       ],
       "icon": "📊",
       "title": "Weekly Insights & Hunter Chronicle",
-      "desc": "Buka tombol Insight Mingguan untuk statistik Habits, atau Hunter Chronicle untuk kisah mingguan. Keduanya membaca History, tidak mengubah HP, Streak, atau Raid.",
+      "desc": "Tab Weekly merangkum aktivitas mingguan yang tercatat. Chronicle membuka cerita dan arsip mingguan. Gunakan tombol minggu sebelumnya atau berikutnya untuk melihat riwayat. Statistik tidak mengubah hadiah.",
       "tip": "Jika riwayat belum lengkap, aplikasi menandai data tidak tersedia."
     },
     {
@@ -9478,7 +9479,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "quests",
       "targets": [
-        "#v7-bulk-toggle"
+        "#v7-quest-manager"
       ],
       "icon": "🛡️",
       "title": "Clear All & Preset Habit",
@@ -9509,17 +9510,6 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "desc": "Pilih soundtrack dari Koleksi Musik di Dungeon untuk menemani sesi fokus. Semua musik bawaan dapat dimainkan tanpa internet.",
       "tip": "Pilih lagu yang paling nyaman untuk belajar."
     },
-    {
-  "tab": "dungeon",
-  "targets": [
-    "#v96-shadow"
-  ],
-  "icon": "🛡️",
-  "title": "Shadow Conquest",
-  "desc": "Buka Shadow Conquest, tekan Begin Conquest jika belum punya target. Pilih satu kebiasaan dan target hari, lalu simpan. Durasi dihitung otomatis. Jika relapse, tekan Record Relapse dan isi lima kategori emoji. Tambahkan refleksi opsional. Simpan untuk memulai durasi dari nol. Buka Progress & History lalu pilih Insights untuk melihat pola pemicu, emosi, lokasi dan aktivitas. Kalender dan riwayat tersedia di panel yang sama.",
-  "tip": "Contoh: atasi bergadang selama 30 hari. Setelah target tercapai, conquest tetap berjalan.",
-  "submode": "shadow"
-},
     {
       "tab": "dungeon",
       "targets": [
@@ -9585,7 +9575,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "🗡️",
       "title": "Karakter Hunter",
-      "desc": "Pilih Classic, Illustrated, atau Female Hunter langsung di Weekly Boss. Pilihan tersinkronisasi dengan Shop.",
+      "desc": "Pilih Male Hunter, Female Hunter atau Classic melalui kontrol karakter. Avatar registrasi menentukan karakter awal; kamu dapat menggantinya tanpa mengubah equipment, damage, atau reward.",
       "tip": "Pergantian visual tidak menambah damage.",
       "submode": "weekly"
     },
@@ -9606,13 +9596,23 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "tab": "dungeon",
       "submode": "weekly",
       "targets": [
-        ".v83-codex .v7-codex-row summary",
         ".v83-codex summary"
       ],
       "icon": "📖",
       "title": "Abyss Codex & Boss Lore",
       "desc": "Temui Boss dan kumpulkan kemenangan untuk membuka fragmen Lore. Baca cerita melalui Abyss Codex.",
       "tip": "Cerita dan Raid Archive tersedia di menu Weekly Boss."
+    },
+    {
+      "tab": "dungeon",
+      "targets": [
+        "#v96-shadow"
+      ],
+      "icon": "🛡️",
+      "title": "Shadow Conquest",
+      "desc": "Buka Shadow Conquest, tekan Begin Conquest jika belum punya target. Pilih satu kebiasaan dan target hari, lalu simpan. Durasi dihitung otomatis. Jika relapse, tekan Record Relapse dan isi lima kategori emoji. Tambahkan refleksi opsional. Simpan untuk memulai durasi dari nol. Buka Progress & History lalu pilih Insights untuk melihat pola pemicu, emosi, lokasi dan aktivitas. Kalender dan riwayat tersedia di panel yang sama.",
+      "tip": "Contoh: atasi bergadang selama 30 hari. Setelah target tercapai, conquest tetap berjalan.",
+      "submode": "shadow"
     },
     {
       "tab": "shop",
@@ -9697,7 +9697,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "📝",
       "title": "Smart Note & favorit",
-      "desc": "Isi catatan singkat; gunakan saran atau buka Transaksi Favorit untuk mengisi kembali transaksi berulang.",
+      "desc": "Gunakan catatan sebelumnya atau Favorite Transactions untuk mengisi form. Periksa nominal, kategori dan tanggal sebelum menyimpan; memilih favorit tidak langsung mencatat transaksi.",
       "tip": "Periksa nominal, kategori dan tanggal sebelum menyimpan."
     },
     {
@@ -9759,6 +9759,17 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
+        "#oracle-quote-text",
+        "#btn-claim-oracle"
+      ],
+      "icon": "🔮",
+      "title": "Oracle & Daily Wisdom",
+      "desc": "Read the daily quote and claim its reward once per day. After claiming, the small check confirms it. Open the three-dot menu to change the quote or add a personal quote.",
+      "tip": "Custom quotes keep the language in which you wrote them."
+    },
+    {
+      "tab": "status",
+      "targets": [
         "#player-name-display"
       ],
       "icon": "⚔️",
@@ -9801,34 +9812,12 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        "#oracle-quote-text",
-        "#btn-claim-oracle"
-      ],
-      "icon": "🔮",
-      "title": "Oracle & Daily Wisdom",
-      "desc": "Oracle shows wisdom in your app language. Shuffle quotes for inspiration and claim the daily bonus once.",
-      "tip": "Custom quotes keep the language in which you wrote them."
-    },
-    {
-      "tab": "status",
-      "targets": [
         "#v7-growth-toggle"
       ],
       "icon": "📈",
       "title": "Hunter Growth",
       "desc": "Open Hunter Growth to see activity statistics, attribute development and achievements.",
       "tip": "Statistics follow recorded activity."
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#v96-habit summary",
-        "#unified-habit-tabs"
-      ],
-      "icon": "📊",
-      "title": "Habit analytics",
-      "desc": "Open Habit Analytics, choose all habits or one habit, and review the calendar and scheduled completion statistics.",
-      "tip": "Use the data to identify patterns. Streak Freeze does not rewrite habit history."
     },
     {
       "tab": "status",
@@ -9844,11 +9833,21 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        "#v7cj-tab-insights"
+        "#unified-habit-tabs"
+      ],
+      "icon": "📊",
+      "title": "Habit analytics",
+      "desc": "Open Habit Statistics from Personal System. Habits shows individual habit performance, including known completion days, calendar and streaks. Tap a habit for detailed charts.",
+      "tip": "Use the data to identify patterns. Streak Freeze does not rewrite habit history."
+    },
+    {
+      "tab": "status",
+      "targets": [
+        "[data-unified-habit=weekly]"
       ],
       "icon": "📊",
       "title": "Weekly Insights & Hunter Chronicle",
-      "desc": "Use Weekly Insights for Habit trends and Hunter Chronicle for weekly stories. Both read History without changing HP, Streak, or Raid.",
+      "desc": "The Weekly tab summarizes recorded weekly activity. Chronicle opens your weekly stories and archive. Use the previous/next week controls to browse records. Statistics do not change rewards.",
       "tip": "Incomplete records are marked as unavailable rather than guessed."
     },
     {
@@ -9878,7 +9877,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "🔔",
       "title": "Reminders & Notifications",
-      "desc": "Set reminder times in STATUS. Locked-screen delivery depends on Android alarm/notification permissions and battery restrictions.",
+      "desc": "Set reminder times in Daily System & Reminders in Settings. Locked-screen delivery depends on Android alarm/notification permissions and battery restrictions.",
       "tip": "If notifications are delayed, check permissions and battery settings."
     },
     {
@@ -9945,7 +9944,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "quests",
       "targets": [
-        "#v7-bulk-toggle"
+        "#v7-quest-manager"
       ],
       "icon": "🛡️",
       "title": "Clear All & Habit Preset",
@@ -9976,17 +9975,6 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "desc": "Choose a soundtrack from the Dungeon music library while focusing. Built-in tracks play offline.",
       "tip": "Find a comfortable soundtrack for your sessions."
     },
-    {
-  "tab": "dungeon",
-  "targets": [
-    "#v96-shadow"
-  ],
-  "icon": "🛡️",
-  "title": "Shadow Conquest",
-  "desc": "Open Shadow Conquest, tap Begin Conquest if you have no active target. Choose one habit and a day goal, then save. Duration is tracked automatically. If a relapse occurs, tap Record Relapse and select all five emoji categories. Add optional reflection, then save to restart the duration. Open Progress & History, then Insights to see trigger, emotion, location and activity patterns. Calendar and History are in the same panel.",
-  "tip": "Example: avoid staying up late for 30 days. Conquest continues after the goal.",
-  "submode": "shadow"
-},
     {
       "tab": "dungeon",
       "targets": [
@@ -10052,7 +10040,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "🗡️",
       "title": "Hunter character",
-      "desc": "Choose Classic, Illustrated or Female Hunter directly in Weekly Boss. The choice is shared with Shop.",
+      "desc": "Choose Male Hunter, Female Hunter or Classic in the character control. Your registration avatar sets the initial character; you can change it later without altering equipment, damage or rewards.",
       "tip": "Visual changes do not add damage.",
       "submode": "weekly"
     },
@@ -10073,13 +10061,23 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "tab": "dungeon",
       "submode": "weekly",
       "targets": [
-        ".v83-codex .v7-codex-row summary",
         ".v83-codex summary"
       ],
       "icon": "📖",
       "title": "Abyss Codex & Boss Lore",
       "desc": "Encounter bosses and earn victories to unlock lore fragments in the Abyss Codex.",
       "tip": "The story and Raid Archive are available from Weekly Boss."
+    },
+    {
+      "tab": "dungeon",
+      "targets": [
+        "#v96-shadow"
+      ],
+      "icon": "🛡️",
+      "title": "Shadow Conquest",
+      "desc": "Open Shadow Conquest, tap Begin Conquest if you have no active target. Choose one habit and a day goal, then save. Duration is tracked automatically. If a relapse occurs, tap Record Relapse and select all five emoji categories. Add optional reflection, then save to restart the duration. Open Progress & History, then Insights to see trigger, emotion, location and activity patterns. Calendar and History are in the same panel.",
+      "tip": "Example: avoid staying up late for 30 days. Conquest continues after the goal.",
+      "submode": "shadow"
     },
     {
       "tab": "shop",
@@ -10164,7 +10162,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "📝",
       "title": "Smart notes & favorites",
-      "desc": "Enter a short note; use suggestions or open Favorites to reuse recurring transaction details.",
+      "desc": "Use previous notes or saved Favorite Transactions to fill the form. Review amount, category and date before saving; choosing a favorite does not immediately create a transaction.",
       "tip": "Check amount, category and date before saving."
     },
     {
@@ -10226,6 +10224,17 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
+        "#oracle-quote-text",
+        "#btn-claim-oracle"
+      ],
+      "icon": "🔮",
+      "title": "オラクルと今日の言葉",
+      "desc": "毎日の言葉を読み、報酬を1日1回受け取れます。チェックは受取済みです。三点メニューで言葉の変更や自分の引用の追加ができます。",
+      "tip": "自作の言葉は入力した言語のまま表示されます。"
+    },
+    {
+      "tab": "status",
+      "targets": [
         "#player-name-display"
       ],
       "icon": "⚔️",
@@ -10268,34 +10277,12 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        "#oracle-quote-text",
-        "#btn-claim-oracle"
-      ],
-      "icon": "🔮",
-      "title": "オラクルと今日の言葉",
-      "desc": "オラクルはアプリの言語で表示されます。言葉を切り替え、毎日の報酬を受け取りましょう。",
-      "tip": "自作の言葉は入力した言語のまま表示されます。"
-    },
-    {
-      "tab": "status",
-      "targets": [
         "#v7-growth-toggle"
       ],
       "icon": "📈",
       "title": "ハンターの成長",
       "desc": "ハンターの成長で活動統計、能力の成長、実績を確認できます。",
       "tip": "統計は記録された活動に基づきます。"
-    },
-    {
-      "tab": "status",
-      "targets": [
-        "#v96-habit summary",
-        "#unified-habit-tabs"
-      ],
-      "icon": "📊",
-      "title": "習慣分析",
-      "desc": "習慣分析を開き、全習慣または個別の習慣を選んで、予定に基づく達成状況を確認。",
-      "tip": "傾向を把握しましょう。フリーズは習慣履歴を書き換えません。"
     },
     {
       "tab": "status",
@@ -10311,11 +10298,21 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "status",
       "targets": [
-        "#v7cj-tab-insights"
+        "#unified-habit-tabs"
+      ],
+      "icon": "📊",
+      "title": "習慣分析",
+      "desc": "Personal System から Habit Statistics を開きます。Habits で各習慣の達成記録、カレンダー、連続記録を確認し、詳細グラフを開けます。",
+      "tip": "傾向を把握しましょう。フリーズは習慣履歴を書き換えません。"
+    },
+    {
+      "tab": "status",
+      "targets": [
+        "[data-unified-habit=weekly]"
       ],
       "icon": "📊",
       "title": "週間分析とハンター記録",
-      "desc": "週間分析で習慣の傾向を、Hunter Chronicleで物語を確認。履歴を読むだけでHPやレイドの結果は変わりません。",
+      "desc": "Weekly で週の活動を確認し、Chronicle で週ごとの記録を読みます。前週・次週ボタンで移動できます。統計は報酬に影響しません。",
       "tip": "記録が不足する週は未集計として表示されます。"
     },
     {
@@ -10412,7 +10409,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
     {
       "tab": "quests",
       "targets": [
-        "#v7-bulk-toggle"
+        "#v7-quest-manager"
       ],
       "icon": "🛡️",
       "title": "全削除と習慣プリセット",
@@ -10443,17 +10440,6 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "desc": "ダンジョンの音楽ライブラリから曲を選び、集中時間を楽しめます。標準楽曲はオフラインで再生できます。",
       "tip": "集中しやすい曲を選びましょう。"
     },
-    {
-  "tab": "dungeon",
-  "targets": [
-    "#v96-shadow"
-  ],
-  "icon": "🛡️",
-  "title": "シャドウ・コンクエスト",
-  "desc": "シャドウ・コンクエストを開き、目標がなければ開始ボタンを押す。習慣を一つ選び、目標日数を設定し保存。自動計測されます。 再発したら記録ボタンを押し、5つの絵文字カテゴリを入力。任意の振り返りを追加して保存すると日数がリセット。 進捗と履歴から分析を選ぶと、きっかけ・感情・場所・行動の傾向がわかります。同じパネルにカレンダーと履歴もあります。",
-  "tip": "例：30日間夜更かしを控える。達成後も継続。",
-  "submode": "shadow"
-},
     {
       "tab": "dungeon",
       "targets": [
@@ -10519,7 +10505,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "🗡️",
       "title": "ハンターの外見",
-      "desc": "週間ボスでクラシック、イラスト、女性ハンターを選択できます。ショップと同期します。",
+      "desc": "キャラクター設定で Male Hunter、Female Hunter、Classic を選択できます。登録時のアバターで初期設定されますが、装備・ダメージ・報酬を変えずに変更できます。",
       "tip": "外見を変えてもダメージは増えません。",
       "submode": "weekly"
     },
@@ -10540,13 +10526,23 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       "tab": "dungeon",
       "submode": "weekly",
       "targets": [
-        ".v83-codex .v7-codex-row summary",
         ".v83-codex summary"
       ],
       "icon": "📖",
       "title": "深淵の図鑑と物語",
       "desc": "ボスとの遭遇や勝利で物語の断片を解放し、深淵の図鑑で読めます。",
       "tip": "週刊ボスの画面から物語とレイド履歴を開けます。"
+    },
+    {
+      "tab": "dungeon",
+      "targets": [
+        "#v96-shadow"
+      ],
+      "icon": "🛡️",
+      "title": "シャドウ・コンクエスト",
+      "desc": "シャドウ・コンクエストを開き、目標がなければ開始ボタンを押す。習慣を一つ選び、目標日数を設定し保存。自動計測されます。 再発したら記録ボタンを押し、5つの絵文字カテゴリを入力。任意の振り返りを追加して保存すると日数がリセット。 進捗と履歴から分析を選ぶと、きっかけ・感情・場所・行動の傾向がわかります。同じパネルにカレンダーと履歴もあります。",
+      "tip": "例：30日間夜更かしを控える。達成後も継続。",
+      "submode": "shadow"
     },
     {
       "tab": "shop",
@@ -10631,7 +10627,7 @@ window.TUTORIAL_STORAGE_KEY = 'sysrpg_tutorial_v2';
       ],
       "icon": "📝",
       "title": "スマートメモとお気に入り",
-      "desc": "短いメモを入力し、候補またはお気に入りから繰り返し取引を再利用。",
+      "desc": "以前のメモや Favorite Transactions でフォームを入力できます。金額・分類・日付を確認してから保存します。お気に入りを選ぶだけでは取引は登録されません。",
       "tip": "保存前に金額・カテゴリ・日付を確認。"
     },
     {
@@ -12190,7 +12186,7 @@ window.showHunterRegistration=function(){
  host.innerHTML=`<div class="hr-panel"><div class="hr-system" data-hr="system"></div><div class="hr-identity"><svg viewBox="0 0 180 155" aria-hidden="true"><circle cx="90" cy="77" r="60" fill="none" stroke="currentColor" opacity=".35" stroke-dasharray="15 5"/><circle cx="90" cy="77" r="49" fill="none" stroke="currentColor" opacity=".2"/><path d="M47 43V29H61M119 29H133V43M47 111V125H61M119 125H133V111" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="90" cy="57" r="17" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M57 109V100Q57 81 90 81Q123 81 123 100V109Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path class="hr-scan" d="M43 76H137" stroke="currentColor" stroke-dasharray="4 4"/></svg><small data-hr="registration"></small><h2 id="hr-title" data-hr="welcome"></h2><p data-hr="tagline"></p></div><form class="hr-form"><label for="hr-name" data-hr="name"></label><input id="hr-name" required maxlength="50" autocomplete="off"><label for="hr-lang" data-hr="language"></label><select id="hr-lang"><option value="en">English</option><option value="id">Indonesia</option><option value="ja">日本語</option></select><button type="submit" id="hr-begin" disabled data-hr="begin"></button><p id="hr-error" role="alert"></p></form><small class="hr-system" data-hr="awaiting"></small></div>`;
  document.body.appendChild(host);window.R3Surfaces?.refresh();host.focus({preventScroll:true});const avatarDraft=window.R3Evolution?.registration(host);const input=host.querySelector('#hr-name'),select=host.querySelector('#hr-lang'),button=host.querySelector('#hr-begin'),err=host.querySelector('#hr-error');
  const words={en:['SYSTEM INITIALIZED','HUNTER REGISTRATION','Welcome, Hunter.','Every legend begins with a name.','Hunter Name','System Language','BEGIN ADVENTURE','AWAITING HUNTER IDENTITY','Enter your name','Save failed. Try again.'],id:['SISTEM AKTIF','REGISTRASI HUNTER','Selamat datang, Hunter.','Setiap legenda dimulai dengan sebuah nama.','Nama Hunter','Bahasa Sistem','MULAI PETUALANGAN','MENUNGGU IDENTITAS HUNTER','Masukkan namamu','Gagal menyimpan. Coba lagi.'],ja:['システム起動','ハンター登録','ようこそ、ハンター。','すべての伝説は名前から始まる。','ハンター名','システム言語','冒険を始める','ハンター情報を待機中','名前を入力','保存に失敗しました。再試行してください。']};
- const refresh=()=>{const w=words[select.value];['system','registration','welcome','tagline','name','language','begin','awaiting'].forEach((k,i)=>host.querySelector('[data-hr="'+k+'"]').textContent=w[i]);input.placeholder=w[8];avatarDraft?.refresh(select.value);};
+ const refresh=()=>{const w=words[select.value];['system','registration','welcome','tagline','name','language','begin','awaiting'].forEach((k,i)=>host.querySelector('[data-hr="'+k+'"]').textContent=k==='tagline'?words.en[i]:w[i]);input.placeholder=w[8];avatarDraft?.refresh(select.value);};
  select.value=gameState.language||'en';if(!words[select.value])select.value='en';refresh();select.onchange=()=>{SoundFX.playClick();refresh();};input.oninput=()=>{button.disabled=!input.value.trim();};
  host.querySelector('form').onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(!name||button.disabled)return;button.disabled=true;const before=gameState.player.name,oldLang=gameState.language,undoAvatar=avatarDraft?.apply();gameState.player.name=name;gameState.language=select.value;delete gameState.hunterRegistrationPending;if(saveState()!==true){undoAvatar?.();gameState.player.name=before;gameState.language=oldLang;gameState.hunterRegistrationPending=true;err.textContent=words[select.value][9];button.disabled=false;return;}
  const oldQuiet=window.rpgQuietNavigation;window.rpgQuietNavigation=true;try{window.setAppLanguage?.(select.value,true);switchTab('status',true);renderAll();}finally{window.rpgQuietNavigation=oldQuiet;}
@@ -12240,7 +12236,7 @@ window.showHunterRegistration=function(){
   const r=request;document.documentElement.classList.add('native-notes-entry');if(!window.RPGUnified?.openQuickNotes?.(r.mode,r.id)){schedule();return;}request=null;
   if(!isSplashUnlocking){clearFingerprintHoldTimers();stopAutoSplashFantasyBGM();}
  }
- window.rpgOpenQuickNotes=function(mode,id){if(!['open','new','checklist','note'].includes(mode))return false;request={mode,id};run();return true;};
+ window.rpgOpenQuickNotes=function(mode,id){if(!['open','new','checklist','note'].includes(mode))return false;if(!gameState.hunterRegistrationPending)document.documentElement.classList.add('native-notes-entry');request={mode,id};run();return true;};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
  window.addEventListener('focus',schedule);
 })();

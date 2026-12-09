@@ -17,7 +17,7 @@
 
     <application
         android:allowBackup="true"
-        android:label="SYSTEM RPG"
+        android:label="System RPG"
         android:icon="@drawable/ic_launcher"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
@@ -80,7 +80,7 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_notes_info" />
         </receiver>
-        <receiver android:name="com.systemrpg.productivity.SystemNotesShortcutWidget" android:exported="false" android:label="Hunter Notes Alpha (1x1)">
+        <receiver android:name="com.systemrpg.productivity.SystemNotesShortcutWidget" android:exported="false" android:label="Hunter Notes (1x1)">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_notes_shortcut_info" />
         </receiver>

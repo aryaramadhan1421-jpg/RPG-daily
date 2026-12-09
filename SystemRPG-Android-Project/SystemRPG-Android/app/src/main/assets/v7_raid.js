@@ -1024,7 +1024,7 @@ function renderAppearance() {
         const rows=ROSTER.map(b=>{
             const p=bossProgress(b,v),u=p.met;
             const locks=[u,p.victories>=1,p.victories>=2,p.victories>=3];
-            return `<details class="v7-codex-row" data-raid-fold="codex-${b.id}"><summary>${u?'📖':'🔒'} ${esc(u?b.name:'???')} <small>${u?`· ${p.victories} ${esc(t('kemenangan','wins','勝'))}`:'· '+esc(t('Belum ditemukan','Undiscovered','未発見'))}</small></summary>
+            return `<details class="v7-codex-row" data-raid-fold="codex-${b.id}"><summary>${u?`<img src="bosses/${esc(b.id)}.webp" alt="" loading="lazy">`:'<span class="r339-codex-lock" aria-hidden="true">🔒</span>'}<strong>${esc(u?b.name:'???')}</strong><small>${u?`· ${p.victories} ${esc(t('kemenangan','wins','勝'))}`:'· '+esc(t('Belum ditemukan','Undiscovered','未発見'))}</small></summary>
             ${u?`<p class="v7-muted">${esc(b.epithets?t(b.epithets.id,b.epithets.en,b.epithets.ja):b.epithet)}</p><p class="v7-muted">📖 ${locks.filter(Boolean).length}/4 ${esc(t('fragmen terbuka','chapters unlocked','解放済みの断片'))}</p><button type="button" class="v7-raid-btn v7-read-story-btn" onclick="V7Raid.openBossStory('${b.id}')">${esc(t('📖 Baca Kisah Lengkap','📖 Read Story','📖 物語を読む'))}</button>`:esc(t('Temui Boss ini dalam Weekly Raid untuk membuka Lore.','Encounter this boss to discover its lore.','ボスとの遭遇で解放。'))}</details>`;
         }).join('');
         return `<details class="v7-raid-panel v83-codex" data-raid-fold="codex-all"><summary class="font-display">📜 ${esc(t('KODEKS ABYSS','ABYSS CODEX','深淵の図鑑'))} <small>${ROSTER.filter(b=>bossProgress(b,v).met).length}/${ROSTER.length}</small></summary><div class="v83-codex-list">${rows}</div></details>`;
@@ -1039,8 +1039,8 @@ function renderArchive() {
             r.won?t('⚔ NORMAL CLEAR','⚔ NORMAL CLEAR','⚔ 通常クリア'):
             t('— BELUM SELESAI','— INCOMPLETE','— 未達成');
         return `<div class="v7-archive-row v7-archive-reward-row">
-            <div class="v7-archive-summary"><strong>${esc(r.week)} · ${esc(boss?boss.name:'Boss')}</strong>
-              <small>${r.damage}/${r.maxDamage} ${esc(t('DMG','DMG','ダメージ'))} · ${esc(status)}</small>
+            ${boss?`<img class="r339-archive-thumb" src="bosses/${esc(boss.id)}.webp" alt="" loading="lazy">`:""}<div class="v7-archive-summary"><strong>${esc(r.week)} · ${esc(boss?boss.name:'Boss')}</strong>
+              <small>${damageLabel(r.damage)}/${damageLabel(r.maxDamage)} ${esc(t('DMG','DMG','ダメージ'))} · ${esc(status)}</small>
               ${r.won?`<small>🪙 +${r.gold} Gold · 💠 +${r.crystals} ${esc(t('Kristal Raid','Raid Crystals','レイドクリスタル'))} ${r.challenge?' · ✨ '+esc(t('Eclipse Aura (kemenangan pertama)','Eclipse Aura (first clear)','エクリプスオーラ（初回）')):''}</small>`:''}
               <details class="v7-battle-summary" data-raid-fold="archive-${esc(r.week)}"><summary>📊 ${esc(t('Rincian Pertarungan','Battle Summary','戦闘サマリー'))}</summary>
                 <p>${esc(t('Quest berkontribusi','Contributing Quests','貢献クエスト'))}: <b>${Number(r.hits)||0}</b> · ${esc(t('Damage tercatat','Recorded Damage','記録ダメージ'))}: <b>${Number(r.damage)||0}</b></p>
@@ -1056,7 +1056,7 @@ function renderArchive() {
 }
     // Preview is read-only: does not equip, spend Raid Crystals or modify save data.
     function hunterStyle(){return ['classic','illustrated','female'].includes(gameState.v97Hunter)?gameState.v97Hunter:'classic';}
-    function hunterSelector(){const selected=hunterStyle();return `<label class="v97-character-choice"><span>${esc(t('Tampilan karakter','Character style','キャラクター表示'))}</span><select aria-label="${esc(t('Tampilan karakter','Character style','キャラクター表示'))}" onchange="V7Raid.setHunterStyle(this.value)">${[['classic','Classic Hunter'],['illustrated','Illustrated Hunter'],['female','Female Hunter']].map(([id,label])=>`<option value="${id}" ${selected===id?'selected':''}>${esc(label)}</option>`).join('')}</select></label>`;}
+    function hunterSelector(){const selected=hunterStyle();return `<label class="v97-character-choice"><span>${esc(t('Tampilan karakter','Character style','キャラクター表示'))}</span><select aria-label="${esc(t('Tampilan karakter','Character style','キャラクター表示'))}" onchange="V7Raid.setHunterStyle(this.value)">${[['classic','Classic Hunter'],['illustrated','Male Hunter'],['female','Female Hunter']].map(([id,label])=>`<option value="${id}" ${selected===id?'selected':''}>${esc(label)}</option>`).join('')}</select></label>`;}
     function setHunterStyle(value){if(!['classic','illustrated','female'].includes(value)||activeBattle){document.querySelectorAll('.v97-character-choice select').forEach(el=>el.value=hunterStyle());return false;}const old=gameState.v97Hunter;gameState.v97Hunter=value;if(saveState()!==true){if(old===undefined)delete gameState.v97Hunter;else gameState.v97Hunter=old;document.querySelectorAll('.v97-character-choice select').forEach(el=>el.value=hunterStyle());return false;}try{SoundFX.playClick()}catch(_){}applyCosmetics();document.querySelectorAll('.v97-character-choice select').forEach(el=>el.value=value);renderAppearance();return true;}
     function v97Tier(item){if(!item)return 0;return item.source==='rank'||item.id?.startsWith('v94_')||item.challengeOnly||(item.cost||0)>=18000||EXCHANGE.includes(item)?3:(item.cost||0)>=6500?2:1;}
     function v97AuraStyle(item){if(!item)return '';const n=item.name.toLowerCase();return /halo|crown|eclipse|ascendant|glacial/.test(n)?'halo':/flame|ember|solar|storm/.test(n)?'flame':/void|shadow|bloodmoon/.test(n)?'void':'veil';}
@@ -1154,7 +1154,7 @@ function renderArchive() {
         const splash=document.getElementById('system-splash-screen');
         const fx=splash?.querySelector('.rpg-gate-fx');if(fx)overlay.appendChild(fx.cloneNode(true));
         const brand=splash?.querySelector('.launcher-icon-box');if(brand)overlay.appendChild(brand.cloneNode(true));
-        const title=document.createElement('div');title.className='identity-gate-title';title.innerHTML='<small>HUNTER BIOMETRIC GATE</small><h1>SYSTEM RPG</h1><p>by Arya</p>';overlay.appendChild(title);
+        const title=document.createElement('div');title.className='identity-gate-title';title.innerHTML='<small>HUNTER BIOMETRIC GATE</small><h1>System RPG</h1>';overlay.appendChild(title);const credit=document.createElement('p');credit.className='hunter-dev-signature';credit.textContent='Designed by Arya';overlay.appendChild(credit);
         const pad=document.createElement('button');pad.type='button';pad.className='v976-pad v973-auth-pad';pad.setAttribute('aria-label',t('Tahan untuk mencoba','Hold to try','長押しで試着'));pad.innerHTML=v973Fingerprint()+'<i class="v973-scan"></i>';overlay.appendChild(pad);
         const status=document.createElement('p');status.className='identity-gate-status';overlay.appendChild(status);
         const desc=document.createElement('small');desc.textContent=t('Pratinjau saja · Tidak mengubah Gold atau koleksi','Preview only · No Gold or collection changes','試着のみ · ゴールドと所持品は変わりません');overlay.appendChild(desc);

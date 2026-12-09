@@ -131,7 +131,8 @@
         gatewayBossHint: ['Pertarungan · Kristal Raid', 'Battle · Raid Crystals', '戦闘・レイドクリスタル'],
         shopBalance: ['Saldo kamu', 'Your balance', '所持残高']
     };
-    const label = key => v6Text(...text[key]);
+    const protectedNames=new Set(["statusIntro", "shopIntro", "treasuryIntro", "questIntro", "personalSystem", "analytics", "habit", "hunterStatus", "questBoard", "gatewayTitle", "gatewaySubtitle", "systemShop", "treasuryVault", "oracle", "journal", "notes", "sanctuary", "academy", "gatewayAcademy", "gatewayBoss", "weeklyBoss", "shadowConquest", "growth", "hudCrystals", "hudFreeze", "hudStreak", "cosmeticsLuxury"]);
+    const label = key => protectedNames.has(key)?text[key][1]:v6Text(...text[key]);
     function localize() {
         document.querySelectorAll('[data-r3-text]').forEach(node => {
             node.textContent = label(node.dataset.r3Text);

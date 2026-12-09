@@ -100,7 +100,7 @@
     });
 
     const motionSelect=document.getElementById('r331-motion');
-    function syncMotion(){const mode=['smooth','immersive','off'].includes(gameState.r331Motion)?gameState.r331Motion:'smooth';document.documentElement.dataset.r331Motion=mode;if(motionSelect)motionSelect.value=mode;}
+    function syncMotion(){const mode=['smooth','immersive','off'].includes(gameState.r331Motion)?gameState.r331Motion:'immersive';document.documentElement.dataset.r331Motion=mode;if(motionSelect)motionSelect.value=mode;}
     motionSelect?.addEventListener('change',()=>{const old=gameState.r331Motion;gameState.r331Motion=motionSelect.value;if(saveState()!==true){if(old===undefined)delete gameState.r331Motion;else gameState.r331Motion=old;}syncMotion();});
     const fontSelect=document.getElementById('r331-font'),sound=document.getElementById('r331-sound'),sfx=document.getElementById('r331-sfx'),haptic=document.getElementById('r331-haptic');
     function syncSettings(){syncMotion();if(fontSelect)fontSelect.value=['clean','cyber','tactical'].includes(gameState.fontFamily)?gameState.fontFamily:'clean';if(sound)sound.checked=!SoundFX.muted;if(sfx){sfx.value=Math.round(V8Core.sfxVolume()*100);document.getElementById('r331-sfx-value').textContent=sfx.value+'%';}if(haptic)haptic.checked=localStorage.getItem('system_rpg_haptic_enabled')!=='false';}

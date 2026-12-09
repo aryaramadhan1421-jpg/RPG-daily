@@ -236,7 +236,7 @@ class MainActivity : ComponentActivity() {
             val entries = listOf("open" to "Hunter Notes", "new" to tr("Catatan baru", "New Note", "新規メモ"), "checklist" to tr("Checklist baru", "New Checklist", "新規チェックリスト"))
             val shortcuts = entries.mapIndexed { index, (mode, label) ->
                 val id = "notes-$mode"
-                android.content.pm.ShortcutInfo.Builder(this, id).setShortLabel("A · $label").setRank(index)
+                android.content.pm.ShortcutInfo.Builder(this, id).setShortLabel(label).setRank(index)
                     .setIcon(android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_notes_shortcut))
                     .setIntent(notesRoute(mode, id)).build()
             }
@@ -261,7 +261,7 @@ class MainActivity : ComponentActivity() {
             val route = notesRoute(mode, id, noteId)
             runOnUiThread {
                 try {
-                    val info = android.content.pm.ShortcutInfo.Builder(this@MainActivity, id).setShortLabel("A · $label").setIntent(route)
+                    val info = android.content.pm.ShortcutInfo.Builder(this@MainActivity, id).setShortLabel(label).setIntent(route)
                         .setIcon(android.graphics.drawable.Icon.createWithResource(this@MainActivity, R.drawable.ic_notes_shortcut)).build()
                     if (!manager.requestPinShortcut(info, null)) android.widget.Toast.makeText(this@MainActivity, tr("Pintasan tidak tersedia", "Shortcut unavailable", "ショートカットを利用できません"), android.widget.Toast.LENGTH_SHORT).show()
                 } catch (_: Exception) { android.widget.Toast.makeText(this@MainActivity, tr("Pintasan gagal", "Shortcut failed", "ショートカットの作成に失敗"), android.widget.Toast.LENGTH_SHORT).show() }
@@ -433,9 +433,9 @@ class MainActivity : ComponentActivity() {
                     return@runOnUiThread
                 }
                 val words = when (language) {
-                    "id" -> arrayOf("Alarm & pengingat", "Aktifkan izin di halaman SYSTEM RPG Alpha berikutnya agar pengingat dan Dungeon tepat waktu. Setelah itu, tekan Kembali.", "Lanjut", "Nanti")
-                    "ja" -> arrayOf("アラームとリマインダー", "次のSYSTEM RPG Alpha設定で許可すると通知を定刻に受け取れます。設定後は戻るボタンを押してください。", "続ける", "後で")
-                    else -> arrayOf("Alarms & reminders", "Enable access on the next SYSTEM RPG Alpha settings screen for timely reminders and Dungeon alerts. Then press Back.", "Continue", "Later")
+                    "id" -> arrayOf("Alarm & pengingat", "Aktifkan izin di halaman System RPG berikutnya agar pengingat dan Dungeon tepat waktu. Setelah itu, tekan Kembali.", "Lanjut", "Nanti")
+                    "ja" -> arrayOf("アラームとリマインダー", "次のSystem RPG設定で許可すると通知を定刻に受け取れます。設定後は戻るボタンを押してください。", "続ける", "後で")
+                    else -> arrayOf("Alarms & reminders", "Enable access on the next System RPG settings screen for timely reminders and Dungeon alerts. Then press Back.", "Continue", "Later")
                 }
                 try {
                     android.app.AlertDialog.Builder(this@MainActivity).setTitle(words[0]).setMessage(words[1])
