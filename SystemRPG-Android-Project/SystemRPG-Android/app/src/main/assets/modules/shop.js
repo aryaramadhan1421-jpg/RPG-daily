@@ -221,13 +221,14 @@ function renderShop() {
         const editable = !isFixedSurvivalItem(item.id);
         const actions = editable ? `<details class="ma-store-actions">
             <summary aria-label="${v6Text('Aksi item','Item actions','アイテム操作')}">⋯</summary>
-            <button type="button" onclick="openEditShopModal('${item.id}')">${v6Text('Edit item','Edit item','編集')}</button>
-            ${['s2','s4'].includes(item.id) ? '' : `<button type="button" onclick="deleteShopItem('${item.id}')">${v6Text('Hapus item','Delete item','削除')}</button>`}
+            <div class="r345-reward-menu"><button type="button" onclick="openEditShopModal('${item.id}')">${v6Text('Edit item','Edit item','編集')}</button>
+            ${['s2','s4'].includes(item.id) ? '' : `<button type="button" onclick="deleteShopItem('${item.id}')">${v6Text('Hapus item','Delete item','削除')}</button>`}</div>
         </details>` : '';
         const card = document.createElement('article');
         card.className = `ma-store-row${isShield ? ' ec-freeze-card' : ''}`;
         card.dataset.r334Item = item.id;
         if (survival) card.classList.add('r334-supply');
+        if(editable && !survival) card.classList.add('r345-personal-reward');
         card.innerHTML = `
             ${item.type==='potion'||item.type==='elixir' ? `<img class="r334-potion-art" alt="" src="images/shop/potion-${item.id==='s1'?'25':item.id==='s_v871_greater'?'50':item.id==='s_v871_superior'?'75':'100'}.svg">` : isShield ? `<img class="r334-potion-art r336-freeze-art" alt="" src="images/shop/streak-freeze.svg">` : `<svg class="icon" width="20" height="20" aria-hidden="true"><use href="#r3-icon-${badge}"/></svg>`}
             <div><h4>${escapeHtml(title)}</h4><p>${escapeHtml(desc)}</p>

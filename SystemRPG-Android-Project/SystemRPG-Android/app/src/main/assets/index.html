@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="styles/legacy-layout.css?v=r343">
 <link rel="stylesheet" href="styles/themes.css?v=r344">
 <link rel="stylesheet" href="styles/application.css?v=r343">
-<link rel="stylesheet" href="styles/component-controls.css?v=r344">
+<link rel="stylesheet" href="styles/component-controls.css?v=r345">
     <!-- bundle:styles:end -->
 <style id="r334-first-paint">html,body{background:var(--r3-bg,#101014)}</style></head>
 <body>
@@ -150,7 +150,7 @@
 <div class="r3-surface r3-profile ma-clean" id="quick-identity-card">
 <div class="r3-profile-head">
 <div class="r3-profile-person">
-<button data-r3-label="editHunterPhoto" translate="no" aria-label="Change Hunter photo" class="r3-portrait" id="player-portrait-btn" onclick="openAvatarModal()" title="Klik untuk ganti Avatar / Foto Hunter" type="button">
+<button data-r3-label="appearance" translate="no" aria-label="Hunter Appearance" class="r3-portrait" id="player-portrait-btn" onclick="V7Raid.openAppearance()" title="Hunter Appearance" type="button">
 <div id="player-portrait-render" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
 <svg class="icon" fill="none" height="28" stroke="#22d3ee" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="28"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>
 </div>
@@ -650,7 +650,7 @@
 <p class="ma-page-kicker">SYSTEM RPG</p>
 <h2><span data-r3-text="dungeonHeading" translate="no">Dungeon</span></h2>
 <p><span data-r3-text="gatewayFocus" translate="no">Focus &amp; Grimoire</span></p>
-<button aria-label="Feature guide" class="r340b-feature-guide" onclick="openTutorialModal(0,'focus')" title="Feature guide" translate="no" type="button">?</button></header>
+</header>
 <button class="ma-page-back" onclick="switchDungeonSubMode('gateway')" type="button">‹ <span data-r3-text="gatewayTitle" translate="no">Dungeon Gateway</span></button>
 <div class="r3-surface r3-focus-card">
 <div class="ma-focus-heading">
@@ -802,7 +802,7 @@
 <p class="ma-page-kicker">SYSTEM RPG</p>
 <h2><span data-r3-text="academy" translate="no">Hunter Academy</span></h2>
 <p><span data-r3-text="gatewayAcademyHint" translate="no">Vocabulary · Kanji · Quiz</span></p>
-<button aria-label="Feature guide" class="r340b-feature-guide" onclick="openTutorialModal(0,'academy')" title="Feature guide" translate="no" type="button">?</button></header>
+</header>
 <button class="ma-page-back" onclick="switchDungeonSubMode('gateway')" type="button">‹ <span data-r3-text="gatewayTitle" translate="no">Dungeon Gateway</span></button>
 <section class="r3-surface v89-academy-nav ma-academy-modes" id="v89-academy-nav"></section>
 <div class="space-y-3" id="v89-study">
@@ -927,7 +927,7 @@
 <p class="ma-page-kicker">SYSTEM RPG</p>
 <h2><span data-r3-text="gatewayBoss" translate="no">Weekly Boss</span></h2>
 <p><span data-r3-text="gatewayBossHint" translate="no">Battle · Raid Crystals</span></p>
-<button aria-label="Feature guide" class="r340b-feature-guide" onclick="openTutorialModal(0,'raid')" title="Feature guide" translate="no" type="button">?</button></header>
+</header>
 <button class="ma-page-back" onclick="switchDungeonSubMode('gateway')" type="button">‹ <span data-r3-text="gatewayTitle" translate="no">Dungeon Gateway</span></button>
 <div aria-live="polite" id="v7-raid-content"></div>
 </section>
@@ -1233,7 +1233,7 @@
 <span class="hidden shadow-neon-blue" id="nav-quest-badge" style="position: absolute; top: 8px; right: 24px; width: 8px; height: 8px; border-radius: 9999px; background: var(--cyan-400);"></span>
 </button>
 <button class="nav-btn" id="nav-dungeon" onclick="switchTab('dungeon')" type="button">
-<svg aria-hidden="true" class="icon" height="20" width="20"><use href="#r3-icon-sword"></use></svg>
+<svg aria-hidden="true" class="icon" height="20" width="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5 18 3h3v3l-3.5 3.5M6.5 14.5 10 11M5 13l6 6M8 16l-4 4M3 19l2 2"/></svg>
 <span class="font-display">Dungeon</span>
 </button>
 <button class="nav-btn" id="nav-shop" onclick="switchTab('shop')" type="button">
@@ -1699,7 +1699,7 @@
 <button class="font-scale-btn font-display r340b-choice" id="font-scale-large" onclick="setAppFontScale('large')" type="button">
                         Besar
                     </button>
-</div></section><section class="r340b-settings-surface r340b-appearance-card"><h4 class="r340b-section-label" id="r344-visual-label">Visual Experience</h4><label class="r340b-setting-row"><span id="r344-accent-label">Feature Accent Colors</span><input id="r344-accent" type="checkbox" checked></label><label for="r344-effects" id="r344-effects-label">Visual Effects</label><select id="r344-effects" class="input-cyber"><option value="minimal">Minimal</option><option value="balanced">Balanced</option><option value="immersive">Immersive</option></select></section><section class="r340b-settings-surface r340b-appearance-card"><h4 class="r340b-section-label" data-r337-label="motionSection" translate="no">Motion effects</h4><div class="r340b-motion-choices"><button class="r340b-choice" data-r3-text="smooth" data-r340b-motion="smooth" type="button">Smooth</button><button class="r340b-choice" data-r3-text="immersive" data-r340b-motion="immersive" type="button">Immersive</button><button class="r340b-choice" data-r3-text="off" data-r340b-motion="off" type="button">Off</button></div><select aria-hidden="true" class="input-cyber" hidden="" id="r331-motion" tabindex="-1"><option data-r3-text="smooth" value="smooth">Smooth</option><option data-r3-text="immersive" value="immersive">Immersive</option><option data-r3-text="off" value="off">Off</option></select></section></section><section class="r337-settings-page r340b-settings-page" data-r337-panel="language" hidden=""><div class="r337-settings-heading"><p>SYSTEM RPG</p><h3 data-r337-label="language" id="v941-lang-title" translate="no">Language</h3><small data-r337-label="languageDesc" translate="no">Indonesia, English, 日本語</small></div><div class="v941-setting-content r340b-settings-surface">
+</div></section><section class="r340b-settings-surface r340b-appearance-card"><h4 class="r340b-section-label" id="r344-visual-label">Visual Experience</h4><label class="r340b-setting-row"><span id="r344-accent-label">Feature Accent Colors</span><input id="r344-accent" type="checkbox" checked></label><div id="r344-effects-label">Visual Effects</div><div class="r340b-motion-choices r345-effect-choices" role="group" aria-labelledby="r344-effects-label"><button type="button" class="r340b-choice" data-r345-effect="minimal" aria-pressed="false">Minimal</button><button type="button" class="r340b-choice" data-r345-effect="balanced" aria-pressed="true">Balanced</button><button type="button" class="r340b-choice" data-r345-effect="immersive" aria-pressed="false">Immersive</button></div><select id="r344-effects" class="input-cyber" hidden tabindex="-1" aria-hidden="true"><option value="minimal">Minimal</option><option value="balanced">Balanced</option><option value="immersive">Immersive</option></select></section><section class="r340b-settings-surface r340b-appearance-card"><h4 class="r340b-section-label" data-r337-label="motionSection" translate="no">Motion effects</h4><div class="r340b-motion-choices"><button class="r340b-choice" data-r3-text="smooth" data-r340b-motion="smooth" type="button">Smooth</button><button class="r340b-choice" data-r3-text="immersive" data-r340b-motion="immersive" type="button">Immersive</button><button class="r340b-choice" data-r3-text="off" data-r340b-motion="off" type="button">Off</button></div><select aria-hidden="true" class="input-cyber" hidden="" id="r331-motion" tabindex="-1"><option data-r3-text="smooth" value="smooth">Smooth</option><option data-r3-text="immersive" value="immersive">Immersive</option><option data-r3-text="off" value="off">Off</option></select></section></section><section class="r337-settings-page r340b-settings-page" data-r337-panel="language" hidden=""><div class="r337-settings-heading"><p>SYSTEM RPG</p><h3 data-r337-label="language" id="v941-lang-title" translate="no">Language</h3><small data-r337-label="languageDesc" translate="no">Indonesia, English, 日本語</small></div><div class="v941-setting-content r340b-settings-surface">
 <div class="grid grid-cols-3 gap-1-5">
 <button class="app-lang-btn font-display r340b-choice" id="lang-btn-id" onclick="setAppLanguage('id')" type="button">
                         🇮🇩 Indo
@@ -1861,7 +1861,7 @@
 <script src="modules/pdf-reader.js?v=r343"></script>
 <script src="modules/quest-board.js?v=r343"></script>
 <script src="modules/settings.js?v=r343"></script>
-<script src="modules/shop.js?v=r343"></script>
+<script src="modules/shop.js?v=r345"></script>
 <script src="modules/treasury.js?v=r344"></script>
 <script src="modules/tutorial.js?v=r344"></script>
 <script src="services/audio.js?v=r343"></script>
@@ -1871,7 +1871,7 @@
 <script src="storage/persistence.js?v=r343"></script>
 <script src="app.js?v=r344"></script>
 <script src="content/boss-lore.js?v=daily-lore2"></script>
-<script src="modules/weekly-boss.js?v=r344"></script>
+<script src="modules/weekly-boss.js?v=r345"></script>
 <script src="modules/chronicle.js?v=r344"></script>
 <script src="modules/motivation.js?v=r340c"></script>
 <script src="modules/growth.js?v=r340c-fidelity-4-evolution"></script>
@@ -1887,8 +1887,8 @@
 <script src="modules/productivity.js?v=r342"></script>
 <script src="modules/habit-analytics.js?v=r340c"></script>
 <script src="ui/personal-system.js?v=r344"></script>
-<script src="ui/shared-surfaces.js?v=r344"></script>
-<script src="ui/navigation.js?v=r344"></script>
+<script src="ui/shared-surfaces.js?v=r345"></script>
+<script src="ui/navigation.js?v=r345"></script>
 <script src="ui/hunter-evolution.js?v=r344"></script>
 <script src="ui/settings-navigation.js?v=r340c"></script>
 </body>

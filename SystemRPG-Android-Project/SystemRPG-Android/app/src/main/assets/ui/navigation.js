@@ -179,7 +179,7 @@
         target.scrollIntoView({ block: 'nearest' });
     }
 
-    let storeScroll = null;
+    let storeScroll = null, appearanceFromStatus = false;
     const scrollNodes=()=>[...new Set([document.scrollingElement,document.querySelector('main.r3-main')].filter(Boolean))];
     const snapshotScroll=()=>scrollNodes().map(n=>n.scrollTop);
     function restoreScroll(values) {
@@ -209,6 +209,7 @@
     }
 
     function openShopPage(name) {
+        appearanceFromStatus=name==='appearance' && !document.getElementById('tab-status').classList.contains('hidden');
         if(name==='equipment') { openPersonalPage('equipment'); return; }
         if(document.getElementById('tab-shop').classList.contains('hidden')) {
             rememberTab('shop');
@@ -401,6 +402,7 @@
                 return switchDungeonSubMode(dungeon.dataset.dungeonPage === 'pdf' ? 'focus' : 'gateway');
             }
             if (document.querySelector('#tab-shop:not(.hidden) [data-shop-page]:not([data-shop-page="store"]):not(.hidden)')) {
+                if(appearanceFromStatus && document.querySelector('#tab-shop [data-shop-page="appearance"]:not(.hidden)')){appearanceFromStatus=false;return returnToTab() || (switchTab('status',true),true);}
                 openShopPage('store');
                 return true;
             }
