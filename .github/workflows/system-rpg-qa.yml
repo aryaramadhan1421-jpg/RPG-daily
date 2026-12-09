@@ -17,6 +17,10 @@ on:
         type: choice
         options: [light, diagnostic]
         default: light
+      release_packages:
+        description: 'Include R342 visual checks and generate the Android and Netlify ZIP files'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -25,6 +29,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -38,6 +44,26 @@ jobs:
           QA_COVERAGE: ${{ inputs.coverage }}
           QA_EVIDENCE: ${{ inputs.evidence }}
         run: python qa/run_qa.py --target "$QA_TARGET" --coverage "$QA_COVERAGE" --evidence "$QA_EVIDENCE"
+      - name: Run R342 visual checks
+        if: ${{ !cancelled() && inputs.release_packages }}
+        run: |
+          asset_root=$(dirname "$(find SystemRPG-Android-Project -path '*/assets/index.html' -print -quit)")
+          python -m http.server 8765 --bind 127.0.0.1 --directory "$asset_root" &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --retry 5 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:8765/
+          python qa/r342_visual.py http://127.0.0.1:8765/
+      - name: Package R342 delivery files
+        if: ${{ !cancelled() && inputs.release_packages }}
+        run: python qa/package_r342.py delivery
+      - name: Upload R342 delivery files
+        if: ${{ !cancelled() && inputs.release_packages }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: SYSTEM-RPG-R342-Delivery
+          path: delivery/*.zip
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload QA report (including failed tests)
         if: always()
         uses: actions/upload-artifact@v4

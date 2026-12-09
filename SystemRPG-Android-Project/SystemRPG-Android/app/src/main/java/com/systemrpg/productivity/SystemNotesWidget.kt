@@ -28,11 +28,15 @@ class SystemNotesWidget : AppWidgetProvider() {
             val lang=WidgetHistory.language(context)
             fun tr(i:String,e:String,j:String)=when(lang){"id"->i;"ja"->j;else->e}
             val light=theme.getString("mode","dark")=="light"
-            val fg=Color.parseColor(if(light) "#172554" else "#E2E8F0")
-            val accent=if(light) Color.parseColor("#075985") else WidgetHistory.accent(theme)
+            val palette=WidgetPalette.resolve(theme)
+            val fg=palette?.ink ?: Color.parseColor(if(light) "#172554" else "#E2E8F0")
+            val accent=palette?.accent ?: if(light) Color.parseColor("#075985") else WidgetHistory.accent(theme)
             val views=RemoteViews(context.packageName,R.layout.system_notes_widget)
-            views.setInt(R.id.notes_widget_root,"setBackgroundResource",if(light) R.drawable.widget_notes_light else R.drawable.widget_bg_cyber)
-            if(light){views.setInt(R.id.notes_widget_open,"setBackgroundResource",R.drawable.widget_notes_light);views.setInt(R.id.notes_widget_new,"setBackgroundResource",R.drawable.widget_notes_light)}
+            val root = if(light) R.drawable.widget_notes_light else R.drawable.widget_bg_cyber
+            val actionPanel = if(light) R.drawable.widget_notes_light else R.drawable.widget_panel_inner
+            WidgetPalette.paint(views, R.id.notes_widget_root, root, palette?.panel)
+            WidgetPalette.paint(views, R.id.notes_widget_open, actionPanel, palette?.raised)
+            WidgetPalette.paint(views, R.id.notes_widget_new, actionPanel, palette?.raised)
             views.setTextViewText(R.id.notes_widget_title,tr("ALPHA NOTES","ALPHA NOTES","Alpha メモ"));views.setTextColor(R.id.notes_widget_title,accent)
             views.setTextViewText(R.id.notes_widget_open,tr("Buka Notes","Open Notes","メモを開く"));views.setTextColor(R.id.notes_widget_open,fg)
             views.setTextViewText(R.id.notes_widget_new,tr("＋ Catatan baru","＋ New Note","＋ 新規メモ"));views.setTextColor(R.id.notes_widget_new,accent)

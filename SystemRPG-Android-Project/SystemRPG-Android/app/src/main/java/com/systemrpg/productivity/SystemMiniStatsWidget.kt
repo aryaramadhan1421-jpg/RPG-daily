@@ -58,13 +58,18 @@ class SystemMiniStatsWidget : AppWidgetProvider() {
             }
 
             val views = RemoteViews(context.packageName, R.layout.system_mini_stats_widget)
+            val palette = WidgetPalette.resolve(prefs)
+            val light = prefs.getString("mode", "dark") == "light"
+            WidgetPalette.paint(views, R.id.mini_widget_root, R.drawable.widget_bg_cyber, palette?.panel)
+            views.setTextColor(R.id.mini_level, palette?.ink ?: Color.parseColor("#FB923C"))
+            views.setTextColor(R.id.mini_hp_text, Color.parseColor(if (light && palette != null) "#9C354E" else "#FCA5A5"))
             val dayIndex=(java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)+5)%7
             val noQuests=lastUpdated==todayStr&&WidgetHistory.current(prefs,todayStr).getOrNull(dayIndex)=='4'
             val lang=context.getSharedPreferences("SystemRpgReminderPrefs",Context.MODE_PRIVATE).getString("language","en")?:"en"
 
             // Rank & Level
             views.setTextViewText(R.id.mini_rank, rank)
-            views.setTextColor(R.id.mini_rank, WidgetHistory.accent(prefs))
+            views.setTextColor(R.id.mini_rank, palette?.accent ?: WidgetHistory.accent(prefs))
             views.setTextViewText(R.id.mini_level, "A · Lv.$level")
 
             // HP Bar & Text
@@ -75,7 +80,7 @@ class SystemMiniStatsWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.mini_daily_text, if(noQuests) when(lang){"ja"->"予定なし";"id"->"Tanpa quest";else->"No quests"} else "DAILY $dailyPct%")
             views.setTextColor(
                 R.id.mini_daily_text,
-                if (!noQuests && dailyPct >= prefs.getInt("dailyTargetPct",80)) Color.parseColor("#4ADE80") else Color.parseColor("#22D3EE")
+                if (!noQuests && dailyPct >= prefs.getInt("dailyTargetPct",80)) Color.parseColor(if (light && palette != null) "#176244" else "#4ADE80") else palette?.accent ?: Color.parseColor("#22D3EE")
             )
             views.setProgressBar(R.id.mini_daily_bar, 100, dailyPct, false)
 

@@ -89,10 +89,15 @@ class SystemStreakWidget : AppWidgetProvider() {
             
             // Completion is taken from the date-specific evaluation/current snapshot.
             val lang = WidgetHistory.language(context)
-            val accent = WidgetHistory.accent(prefs)
+            val palette = WidgetPalette.resolve(prefs)
+            val accent = palette?.accent ?: WidgetHistory.accent(prefs)
+            val themedLight = palette != null && prefs.getString("mode", "dark") == "light"
 
             val views = RemoteViews(context.packageName, R.layout.system_streak_widget)
 
+            WidgetPalette.paint(views, R.id.widget_root, R.drawable.widget_bg_cyber, palette?.panel)
+            WidgetPalette.paint(views, R.id.widget_rank_lv, R.drawable.widget_rank_pill, palette?.raised)
+            views.setTextColor(R.id.widget_brand, palette?.ink ?: Color.parseColor("#38BDF8"))
             val flame=when { streak>=365->R.drawable.flame_365;streak>=180->R.drawable.flame_180;streak>=90->R.drawable.flame_90;streak>=60->R.drawable.flame_60;streak>=30->R.drawable.flame_30;streak>=14->R.drawable.flame_14;streak>=7->R.drawable.flame_7;streak>0->R.drawable.flame_1;else->R.drawable.flame_0 }
             val dimFlame=when { streak>=365->R.drawable.flame_dim_365;streak>=180->R.drawable.flame_dim_180;streak>=90->R.drawable.flame_dim_90;streak>=60->R.drawable.flame_dim_60;streak>=30->R.drawable.flame_dim_30;streak>=14->R.drawable.flame_dim_14;streak>=7->R.drawable.flame_dim_7;streak>0->R.drawable.flame_dim_1;else->R.drawable.flame_0 }
             val todayMark = weekHistory.getOrNull(6) ?: '0'
@@ -107,11 +112,11 @@ class SystemStreakWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_streak, if (lang.startsWith("ja")) "$streak$dayWord" else "$streak $dayWord")
             views.setTextColor(
                 R.id.widget_streak,
-                if (todayMark=='2') Color.parseColor("#7DD3FC") else if (achieved) Color.parseColor("#FB923C") else Color.parseColor("#CBD5E1")
+                if (todayMark=='2') Color.parseColor(if (themedLight) "#165677" else "#7DD3FC") else if (achieved) Color.parseColor(if (themedLight) "#8A4B15" else "#FB923C") else palette?.muted ?: Color.parseColor("#CBD5E1")
             )
 
             views.setTextViewText(R.id.widget_rank_lv, "${rank.substringBefore('•').trim()} • Lv.$level")
-            views.setTextColor(R.id.widget_rank_lv,WidgetHistory.accent(prefs))
+            views.setTextColor(R.id.widget_rank_lv,accent)
 
             val statusText = when {
                 todayMark == '2' -> when(lang) { "ja" -> "ストリーク保護"; "id" -> "Streak terlindungi"; else -> "Streak protected" }
@@ -122,7 +127,7 @@ class SystemStreakWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_daily_status, statusText)
             views.setTextColor(
                 R.id.widget_daily_status,
-                if (achieved) Color.parseColor("#4ADE80") else Color.parseColor("#E2E8F0")
+                if (achieved) Color.parseColor(if (themedLight) "#176244" else "#4ADE80") else palette?.ink ?: Color.parseColor("#E2E8F0")
             )
 
             // Update Progress Bar visual sesuai persentase harian
@@ -150,7 +155,7 @@ class SystemStreakWidget : AppWidgetProvider() {
                 val dayIndex = (dateCursor.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7
                 val mark = weekHistory.getOrNull(i) ?: '0'
                 val isToday = i == todayIndex
-                val color = if(isToday) accent else if(mark == '1') Color.parseColor("#22D3EE") else Color.parseColor("#94A3B8")
+                val color = if(isToday || (mark == '1' && palette != null)) accent else if(mark == '1') Color.parseColor("#22D3EE") else palette?.muted ?: Color.parseColor("#94A3B8")
                 views.setTextViewText(dayLabelIds[i], dayLabels[dayIndex])
                 views.setTextViewText(dateIds[i], dateCursor.get(java.util.Calendar.DAY_OF_MONTH).toString())
                 views.setTextColor(dayLabelIds[i], color)

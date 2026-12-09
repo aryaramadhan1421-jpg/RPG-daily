@@ -40,7 +40,18 @@
         pdfLibrary: ['Perpustakaan PDF','PDF Library','PDFライブラリ'],
         pdfLibrarySub: ['Dokumen yang telah diimpor','Your imported documents','インポートしたドキュメント'],
         importPdf: ['＋ Impor PDF','＋ Import PDF','＋ PDFをインポート'],
-        searchShop: ['Cari item toko','Search shop','ショップを検索'],
+        searchShop: ['Cari item atau hadiah…','Search items or rewards…','アイテムや報酬を検索…'],
+        fingerprintHold: ['Tahan fingerprint untuk Awakening','Hold fingerprint to awaken','指紋を長押しして覚醒'],
+        fingerprintHint: ['Autentikasi Hunter diperlukan untuk masuk.','Hunter authentication is required to enter.','入るにはハンター認証が必要です。'],
+        clearShopSearch: ['Hapus pencarian','Clear search','検索をクリア'],
+        editHunterName: ['Ubah nama Hunter','Edit Hunter name','ハンター名を編集'],
+        editHunterPhoto: ['Ganti foto Hunter','Change Hunter photo','ハンターの写真を変更'],
+        rewardName: ['Nama item atau hadiah','Item or reward name','アイテムまたは報酬の名前'],
+        goldPrice: ['Harga (Gold)','Price (Gold)','価格（Gold）'],
+        itemEffect: ['Efek item','Item effect','アイテムの効果'],
+        realLifeReward: ['Hadiah dunia nyata','Real-life reward','現実のご褒美'],
+        saveReward: ['Simpan hadiah','Save reward','報酬を保存'],
+        rewardPlaceholder: ['Contoh: Beli kopi','Example: Buy coffee','例：コーヒーを買う'],
         systemShop: ['Toko Sistem','System Shop','システムショップ'],
         survivalShop: ['Toko Survival','Survival Shop','サバイバルショップ'],
         shopPotions: ['Ramuan pemulihan','Recovery potions','回復ポーション'],
@@ -131,7 +142,7 @@
         gatewayBossHint: ['Pertarungan · Kristal Raid', 'Battle · Raid Crystals', '戦闘・レイドクリスタル'],
         shopBalance: ['Saldo kamu', 'Your balance', '所持残高']
     };
-    const protectedNames=new Set(["statusIntro", "shopIntro", "treasuryIntro", "questIntro", "personalSystem", "analytics", "habit", "hunterStatus", "questBoard", "gatewayTitle", "gatewaySubtitle", "systemShop", "treasuryVault", "oracle", "journal", "notes", "sanctuary", "academy", "gatewayAcademy", "gatewayBoss", "weeklyBoss", "shadowConquest", "growth", "hudCrystals", "hudFreeze", "hudStreak", "cosmeticsLuxury"]);
+    const protectedNames=new Set(["personalSystem", "analytics", "habit", "hunterStatus", "questBoard", "gatewayTitle", "systemShop", "treasuryVault", "oracle", "journal", "notes", "sanctuary", "academy", "gatewayAcademy", "gatewayBoss", "weeklyBoss", "shadowConquest", "growth", "hudCrystals", "hudFreeze", "hudStreak", "shadow", "deepFocus"]);
     const label = key => protectedNames.has(key)?text[key][1]:v6Text(...text[key]);
     function localize() {
         document.querySelectorAll('[data-r3-text]').forEach(node => {
@@ -139,7 +150,7 @@
         });
         document.querySelectorAll('[data-r3-label]').forEach(node => {
             node.setAttribute('aria-label', label(node.dataset.r3Label));
-            if(node.classList.contains('r334-oracle-icon'))node.title=label(node.dataset.r3Label);
+            if(node.hasAttribute('title') || node.classList.contains('r334-oracle-icon'))node.title=label(node.dataset.r3Label);
         });
         document.querySelectorAll('[data-r331-placeholder]').forEach(n=>n.placeholder=label(n.dataset.r331Placeholder));
         trigger.setAttribute('aria-label', label('menu'));
@@ -186,9 +197,11 @@
         const returning = old && old!=='store' && name==='store';
         pages.forEach(page => page.classList.toggle('hidden', page !== target));
         const search = document.querySelector('.ma-shop-search');
-        const searchHost = name==='cosmetics' ? document.getElementById('r333-cosmetics-search-host') : document.querySelector('[data-shop-page="store"] .ma-panel-title');
-        if(search && searchHost && search.parentElement!==searchHost) searchHost.append(search);
-        if(name==='cosmetics') { if(search) search.open=true; window.V7Raid?.render(); }
+        const searchHost = name==='cosmetics' ? document.getElementById('r333-cosmetics-search-host') : document.querySelector('[data-shop-page="store"] .ma-page-heading');
+        if(search && searchHost && search.parentElement!==searchHost){
+            searchHost.insertBefore(search, searchHost.querySelector('.r334-page-sub'));
+        }
+        if(name==='cosmetics') window.V7Raid?.render();
         window.R3Surfaces.resetPageScroll(target);
         if (returning) {restoreScroll(storeScroll);storeScroll=null;}
         syncBack();

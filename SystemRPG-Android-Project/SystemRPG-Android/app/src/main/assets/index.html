@@ -11,16 +11,16 @@
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="System RPG" name="apple-mobile-web-app-title"/>
 <title>System RPG</title>
-<link href="manifest.json?v=r340c" rel="manifest"/>
+<link href="manifest.json?v=r342" rel="manifest"/>
 <link href="icon-512.png?v=r340c" rel="icon" type="image/png"/>
 <link href="icon-512.png?v=r340c" rel="apple-touch-icon"/>
-<script src="rpg_appearance.js?v=r340c"></script>
-<link href="modern_awakening.css?v=r340e" rel="stylesheet"/>
+<script src="rpg_appearance.js?v=r342"></script>
+<link href="modern_awakening.css?v=r342" rel="stylesheet"/>
 <style id="r334-first-paint">html,body{background:var(--r3-bg,#101014)}</style></head>
 <body>
 <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
 <div aria-labelledby="fp-system-title" aria-modal="true" id="system-splash-screen" role="dialog">
-<div aria-hidden="true" class="rpg-gate-fx"><div class="gate-grid"></div><div class="gate-ring"></div><div class="gate-corners"></div><i class="gate-particle" style="--x:15%;--y:21%;--delay:-0s"></i><i class="gate-particle" style="--x:82%;--y:22%;--delay:-1s"></i><i class="gate-particle" style="--x:10%;--y:50%;--delay:-2s"></i><i class="gate-particle" style="--x:89%;--y:53%;--delay:-3s"></i><i class="gate-particle" style="--x:23%;--y:75%;--delay:-4s"></i><i class="gate-particle" style="--x:78%;--y:78%;--delay:-0s"></i><i class="gate-particle" style="--x:36%;--y:14%;--delay:-1s"></i><i class="gate-particle" style="--x:63%;--y:86%;--delay:-2s"></i></div>
+<div aria-hidden="true" class="rpg-gate-fx"><div class="gate-grid"></div><div class="gate-ring"></div><i class="gate-particle" style="--x:15%;--y:21%;--delay:-0s"></i><i class="gate-particle" style="--x:82%;--y:22%;--delay:-1s"></i><i class="gate-particle" style="--x:10%;--y:50%;--delay:-2s"></i><i class="gate-particle" style="--x:89%;--y:53%;--delay:-3s"></i><i class="gate-particle" style="--x:23%;--y:75%;--delay:-4s"></i><i class="gate-particle" style="--x:78%;--y:78%;--delay:-0s"></i><i class="gate-particle" style="--x:36%;--y:14%;--delay:-1s"></i><i class="gate-particle" style="--x:63%;--y:86%;--delay:-2s"></i></div>
 <!-- Adaptive App Launcher Icon -->
 <div class="launcher-icon-box">
 <img alt="SYSTEM RPG" class="splash-brand-logo" src="system-rpg-logo.png?v=r340c"/>
@@ -29,13 +29,13 @@
             HUNTER BIOMETRIC GATE
         </p>
 <h1 class="font-display" id="fp-system-title" style="font-size: 1.85rem; font-weight: 800; color: #ffffff; letter-spacing: 0.1em; margin-top: 0.3rem; text-shadow: 0 0 18px rgba(0, 240, 255, 0.55);">
-            System RPG
+            SYSTEM RPG
         </h1>
 <p class="hunter-dev-signature">
             Designed by Arya
         </p>
 <!-- Interactive Fingerprint Scanner Button -->
-<button aria-label="Tahan Sidik Jari untuk Masuk" class="fingerprint-pad v976-pad" id="btn-fingerprint-auth" oncontextmenu="return false;" onlostpointercapture="cancelFingerprintHold()" onpointercancel="cancelFingerprintHold()" onpointerdown="startFingerprintHold(event)" onpointerup="cancelFingerprintHold()" type="button">
+<button aria-label="Tahan Sidik Jari untuk Masuk" class="fingerprint-pad v976-pad" id="btn-fingerprint-auth" data-r3-label="fingerprintHold" oncontextmenu="return false;" onlostpointercapture="cancelFingerprintHold()" onpointercancel="cancelFingerprintHold()" onpointerdown="startFingerprintHold(event)" onpointerup="cancelFingerprintHold()" type="button">
 <div class="fingerprint-scan-line" id="fp-scan-line"></div>
 <svg fill="none" height="46" id="fp-svg-icon" stroke="#22d3ee" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24" width="46">
 <path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"></path>
@@ -49,10 +49,10 @@
 <path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"></path>
 </svg>
 </button>
-<p class="font-display" id="fp-status-text" style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #67e8f9; margin-top: 0.95rem; text-transform: uppercase;">
+<p class="font-display" id="fp-status-text" data-r3-text="fingerprintHold" translate="no" style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #67e8f9; margin-top: 0.95rem; text-transform: uppercase;">
             [ TAP FINGERPRINT UNTUK AWAKENING ]
         </p>
-<p id="fp-sub-text" style="font-size: 10px; color: #64748b; margin-top: 0.3rem;">
+<p id="fp-sub-text" data-r3-text="fingerprintHint" translate="no" style="font-size: 10px; color: #64748b; margin-top: 0.3rem;">
             Autentikasi Hunter diperlukan sebelum masuk ke Sistem
         </p>
 </div>
@@ -145,7 +145,7 @@
 <div class="r3-surface r3-profile ma-clean" id="quick-identity-card">
 <div class="r3-profile-head">
 <div class="r3-profile-person">
-<button aria-label="Klik untuk ganti Avatar / Foto Hunter" class="r3-portrait" id="player-portrait-btn" onclick="openAvatarModal()" title="Klik untuk ganti Avatar / Foto Hunter" type="button">
+<button data-r3-label="editHunterPhoto" aria-label="Change Hunter photo" class="r3-portrait" id="player-portrait-btn" onclick="openAvatarModal()" title="Klik untuk ganti Avatar / Foto Hunter" type="button">
 <div id="player-portrait-render" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
 <svg class="icon" fill="none" height="28" stroke="#22d3ee" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="28"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>
 </div>
@@ -153,7 +153,7 @@
 <div>
 <div class="r3-profile-name">
 <h2 class="font-display" id="player-name-display" style="font-weight: 700; font-size: 1.25rem; color: #fff;">Hunter Name</h2>
-<button onclick="openEditNameModal()" style="color: var(--text-muted); padding: 4px;" title="Edit Nama" type="button">
+<button onclick="openEditNameModal()" style="color: var(--text-muted); padding: 4px;" data-r3-label="editHunterName" title="Edit Nama" type="button">
 <svg class="icon" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="14"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
 </button>
 </div>
@@ -964,7 +964,7 @@
 <header class="ma-page-heading">
 <p class="ma-page-kicker">SYSTEM RPG</p>
 <h2><span data-r3-text="shadow" translate="no">Shadow Conquest</span></h2>
-<button aria-label="Feature guide" class="r340b-feature-guide" onclick="openTutorialModal(0,'shadow')" title="Feature guide" translate="no" type="button">?</button></header>
+</header>
 <button class="ma-page-back" onclick="switchDungeonSubMode('gateway')" type="button">‹ <span data-r3-text="gatewayTitle" translate="no">Dungeon Gateway</span></button>
 <section class="r340-shadow-root" id="v96-shadow"><div class="v96-content" id="v96-shadow-content"></div><p class="v96-status" id="v96-shadow-status" role="status"></p></section>
 </section>
@@ -990,17 +990,14 @@
 <section class="ma-page ma-clean" data-shop-page="store">
 <header class="ma-page-heading">
 <p class="ma-page-kicker">SYSTEM RPG</p>
-<div class="ma-panel-title">
 <h2><span data-r3-text="systemShop" translate="no">System Shop</span></h2>
-<details class="ma-shop-search">
-<summary data-r3-label="searchShop"><svg aria-hidden="true" class="icon" fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><circle cx="10" cy="10" r="6"></circle><path d="m15 15 5 5"></path></svg></summary>
+<div class="ma-shop-search" role="search">
 <!-- Search Bar Shop -->
 <div style="position: relative;">
 <svg class="icon" fill="none" height="14" stroke="#64748b" stroke-width="2.2" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%);" viewbox="0 0 24 24" width="14"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line></svg>
-<input class="input-cyber" id="shop-search-input" oninput="handleShopSearch(this.value)" placeholder="Cari reward atau item di Shop..." style="padding-left: 2.1rem; padding-right: 2rem; font-size: 0.75rem;" type="text"/>
-<button class="hidden" id="btn-clear-shop-search" onclick="clearShopSearch()" style="position: absolute; right: 0.65rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.75rem;" type="button">✕</button>
+<input class="input-cyber" id="shop-search-input" data-r3-label="searchShop" data-r331-placeholder="searchShop" oninput="handleShopSearch(this.value)" placeholder="Search items or rewards…" type="search"/>
+<button class="hidden" id="btn-clear-shop-search" data-r3-label="clearShopSearch" onclick="clearShopSearch()" type="button">✕</button>
 </div>
-</details>
 </div>
 <p class="r334-page-sub" data-r3-text="shopIntro" translate="no"></p></header>
 <div class="r3-shop-balance" hidden="">
@@ -1011,8 +1008,8 @@
 <!-- Shop Items Container -->
 <div class="ma-shop-catalog" id="shop-list">
 <details class="r3-surface ma-shop-panel" data-base-shop="survival" open="">
-<summary class="ma-shop-fold-heading" data-r3-text="survivalShop" translate="no">Survival Shop</summary>
-<p class="r335-shop-caption" data-r3-text="survivalHint" translate="no"></p><div id="ma-survival-items">
+<summary class="ma-shop-fold-heading"><span class="ma-shop-fold-copy"><span data-r3-text="survivalShop" translate="no">Survival Shop</span><small class="r335-shop-caption" data-r3-text="survivalHint" translate="no"></small></span></summary>
+<div id="ma-survival-items">
 <div id="ma-survival-shields"></div>
 <div class="ma-potion-list" id="ma-shop-potions">
 <div id="ma-survival-potions"></div>
@@ -1022,21 +1019,21 @@
 </div>
 </details>
 <details class="r3-surface ma-shop-panel" data-base-shop="personal">
-<summary class="ma-shop-fold-heading" data-r3-text="personalRewards" translate="no">Personal Rewards</summary>
-<p class="r335-shop-caption" data-r3-text="personalRewardsHint" translate="no"></p><div id="ma-reward-controls"><button class="r3-button" onclick="toggleShopForm()" type="button">
+<summary class="ma-shop-fold-heading"><span class="ma-shop-fold-copy"><span data-r3-text="personalRewards" translate="no">Personal Rewards</span><small class="r335-shop-caption" data-r3-text="personalRewardsHint" translate="no"></small></span></summary>
+<div id="ma-reward-controls"><button class="r3-button" onclick="toggleShopForm()" type="button">
 <svg class="icon" fill="none" height="16" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="16"><line x1="12" x2="12" y1="5" y2="19"></line><line x1="5" x2="19" y1="12" y2="12"></line></svg>
 <span data-r3-text="newReward" translate="no">New personal reward</span>
 </button></div>
 <form class="hidden system-card space-y-3 modal-enter" id="shop-form" onsubmit="handleAddShopItem(event)" style="border-color: rgba(251,191,36,0.45);">
 <div class="flex justify-between items-center" style="border-bottom: 1px solid var(--bg-slate-800); padding-bottom: 0.5rem;">
-<span class="font-display" style="font-weight: 700; font-size: 0.875rem; color: var(--amber-400); text-transform: uppercase;">Tambah Reward Kustom</span>
-<button onclick="toggleShopForm()" style="color: var(--text-muted);" type="button">
+<span class="font-display" style="font-weight: 700; font-size: 0.875rem; color: var(--amber-400); text-transform: uppercase;" data-r3-text="newReward" translate="no">Tambah Reward Kustom</span>
+<button onclick="toggleShopForm()" data-r3-label="close" style="color: var(--text-muted);" type="button">
 <svg class="icon" fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><line x1="18" x2="6" y1="6" y2="18"></line><line x1="6" x2="18" y1="6" y2="18"></line></svg>
 </button>
 </div>
 <div>
-<label style="display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;">Nama Item / Reward</label>
-<input class="input-cyber" id="s-title" placeholder="Contoh: Nonton 1 Episode Anime / Beli Kopi" required="" type="text"/>
+<label style="display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;" data-r3-text="rewardName" translate="no">Nama Item / Reward</label>
+<input class="input-cyber" id="s-title" data-r331-placeholder="rewardPlaceholder" placeholder="Contoh: Nonton 1 Episode Anime / Beli Kopi" required="" type="text"/>
 </div>
 <div class="grid grid-cols-2 gap-2-5">
 <div>
@@ -1044,24 +1041,22 @@
 <input class="input-cyber font-display" id="s-cost" max="10000" min="10" required="" style="color: #fcd34d; font-weight: 700;" type="number" value="150"/>
 </div>
 <div>
-<label style="display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;">Efek Item</label>
+<label style="display: block; font-size: 0.75rem; color: #cbd5e1; margin-bottom: 4px;" data-r3-text="itemEffect" translate="no">Efek Item</label>
 <select class="input-cyber" id="s-type" style="font-size: 0.75rem;">
-<option value="reward">Real-Life Reward</option>
+<option value="reward" data-r3-text="realLifeReward" translate="no">Real-Life Reward</option>
 </select>
 </div>
 </div>
-<button class="w-full font-display shadow-neon-gold" style="background: linear-gradient(to right, #f59e0b, #f97316); color: #020617; font-weight: 700; padding: 0.625rem; border-radius: 0.75rem;" type="submit">
-                    SIMPAN KE SHOP
-                </button>
+<button class="w-full font-display shadow-neon-gold" style="background: linear-gradient(to right, #f59e0b, #f97316); color: #020617; font-weight: 700; padding: 0.625rem; border-radius: 0.75rem;" type="submit" data-r3-text="saveReward" translate="no">SIMPAN KE SHOP</button>
 </form>
 <div id="ma-personal-items"></div>
 </details>
 </div>
 <details class="r3-surface ma-shop-panel" id="ma-equipment-catalog">
-<summary class="ma-shop-fold-heading"><span data-r3-text="equipmentShop" translate="no">Equipment Shop</span></summary>
-<p class="r335-shop-caption" data-r3-text="equipmentHint" translate="no"></p><div id="armory-relic-list"></div>
+<summary class="ma-shop-fold-heading"><span class="ma-shop-fold-copy"><span data-r3-text="equipmentShop" translate="no">Equipment Shop</span><small class="r335-shop-caption" data-r3-text="equipmentHint" translate="no"></small></span></summary>
+<div id="armory-relic-list"></div>
 </details>
-<section class="r3-surface ma-shop-panel r333-cosmetics-entry"><button class="r333-catalog-entry" data-r3-route="cosmetics" type="button"><span data-r3-text="cosmeticsLuxury" translate="no">Cosmetics &amp; Luxury</span><span aria-hidden="true">›</span></button><p data-r3-text="cosmeticsHint" translate="no">Explore swords, frames, fingerprints and auras.</p></section>
+<section class="r3-surface ma-shop-panel r333-cosmetics-entry"><button class="r333-catalog-entry" data-r3-route="cosmetics" type="button"><span data-r3-text="cosmeticsLuxury" translate="no">Cosmetics &amp; Luxury</span><span aria-hidden="true">›</span></button><p data-r3-text="cosmeticsHint" translate="no">Explore swords, frames, fingerprints and auras.</p><p id="shop-cosmetic-matches" role="status"></p></section>
 <!-- Mystery Chest Gacha Banner -->
 <section class="r3-surface ma-shop-panel r3-shop-chest">
 <h3><span data-r3-text="mysteryChest" translate="no">Mystery Chest</span></h3><img alt="" class="r333-chest-art" height="120" src="mystery-chest.svg" width="160"/>
@@ -1648,6 +1643,46 @@
 <span aria-hidden="true" class="r3-theme-card"><i></i><i></i><i></i></span>
 <span class="v941-theme-name">Crimson Slayer</span>
 <span aria-hidden="true" class="r3-theme-swatches"><i></i><i></i><i></i></span>
+</button>
+<button class="r3-theme-choice v941-preview" data-mode="dark" data-theme="ink" data-theme-choice="ink" onclick="v941Choose('ink')" type="button">
+<span aria-hidden="true" class="r3-theme-card"><i></i><i></i><i></i></span>
+<span class="v941-theme-name" translate="no">Ink</span>
+<span aria-hidden="true" class="r3-theme-swatches"><i></i><i></i><i></i></span>
+</button>
+<button class="r3-theme-choice v941-preview" data-mode="dark" data-theme="obsidian" data-theme-choice="obsidian" onclick="v941Choose('obsidian')" type="button">
+<span aria-hidden="true" class="r3-theme-card"><i></i><i></i><i></i></span>
+<span class="v941-theme-name" translate="no">Obsidian</span>
+<span aria-hidden="true" class="r3-theme-swatches"><i></i><i></i><i></i></span>
+</button>
+<button class="r3-theme-choice v941-preview" data-mode="dark" data-theme="midnight" data-theme-choice="midnight" onclick="v941Choose('midnight')" type="button">
+<span aria-hidden="true" class="r3-theme-card"><i></i><i></i><i></i></span>
+<span class="v941-theme-name" translate="no">Midnight</span>
+<span aria-hidden="true" class="r3-theme-swatches"><i></i><i></i><i></i></span>
+</button>
+<button class="r3-theme-choice v941-preview" data-mode="dark" data-theme="amethyst" data-theme-choice="amethyst" onclick="v941Choose('amethyst')" type="button">
+<span aria-hidden="true" class="r3-theme-card"><i></i><i></i><i></i></span>
+<span class="v941-theme-name" translate="no">Amethyst</span>
+<span aria-hidden="true" class="r3-theme-swatches"><i></i><i></i><i></i></span>
+</button>
+<button class="r3-theme-choice v941-preview" data-mode="dark" data-theme="crimson-red" data-theme-choice="crimson-red" onclick="v941Choose('crimson-red')" type="button">
+<span aria-hidden="true" class="r3-theme-card"><i></i><i></i><i></i></span>
+<span class="v941-theme-name" translate="no">Crimson</span>
+<span aria-hidden="true" class="r3-theme-swatches"><i></i><i></i><i></i></span>
+</button>
+<button class="r3-theme-choice v941-preview" data-mode="dark" data-theme="emerald-green" data-theme-choice="emerald-green" onclick="v941Choose('emerald-green')" type="button">
+<span aria-hidden="true" class="r3-theme-card"><i></i><i></i><i></i></span>
+<span class="v941-theme-name" translate="no">Emerald</span>
+<span aria-hidden="true" class="r3-theme-swatches"><i></i><i></i><i></i></span>
+</button>
+<button class="r3-theme-choice v941-preview" data-mode="dark" data-theme="royal-gold" data-theme-choice="royal-gold" onclick="v941Choose('royal-gold')" type="button">
+<span aria-hidden="true" class="r3-theme-card"><i></i><i></i><i></i></span>
+<span class="v941-theme-name" translate="no">Royal Gold</span>
+<span aria-hidden="true" class="r3-theme-swatches"><i></i><i></i><i></i></span>
+</button>
+<button class="r3-theme-choice v941-preview" data-mode="dark" data-theme="glacier" data-theme-choice="glacier" onclick="v941Choose('glacier')" type="button">
+<span aria-hidden="true" class="r3-theme-card"><i></i><i></i><i></i></span>
+<span class="v941-theme-name" translate="no">Glacier</span>
+<span aria-hidden="true" class="r3-theme-swatches"><i></i><i></i><i></i></span>
 </button></div>
 <p aria-live="polite" id="v941-theme-note" role="status"></p></div><section class="r340b-settings-surface r340b-appearance-card"><h4 class="r340b-section-label" data-r337-label="fontSection" translate="no">Font style</h4><div class="r340b-font-choices"><button class="r340b-choice r340b-font-choice" data-r340b-font="clean" translate="no" type="button"><span class="r340b-font-sample" data-font-sample="clean">Aa</span><span><b>Clean UI</b><small>Inter</small></span><span aria-hidden="true" class="r340b-check">✓</span></button><button class="r340b-choice r340b-font-choice" data-r340b-font="cyber" translate="no" type="button"><span class="r340b-font-sample" data-font-sample="cyber">Aa</span><span><b>Modern RPG</b><small>Outfit</small></span><span aria-hidden="true" class="r340b-check">✓</span></button><button class="r340b-choice r340b-font-choice" data-r340b-font="tactical" translate="no" type="button"><span class="r340b-font-sample" data-font-sample="tactical">Aa</span><span><b>Tactical</b><small>Mono headings</small></span><span aria-hidden="true" class="r340b-check">✓</span></button></div><select aria-hidden="true" class="input-cyber" hidden="" id="r331-font" tabindex="-1"><option value="clean">Clean UI</option><option value="cyber">Modern RPG</option><option value="tactical">Tactical</option></select></section><section class="r340b-settings-surface r340b-appearance-card"><h4 class="r340b-section-label" id="v941-font-title">Text size</h4><div class="grid grid-cols-3 gap-1-5">
 <button class="font-scale-btn font-display r340b-choice" id="font-scale-small" onclick="setAppFontScale('small')" type="button">
@@ -1803,9 +1838,9 @@
 <script src="v87_treasury.js?v=r340c"></script>
 <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
 <script src="rpg_stability.js?v=rc2"></script>
-<script src="app.js?v=r340c"></script>
+<script src="app.js?v=r342"></script>
 <script src="v7_lore.js?v=daily-lore2"></script>
-<script src="v7_raid.js?v=r340c"></script>
+<script src="v7_raid.js?v=r342"></script>
 <script src="v7_chronicle.js?v=9.0"></script>
 <script src="v7_motivation.js?v=r340c"></script>
 <script src="v7_growth.js?v=r340c-fidelity-4-evolution"></script>
@@ -1817,11 +1852,11 @@
 <script src="v89_kanji.js?v=9.0"></script>
 <script src="v89_academy.js?v=r340c"></script>
 <dialog aria-labelledby="v96-dialog-title" class="v96-dialog" id="v96-dialog"><div class="v96-row"><h3 id="v96-dialog-title"></h3><button class="v96-btn" data-v96="close" id="v96-dialog-close" type="button">Tutup</button></div><div id="v96-dialog-body"></div><p class="v96-status" id="v96-dialog-status" role="status"></p></dialog>
-<script src="v96_productivity.js?v=r340c"></script>
+<script src="v96_productivity.js?v=r342"></script>
 <script src="rpg_habit_analytics.js?v=r340c"></script>
 <script src="rpg_unified.js?v=r340c"></script>
 <script src="r3_surfaces.js?v=r340c"></script>
-<script src="r3_navigation.js?v=r340c"></script>
+<script src="r3_navigation.js?v=r342"></script>
 <script src="r3_evolution.js?v=r340c"></script>
 <script src="r337_settings.js?v=r340c"></script>
 </body>

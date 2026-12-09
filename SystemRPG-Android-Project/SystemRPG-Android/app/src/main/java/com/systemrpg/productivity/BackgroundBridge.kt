@@ -51,7 +51,7 @@ object FocusNotification {
     private fun launch(c:Context)=PendingIntent.getActivity(c,ID,Intent(c,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     private fun text(l:String,id:String,en:String,ja:String)=when(l){"en"->en;"ja"->ja;else->id}
     private const val SILENT_CLEAR="dungeon_alpha_clear_silent_v98"
-    private fun channels(c:Context){if(Build.VERSION.SDK_INT>=26){manager(c).createNotificationChannel(NotificationChannel(CHANNEL,"Alpha · Dungeon timer",NotificationManager.IMPORTANCE_LOW));manager(c).createNotificationChannel(NotificationChannel(CLEAR,"Alpha · Dungeon clear",NotificationManager.IMPORTANCE_DEFAULT));manager(c).createNotificationChannel(NotificationChannel(SILENT_CLEAR,"Alpha · Dungeon clear (silent)",NotificationManager.IMPORTANCE_LOW).apply{setSound(null,null);enableVibration(false)})}}
+    private fun channels(c:Context){if(Build.VERSION.SDK_INT>=26){manager(c).createNotificationChannel(NotificationChannel(CHANNEL,"SYSTEM RPG · Dungeon timer",NotificationManager.IMPORTANCE_LOW));manager(c).createNotificationChannel(NotificationChannel(CLEAR,"SYSTEM RPG · Dungeon clear",NotificationManager.IMPORTANCE_DEFAULT));manager(c).createNotificationChannel(NotificationChannel(SILENT_CLEAR,"SYSTEM RPG · Dungeon clear (silent)",NotificationManager.IMPORTANCE_LOW).apply{setSound(null,null);enableVibration(false)})}}
     @Suppress("DEPRECATION") private fun builder(c:Context,ch:String)=if(Build.VERSION.SDK_INT>=26)Notification.Builder(c,ch) else Notification.Builder(c)
     @Synchronized fun start(c:Context,s:JSONObject):Boolean {
         val id=s.getString("id");val end=s.getLong("end");val seconds=s.getInt("seconds");val lang=s.optString("lang","id")
@@ -76,8 +76,8 @@ object FocusNotification {
         val remaining=end-System.currentTimeMillis()
         if(remaining<=0)return false
         val finishTime=android.text.format.DateFormat.getTimeFormat(c).format(java.util.Date(end))
-        val b=builder(c,CHANNEL).setSmallIcon(R.drawable.ic_launcher)
-            .setContentTitle("SYSTEM RPG Alpha · Deep Focus Raid")
+        val b=builder(c,CHANNEL).setSmallIcon(R.drawable.ic_r339_notification)
+            .setContentTitle("SYSTEM RPG · Deep Focus Raid")
             .setContentText(text(lang,"Selesai pukul $finishTime","Ends at $finishTime","終了時刻 $finishTime"))
             .setWhen(end).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(launch(c))
         // Keep the timer card until the alarm replaces it. Show a fixed end time to avoid negative countdowns.
@@ -143,9 +143,9 @@ object FocusNotification {
 
         val notificationSilent=silent || outcome=="foreground" || outcome=="silent"
         channels(c)
-        val b=builder(c,if(notificationSilent)SILENT_CLEAR else CLEAR).setSmallIcon(R.drawable.ic_launcher)
-            .setContentTitle("ALPHA · DUNGEON CLEAR!")
-            .setContentText(text(lang,"Waktu fokus selesai. Buka SYSTEM RPG Alpha untuk memproses reward.","Focus timer finished. Open SYSTEM RPG Alpha to process rewards.","集中時間終了。アプリを開いて報酬を処理してください。"))
+        val b=builder(c,if(notificationSilent)SILENT_CLEAR else CLEAR).setSmallIcon(R.drawable.ic_r339_notification)
+            .setContentTitle("SYSTEM RPG · Dungeon clear!")
+            .setContentText(text(lang,"Waktu fokus selesai. Buka SYSTEM RPG untuk memproses reward.","Focus timer finished. Open SYSTEM RPG to process rewards.","集中時間終了。アプリを開いて報酬を処理してください。"))
             .setAutoCancel(true).setContentIntent(launch(c))
         if(Build.VERSION.SDK_INT<26&&!notificationSilent)b.setDefaults(Notification.DEFAULT_SOUND)
         return try {

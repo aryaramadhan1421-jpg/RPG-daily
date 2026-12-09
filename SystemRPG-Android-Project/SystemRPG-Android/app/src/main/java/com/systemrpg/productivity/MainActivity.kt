@@ -755,6 +755,8 @@ class MainActivity : ComponentActivity() {
             prefs.edit().putString("theme",safeTheme).putString("mode",safeMode).apply()
             SystemNotesWidget.updateAllWidgets(this@MainActivity)
             SystemStreakWidget.updateAllWidgets(this@MainActivity)
+            SystemMiniStatsWidget.updateAllWidgets(this@MainActivity)
+            SystemQuestWidget.updateAllWidgets(this@MainActivity)
         }
 
     }
@@ -793,10 +795,10 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "SYSTEM RPG Alpha Reminder",
+                "SYSTEM RPG · Daily Quest",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Notifikasi pop-up pengingat Daily Quest SYSTEM RPG Alpha"
+                description = "SYSTEM RPG Daily Quest reminders"
                 enableVibration(true)
                 enableLights(true)
             }
@@ -904,8 +906,8 @@ class MainActivity : ComponentActivity() {
 
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Alpha · $title")
+            .setSmallIcon(R.drawable.ic_r339_notification)
+            .setContentTitle("SYSTEM RPG · $title")
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)

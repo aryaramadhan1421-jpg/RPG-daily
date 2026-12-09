@@ -18,11 +18,13 @@ class SystemNotesShortcutWidget : AppWidgetProvider() {
         internal fun update(context: Context, manager: AppWidgetManager, id: Int) {
             val prefs = context.getSharedPreferences(SystemStreakWidget.PREFS_NAME, Context.MODE_PRIVATE)
             val light = prefs.getString("mode", "dark") == "light"
+            val palette = WidgetPalette.resolve(prefs)
             val label = when(WidgetHistory.language(context)) { "id" -> "Catatan"; "ja" -> "メモ"; else -> "Notes" }
             val views = RemoteViews(context.packageName, R.layout.system_notes_shortcut_widget)
             views.setTextViewText(R.id.notes_shortcut_label, "A · $label")
-            views.setTextColor(R.id.notes_shortcut_label, if(light) Color.parseColor("#075985") else WidgetHistory.accent(prefs))
-            views.setInt(R.id.notes_shortcut_root, "setBackgroundResource", if(light) R.drawable.widget_notes_light else R.drawable.widget_bg_cyber)
+            views.setTextColor(R.id.notes_shortcut_label, palette?.accent ?: if(light) Color.parseColor("#075985") else WidgetHistory.accent(prefs))
+            val root = if(light) R.drawable.widget_notes_light else R.drawable.widget_bg_cyber
+            WidgetPalette.paint(views, R.id.notes_shortcut_root, root, palette?.panel)
             val route = Intent(context, MainActivity::class.java).apply {
                 action = SystemNotesWidget.ACTION_OPEN
                 data = Uri.parse("systemrpg-alpha://notes-shortcut-widget/$id")

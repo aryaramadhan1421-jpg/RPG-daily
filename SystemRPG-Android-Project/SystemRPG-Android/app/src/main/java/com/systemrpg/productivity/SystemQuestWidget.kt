@@ -71,9 +71,10 @@ class SystemQuestWidget : AppWidgetProvider() {
             val total = if (current) list?.optInt("total",0) ?: 0 else 0
             val views = RemoteViews(context.packageName, R.layout.system_quest_widget_v96)
             val light = theme.getString("mode","dark")=="light"
-            val fg=Color.parseColor(if(light) "#172554" else "#E2E8F0")
-            val accent=if(light) Color.parseColor("#075985") else WidgetHistory.accent(theme)
-            views.setInt(R.id.q96_root,"setBackgroundColor",Color.parseColor(if(light) "#F1F5F9" else "#0F172A"))
+            val palette=WidgetPalette.resolve(theme)
+            val fg=palette?.ink ?: Color.parseColor(if(light) "#172554" else "#E2E8F0")
+            val accent=palette?.accent ?: if(light) Color.parseColor("#075985") else WidgetHistory.accent(theme)
+            views.setInt(R.id.q96_root,"setBackgroundColor",palette?.panel ?: Color.parseColor(if(light) "#F1F5F9" else "#0F172A"))
             views.setTextViewText(R.id.q96_title,tr("ALPHA QUEST","ALPHA QUEST","Alpha クエスト")); views.setTextColor(R.id.q96_title,accent)
             val fallback=when(slot){"Pagi"->tr("Pagi","Morning","朝");"Siang"->tr("Siang","Midday","昼");"Sore"->tr("Sore","Afternoon","午後");"Malam"->tr("Malam","Night","夜");else->tr("Semua","All","すべて")}
             views.setTextViewText(R.id.q96_filter,(list?.optString("label")?.takeIf{it.isNotBlank()}?:fallback)+" ▾");views.setTextColor(R.id.q96_filter,fg)
@@ -105,6 +106,7 @@ class QuestWidgetRowsService : RemoteViewsService() {
     private class QuestRows(private val context:Context,private val id:Int):RemoteViewsFactory {
         private var rows=org.json.JSONArray()
         private var light=false
+        private var ink: Int? = null
         override fun onCreate() { onDataSetChanged() }
         override fun onDataSetChanged() {
             val prefs=context.getSharedPreferences(SystemQuestWidget.PREF,Context.MODE_PRIVATE)
@@ -113,7 +115,9 @@ class QuestWidgetRowsService : RemoteViewsService() {
             val slot=slots[prefs.getInt("filter97_$id",0).coerceIn(0,slots.lastIndex)]
             val today=SimpleDateFormat("yyyy-MM-dd",Locale.US).format(Date())
             rows=if(data.optString("date")==today)data.optJSONObject("lists")?.optJSONObject(slot)?.optJSONArray("rows")?:org.json.JSONArray() else org.json.JSONArray()
-            light=context.getSharedPreferences("SystemRpgWidgetPrefs",Context.MODE_PRIVATE).getString("mode","dark")=="light"
+            val theme=context.getSharedPreferences("SystemRpgWidgetPrefs",Context.MODE_PRIVATE)
+            light=theme.getString("mode","dark")=="light"
+            ink=WidgetPalette.resolve(theme)?.ink
         }
         override fun onDestroy(){rows=org.json.JSONArray()}
         override fun getCount():Int=rows.length()
@@ -122,7 +126,11 @@ class QuestWidgetRowsService : RemoteViewsService() {
             val status=row?.optInt("status",0)?:0
             return RemoteViews(context.packageName,R.layout.widget_quest_row_v97).apply {
                 setTextViewText(R.id.q97_row_text,(when(status){1->"✓ ";2->"◐ ";else->"○ "})+(row?.optString("title")?:""))
-                setTextColor(R.id.q97_row_text,Color.parseColor(when(status){1->if(light)"#047857" else "#6EE7B7";2->if(light)"#92400E" else "#FCD34D";else->if(light)"#172554" else "#E2E8F0"}))
+                setTextColor(R.id.q97_row_text,when(status){
+                    1 -> Color.parseColor(if(light) "#047857" else "#6EE7B7")
+                    2 -> Color.parseColor(if(light) "#92400E" else "#FCD34D")
+                    else -> ink ?: Color.parseColor(if(light) "#172554" else "#E2E8F0")
+                })
             }
         }
         override fun getLoadingView():RemoteViews?=null

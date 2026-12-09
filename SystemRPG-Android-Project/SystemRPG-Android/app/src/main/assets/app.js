@@ -3703,21 +3703,34 @@ function renderArmory() {
     if (buffs.shopDiscount) parts.push(T('Diskon','Discount','割引')+` +${Math.round(buffs.shopDiscount*100)} pp`);
     for (const [stat, value] of Object.entries(buffs.statMult)) if (value) parts.push(`+${Math.round(value*100)}% ${stat} XP`);
     summaryEl.textContent = parts.length ? parts.join(' · ') : T('Belum ada equipment aktif','No active equipment','装備なし');
-    const row = (item, action) => `<article class="ma-store-row">
-        <span class="ma-catalog-icon" aria-hidden="true">${item.icon}</span>
-        <div><h4>${escapeHtml(item.name)}</h4><p>${escapeHtml(equipmentSlot(item.slot))} · ${escapeHtml(life(item))}</p>
-        <p>${escapeHtml(equipmentText(item))}</p></div>${action}</article>`;
-    listEl.innerHTML = ARMORY_RELICS_CATALOG.filter(item => item.permanent).map(item => {
-        const cost = getDiscountedShopCost(item.cost);
-        if (owned.includes(item.id)) return row(item, `<small>${T('Dimiliki','Owned','所持済み')}</small>`);
-        return row(item, `<button type="button" class="r3-button" onclick="buyArmoryRelic('${item.id}')"
-            ${window.RPGStability.purchaseAttrs(gameState.player.gold,cost)}>${cost} G</button>`);
-    }).join('');
+    const row = (item, action) => equipmentRow(item, life(item), action);
+    renderEquipmentShop();
     ownedEl.innerHTML = ARMORY_RELICS_CATALOG.filter(item => owned.includes(item.id)).map(item => {
         const active = equipped[item.slot] === item.id;
         return row(item, `<button type="button" class="r3-button" onclick="toggleEquipRelic('${item.id}')">
             ${active ? T('Lepas','Unequip','外す') : T('Pasang','Equip','装備')}</button>`);
     }).join('') || `<p class="ma-empty">${T('Belum ada equipment','No owned equipment','装備を持っていません')}</p>`;
+}
+function equipmentRow(item, description, action) {
+    return `<article class="ma-store-row">
+        <span class="ma-catalog-icon" aria-hidden="true">${item.icon}</span>
+        <div><h4>${escapeHtml(item.name)}</h4><p>${escapeHtml(equipmentSlot(item.slot))} · ${escapeHtml(description)}</p>
+        <p>${escapeHtml(equipmentText(item))}</p></div>${action}</article>`;
+}
+function renderEquipmentShop() {
+    const listEl = document.getElementById('armory-relic-list');
+    if (!listEl) return;
+    const T = v6Text;
+    const { owned } = gameState.armory;
+    const items = ARMORY_RELICS_CATALOG.filter(item => item.permanent &&
+        shopSearchMatches(item.name,equipmentText(item),equipmentSlot(item.slot),T('perlengkapan','equipment','装備')));
+    listEl.innerHTML = items.map(item => {
+        const row = action => equipmentRow(item, T('Permanen','Permanent','永久'), action);
+        const cost = getDiscountedShopCost(item.cost);
+        if (owned.includes(item.id)) return row(`<small>${T('Dimiliki','Owned','所持済み')}</small>`);
+        return row(`<button type="button" class="r3-button" onclick="buyArmoryRelic('${item.id}')"
+            ${window.RPGStability.purchaseAttrs(gameState.player.gold,cost)}>${cost} G</button>`);
+    }).join('') || `<p class="ma-empty">${T('Item tidak ditemukan','No matching items','一致するアイテムがありません')}</p>`;
 }
 function equipmentCommit(mutator){
     const before=JSON.stringify(gameState),hp=gameState.player.hp;
@@ -4120,19 +4133,26 @@ function deleteQuest(id) {
     spawnFloatingReward('🗑️ Quest Dihapus');
 }
 
+function shopSearchText(value) {
+    return String(value ?? '').normalize('NFKC').trim().toLocaleLowerCase();
+}
+function shopSearchMatches(...values) {
+    return !shopSearchQuery || values.some(value => shopSearchText(value).includes(shopSearchQuery));
+}
 function handleShopSearch(val) {
-    shopSearchQuery = (val || '').trim().toLowerCase();
+    shopSearchQuery = shopSearchText(val);
     const clearBtn = document.getElementById('btn-clear-shop-search');
     if (clearBtn) {
         if (shopSearchQuery) clearBtn.classList.remove('hidden');
         else clearBtn.classList.add('hidden');
     }
     renderShop();
+    renderEquipmentShop();
 }
 
 function clearShopSearch() {
     const input = document.getElementById('shop-search-input');
-    if (input) input.value = '';
+    if (input) { input.value = ''; input.focus(); }
     handleShopSearch('');
 }
 
@@ -4222,13 +4242,13 @@ const V6_SHOP_TRANSLATIONS={
 };
 function v6ShopDescription(item){
  const l=v6UiLang(),t=V6_SHOP_TRANSLATIONS[item.id];
- if(!t||l==='id')return item.desc||'Reward Kustom';
+ if(!t||l==='id')return item.desc||v6Text('Hadiah kustom','Custom reward','カスタム報酬');
  // Only translate original default items, not user-edited descriptions.
  const defaults={s_v871_greater:'Memulihkan 50% Max HP secara instan.',s_v871_superior:'Memulihkan 75% Max HP secara instan.',s1:'Memulihkan 25% Max HP secara instan.',s_elixir:'Memulihkan HP hingga penuh (100% Max HP) dalam kondisi darurat.',s3:'Otomatis menahan Streak saat terlewat (Maksimal stok 2 di inventori).',s_snack:'Reward ringan untuk mengapresiasi konsistensi harian.',s2:'Reward dunia nyata untuk menyegarkan pikiran.',s4:'Reward untuk menikmati waktu bermain game tanpa rasa bersalah.'};
  if(item.desc!==defaults[item.id])return item.desc||'';
  return t[l]||item.desc;
 }
-const shopBaseFoldState={survival:true,personal:false,potion:false};
+const shopBaseFoldState={survival:true,personal:false,equipment:false};
 let shopBaseWasSearching=false;
 function renderShop() {
     if (enforceFixedSurvivalItems()) saveState();
@@ -4236,7 +4256,7 @@ function renderShop() {
     const allSurvival = document.getElementById('ma-survival-items');
     const personal = document.getElementById('ma-personal-items');
     const potions = document.getElementById('ma-shop-potions');
-    const folds = { survival: allSurvival.closest('details'), personal: personal.closest('details') };
+    const folds = { survival: allSurvival.closest('details'), personal: personal.closest('details'), equipment: document.getElementById('ma-equipment-catalog') };
     for (const [category, fold] of Object.entries(folds)) {
         if (!shopBaseWasSearching) shopBaseFoldState[category] = fold.open;
         fold.open = searching || shopBaseFoldState[category];
@@ -4263,8 +4283,12 @@ function renderShop() {
         }
     }
     const filteredShop = gameState.shop.filter(item => {
-        if (!shopSearchQuery) return true;
-        return item.title.toLowerCase().includes(shopSearchQuery) || (item.desc || '').toLowerCase().includes(shopSearchQuery);
+        const category = isFixedSurvivalItem(item.id)
+            ? v6Text('perbekalan survival','survival supplies','サバイバル用品')
+            : v6Text('hadiah pribadi','personal reward','個人報酬');
+        const keywords = ['potion','elixir'].includes(item.type)
+            ? v6Text('ramuan pemulihan HP','HP recovery potion','HP回復ポーション') : '';
+        return shopSearchMatches(item.title,item.desc,v6ShopDescription(item),category,keywords);
     });
 
     const MAX_STREAK_SHIELDS = 2;
@@ -5420,7 +5444,7 @@ function showSystemModal(title, body, deathReport = null, evalReport = null) {
     const iconEl = document.getElementById('sys-msg-icon');
     const cardEl = document.getElementById('sys-msg-card');
     if(cardEl){cardEl.dataset.noticeKind=deathReport?'danger':evalReport?(evalReport.type==='perfect'?'success':'warning'):'info';}
-    const heading=document.getElementById('r340b-notice-heading');if(heading)heading.textContent=deathReport?'SYSTEM PENALTY REPORT':evalReport?'DAILY EVALUATION':'SYSTEM NOTIFICATION';
+    const heading=document.getElementById('r340b-notice-heading');if(heading)heading.textContent='SYSTEM RPG';
     if (titleEl) titleEl.textContent = title;
     if (bodyEl) bodyEl.textContent = body;
 
@@ -5461,7 +5485,13 @@ function showSystemModal(title, body, deathReport = null, evalReport = null) {
         } else {
             detailEl.innerHTML = '';
             detailEl.classList.add('hidden');
-            if (iconEl) { iconEl.textContent = 'ⓘ';   }
+            if (iconEl) {
+                const emblem = document.createElement('img');
+                emblem.src = 'r337-emblem.svg';
+                emblem.alt = '';
+                emblem.width = emblem.height = 30;
+                iconEl.replaceChildren(emblem);
+            }
             if (cardEl) {   }
             const hint = document.getElementById('sys-msg-hint');
             if (hint) hint.textContent = '';
@@ -5667,13 +5697,13 @@ function getReminderDict() {
             slots: { Pagi: 'Subuh', Siang: 'Siang', Sore: 'Sore', Petang: 'Petang', Malam: 'Malam' },
             testPending: (name, count, list) => `Hunter ${name}, masih ada ${count} Daily Quest belum selesai (${list})!`,
             testDone: (name) => `Luar biasa Hunter ${name}! Semua Daily Quest hari ini sudah selesai 100%!`,
-            testTitle: '⚔️ SYSTEM // Pengingat Daily Quest',
+            testTitle: 'Pengingat Daily Quest',
             testSent: '📲 Notifikasi Terkirim ke Layar Atas HP!',
             previewTitle: 'PREVIEW NOTIFIKASI',
             previewBody: (body) => `Izin notifikasi OS belum diizinkan di browser ini, namun isi pesan pengingatmu adalah:\n\n"${body}"`,
             slotFocus: (cnt, slotLbl, list) => `${cnt} misi ${slotLbl} menunggumu (${list})`,
             dayFocus: (cnt) => `${cnt} Daily Quest hari ini masih menunggu diselesaikan`,
-            schedTitle: (slotLbl) => `⚔️ SYSTEM // Pengingat ${slotLbl}`,
+            schedTitle: (slotLbl) => `Pengingat ${slotLbl}`,
             schedBody: (name, focus, streak) => `Hunter ${name}, ${focus}. Jaga Streak ${streak} harimu!`
         },
         en: {
@@ -5691,13 +5721,13 @@ function getReminderDict() {
             slots: { Pagi: 'Early Morning', Siang: 'Noon', Sore: 'Afternoon', Petang: 'Evening', Malam: 'Night' },
             testPending: (name, count, list) => `Hunter ${name}, you still have ${count} unfinished Daily Quests (${list})!`,
             testDone: (name) => `Outstanding, Hunter ${name}! All Daily Quests for today are 100% complete!`,
-            testTitle: '⚔️ SYSTEM // Daily Quest Alert',
+            testTitle: 'Daily Quest Alert',
             testSent: '📲 Notification Sent to Phone Status Bar!',
             previewTitle: 'NOTIFICATION PREVIEW',
             previewBody: (body) => `OS notification permission is not granted in this browser, but your reminder message is:\n\n"${body}"`,
             slotFocus: (cnt, slotLbl, list) => `${cnt} ${slotLbl} quests await you (${list})`,
             dayFocus: (cnt) => `${cnt} Daily Quests today are still waiting to be completed`,
-            schedTitle: (slotLbl) => `⚔️ SYSTEM // ${slotLbl} Reminder`,
+            schedTitle: (slotLbl) => `${slotLbl} Reminder`,
             schedBody: (name, focus, streak) => `Hunter ${name}, ${focus}. Protect your ${streak}-day Streak!`
         },
         ja: {
@@ -5715,13 +5745,13 @@ function getReminderDict() {
             slots: { Pagi: '早朝', Siang: '昼', Sore: '午後', Petang: '夕方', Malam: '夜' },
             testPending: (name, count, list) => `ハンター ${name}、未完了のデイリークエストが残り ${count} 件あります（${list}）！`,
             testDone: (name) => `素晴らしい、ハンター ${name}！本日のデイリークエストは100%完了しています！`,
-            testTitle: '⚔️ SYSTEM // デイリークエスト通知',
+            testTitle: 'デイリークエスト通知',
             testSent: '📲 ステータスバーに通知を送信しました！',
             previewTitle: '通知プレビュー',
             previewBody: (body) => `このブラウザではOS通知が許可されていません。送信されるメッセージ内容：\n\n「${body}」`,
             slotFocus: (cnt, slotLbl, list) => `${slotLbl}のクエスト ${cnt} 件が待機中です（${list}）`,
             dayFocus: (cnt) => `本日のデイリークエスト ${cnt} 件がまだ未完了です`,
-            schedTitle: (slotLbl) => `⚔️ SYSTEM // ${slotLbl}のリマインダー`,
+            schedTitle: (slotLbl) => `${slotLbl}のリマインダー`,
             schedBody: (name, focus, streak) => `ハンター ${name}、${focus}。${streak}日連続ストリークを守り抜け！`
         }
     };
@@ -5821,12 +5851,15 @@ async function fireOsNotification(title, body, tag = 'system-rpg-reminder') {
     if (!('Notification' in window) || Notification.permission !== 'granted') {
         return false;
     }
+    const brandedTitle = `SYSTEM RPG · ${title}`;
+    const icon = new URL('icon-192.png', document.baseURI).href;
     try {
         if ('serviceWorker' in navigator) {
             const reg = await navigator.serviceWorker.getRegistration();
             if (reg && typeof reg.showNotification === 'function') {
-                await reg.showNotification(title, {
+                await reg.showNotification(brandedTitle, {
                     body,
+                    icon,
                     tag,
                     renotify: true,
                     vibrate: [200, 100, 200]
@@ -5837,7 +5870,7 @@ async function fireOsNotification(title, body, tag = 'system-rpg-reminder') {
     } catch (e) {}
 
     try {
-        new Notification(title, { body, tag });
+        new Notification(brandedTitle, { body, tag, icon });
         return true;
     } catch (e) {
         return false;
@@ -7803,8 +7836,8 @@ function unlockSystemSplashScreen() {
     fpRamp(0,320,()=>stopAutoSplashFantasyBGM());
 
     setFingerprintFeedback(
-        '[ AWAKENING CONFIRMED ]',
-        'Memuat antarmuka Hunter...',
+        v6Text('Awakening berhasil','Awakening confirmed','覚醒が完了しました'),
+        v6Text('Memuat antarmuka Hunter…','Loading the Hunter interface…','ハンター画面を読み込み中…'),
         '#34d399',
         false
     );
@@ -7857,8 +7890,8 @@ function startFingerprintHold(event) {
     fpRamp(SoundFX.muted?0:V8Core.awakeningVolume()*0.25,120);
 
     setFingerprintFeedback(
-        '[ MEMINDAI BIOMETRIK... TAHAN ]',
-        'Jangan lepaskan sidik jari hingga verifikasi selesai',
+        v6Text('Memindai… tahan','Scanning… keep holding','スキャン中…長押しを続けてください'),
+        v6Text('Tahan hingga verifikasi selesai.','Hold until verification is complete.','認証が完了するまで長押ししてください。'),
         '#fbbf24',
         true
     );
@@ -7893,8 +7926,8 @@ function cancelFingerprintHold() {
     clearFingerprintHoldTimers();
     if(!SoundFX.muted&&SoundFX.uiVolume>0){try{SoundFX.init();const c=SoundFX.ctx,n=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(580,n);o.frequency.exponentialRampToValueAtTime(250,n+.10);g.gain.setValueAtTime(.025*SoundFX.uiVolume,n);g.gain.exponentialRampToValueAtTime(.001,n+.12);o.connect(g);g.connect(SoundFX.sfxOutput);o.start(n);o.stop(n+.13);}catch(_){}}
     setFingerprintFeedback(
-        '[ TAP & TAHAN FINGERPRINT UNTUK AWAKENING ]',
-        'Pemindaian dibatalkan — tahan lagi untuk masuk',
+        v6Text('Tahan fingerprint untuk Awakening','Hold fingerprint to awaken','指紋を長押しして覚醒'),
+        v6Text('Pemindaian dibatalkan. Tahan lagi untuk masuk.','Scan canceled. Hold again to enter.','スキャンを中止しました。もう一度長押ししてください。'),
         '#67e8f9',
         false
     );

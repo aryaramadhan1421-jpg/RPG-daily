@@ -1,6 +1,6 @@
 /* R340C: one appearance resolver for boot, restore and settings. No storage writes. */
 (()=>{
- const themes=Object.freeze(['cyber','cursed','emerald','crimson']);
+ const themes=Object.freeze(['cyber','cursed','emerald','crimson','ink','obsidian','midnight','amethyst','crimson-red','emerald-green','royal-gold','glacier']);
  const scales=Object.freeze({small:'14.25px',normal:'15px',large:'15.75px'});
  const families=Object.freeze(['clean','cyber','tactical']);
  const aliases=Object.freeze({cobalt:'cyber',solar:'crimson',monarch:'crimson'});
