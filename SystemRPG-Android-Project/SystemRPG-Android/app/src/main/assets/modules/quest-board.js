@@ -812,7 +812,7 @@ function applyQuestToggle(id, preserveCount = false, tier = null) {
     const todayKey = getCurrentGameDateKey(), mutationState=gameState;
     if(q.v8Tier && q.completed)return;
     if(tier)return;
-    
+
     const rewardScale = tier ? V8Core.tiers[tier].reward : 1;
 
     if (!q.completed) {

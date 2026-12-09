@@ -400,8 +400,8 @@ function renderHistory() {
 
     if (datePickerEl) datePickerEl.value = activeDateStr;
     if (dateLabelEl) {
-        dateLabelEl.textContent = activeDateStr === todayStr 
-            ? `${formatReadableDate(activeDateStr)} (${statusText('today')})` 
+        dateLabelEl.textContent = activeDateStr === todayStr
+            ? `${formatReadableDate(activeDateStr)} (${statusText('today')})`
             : formatReadableDate(activeDateStr);
     }
 
@@ -455,8 +455,8 @@ function renderHistory() {
 
     if(window.V86Treasury) V86Treasury.historyControls(logListEl);
     if (logTitleEl) {
-        logTitleEl.textContent = showAllHistoryLogs 
-            ? statusText('allHistory', {count:logs.length}) 
+        logTitleEl.textContent = showAllHistoryLogs
+            ? statusText('allHistory', {count:logs.length})
             : statusText('dateHistory', {date:activeDateStr, count:displayedLogs.length});
     }
     if (toggleAllBtn) {

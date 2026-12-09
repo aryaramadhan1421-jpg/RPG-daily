@@ -145,7 +145,7 @@ function installApplicationLocalization() {
 
             'dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir otomatis tersimpan saat menekan': '',
             'dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir otomatis tersimpan saat kamu menekan': '',
-            
+
             // Shop, Relics & Titles
             'Tukarkan Gold dengan Potion atau Reward Dunia Nyata': 'Exchange Gold for Potions or Real-World Rewards',
             'Item Baru': 'New Item',
