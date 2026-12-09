@@ -4150,9 +4150,12 @@ function handleShopSearch(val) {
     renderEquipmentShop();
 }
 
-function clearShopSearch() {
+function clearShopSearch(restoreFocus = false) {
     const input = document.getElementById('shop-search-input');
-    if (input) { input.value = ''; input.focus(); }
+    if (input) {
+        input.value = '';
+        if (restoreFocus) input.focus();
+    }
     handleShopSearch('');
 }
 
