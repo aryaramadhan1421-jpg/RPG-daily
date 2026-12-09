@@ -1,6 +1,6 @@
 {
-  "name": "SYSTEM RPG",
-  "short_name": "SYSTEM RPG",
+  "name": "System RPG",
+  "short_name": "System RPG",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#101014",

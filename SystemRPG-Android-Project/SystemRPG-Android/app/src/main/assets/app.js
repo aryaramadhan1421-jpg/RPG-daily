@@ -1353,13 +1353,23 @@ function confirmResetData() {
 // ==========================================
 
 
-let r348RewardTimer=null;
-function spawnFloatingReward(text) {
-    if(questMutationFeedback){questMutationFeedback.push(()=>spawnFloatingReward(text));return;}
+let r349RewardTimer=null;
+function spawnFloatingReward(text, reward = null) {
+    if(questMutationFeedback){questMutationFeedback.push(()=>spawnFloatingReward(text,reward));return;}
     const container=document.getElementById('floating-container');if(!container)return;
-    let toast=container.querySelector('.r348-reward-toast');if(!toast){toast=document.createElement('div');toast.className='r348-reward-toast font-display';toast.setAttribute('role','status');container.replaceChildren(toast);}
-    const row=document.createElement('div');row.textContent=String(text);toast.append(row);while(toast.children.length>2)toast.firstElementChild.remove();
-    clearTimeout(r348RewardTimer);r348RewardTimer=setTimeout(()=>{toast.remove();r348RewardTimer=null;},1850);
+    let toast=container.querySelector('.r349-reward-toast');
+    if(!toast){toast=document.createElement('div');toast.className='r349-reward-toast font-display';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');container.replaceChildren(toast);}
+    const row=document.createElement('div');
+    if(reward){
+        const heading=document.createElement('div');heading.className='r349-reward-heading';heading.textContent='✓ '+(reward.quest?v6Text('Quest selesai!','Quest Complete!','クエスト完了！'):v6Text('Hadiah diterima!','Reward received!','報酬獲得！'));
+        const values=document.createElement('div');values.className='r349-reward-values';
+        const items=[['gold','🪙',reward.gold,'Gold'],['xp','✦',reward.xp,'XP']];
+        if(reward.stat)items.push(['stat','◆',reward.statXp,reward.stat+' XP']);
+        for(const [kind,icon,amount,label] of items){const cell=document.createElement('div');cell.className='r349-reward-cell';cell.dataset.kind=kind;if(kind==='stat')cell.dataset.stat=reward.stat;const glyph=document.createElement('span');glyph.className='r349-reward-icon';glyph.setAttribute('aria-hidden','true');glyph.textContent=icon;const number=document.createElement('b');number.textContent='+'+amount;const name=document.createElement('small');name.textContent=label;cell.append(glyph,number,name);values.append(cell);}
+        row.append(heading,values);
+    }else row.textContent=String(text);
+    toast.append(row);while(toast.children.length>2)toast.firstElementChild.remove();
+    clearTimeout(r349RewardTimer);r349RewardTimer=setTimeout(()=>{toast.remove();r349RewardTimer=null;},2400);
 }
 
 function playDeathCinematic(onComplete) {

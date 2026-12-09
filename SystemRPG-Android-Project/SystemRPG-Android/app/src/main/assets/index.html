@@ -11,17 +11,17 @@
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="System RPG" name="apple-mobile-web-app-title"/>
 <title>System RPG</title>
-<link href="manifest.json?v=r342" rel="manifest"/>
+<link href="manifest.json?v=r349" rel="manifest"/>
 <link href="icon-512.png?v=r340c" rel="icon" type="image/png"/>
 <link href="icon-512.png?v=r340c" rel="apple-touch-icon"/>
 <script src="core/appearance.js?v=r344"></script>
     <!-- bundle:styles:start -->
-<link rel="stylesheet" href="styles/foundation-layout.css?v=r348">
-<link rel="stylesheet" href="styles/feature-layout.css?v=r348">
+<link rel="stylesheet" href="styles/foundation-layout.css?v=r349">
+<link rel="stylesheet" href="styles/feature-layout.css?v=r349">
 <link rel="stylesheet" href="styles/specialized-layout.css?v=r347">
 <link rel="stylesheet" href="styles/themes.css?v=r347">
-<link rel="stylesheet" href="styles/application.css?v=r348">
-<link rel="stylesheet" href="styles/component-controls.css?v=r348">
+<link rel="stylesheet" href="styles/application.css?v=r349">
+<link rel="stylesheet" href="styles/component-controls.css?v=r349">
     <!-- bundle:styles:end -->
 <style id="r334-first-paint">html,body{background:var(--r3-bg,#101014)}</style></head>
 <body>
@@ -518,19 +518,19 @@
 <div class="r340-schedule-head">
 <label data-i18n="lbl_schedule_days">Jadwal Hari Aktif</label>
 <div class="r340-schedule-presets">
-<button data-i18n="preset_all_days" onclick="applyDayPreset('add', [0,1,2,3,4,5,6])" type="button">Semua</button>
-<button data-i18n="preset_weekday" onclick="applyDayPreset('add', [1,2,3,4,5])" type="button">Weekday</button>
-<button data-i18n="preset_weekend" onclick="applyDayPreset('add', [0,6])" type="button">Weekend</button>
+<button data-i18n="preset_all_days" aria-pressed="true" onclick="applyDayPreset('add', [0,1,2,3,4,5,6])" type="button">Semua</button>
+<button data-i18n="preset_weekday" aria-pressed="false" onclick="applyDayPreset('add', [1,2,3,4,5])" type="button">Weekday</button>
+<button data-i18n="preset_weekend" aria-pressed="false" onclick="applyDayPreset('add', [0,6])" type="button">Weekend</button>
 </div>
 </div>
 <div class="r340-schedule-days" id="add-q-days">
-<button class="day-chip active" data-day="1" onclick="toggleDayChip(this)" type="button">Sen</button>
-<button class="day-chip active" data-day="2" onclick="toggleDayChip(this)" type="button">Sel</button>
-<button class="day-chip active" data-day="3" onclick="toggleDayChip(this)" type="button">Rab</button>
-<button class="day-chip active" data-day="4" onclick="toggleDayChip(this)" type="button">Kam</button>
-<button class="day-chip active" data-day="5" onclick="toggleDayChip(this)" type="button">Jum</button>
-<button class="day-chip active" data-day="6" onclick="toggleDayChip(this)" type="button">Sab</button>
-<button class="day-chip active" data-day="0" onclick="toggleDayChip(this)" type="button">Min</button>
+<button class="day-chip active" aria-pressed="true" data-day="1" onclick="toggleDayChip(this)" type="button">Sen</button>
+<button class="day-chip active" aria-pressed="true" data-day="2" onclick="toggleDayChip(this)" type="button">Sel</button>
+<button class="day-chip active" aria-pressed="true" data-day="3" onclick="toggleDayChip(this)" type="button">Rab</button>
+<button class="day-chip active" aria-pressed="true" data-day="4" onclick="toggleDayChip(this)" type="button">Kam</button>
+<button class="day-chip active" aria-pressed="true" data-day="5" onclick="toggleDayChip(this)" type="button">Jum</button>
+<button class="day-chip active" aria-pressed="true" data-day="6" onclick="toggleDayChip(this)" type="button">Sab</button>
+<button class="day-chip active" aria-pressed="true" data-day="0" onclick="toggleDayChip(this)" type="button">Min</button>
 </div>
 </div>
 <!-- Tipe Misi: Ceklis vs Count / Hitungan -->
@@ -1145,7 +1145,7 @@
 </div>
 <details aria-hidden="true" class="system-card v87-compact r335-calc-history-hidden" hidden="" id="v87-calc-history"><summary id="v87-calc-history-title">Riwayat perhitungan</summary><div id="v87-calc-history-body"></div></details>
 </section><form class="r3-surface r335-tx-form" onsubmit="handleAddTreasuryTx(event)">
-<h3 data-r3-text="treasuryRecord" translate="no">Record Transaction</h3><div class="r335-tx-top"><div><label data-r3-text="treasuryType" for="tx-type" translate="no">Cashflow Type</label><select class="input-cyber" id="tx-type" onchange="updateTreasuryCategoryOptions()"><option data-r3-text="treasuryExpense" translate="no" value="expense">Expense</option><option data-r3-text="treasuryIncome" translate="no" value="income">Income</option></select></div><div><label data-r3-text="treasuryDate" for="tx-date" translate="no">Date</label><input class="input-cyber" id="tx-date" required="" type="date"/></div></div><div>
+<h3 data-r3-text="treasuryRecord" translate="no">Record Transaction</h3><div class="r335-tx-top"><div><label data-r3-text="treasuryType" for="tx-type" translate="no">Cashflow Type</label><select class="input-cyber" id="tx-type" onchange="updateTreasuryCategoryOptions()"><option data-r3-text="treasuryExpenseOption" translate="no" value="expense">↘ Expense</option><option data-r3-text="treasuryIncomeOption" translate="no" value="income">↗ Income</option></select></div><div><label data-r3-text="treasuryDate" for="tx-date" translate="no">Date</label><input class="input-cyber" id="tx-date" required="" type="date"/></div></div><div>
 <div class="r348-amount-labels"><label for="tx-amount" id="tx-amount-label">Nominal</label><label for="tx-currency" id="tx-currency-label">Mata Uang</label></div>
 <div class="treasury-amount-pair">
 <input autocomplete="off" class="input-cyber" id="tx-amount" inputmode="decimal" oninput="handleTreasuryAmountInput(this, event)" placeholder="0" required="" type="text"/>
@@ -1432,19 +1432,19 @@
 <div class="r340-schedule-head">
 <label data-i18n="lbl_schedule_days">Jadwal Hari Aktif</label>
 <div class="r340-schedule-presets">
-<button data-i18n="preset_all_days" onclick="applyDayPreset('edit', [0,1,2,3,4,5,6])" type="button">Semua</button>
-<button data-i18n="preset_weekday" onclick="applyDayPreset('edit', [1,2,3,4,5])" type="button">Weekday</button>
-<button data-i18n="preset_weekend" onclick="applyDayPreset('edit', [0,6])" type="button">Weekend</button>
+<button data-i18n="preset_all_days" aria-pressed="true" onclick="applyDayPreset('edit', [0,1,2,3,4,5,6])" type="button">Semua</button>
+<button data-i18n="preset_weekday" aria-pressed="false" onclick="applyDayPreset('edit', [1,2,3,4,5])" type="button">Weekday</button>
+<button data-i18n="preset_weekend" aria-pressed="false" onclick="applyDayPreset('edit', [0,6])" type="button">Weekend</button>
 </div>
 </div>
 <div class="r340-schedule-days" id="edit-q-days">
-<button class="day-chip active" data-day="1" onclick="toggleDayChip(this)" type="button">Sen</button>
-<button class="day-chip active" data-day="2" onclick="toggleDayChip(this)" type="button">Sel</button>
-<button class="day-chip active" data-day="3" onclick="toggleDayChip(this)" type="button">Rab</button>
-<button class="day-chip active" data-day="4" onclick="toggleDayChip(this)" type="button">Kam</button>
-<button class="day-chip active" data-day="5" onclick="toggleDayChip(this)" type="button">Jum</button>
-<button class="day-chip active" data-day="6" onclick="toggleDayChip(this)" type="button">Sab</button>
-<button class="day-chip active" data-day="0" onclick="toggleDayChip(this)" type="button">Min</button>
+<button class="day-chip active" aria-pressed="true" data-day="1" onclick="toggleDayChip(this)" type="button">Sen</button>
+<button class="day-chip active" aria-pressed="true" data-day="2" onclick="toggleDayChip(this)" type="button">Sel</button>
+<button class="day-chip active" aria-pressed="true" data-day="3" onclick="toggleDayChip(this)" type="button">Rab</button>
+<button class="day-chip active" aria-pressed="true" data-day="4" onclick="toggleDayChip(this)" type="button">Kam</button>
+<button class="day-chip active" aria-pressed="true" data-day="5" onclick="toggleDayChip(this)" type="button">Jum</button>
+<button class="day-chip active" aria-pressed="true" data-day="6" onclick="toggleDayChip(this)" type="button">Sab</button>
+<button class="day-chip active" aria-pressed="true" data-day="0" onclick="toggleDayChip(this)" type="button">Min</button>
 </div>
 </div>
 <div class="r3-editor-group space-y-2">

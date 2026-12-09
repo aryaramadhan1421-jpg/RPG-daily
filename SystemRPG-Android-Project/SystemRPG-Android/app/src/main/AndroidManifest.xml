@@ -17,7 +17,7 @@
 
     <application
         android:allowBackup="true"
-        android:label="SYSTEM RPG"
+        android:label="System RPG"
         android:icon="@drawable/ic_launcher"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
@@ -53,7 +53,7 @@
         <receiver
             android:name="com.systemrpg.productivity.SystemWidgetProvider"
             android:exported="true"
-            android:label="SYSTEM RPG Streak (4x2)">
+            android:label="System RPG Streak (4x2)">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

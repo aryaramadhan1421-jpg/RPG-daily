@@ -5,6 +5,6 @@
     android:targetCellWidth="4"
     android:targetCellHeight="2"
     android:updatePeriodMillis="1800000"
-    android:previewLayout="@layout/preview_streak" android:initialLayout="@layout/system_streak_widget"
+    android:previewImage="@drawable/widget_preview_streak" android:previewLayout="@layout/preview_streak" android:initialLayout="@layout/system_streak_widget"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen" />

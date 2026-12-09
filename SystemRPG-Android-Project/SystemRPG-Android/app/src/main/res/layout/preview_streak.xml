@@ -26,7 +26,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="SYSTEM // HUNTER HUD"
+            android:text="System RPG"
             android:textColor="#38BDF8"
             android:textStyle="bold"
             android:textSize="10sp"
@@ -58,7 +58,7 @@
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
-        <ImageView android:id="@+id/widget_flame" android:layout_width="24dp" android:layout_height="29dp" android:layout_marginEnd="4dp" android:src="@drawable/flame_30" android:contentDescription="@null"/>
+        <ImageView android:id="@+id/widget_flame" android:layout_width="30dp" android:layout_height="36dp" android:layout_marginEnd="4dp" android:src="@drawable/flame_30" android:contentDescription="@null"/>
         <TextView
             android:id="@+id/widget_streak"
             android:layout_width="wrap_content"
@@ -66,14 +66,15 @@
             android:text="30 DAYS"
             android:textColor="#FB923C"
             android:textStyle="bold"
-            android:textSize="21sp"
-            android:letterSpacing="0.03" />
+            android:textSize="19sp"
+            android:maxLines="1" android:ellipsize="end" android:maxWidth="124dp"
+            android:letterSpacing="0.01" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginLeft="10dp"
+            android:layout_marginLeft="6dp"
             android:orientation="vertical">
 
             <TextView
@@ -129,13 +130,13 @@
 
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
                 <TextView android:id="@+id/day_label_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tue" android:textColor="#94A3B8" android:textSize="10sp" android:maxLines="1" />
-                <ImageView android:id="@+id/day_icon_0" android:layout_width="25dp" android:layout_height="25dp" android:layout_marginTop="1dp" android:src="@drawable/flame_0" android:scaleType="fitCenter" android:background="@drawable/day_circle_pending" android:contentDescription="@null" />
+                <ImageView android:id="@+id/day_icon_0" android:layout_width="25dp" android:layout_height="25dp" android:layout_marginTop="1dp" android:src="@drawable/flame_dim_1" android:scaleType="fitCenter" android:background="@drawable/day_circle_pending" android:contentDescription="@null" />
                 <TextView android:id="@+id/day_date_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1" android:textColor="#94A3B8" android:textSize="10sp" android:textStyle="bold" />
             </LinearLayout>
 
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
                 <TextView android:id="@+id/day_label_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Wed" android:textColor="#94A3B8" android:textSize="10sp" android:maxLines="1" />
-                <ImageView android:id="@+id/day_icon_1" android:layout_width="25dp" android:layout_height="25dp" android:layout_marginTop="1dp" android:src="@drawable/flame_0" android:scaleType="fitCenter" android:background="@drawable/day_circle_pending" android:contentDescription="@null" />
+                <ImageView android:id="@+id/day_icon_1" android:layout_width="25dp" android:layout_height="25dp" android:layout_marginTop="1dp" android:src="@drawable/flame_dim_1" android:scaleType="fitCenter" android:background="@drawable/day_circle_pending" android:contentDescription="@null" />
                 <TextView android:id="@+id/day_date_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="2" android:textColor="#94A3B8" android:textSize="10sp" android:textStyle="bold" />
             </LinearLayout>
 
@@ -165,7 +166,7 @@
 
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
                 <TextView android:id="@+id/day_label_6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mon" android:textColor="#94A3B8" android:textSize="10sp" android:maxLines="1" />
-                <ImageView android:id="@+id/day_icon_6" android:layout_width="25dp" android:layout_height="25dp" android:layout_marginTop="1dp" android:src="@drawable/flame_dim_1" android:scaleType="fitCenter" android:background="@drawable/day_circle_today" android:contentDescription="@null" />
+                <ImageView android:id="@+id/day_icon_6" android:layout_width="25dp" android:layout_height="25dp" android:layout_marginTop="1dp" android:src="@drawable/flame_1" android:scaleType="fitCenter" android:background="@drawable/day_circle_today" android:contentDescription="@null" />
                 <TextView android:id="@+id/day_date_6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="7" android:textColor="#94A3B8" android:textSize="10sp" android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>

@@ -53,7 +53,7 @@ function addRewards(baseXp, baseGold, statType = null, statXpGain = 15, silentFl
     }
 
     if (!silentFloat) {
-        spawnFloatingReward(`+${finalXp} XP  |  +${finalGold} Gold${statType ? `  |  +${finalStatXpGain} ${statType} XP` : ''}`);
+        spawnFloatingReward(`+${finalXp} XP  |  +${finalGold} Gold${statType ? `  |  +${finalStatXpGain} ${statType} XP` : ''}`, {xp:finalXp,gold:finalGold,stat:statType,statXp:finalStatXpGain,quest:isDaily});
     }
     if (statLeveledUp && !silentFloat) {
         setTimeout(() => {

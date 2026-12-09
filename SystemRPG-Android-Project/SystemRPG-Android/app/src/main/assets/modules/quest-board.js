@@ -73,8 +73,17 @@ function formatActiveDaysLabel(days) {
     return sorted.map(d => names[d]).join('·');
 }
 
+function syncQuestDaySelection(container) {
+    if(!container)return;
+    const chips=[...container.querySelectorAll('.day-chip')];
+    const selected=chips.filter(b=>b.classList.contains('active')).map(b=>Number(b.dataset.day)).sort((a,b)=>a-b).join(',');
+    chips.forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('active'))));
+    const presets=['0,1,2,3,4,5,6','1,2,3,4,5','0,6'];
+    container.closest('.r340-schedule-card')?.querySelectorAll('.r340-schedule-presets button').forEach((b,i)=>b.setAttribute('aria-pressed',String(selected===presets[i])));
+}
 function toggleDayChip(btn) {
     btn.classList.toggle('active');
+    syncQuestDaySelection(btn.closest('.r340-schedule-days'));
     if (typeof SoundFX !== 'undefined' && SoundFX.playClick) SoundFX.playClick();
 }
 
@@ -86,6 +95,7 @@ function applyDayPreset(mode, daysArr) {
         const day = parseInt(btn.getAttribute('data-day'), 10);
         btn.classList.toggle('active', daysArr.includes(day));
     });
+    syncQuestDaySelection(container);
     if (typeof SoundFX !== 'undefined' && SoundFX.playClick) SoundFX.playClick();
 }
 

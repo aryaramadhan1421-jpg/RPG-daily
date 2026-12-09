@@ -75,6 +75,8 @@
         treasuryBalance: ['Saldo', 'Balance', '残高'],
         treasuryIncome: ['Pemasukan', 'Income', '収入'],
         treasuryExpense: ['Pengeluaran', 'Expense', '支出'],
+        treasuryIncomeOption: ['↗ Pemasukan', '↗ Income', '↗ 収入'],
+        treasuryExpenseOption: ['↘ Pengeluaran', '↘ Expense', '↘ 支出'],
         treasuryRecord: ['Catat transaksi', 'Record transaction', '取引を記録'],
         treasuryTransactions: ['Transaksi', 'Transactions', '取引'],
         treasuryCashflow: ['Dasbor arus kas', 'Cashflow dashboard', '収支ダッシュボード'],
