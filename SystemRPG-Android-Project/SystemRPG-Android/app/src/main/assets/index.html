@@ -15,10 +15,12 @@
 <link href="icon-512.png?v=r340c" rel="icon" type="image/png"/>
 <link href="icon-512.png?v=r340c" rel="apple-touch-icon"/>
 <script src="core/appearance.js?v=r342"></script>
+    <!-- bundle:styles:start -->
 <link rel="stylesheet" href="styles/legacy-layout.css?v=r343">
 <link rel="stylesheet" href="styles/themes.css?v=r343">
 <link rel="stylesheet" href="styles/application.css?v=r343">
 <link rel="stylesheet" href="styles/component-controls.css?v=r343">
+    <!-- bundle:styles:end -->
 <style id="r334-first-paint">html,body{background:var(--r3-bg,#101014)}</style></head>
 <body>
 <!-- Splash Screen Intro (Wajib Tap Fingerprint untuk Masuk) -->
@@ -1840,6 +1842,7 @@
 <script src="storage/history.js?v=performance1"></script>
 <script src="modules/treasury-calculator.js?v=r340c"></script>
 <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
+    <!-- bundle:scripts:start -->
 <script src="core/runtime-guards.js?v=rc2"></script>
 <script src="content/knowledge-library.js?v=r343"></script>
 <script src="content/vocabulary.js?v=r343"></script>
@@ -1879,6 +1882,7 @@
 <script src="modules/treasury-dashboard.js?v=r340c"></script>
 <script src="content/kanji.js?v=9.0"></script>
 <script src="modules/academy-library.js?v=r340c"></script>
+    <!-- bundle:scripts:end -->
 <dialog aria-labelledby="v96-dialog-title" class="v96-dialog" id="v96-dialog"><div class="v96-row"><h3 id="v96-dialog-title"></h3><button class="v96-btn" data-v96="close" id="v96-dialog-close" type="button">Tutup</button></div><div id="v96-dialog-body"></div><p class="v96-status" id="v96-dialog-status" role="status"></p></dialog>
 <script src="modules/productivity.js?v=r342"></script>
 <script src="modules/habit-analytics.js?v=r340c"></script>
