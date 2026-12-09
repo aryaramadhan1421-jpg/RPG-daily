@@ -546,16 +546,3 @@ async function fitGrimoireWidth(silent=false) {
     await renderGrimoirePage(grimoireCurrentPage);
 }
 
-function saveCurrentGrimoireBookmark() {
-    if (!grimoirePdfDoc || !grimoireCurrentFileName) return;
-    SoundFX.playQuestComplete();
-    const bm = ensureGrimoireBookmarks();
-    bm[grimoireCurrentFileName] = {
-        page: grimoireCurrentPage,
-        totalPages: grimoireTotalPages,
-        updatedAt: getCurrentGameDateKey()
-    };
-    saveState();
-    renderGrimoireBookmarks();
-    spawnFloatingReward(`🔖 Bookmark Tersimpan: Hal ${grimoireCurrentPage} (${grimoireCurrentFileName})`);
-}

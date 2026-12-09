@@ -298,7 +298,7 @@
 .unified-notes textarea{min-height:42dvh;resize:vertical}
 .unified-notes #unified-note-status:empty{display:none}
 #ref-notes-entry .v6-entry-copy{min-width:0}
-.ref-sanctuary>.ref-decoration{flex:0 0 auto;margin:0;padding:10px 12px;max-height:48dvh;border:0;border-top:1px solid var(--v941-line,#334155);border-radius:0;background:var(--v941-panel,#142135);}
+.ref-sanctuary>.ref-decoration{flex:0 0 auto;margin:0;padding:10px 12px;border:0;border-top:1px solid var(--v941-line,#334155);border-radius:0;background:var(--v941-panel,#142135);}
 
 .ref-decor-categories{display:block;width:100%;min-width:0;min-height:44px;box-sizing:border-box;margin:8px 0;color:var(--r3-ink);background:var(--r3-bg);border:1px solid var(--r3-line);border-radius:9px;padding:8px 10px}
 

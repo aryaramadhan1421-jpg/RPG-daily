@@ -58,21 +58,6 @@ function isQuestActiveOnDate(q, dateKey) {
     return getQuestActiveDays(q).includes(dayIdx);
 }
 
-function formatActiveDaysLabel(days) {
-    const sorted = [...new Set(days)].sort((a, b) => a - b);
-    if (sorted.length === 7) return '';
-    if (sorted.length === 5 && sorted.join(',') === '1,2,3,4,5') return 'Weekday';
-    if (sorted.length === 2 && sorted.join(',') === '0,6') return 'Weekend';
-    const lang = (typeof gameState !== 'undefined' && gameState.language) || localStorage.getItem('sysrpg_lang') || 'id';
-    const dayNamesMap = {
-        id: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'],
-        en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-        ja: ['日', '月', '火', '水', '木', '金', '土']
-    };
-    const names = dayNamesMap[lang] || dayNamesMap.id;
-    return sorted.map(d => names[d]).join('·');
-}
-
 function syncQuestDaySelection(container) {
     if(!container)return;
     const chips=[...container.querySelectorAll('.day-chip')];
@@ -195,18 +180,6 @@ function questOrderVisibleIds(group) {
     return [...document.querySelectorAll('#quest-list [data-quest-order-id]')]
         .filter(card=>card.dataset.questSortGroup===group)
         .map(card=>card.dataset.questOrderId);
-}
-
-function moveQuestInOrder(fromId, toId) {
-    if (!fromId || !toId || fromId === toId) return;
-    const quests = gameState.quests;
-    const from = quests.findIndex(q => String(q.id) === String(fromId));
-    const to = quests.findIndex(q => String(q.id) === String(toId));
-    if (from < 0 || to < 0) return;
-    const [item] = quests.splice(from, 1);
-    quests.splice(to, 0, item);
-    saveState();
-    renderQuests();
 }
 
 function reorderQuestsWithoutMixingCompletion(snapshot, originalIds, orderedIds) {

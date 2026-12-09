@@ -530,8 +530,6 @@ function renderHistory() {
     if (window.V7Chronicle) window.V7Chronicle.render();
 }
 
-function deleteHistoryLog(logId) { /* Activity records are read-only in V8.6. */ }
-
 function handleDateChange(newDateStr) {
     if (!newDateStr) return;
     selectHistoryDate(newDateStr);

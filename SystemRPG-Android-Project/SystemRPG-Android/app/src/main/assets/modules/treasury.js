@@ -4,78 +4,6 @@ function toggleTreasuryCategoryFilter(cat) {
     renderTreasury();
 }
 
-function buildTreasuryPieChartSVG(entries, totalOut) {
-    if (!entries.length || totalOut <= 0) return '';
-    const size = 128;
-    const cx = size / 2;
-    const cy = size / 2;
-    const radius = 44;
-    const strokeWidth = 18;
-    const circumference = 2 * Math.PI * radius;
-
-    let cumulativePct = 0;
-    const segments = entries.map(([cat, amt], idx) => {
-        const pct = amt / totalOut;
-        const dashLength = pct * circumference;
-        const dashOffset = -cumulativePct * circumference;
-        cumulativePct += pct;
-        const color = TREASURY_PIE_COLORS[idx % TREASURY_PIE_COLORS.length];
-        const isSelected = selectedTreasuryCategoryFilter === cat;
-        const isDimmed = selectedTreasuryCategoryFilter && !isSelected;
-        const safeCat = cat.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-
-        return `<circle
-            cx="${cx}" cy="${cy}" r="${radius}"
-            fill="transparent"
-            stroke="${color}"
-            stroke-width="${isSelected ? strokeWidth + 4 : strokeWidth}"
-            stroke-dasharray="${dashLength} ${circumference}"
-            stroke-dashoffset="${dashOffset}"
-            transform="rotate(-90 ${cx} ${cy})"
-            style="cursor: pointer; transition: all 0.25s ease; opacity: ${isDimmed ? '0.32' : '1'};"
-            onclick="toggleTreasuryCategoryFilter('${safeCat}')"
-        />`;
-    }).join('');
-
-    const activeAmt = selectedTreasuryCategoryFilter
-        ? (entries.find(([c]) => c === selectedTreasuryCategoryFilter)?.[1] || 0)
-        : totalOut;
-    const centerLabel = selectedTreasuryCategoryFilter ? 'TERPILIH' : 'TOTAL KELUAR';
-
-    return `
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; background: rgba(2,6,23,0.65); border: 1px solid #1e293b; border-radius: 0.75rem; padding: 0.65rem; margin-bottom: 0.6rem;">
-            <div style="position: relative; width: ${size}px; height: ${size}px; flex-shrink: 0;">
-                <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-                    <circle cx="${cx}" cy="${cy}" r="${radius}" fill="transparent" stroke="#0f172a" stroke-width="${strokeWidth}" />
-                    ${segments}
-                </svg>
-                <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; padding: 0 14px;">
-                    <span class="font-display" style="font-size: 8px; font-weight: 700; color: #94a3b8; letter-spacing: 0.04em;">${centerLabel}</span>
-                    <span class="font-display" style="font-size: 10px; font-weight: 800; color: #f8fafc; margin-top: 1px;">${formatRupiah(activeAmt)}</span>
-                </div>
-            </div>
-            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; max-height: 128px; overflow-y: auto;">
-                ${entries.map(([cat, amt], idx) => {
-                    const pct = Math.round((amt / totalOut) * 100);
-                    const color = TREASURY_PIE_COLORS[idx % TREASURY_PIE_COLORS.length];
-                    const isSelected = selectedTreasuryCategoryFilter === cat;
-                    const safeCat = cat.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                    return `
-                        <button type="button" onclick="toggleTreasuryCategoryFilter('${safeCat}')"
-                            style="display: flex; align-items: center; justify-content: space-between; gap: 4px; text-align: left; padding: 3px 6px; border-radius: 0.4rem; background: ${isSelected ? 'rgba(34,211,238,0.16)' : 'transparent'}; border: 1px solid ${isSelected ? 'rgba(34,211,238,0.45)' : 'transparent'}; cursor: pointer;">
-                            <span class="truncate" style="display: flex; align-items: center; gap: 5px; font-size: 10px; color: ${isSelected ? '#67e8f9' : '#cbd5e1'}; font-weight: ${isSelected ? '700' : '500'};">
-                                <span style="width: 8px; height: 8px; border-radius: 9999px; background: ${color}; flex-shrink: 0;"></span>
-                                <span class="truncate">${escapeHtml(tTreasury(cat))}</span>
-                            </span>
-                            <span class="font-display shrink-0" style="font-size: 10px; font-weight: 700; color: ${color};">${pct}%</span>
-                        </button>
-                    `;
-                }).join('')}
-            </div>
-        </div>
-    `;
-}
-
 function tTreasury(str) {
     if(window.V87Treasury){const custom=V87Treasury.categoryLabel(str);if(custom!==null)return custom;}
     if (typeof appLanguage === 'undefined' || appLanguage === 'id') return str;
@@ -213,17 +141,11 @@ function calcBackspace() { V87Treasury.calcBackspace(); }
 
 function calcClear() { V87Treasury.calcClear(); }
 
-function evaluateCalcExpression(expr) { try{return Number(V87Treasury.evaluate(expr));}catch(_){return NaN;} }
-
-function updateCalcDisplay() { window.V87Treasury?.calcRender(); }
-
 function calcEquals() { V87Treasury.calcEquals(); }
 
 function applyCalcToNominal() { V87Treasury.applyCalc(); }
 
 function handleAddTreasuryTx(e) { e.preventDefault(); V87Treasury.submit(); }
-
-function deleteTreasuryTx(id) { V86Treasury.openDetail(id); }
 
 function setTreasuryPeriodMode(mode) {
     SoundFX.playClick();

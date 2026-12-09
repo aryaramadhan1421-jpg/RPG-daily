@@ -7,7 +7,7 @@
 }
 /* Active layout/state contracts: shell, utilities and feature geometry */
 
-*, *::before, *::after{box-sizing:border-box;margin:0;padding:0}
+*, *::before, *::after{margin:0;padding:0}
 body{-webkit-tap-highlight-color:transparent;overflow-x:hidden;display:flex;flex-direction:column;user-select:none;}
 input, textarea, select{user-select:text;-webkit-user-select:text}
 ::-webkit-scrollbar{width:4px;height:4px}

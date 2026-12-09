@@ -30,8 +30,6 @@ function v97FreezeRestock(now=new Date()){
     return v6Text(`Reset dalam ${d} hari ${h} jam ${m} menit`,`Restock in ${d}d ${h}h ${m}m`,`購入枠更新まで ${d}日 ${h}時間 ${m}分`);
 }
 
-function v97FreezeUses(key=formatDateKey(new Date())){const start=v97ShiftDate(key,-6), dates=new Set(Object.keys(gameState.v97Freeze?.uses||{}));for(const [d,e] of Object.entries(gameState.history?.evaluations||{}))if(e?.streakStatus==='protected')dates.add(d);return [...dates].filter(d=>d>=start&&d<=key).length;}
-
 function v97FreezeLog(kind,key){const q=gameState.v97Freeze||(gameState.v97Freeze={});const list=q[kind]||(q[kind]={});if(kind==='purchases'){const old=list[key];list[key]=Math.min(V97_FREEZE_WEEKLY_LIMIT,(old===true?1:Math.max(0,Math.floor(Number(old)||0)))+1);}else list[key]=true;}
 
 function v97CanUseFreeze(key){return (gameState.player.shields||0)>0&&gameState.player.streak>0&&!gameState.v97Freeze?.uses?.[key]&&gameState.history?.evaluations?.[key]?.streakStatus!=='protected';}
