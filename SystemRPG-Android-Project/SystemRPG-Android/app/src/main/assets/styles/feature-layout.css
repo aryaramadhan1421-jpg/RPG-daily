@@ -408,3 +408,10 @@
 @keyframes r351Cast2{0%,100%{transform:none}30%{transform:translateY(-10px) rotate(-4deg)}44%{transform:translateY(-6px) rotate(3deg)}70%{transform:translateY(-3px)}}
 @keyframes r351Cast3{0%,100%{transform:none}32%{transform:translateY(-17px) scale(1.05)}44%{transform:translateY(-8px) rotate(5deg)}70%{transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.v7-replay-stage.v7-replay-active .v7-replay-hunter{animation:none!important}}
+
+/* R351.2: scoped, visual-only canvas. Keep original arena dimensions and aura. */
+.v7-replay-hunter.r3512-rig-active>svg{visibility:hidden}
+.v7-replay-hunter>.r3512-rig-canvas{position:absolute;left:-100%;top:-50%;width:300%;height:200%;pointer-events:none;z-index:1;max-width:none}
+#font-settings-modal #r3512-battle-settings .r3512-mode-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+#r3512-battle-settings .r340b-choice{min-width:0;white-space:normal;overflow-wrap:normal;word-break:normal}
+#r3512-quality[hidden]{display:none!important}

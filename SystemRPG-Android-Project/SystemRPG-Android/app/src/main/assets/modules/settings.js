@@ -34,6 +34,7 @@ function openFontSettingsModal() {
     syncThemeChips(savedTheme);
     v941ResetPreview(false);
     v941Localize();
+    window.R3512Combat?.sync();
     const modal = document.getElementById('font-settings-modal');
     if (modal) {
         window.R3Surfaces?.syncSettings?.();

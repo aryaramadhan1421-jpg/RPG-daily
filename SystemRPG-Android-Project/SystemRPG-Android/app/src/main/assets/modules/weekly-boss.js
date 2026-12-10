@@ -519,6 +519,7 @@
     let activeBattle=null;
     let battleTimer=null;
     function cancelBattle() {
+        window.R3512Combat?.stop();
         if(battleTimer!==null){clearTimeout(battleTimer);battleTimer=null;}
         activeBattle=null;
         const arena=document.querySelector('.v7-replay-stage');
@@ -616,6 +617,7 @@ function paintVictory(w,p) {
         if(name)name.textContent=attackFxName(session.weapon,session.step)+(frame.length>1?'  ×'+frame.length:'');
         if(impact)impact.textContent='';
         stage.classList.add('v7-replay-active',move.style);
+        if(!session.reduced)r3512Visual(stage,session.weapon,session.step%3);
         stage.classList.toggle('v7-visual-only-active',session.visualOnly);
         // Only decorative audio. The damage ledger is never touched by SoundFX.
         try { if(typeof SoundFX!=='undefined' && SoundFX.playBattleAttack) SoundFX.playBattleAttack(session.step%ATTACKS.length,'windup',r351Family(session.weapon)); } catch (_) {}
@@ -1206,9 +1208,12 @@ function renderArchive() {
         switch(weapon.art){case 'dagger':return make(rx,ry,-125,34)+make(lx,ly,35,34);case 'greatsword':return make(rx,ry,-150,76);case 'holy':return make(rx,ry,-142,63);case 'staff':return make(rx,ry,8,85);case 'spear':return make(rx,ry,32,86);case 'book':return make(rx+8,ry-16,-7,28);}
         return '';
     }
+    const r3512LegacyImages=new Map();
+    function r3512LegacyImage(item){const key=item?.id||'shadow';if(!r3512LegacyImages.has(key))r3512LegacyImages.set(key,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 -80 52 100" width="104" height="200">${v972SwordArt(item)}</svg>`));return r3512LegacyImages.get(key);}
+    function r3512Visual(stage,id,index){if(window.R3512Combat?.prefs().mode!=='dynamic')return false;const item=getCosmetic(id);return window.R3512Combat?.start(stage,hunterStyle(),item?.starter?item.art:null,item?.starter?null:r3512LegacyImage(item),index,weaponFx(id)[1]);}
     function v973PaintHunter(icon,aura,weapon){
         if(!icon)return;
-        const style=hunterStyle(),newBody=R351_NEW.has(style);icon.dataset.v97Hunter=style;icon.dataset.r351Character=newBody?style:'';
+        const style=hunterStyle(),newBody=R351_NEW.has(style);icon.dataset.v97Hunter=style;icon.dataset.r351Character=newBody?style:'';if(newBody&&window.R3512Combat?.prefs().mode==='dynamic')window.R3512Combat.prepare(style,weapon?.starter?weapon.art:null,weapon?.starter?null:r3512LegacyImage(weapon));
         const image=icon.querySelector('.v97-illustrated-body image'),body=image?.parentElement;
         let points=style==='female'?[[72,62],[28,63]]:style==='illustrated'?[[46,38],[24,54]]:[[57,57],[27,58]];
         if(image&&style!=='classic'){
@@ -1241,8 +1246,8 @@ function renderArchive() {
         const caption=document.createElement('p');caption.className='v7-muted';caption.textContent=t('Pratinjau Status Hunter','Hunter Status preview','ハンターステータスのプレビュー');
         root.replaceChildren(card,caption);
     }
-    function v973Trial(root,item,eq){if(!item)return;root.innerHTML=item.kind==='frames'?`<div class="v978-portrait-trial">${v973Portrait(item)}<small>${esc(t('Foto profil Hunter','Hunter profile portrait','ハンタープロフィール画像'))}</small></div>`:item.kind==='fingerprints'?v973AuthPreview()+`<button type="button" class="v7-raid-btn" data-v973-scan>${esc(t('Coba pemindaian','Try scan','スキャンを試す'))}</button>`:v973Arena(item,eq);v973FillPortrait(root);if(item.kind==='frames')r345FrameStatusPreview(root,item);if(item.kind==='fingerprints'){const preview=root.querySelector('.v976-auth-preview');const fx=document.querySelector('#system-splash-screen>.rpg-gate-fx');if(preview&&fx){preview.classList.add('v976-gate-preview');preview.prepend(fx.cloneNode(true));}v976PaintPreview(root,item);}const icon=root.querySelector('[data-v973-trial]');if(icon)v973PaintHunter(icon,item.kind==='auras'?item:getCosmetic(eq.aura),item.kind==='weapons'?item:getCosmetic(eq.weapon));const previewWeapon=item.kind==='weapons'?item.id:eq.weapon;applyWeaponFx(root.querySelector('.v7-replay-stage'),previewWeapon);root.querySelectorAll('[data-v973-attack]').forEach(btn=>btn.onclick=()=>{const stage=root.querySelector('.v7-replay-stage');stage.classList.remove('v7-replay-active',...ATTACKS.map(a=>a.style));void stage.offsetWidth;const n=Number(btn.dataset.v973Attack);stage.classList.add('v7-replay-active',ATTACKS[n].style);clearTimeout(stage._r351SoundTimer);if(r351Family(previewWeapon)!=='legacy'){try{SoundFX.playBattleAttack(n,'windup',r351Family(previewWeapon));}catch(_){}stage._r351SoundTimer=setTimeout(()=>{if(stage.isConnected&&!document.hidden)try{SoundFX.playBattleAttack(n,'impact',r351Family(previewWeapon));}catch(_){}},440);}});const scan=root.querySelector('[data-v973-scan]');if(scan)scan.onclick=()=>{const el=root.querySelector('.v973-auth-pad,.v973-scanner');if(!el)return;el.classList.remove('v973-scanning');void el.offsetWidth;el.classList.add('v973-scanning');clearTimeout(el._gateScanTimer);el._gateScanTimer=setTimeout(()=>el.classList.remove('v973-scanning'),850);};}
-    function closeCosmeticPreview(){const overlay=document.getElementById('v7-cosmetic-preview-overlay');if(!overlay)return false;overlay._identityCleanup?.();overlay.remove();return true;}
+    function v973Trial(root,item,eq){if(!item)return;root.innerHTML=item.kind==='frames'?`<div class="v978-portrait-trial">${v973Portrait(item)}<small>${esc(t('Foto profil Hunter','Hunter profile portrait','ハンタープロフィール画像'))}</small></div>`:item.kind==='fingerprints'?v973AuthPreview()+`<button type="button" class="v7-raid-btn" data-v973-scan>${esc(t('Coba pemindaian','Try scan','スキャンを試す'))}</button>`:v973Arena(item,eq);v973FillPortrait(root);if(item.kind==='frames')r345FrameStatusPreview(root,item);if(item.kind==='fingerprints'){const preview=root.querySelector('.v976-auth-preview');const fx=document.querySelector('#system-splash-screen>.rpg-gate-fx');if(preview&&fx){preview.classList.add('v976-gate-preview');preview.prepend(fx.cloneNode(true));}v976PaintPreview(root,item);}const icon=root.querySelector('[data-v973-trial]');if(icon)v973PaintHunter(icon,item.kind==='auras'?item:getCosmetic(eq.aura),item.kind==='weapons'?item:getCosmetic(eq.weapon));const previewWeapon=item.kind==='weapons'?item.id:eq.weapon;applyWeaponFx(root.querySelector('.v7-replay-stage'),previewWeapon);root.querySelectorAll('[data-v973-attack]').forEach(btn=>btn.onclick=()=>{const stage=root.querySelector('.v7-replay-stage');stage.classList.remove('v7-replay-active',...ATTACKS.map(a=>a.style));void stage.offsetWidth;const n=Number(btn.dataset.v973Attack);stage.classList.add('v7-replay-active',ATTACKS[n].style);r3512Visual(stage,previewWeapon,n);clearTimeout(stage._r351SoundTimer);if(r351Family(previewWeapon)!=='legacy'){try{SoundFX.playBattleAttack(n,'windup',r351Family(previewWeapon));}catch(_){}stage._r351SoundTimer=setTimeout(()=>{if(stage.isConnected&&!document.hidden)try{SoundFX.playBattleAttack(n,'impact',r351Family(previewWeapon));}catch(_){}},440);}});const scan=root.querySelector('[data-v973-scan]');if(scan)scan.onclick=()=>{const el=root.querySelector('.v973-auth-pad,.v973-scanner');if(!el)return;el.classList.remove('v973-scanning');void el.offsetWidth;el.classList.add('v973-scanning');clearTimeout(el._gateScanTimer);el._gateScanTimer=setTimeout(()=>el.classList.remove('v973-scanning'),850);};}
+    function closeCosmeticPreview(){const overlay=document.getElementById('v7-cosmetic-preview-overlay');if(!overlay)return false;window.R3512Combat?.stop();overlay._identityCleanup?.();overlay.remove();return true;}
     function fullscreenFingerprintTrial(item){
         closeCosmeticPreview();
         const overlay=document.createElement('div');overlay.id='v7-cosmetic-preview-overlay';overlay.className='identity-gate-trial v976-gate-preview';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',item.name);overlay.setAttribute('translate','no');
