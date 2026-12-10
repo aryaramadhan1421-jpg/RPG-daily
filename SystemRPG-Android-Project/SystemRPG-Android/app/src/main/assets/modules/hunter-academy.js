@@ -150,6 +150,8 @@ function ensureFlashcardScheduling() {
     if (!flashcardState.activeDeck || !flashcardState.decks[flashcardState.activeDeck]) flashcardState.activeDeck = 'en';
 }
 
+// R353: prioritize weak due cards, retain existing active queue and rating/reward rules.
+function r353DueOrder(cards){return shuffleFlashcardIds(cards).sort((a,b)=>{const rank=c=>c.status==='new'?2:c.status==='review'?0:1;return rank(a)-rank(b)||(Number(a.dueAt)||0)-(Number(b.dueAt)||0);}).map(c=>c.id);}
 function refreshDueFlashcardQueue(lang = flashcardState.activeDeck) {
     const deck = flashcardState.decks[lang] || [];
     const now = Date.now();
@@ -157,9 +159,8 @@ function refreshDueFlashcardQueue(lang = flashcardState.activeDeck) {
     const queue = Array.isArray(flashcardState.queues[lang]) ? flashcardState.queues[lang] : [];
     const pending = queue.filter(id => byId.has(id) && (flashcardState.freePracticeByDeck?.[lang] || byId.get(id).dueAt <= now));
     const seen = new Set(pending);
-    const due = deck.filter(c => c.dueAt <= now && !seen.has(c.id)).map(c => c.id);
-    // New due cards are shuffled to avoid fixed alphabetical order.
-    flashcardState.queues[lang] = [...pending, ...shuffleFlashcardIds(due)];
+    const due = deck.filter(c => c.dueAt <= now && !seen.has(c.id));
+    flashcardState.queues[lang] = [...pending, ...r353DueOrder(due)];
 }
 
 function getFilteredActiveQueueIds() {
@@ -273,7 +274,7 @@ function restartFlashcardSessionQueue(freePractice = false) {
     flashcardState.freePracticeByDeck[lang] = !!freePractice;
     const now = Date.now();
     const source = freePractice ? deck : deck.filter(card => card.dueAt <= now);
-    flashcardState.queues[lang] = shuffleFlashcardIds(source.map(card => card.id));
+    flashcardState.queues[lang] = freePractice ? shuffleFlashcardIds(source.map(card => card.id)) : r353DueOrder(source);
     flashcardState.sessionRepeats[lang] = 0;
     flashcardState.isFlipped = false;
     const search = document.getElementById('fc-search-input');
