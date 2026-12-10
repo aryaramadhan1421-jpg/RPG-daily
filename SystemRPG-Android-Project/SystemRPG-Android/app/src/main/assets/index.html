@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="styles/feature-layout.css?v=r350">
 <link rel="stylesheet" href="styles/specialized-layout.css?v=r350">
 <link rel="stylesheet" href="styles/themes.css?v=r347">
-<link rel="stylesheet" href="styles/application.css?v=r350">
+<link rel="stylesheet" href="styles/application.css?v=r3502">
 <link rel="stylesheet" href="styles/component-controls.css?v=r349">
     <!-- bundle:styles:end -->
 <style id="r334-first-paint">html,body{background:var(--r3-bg,#101014)}</style></head>
@@ -944,6 +944,7 @@
 </div>
 </div>
 </div>
+<div id="grimoire-selection-actions" hidden translate="no"><button type="button" data-copy>Copy</button><button type="button" data-quote>Save Quote</button></div>
 <button id="grimoire-counter" onclick="grimoireShowControls(!document.getElementById('grimoire-reader-workspace').classList.contains('immersive-controls'))" type="button">1 / 1</button>
 </div>
 <div id="grimoire-empty-hint" style="background: rgba(2,6,23,0.65); border: 1px dashed #334155; border-radius: 0.75rem; padding: 0.85rem; text-align: center; font-size: 11px; color: var(--text-muted);" translate="no">Pilih file .PDF dari HP untuk membaca sambil timer fokus berjalan. Halaman terakhir disimpan otomatis untuk PDF dalam riwayat bacaan.</div>
@@ -1799,7 +1800,7 @@
 <script src="modules/treasury-calculator.js?v=r344"></script>
 <script>try{if(!localStorage.getItem('system_rpg_lang')&&!localStorage.getItem('sysrpg_lang')){let old;try{const raw=V84History.read('system_rpg_productivity_offline_v2')||window.AndroidBridge?.loadAutoBackup?.();old=JSON.parse(raw||'null')}catch(_){}localStorage.setItem('system_rpg_lang',['id','en','ja'].includes(old?.language)?old.language:'en');}}catch(_){}</script>
     <!-- bundle:scripts:start -->
-<script src="core/runtime-guards.js?v=rc2"></script>
+<script src="core/runtime-guards.js?v=r3502"></script>
 <script src="content/knowledge-library.js?v=r343"></script>
 <script src="content/vocabulary.js?v=r343"></script>
 <script src="core/navigation.js?v=r343"></script>
@@ -1814,14 +1815,14 @@
 <script src="modules/archive.js?v=r343"></script>
 <script src="modules/hunter-academy.js?v=r343"></script>
 <script src="modules/hunter-status.js?v=r346"></script>
-<script src="modules/pdf-reader.js?v=r343"></script>
+<script src="modules/pdf-reader.js?v=r3502"></script>
 <script src="modules/quest-board.js?v=r346"></script>
 <script src="modules/settings.js?v=r343"></script>
 <script src="modules/shop.js?v=r345"></script>
 <script src="modules/treasury.js?v=r344"></script>
 <script src="modules/tutorial.js?v=r344"></script>
 <script src="services/audio.js?v=r343"></script>
-<script src="services/dungeon.js?v=r343"></script>
+<script src="services/dungeon.js?v=r3502"></script>
 <script src="services/fingerprint.js?v=r343"></script>
 <script src="services/reminders.js?v=r343"></script>
 <script src="storage/persistence.js?v=r343"></script>
@@ -1842,7 +1843,7 @@
 <dialog aria-labelledby="v96-dialog-title" class="v96-dialog" id="v96-dialog"><div class="v96-row"><h3 id="v96-dialog-title"></h3><button class="v96-btn" data-v96="close" id="v96-dialog-close" type="button">Tutup</button></div><div id="v96-dialog-body"></div><p class="v96-status" id="v96-dialog-status" role="status"></p></dialog>
 <script src="modules/productivity.js?v=r346"></script>
 <script src="modules/habit-analytics.js?v=r340c"></script>
-<script src="ui/personal-system.js?v=r346"></script>
+<script src="ui/personal-system.js?v=r3502"></script>
 <script src="ui/shared-surfaces.js?v=r345"></script>
 <script src="ui/navigation.js?v=r345"></script>
 <script src="ui/hunter-evolution.js?v=r350"></script>

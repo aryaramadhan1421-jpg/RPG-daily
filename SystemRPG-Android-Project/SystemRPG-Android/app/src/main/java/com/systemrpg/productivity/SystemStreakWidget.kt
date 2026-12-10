@@ -21,6 +21,10 @@ class SystemStreakWidget : AppWidgetProvider() {
         }
     }
 
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: android.os.Bundle) {
+        updateAppWidget(context, appWidgetManager, appWidgetId)
+    }
+
     companion object {
         const val PREFS_NAME = "SystemRpgWidgetPrefs"
 
@@ -91,11 +95,26 @@ class SystemStreakWidget : AppWidgetProvider() {
             val lang = WidgetHistory.language(context)
             val accent = Color.parseColor("#22D3EE")
 
-            val views = RemoteViews(context.packageName, R.layout.system_streak_widget)
-
+            val options=appWidgetManager.getAppWidgetOptions(appWidgetId)
+            val width=options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,250).coerceAtLeast(200)
+            val height=options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,140)
+            val shortHeight=height in 1..139
+            val compact=width<280||shortHeight
+            val views = RemoteViews(context.packageName, if(shortHeight) R.layout.system_streak_widget_compact else R.layout.system_streak_widget)
             views.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.widget_bg_cyber)
             views.setInt(R.id.widget_rank_lv, "setBackgroundResource", R.drawable.widget_rank_pill)
-            views.setTextViewText(R.id.widget_brand, "System RPG")
+            val sp=android.util.TypedValue.COMPLEX_UNIT_SP
+            val paint=android.graphics.Paint().apply { typeface=android.graphics.Typeface.DEFAULT_BOLD }
+            val dm=context.resources.displayMetrics
+            fun measure(text:String,size:Float):Float {paint.textSize=android.util.TypedValue.applyDimension(sp,size,dm);return paint.measureText(text)/dm.density}
+            fun fit(text:String,desired:Float,budget:Float,min:Float):Float {var size=desired;while(size>min&&measure(text,size)>budget)size=(size-.5f).coerceAtLeast(min);return size}
+            val rankLabel="${rank.substringBefore('•').trim()} • Lv.$level"
+            val headerBudget=(width-48f).coerceAtLeast(140f)
+            val rankSize=fit(rankLabel,if(shortHeight)9f else if(compact)10f else 11f,headerBudget*.54f-14f,8f)
+            val brandBudget=headerBudget-measure(rankLabel,rankSize)-18f
+            views.setTextViewText(R.id.widget_brand, "SYSTEM RPG")
+            views.setTextViewTextSize(R.id.widget_brand,sp,fit("SYSTEM RPG",if(shortHeight)11f else if(compact)12f else 13f,brandBudget,9f))
+            views.setTextViewTextSize(R.id.widget_rank_lv,sp,rankSize)
             views.setTextColor(R.id.widget_brand, Color.parseColor("#38BDF8"))
             val flame=when { streak>=365->R.drawable.flame_365;streak>=180->R.drawable.flame_180;streak>=90->R.drawable.flame_90;streak>=60->R.drawable.flame_60;streak>=30->R.drawable.flame_30;streak>=14->R.drawable.flame_14;streak>=7->R.drawable.flame_7;streak>0->R.drawable.flame_1;else->R.drawable.flame_0 }
             val dimFlame=when { streak>=365->R.drawable.flame_dim_365;streak>=180->R.drawable.flame_dim_180;streak>=90->R.drawable.flame_dim_90;streak>=60->R.drawable.flame_dim_60;streak>=30->R.drawable.flame_dim_30;streak>=14->R.drawable.flame_dim_14;streak>=7->R.drawable.flame_dim_7;streak>0->R.drawable.flame_dim_1;else->R.drawable.flame_0 }
@@ -117,7 +136,8 @@ class SystemStreakWidget : AppWidgetProvider() {
             }
             val streakLabel = if (lang.startsWith("ja")) "$streak$dayWord" else "$streak $dayWord"
             views.setTextViewText(R.id.widget_streak, streakLabel)
-            views.setTextViewTextSize(R.id.widget_streak, android.util.TypedValue.COMPLEX_UNIT_SP, if(streakLabel.length>10) 15f else if(streakLabel.length>8) 17f else 19f)
+            val streakSize=fit(streakLabel,if(shortHeight)18f else if(compact)19f else 22f, minOf(120f,(width-60f)*.48f),11f)
+            views.setTextViewTextSize(R.id.widget_streak,sp,streakSize)
             views.setTextColor(
                 R.id.widget_streak,
                 if (todayMark=='2') Color.parseColor("#7DD3FC") else if (achieved) Color.parseColor("#FB923C") else Color.parseColor("#CBD5E1")
@@ -133,6 +153,8 @@ class SystemStreakWidget : AppWidgetProvider() {
             }
 
             views.setTextViewText(R.id.widget_daily_status, statusText)
+            val dailyBudget=width-65f-measure(streakLabel,streakSize)
+            views.setTextViewTextSize(R.id.widget_daily_status,sp,fit(statusText,if(shortHeight)10f else if(compact)11f else 12f,dailyBudget,9f))
             views.setTextColor(
                 R.id.widget_daily_status,
                 Color.parseColor("#E2E8F0")
@@ -164,6 +186,8 @@ class SystemStreakWidget : AppWidgetProvider() {
                 val mark = weekHistory.getOrNull(i) ?: '0'
                 val isToday = i == todayIndex
                 val color = if(isToday || mark == '1') accent else Color.parseColor("#94A3B8")
+                views.setTextViewTextSize(dayLabelIds[i],sp,if(shortHeight)9f else if(compact)10f else 11f)
+                views.setTextViewTextSize(dateIds[i],sp,if(shortHeight)9f else if(compact)10f else 11f)
                 views.setTextViewText(dayLabelIds[i], dayLabels[dayIndex])
                 views.setTextViewText(dateIds[i], dateCursor.get(java.util.Calendar.DAY_OF_MONTH).toString())
                 views.setTextColor(dayLabelIds[i], color)

@@ -16,6 +16,10 @@ class SystemWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: android.os.Bundle) {
+        SystemStreakWidget.updateAppWidget(context, appWidgetManager, appWidgetId)
+    }
+
     companion object {
         fun updateAllWidgets(context: Context) {
             SystemStreakWidget.updateAllWidgets(context)

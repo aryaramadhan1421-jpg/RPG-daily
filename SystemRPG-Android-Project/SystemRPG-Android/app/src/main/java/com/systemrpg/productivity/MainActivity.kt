@@ -875,6 +875,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         FocusNotification.activityForeground = true
+        try { FocusNotification.dueIfOverdue(this) } catch (e: Exception) { android.util.Log.w("SystemRPGFocus", "Resume deadline check failed", e) }
         if (::webView.isInitialized) {
             webView.onResume()
             webView.evaluateJavascript("window.rpgFingerprintLifecycle?.(true,true);window.R3Surfaces?.resume?.()", null)
@@ -905,6 +906,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         FocusNotification.activityForeground = false
+        try { FocusNotification.dueIfOverdue(this) } catch (e: Exception) { android.util.Log.w("SystemRPGFocus", "Pause deadline check failed", e) }
         if (::webView.isInitialized) webView.evaluateJavascript("window.rpgFingerprintLifecycle?.(false,true)",null)
         academyTts?.stop()
         stopFingerprintScanHaptic()

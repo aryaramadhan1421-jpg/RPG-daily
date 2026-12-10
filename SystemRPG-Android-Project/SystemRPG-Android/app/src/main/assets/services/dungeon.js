@@ -198,12 +198,23 @@ function finalizeDungeonPresentation(session){
     SoundFX.stopAmbient();
     const foreground=!document.hidden;
     const outcome=nativeDungeonStop(session.id,true,foreground);
-    if(foreground&&['web','foreground','silent','missing','unavailable','native'].includes(outcome)){
+    if(foreground&&['web','foreground','silent','missing','unavailable','native','already','posted','notification'].includes(outcome)){
         window.RPGStability.playDungeonCompletion(session.id);
+    }else if(foreground&&outcome==='recent_notification'){
+        setTimeout(()=>{if(!document.hidden&&!isDungeonRunning)window.RPGStability.playDungeonCompletion(session.id);},1200);
     }
 }
 
-function dungeonTick(){if(!isDungeonRunning||dungeonSettling)return;dungeonRemainingSec=Math.max(0,Math.ceil((dungeonEndTimeMs-Date.now())/1000));updateDungeonTimerUI();if(dungeonRemainingSec===0&&!document.hidden)completeDungeon();}
+function dungeonCanPresent(){
+    const gate=document.getElementById('system-splash-screen'),modal=document.getElementById('modal-system-msg');
+    return !document.hidden && (!gate||gate.style.display==='none'||gate.classList.contains('is-hidden')) &&
+        !document.documentElement.classList.contains('native-notes-entry') && !window.RPGUnified?.quickActive?.() &&
+        !gameState.hunterRegistrationPending && !document.getElementById('hunter-registration') &&
+        !(typeof firstAlertPermissionPending==='function'&&firstAlertPermissionPending()) &&
+        !(typeof fpNativeForeground!=='undefined'&&!fpNativeForeground) &&
+        !gameState.pendingDailyReport && (!modal||modal.classList.contains('hidden'));
+}
+function dungeonTick(){if(!isDungeonRunning||dungeonSettling)return;dungeonRemainingSec=Math.max(0,Math.ceil((dungeonEndTimeMs-Date.now())/1000));updateDungeonTimerUI();if(dungeonRemainingSec===0&&dungeonCanPresent())completeDungeon();}
 
 function activateDungeonSession(session,restore=false){
     dungeonTotalSec=session.seconds;dungeonRewardXp=session.xp;dungeonRewardGold=session.gold;dungeonEndTimeMs=session.end;isDungeonRunning=true;
@@ -243,7 +254,7 @@ function restoreDungeonSession(){
     settleDungeonLinkedQuest();const q=gameState.v88Dungeon;if(!q||isDungeonRunning)return;if(typeof q.id!=='string'||!Number.isInteger(q.seconds)||q.seconds<60||q.seconds>10800||!Number.isFinite(q.end)||!Number.isFinite(q.xp)||!Number.isFinite(q.gold)||q.xp<0||q.gold<0)return;activateDungeonSession(q,true);}
 
 function completeDungeon(){
-    const session=gameState.v88Dungeon;if(!isDungeonRunning||dungeonSettling||!session||Date.now()<session.end)return;
+    const session=gameState.v88Dungeon;if(!isDungeonRunning||dungeonSettling||!session||Date.now()<session.end||!dungeonCanPresent())return;
     dungeonSettling=true;clearInterval(dungeonInterval);const snapshot=JSON.stringify(gameState),mins=Math.round(session.seconds/60),intXpGain=Math.max(15,Math.round(session.seconds/50));let committed=false;
     // Session removal, base rewards, counters and activity history commit in the same save.
     try{

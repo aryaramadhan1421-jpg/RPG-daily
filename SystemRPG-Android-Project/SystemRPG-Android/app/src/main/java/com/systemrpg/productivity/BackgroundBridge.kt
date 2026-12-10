@@ -3,6 +3,9 @@ package com.systemrpg.productivity
 import android.app.*
 import android.content.*
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
 import android.util.Base64
 import android.webkit.JavascriptInterface
 import org.json.JSONObject
@@ -40,6 +43,16 @@ class BackgroundBridge(private val context: Context) {
 object FocusNotification {
     @Volatile var activityForeground: Boolean = false
 
+    private val deadlineHandler=Handler(Looper.getMainLooper())
+    private var deadlineCallback: Runnable? = null
+    private fun cancelWatchdog(){ deadlineCallback?.let { deadlineHandler.removeCallbacks(it) }; deadlineCallback=null }
+    private fun armWatchdog(c:Context,end:Long){
+        cancelWatchdog()
+        val app=c.applicationContext
+        val task=Runnable { try { due(app) } catch(e:Exception){ Log.w("SystemRPGFocus","Deadline watchdog failed",e) } }
+        deadlineCallback=task
+        deadlineHandler.postDelayed(task,(end-System.currentTimeMillis()).coerceAtLeast(0L))
+    }
     private const val ID=88201
     private const val LEGACY_COMPLETION_ID=88202
     private const val CHANNEL="rpg_alpha_focus_timer_v88"
@@ -49,6 +62,12 @@ object FocusNotification {
     private fun alarm(c:Context)=requireNotNull(c.getSystemService(AlarmManager::class.java))
     private fun pi(c:Context)=PendingIntent.getBroadcast(c,ID,Intent(c,FocusAlarmReceiver::class.java),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     private fun launch(c:Context)=PendingIntent.getActivity(c,ID,Intent(c,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    private fun modernIcon(c:Context):android.graphics.Bitmap? = try {
+        val d=requireNotNull(c.getDrawable(R.drawable.ic_launcher))
+        android.graphics.Bitmap.createBitmap(96,96,android.graphics.Bitmap.Config.ARGB_8888).also { bitmap ->
+            d.setBounds(0,0,96,96); d.draw(android.graphics.Canvas(bitmap))
+        }
+    } catch (_:Exception){ null }
     private fun text(l:String,id:String,en:String,ja:String)=when(l){"en"->en;"ja"->ja;else->id}
     private const val SILENT_CLEAR="dungeon_alpha_clear_silent_v98"
     private fun channels(c:Context){if(Build.VERSION.SDK_INT>=26){manager(c).createNotificationChannel(NotificationChannel(CHANNEL,"SYSTEM RPG · Dungeon timer",NotificationManager.IMPORTANCE_LOW));manager(c).createNotificationChannel(NotificationChannel(CLEAR,"SYSTEM RPG · Dungeon clear",NotificationManager.IMPORTANCE_DEFAULT));manager(c).createNotificationChannel(NotificationChannel(SILENT_CLEAR,"SYSTEM RPG · Dungeon clear (silent)",NotificationManager.IMPORTANCE_LOW).apply{setSound(null,null);enableVibration(false)})}}
@@ -63,6 +82,7 @@ object FocusNotification {
         return showTimer(c,end,lang)
     }
     private fun schedule(c:Context,end:Long) {
+        armWatchdog(c,end)
         val a=alarm(c)
         val pending=pi(c)
         if(Build.VERSION.SDK_INT<31||a.canScheduleExactAlarms()) {
@@ -80,6 +100,7 @@ object FocusNotification {
             .setContentTitle("SYSTEM RPG · Deep Focus Raid")
             .setContentText(text(lang,"Selesai pukul $finishTime","Ends at $finishTime","終了時刻 $finishTime"))
             .setWhen(end).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(launch(c))
+        modernIcon(c)?.let { b.setLargeIcon(it) }
         // Keep the timer card until the alarm replaces it. Show a fixed end time to avoid negative countdowns.
         return try { manager(c).notify(ID,b.build()); Build.VERSION.SDK_INT<24||manager(c).areNotificationsEnabled() }
         catch(_:SecurityException) { false }
@@ -110,6 +131,10 @@ object FocusNotification {
         val p = prefs(c)
         return p.getString("id", null) == id && p.edit().putBoolean("silent", silent).commit()
     }
+    @Synchronized fun dueIfOverdue(c:Context){
+        val p=prefs(c)
+        if(p.getString("id",null)!=null && p.getLong("end",Long.MAX_VALUE)<=System.currentTimeMillis()) due(c)
+    }
     @Synchronized fun due(c:Context) {
         val p=prefs(c)
         val id=p.getString("id",null)?:return
@@ -120,7 +145,7 @@ object FocusNotification {
     @Synchronized fun finish(c:Context,id:String,cleared:Boolean,quiet:Boolean=false,foreground:Boolean=false):String {
         val p=prefs(c)
         if(p.getString("completed",null)==id){
-            return if(foreground) when(p.getString("completionOutcome",null)) { "foreground" -> "foreground"; "silent", "unavailable" -> "silent"; else -> "already" } else "already"
+            return if(foreground) when(p.getString("completionOutcome",null)) { "foreground" -> "foreground"; "silent", "unavailable" -> "silent"; else -> if(System.currentTimeMillis()-p.getLong("completionNotifiedAt",0L) in 0L..1200L) "recent_notification" else "already" } else "already"
         }
         if(p.getString("id",null)!=id)return "missing"
         if(cleared&&System.currentTimeMillis()<p.getLong("end",0))return "early"
@@ -135,7 +160,8 @@ object FocusNotification {
             Build.VERSION.SDK_INT>=24 && !notificationManager.areNotificationsEnabled() -> "unavailable"
             else -> "notification"
         }
-        if(!p.edit().remove("id").remove("end").putString("completed",id).putString("completionOutcome",outcome).commit())return "pending"
+        if(!p.edit().remove("id").remove("end").putString("completed",id).putString("completionOutcome",outcome).remove("completionNotifiedAt").commit())return "pending"
+        cancelWatchdog()
         alarm(c).cancel(pi(c))
         notificationManager.cancel(ID)
         if(!cleared || outcome=="unavailable")return outcome
@@ -147,13 +173,15 @@ object FocusNotification {
             .setContentTitle("SYSTEM RPG · Dungeon clear!")
             .setContentText(text(lang,"Waktu fokus selesai. Buka SYSTEM RPG untuk memproses reward.","Focus timer finished. Open SYSTEM RPG to process rewards.","集中時間終了。アプリを開いて報酬を処理してください。"))
             .setAutoCancel(true).setContentIntent(launch(c))
+        modernIcon(c)?.let { b.setLargeIcon(it) }
         if(Build.VERSION.SDK_INT<26&&!notificationSilent)b.setDefaults(Notification.DEFAULT_SOUND)
         return try {
             notificationManager.notify(ID,b.build())
+            if(outcome=="notification"&&!notificationSilent)p.edit().putLong("completionNotifiedAt",System.currentTimeMillis()).apply()
             if(outcome=="notification") "posted" else outcome
         } catch(_:SecurityException) {
             if(outcome=="notification") "unavailable" else outcome
         }
     }
 }
-class FocusAlarmReceiver:BroadcastReceiver(){override fun onReceive(context:Context,intent:Intent){try{FocusNotification.due(context)}catch(_:Exception){}}}
+class FocusAlarmReceiver:BroadcastReceiver(){override fun onReceive(context:Context,intent:Intent){try{FocusNotification.due(context)}catch(e:Exception){Log.w("SystemRPGFocus","Alarm delivery failed",e)}}}
