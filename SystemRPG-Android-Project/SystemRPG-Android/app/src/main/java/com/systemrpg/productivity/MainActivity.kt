@@ -949,6 +949,7 @@ class MainActivity : ComponentActivity() {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_r339_notification)
+            .setLargeIcon(SystemNotificationBrand.largeIcon(this))
             .setContentTitle("SYSTEM RPG · $title")
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

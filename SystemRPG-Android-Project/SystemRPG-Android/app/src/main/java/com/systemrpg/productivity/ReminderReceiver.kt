@@ -250,6 +250,7 @@ class ReminderReceiver : BroadcastReceiver() {
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_r339_notification)
+            .setLargeIcon(SystemNotificationBrand.largeIcon(context))
             .setContentTitle("SYSTEM RPG · $title")
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

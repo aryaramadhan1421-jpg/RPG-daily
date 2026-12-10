@@ -40,6 +40,13 @@ class BackgroundBridge(private val context: Context) {
     @JavascriptInterface fun musicState(): String = HunterMusicService.snapshot
 }
 
+/** Shared branding for native notifications; Android small icon stays monochrome. */
+object SystemNotificationBrand {
+    fun largeIcon(c:Context):android.graphics.Bitmap? = try {
+        android.graphics.BitmapFactory.decodeResource(c.resources,R.drawable.r353_notification_brand)
+    } catch (_:Exception){ null }
+}
+
 object FocusNotification {
     @Volatile var activityForeground: Boolean = false
 
@@ -62,12 +69,6 @@ object FocusNotification {
     private fun alarm(c:Context)=requireNotNull(c.getSystemService(AlarmManager::class.java))
     private fun pi(c:Context)=PendingIntent.getBroadcast(c,ID,Intent(c,FocusAlarmReceiver::class.java),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     private fun launch(c:Context)=PendingIntent.getActivity(c,ID,Intent(c,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-    private fun modernIcon(c:Context):android.graphics.Bitmap? = try {
-        val d=requireNotNull(c.getDrawable(R.drawable.ic_launcher))
-        android.graphics.Bitmap.createBitmap(96,96,android.graphics.Bitmap.Config.ARGB_8888).also { bitmap ->
-            d.setBounds(0,0,96,96); d.draw(android.graphics.Canvas(bitmap))
-        }
-    } catch (_:Exception){ null }
     private fun text(l:String,id:String,en:String,ja:String)=when(l){"en"->en;"ja"->ja;else->id}
     private const val SILENT_CLEAR="dungeon_alpha_clear_silent_v98"
     private fun channels(c:Context){if(Build.VERSION.SDK_INT>=26){manager(c).createNotificationChannel(NotificationChannel(CHANNEL,"SYSTEM RPG · Dungeon timer",NotificationManager.IMPORTANCE_LOW));manager(c).createNotificationChannel(NotificationChannel(CLEAR,"SYSTEM RPG · Dungeon clear",NotificationManager.IMPORTANCE_DEFAULT));manager(c).createNotificationChannel(NotificationChannel(SILENT_CLEAR,"SYSTEM RPG · Dungeon clear (silent)",NotificationManager.IMPORTANCE_LOW).apply{setSound(null,null);enableVibration(false)})}}
@@ -100,7 +101,7 @@ object FocusNotification {
             .setContentTitle("SYSTEM RPG · Deep Focus Raid")
             .setContentText(text(lang,"Selesai pukul $finishTime","Ends at $finishTime","終了時刻 $finishTime"))
             .setWhen(end).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(launch(c))
-        modernIcon(c)?.let { b.setLargeIcon(it) }
+        SystemNotificationBrand.largeIcon(c)?.let { b.setLargeIcon(it) }
         // Keep the timer card until the alarm replaces it. Show a fixed end time to avoid negative countdowns.
         return try { manager(c).notify(ID,b.build()); Build.VERSION.SDK_INT<24||manager(c).areNotificationsEnabled() }
         catch(_:SecurityException) { false }
@@ -173,7 +174,7 @@ object FocusNotification {
             .setContentTitle("SYSTEM RPG · Dungeon clear!")
             .setContentText(text(lang,"Waktu fokus selesai. Buka SYSTEM RPG untuk memproses reward.","Focus timer finished. Open SYSTEM RPG to process rewards.","集中時間終了。アプリを開いて報酬を処理してください。"))
             .setAutoCancel(true).setContentIntent(launch(c))
-        modernIcon(c)?.let { b.setLargeIcon(it) }
+        SystemNotificationBrand.largeIcon(c)?.let { b.setLargeIcon(it) }
         if(Build.VERSION.SDK_INT<26&&!notificationSilent)b.setDefaults(Notification.DEFAULT_SOUND)
         return try {
             notificationManager.notify(ID,b.build())

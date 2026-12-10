@@ -179,6 +179,20 @@ const SoundFX = {
         }
     },
 
+    // R350.3: short, non-punitive Shadow Conquest cues through the existing SFX gain.
+    playShadowFeedback(kind) {
+        const sequences={awakening:[330,440,587],defense:[392,523],complete:[440,554,659],relapse:[330,262],rise:[330,440,554,659]};
+        const notes=sequences[kind];if(!notes||document.hidden||window.rpgQuietNavigation)return;
+        this.triggerHaptic(kind==='complete'?'complete':'tap');
+        if(this.muted||this.uiVolume<=0)return;
+        try {
+            this.init();const ctx=this.ctx;
+            const play=()=>{if(this.muted||this.uiVolume<=0||document.hidden||ctx!==this.ctx||ctx.state!=='running')return;
+                const start=ctx.currentTime;notes.forEach((f,i)=>{const at=start+i*.09,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.001,at);g.gain.linearRampToValueAtTime(.12*Math.min(1,this.uiVolume/.9),at+.018);g.gain.exponentialRampToValueAtTime(.001,at+.19);o.connect(g);g.connect(this.sfxOutput);o.start(at);o.stop(at+.20);});};
+            if(ctx.state==='running')play();else {const requested=performance.now();ctx.resume().then(()=>{if(performance.now()-requested<250)play();}).catch(()=>{});}
+        }catch(_){}
+    },
+
     playUndo() {
         this.triggerHaptic('tap');
         if (this.muted) return;

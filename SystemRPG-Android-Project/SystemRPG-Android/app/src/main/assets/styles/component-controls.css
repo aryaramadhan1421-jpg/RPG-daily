@@ -380,3 +380,13 @@
 #r3501-streak-preview{display:block;width:100%;max-width:270px;height:auto;margin:0 auto 12px;border-radius:8px}
 .r3501-kanji-aid{display:grid;gap:4px;overflow-wrap:anywhere;padding:10px;border:1px solid var(--r3-line);border-radius:10px;margin:8px 0}
 .r3501-kanji-aid small{display:block}
+
+/* R350.3 — Shadow Conquest only; original stage artwork and theme tokens stay. */
+#v96-shadow .r353-sos{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:62px;padding:12px!important;text-align:start;background:#923745!important;border:1px solid #c96b75!important;color:#fff!important;border-radius:12px;white-space:normal!important;overflow-wrap:anywhere}
+#v96-shadow .r353-sos span:nth-child(2){display:grid;gap:3px;min-width:0}#v96-shadow .r353-sos strong{font-size:1rem;color:#fff!important}#v96-shadow .r353-sos small{color:#ffe4e7!important;font-size:.82rem;line-height:1.4}
+#v96-shadow .r353-shadow-links{display:grid;gap:6px;min-width:0}#v96-shadow .r353-shadow-links .r340-shadow-link{margin:0;white-space:normal!important;overflow-wrap:anywhere}
+#v96-shadow .r353-relapse-row{margin-top:2px;justify-content:center}#v96-shadow .r353-relapse-row button{width:100%;min-height:44px;white-space:normal!important}
+#v96-dialog .r353-defense{display:grid;gap:12px;text-align:center;min-width:0;overflow-wrap:anywhere}#v96-dialog .r353-defense h3{font-size:1.4rem;margin:0}#v96-dialog .r353-defense p{line-height:1.55;margin:0}#v96-dialog .r353-defense small{color:var(--r3-muted)}
+#v96-dialog .r353-defense-icon{width:64px;height:64px;justify-self:center;padding:13px;border-radius:50%;background:var(--r3-raised);color:#e48b94;border:1px solid var(--r3-line)}
+#v96-dialog .r353-defense-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#v96-dialog .r353-defense-progress span{height:4px;background:var(--r3-line);border-radius:6px}#v96-dialog .r353-defense-progress span.active{background:#c75a6d}
+#v96-dialog .r353-defense-nav{display:flex;flex-wrap:wrap;gap:8px}#v96-dialog .r353-defense-nav button{flex:1 1 110px}#v96-dialog .r353-defense button{min-height:44px;white-space:normal!important;overflow-wrap:anywhere}#v96-dialog .r353-purpose{border:1px solid var(--r3-line);padding:10px;border-radius:10px;background:var(--r3-raised)}
