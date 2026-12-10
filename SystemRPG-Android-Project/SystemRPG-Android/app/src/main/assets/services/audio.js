@@ -85,8 +85,8 @@ const SoundFX = {
     playChoice() { this.playAcademyFeedback('good'); },
     playAcademyFeedback(kind) {
         if(window.rpgQuietNavigation||this.muted||this.uiVolume<=0)return;
-        try { this.init(); const ctx=this.ctx; const notes=kind==='bad'?[392,233]:kind==='done'?[523,659,784,1047]:kind==='master'?[659,880,1047,1319]:[880,1175];
-            const play=()=>{if(this.muted||this.uiVolume<=0||document.hidden)return;const start=ctx.currentTime;notes.forEach((f,i)=>{const at=start+i*.075,o=ctx.createOscillator(),g=ctx.createGain();o.type=kind==='bad'?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.10*Math.min(1,this.uiVolume/.9),at);g.gain.exponentialRampToValueAtTime(.001,at+.15);o.connect(g);g.connect(this.sfxOutput);o.start(at);o.stop(at+.16);});};
+        try { this.init(); const ctx=this.ctx; const notes=kind==='bad'?[392,233]:kind==='done'?[523,659,784,1047,1319]:kind==='master'?[659,880,1047,1319]:[880,1175];
+            const play=()=>{if(this.muted||this.uiVolume<=0||document.hidden)return;const start=ctx.currentTime;notes.forEach((f,i)=>{const at=start+i*(kind==='done'?.115:.075),o=ctx.createOscillator(),g=ctx.createGain();o.type=kind==='bad'?'triangle':'sine';o.frequency.value=f;g.gain.setValueAtTime(.001,at);g.gain.linearRampToValueAtTime(.10*Math.min(1,this.uiVolume/.9),at+.015);g.gain.exponentialRampToValueAtTime(.001,at+(kind==='done'?.27:.15));o.connect(g);g.connect(this.sfxOutput);o.start(at);o.stop(at+(kind==='done'?.28:.16));});};
             if(ctx.state==='suspended')ctx.resume().then(play).catch(()=>{});else play();
         }catch(_){}
     },
@@ -188,7 +188,7 @@ const SoundFX = {
 
     // R350.3: short, non-punitive Shadow Conquest cues through the existing SFX gain.
     playShadowFeedback(kind) {
-        const sequences={awakening:[330,440,587],defense:[392,523],complete:[440,554,659],relapse:[330,262],rise:[330,440,554,659]};
+        const sequences={awakening:[330,440,587],defense:[392,494,587],complete:[392,494,587,784],relapse:[330,392,440],rise:[330,440,554,659]};
         const notes=sequences[kind];if(!notes||document.hidden||window.rpgQuietNavigation)return;
         this.triggerHaptic(kind==='complete'?'complete':'tap');
         if(this.muted||this.uiVolume<=0)return;

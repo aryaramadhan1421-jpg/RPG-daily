@@ -110,6 +110,7 @@
         themes: ['Tema', 'Themes', 'テーマ'],
         backup: ['Cadangkan & Pulihkan', 'Backup & Restore', 'バックアップと復元'],
         tutorial: ['Tutorial', 'Tutorial', 'チュートリアル'],
+        streakCard: ['Kartu Streak', 'Streak Card', 'ストリークカード'],
         guide: ['Panduan Survival', 'Survival Guide', 'サバイバルガイド'],
         audio: ['Suara', 'Sound', 'サウンド'],
         nextQuote: ['Petuah berikutnya', 'Next quote', '次の言葉'],
@@ -145,7 +146,7 @@
         focus: ['Deep Focus', 'Deep Focus', 'Deep Focus'],
         pdf: ['Pustaka PDF', 'PDF Library', 'PDFライブラリ'],
         reviewCenter: ['Review Center', 'Review Center', 'Review Center'],
-        gatewayAcademyHint: ['Kosakata · Kanji · Kuis', 'Vocabulary · Kanji · Quiz', '語彙・漢字・クイズ'],
+        gatewayAcademyHint: ['Kosakata · Kana · Kanji', 'Vocabulary · Kana · Kanji', '語彙・かな・漢字'],
         gatewayBoss: ['Boss Mingguan', 'Weekly Boss', '週間ボス'],
         gatewayBossHint: ['Pertarungan · Kristal Raid', 'Battle · Raid Crystals', '戦闘・レイドクリスタル'],
         shopBalance: ['Saldo kamu', 'Your balance', '所持残高']
@@ -333,6 +334,7 @@
         backup: () => revealSettings('sysrpg-backup-settings'),
         tutorial: () => document.getElementById('r3-tutorial-entry').click(),
         guide: () => openHunterHealthGuide(),
+        streakCard: () => window.V8.openStreakCard(),
         audio: () => toggleAudio()
     };
 
