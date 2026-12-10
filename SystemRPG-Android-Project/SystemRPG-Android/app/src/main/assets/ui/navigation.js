@@ -139,6 +139,12 @@
         gatewayFocus: ['Focus & Grimoire', 'Focus & Grimoire', 'Focus & Grimoire'],
         gatewayFocusHint: ['Focus Raid · Lofi · Pustaka PDF', 'Focus Raid · Lofi · PDF Library', '集中レイド・ローファイ・PDFライブラリ'],
         gatewayAcademy: ['Akademi Hunter', 'Hunter Academy', 'ハンターアカデミー'],
+        shadowConquest: ['Shadow Conquest', 'Shadow Conquest', 'Shadow Conquest'],
+        weeklyBoss: ['Weekly Boss', 'Weekly Boss', 'Weekly Boss'],
+        quickAccess: ['Akses Cepat', 'Quick Access', 'クイックアクセス'],
+        focus: ['Deep Focus', 'Deep Focus', 'Deep Focus'],
+        pdf: ['Pustaka PDF', 'PDF Library', 'PDFライブラリ'],
+        reviewCenter: ['Review Center', 'Review Center', 'Review Center'],
         gatewayAcademyHint: ['Kosakata · Kanji · Kuis', 'Vocabulary · Kanji · Quiz', '語彙・漢字・クイズ'],
         gatewayBoss: ['Boss Mingguan', 'Weekly Boss', '週間ボス'],
         gatewayBossHint: ['Pertarungan · Kristal Raid', 'Battle · Raid Crystals', '戦闘・レイドクリスタル'],
@@ -317,6 +323,11 @@
         sanctuary: () => { openPersonalPage('sanctuary'); window.V8?.openSanctuary(); },
         shadow: () => { switchTab('dungeon'); switchDungeonSubMode('shadow'); },
         academy: () => { switchTab('dungeon'); switchDungeonSubMode('academy'); },
+        focus: () => { switchTab('dungeon'); switchDungeonSubMode('focus'); },
+        pdf: () => { switchTab('dungeon'); switchDungeonSubMode('pdf'); },
+        reviewCenter: () => { switchTab('dungeon'); switchDungeonSubMode('academy-review'); },
+        shadowConquest: () => { switchTab('dungeon'); switchDungeonSubMode('shadow'); },
+        weeklyBoss: () => { switchTab('dungeon'); switchDungeonSubMode('weekly'); },
         library: () => V6.openLibrary(),
         themes: () => revealSettings('v94-theme-title'),
         backup: () => revealSettings('sysrpg-backup-settings'),
@@ -401,6 +412,7 @@
             }
             const dungeon = document.querySelector('#tab-dungeon:not(.hidden) [data-dungeon-page]:not(.hidden)');
             if (dungeon && dungeon.dataset.dungeonPage !== 'gateway') {
+                if(dungeon.dataset.dungeonPage==='kana-words')return window.R355Words?.back() ?? switchDungeonSubMode('kana');
                 if(dungeon.dataset.dungeonPage==='kana'&&window.R352Kana?.back())return true;
                 return switchDungeonSubMode(dungeon.dataset.dungeonPage === 'pdf' ? 'focus' : ['flashcard','kana','academy-review'].includes(dungeon.dataset.dungeonPage)?'academy':'gateway');
             }

@@ -44,6 +44,7 @@ function button(label,act,extra=''){return `<button type="button" data-act="${ac
 const option=(v,label,selected)=>`<option value="${esc(v)}" ${selected===v?'selected':''}>${esc(label)}</option>`;
 let gatewayGroup='all';
 function renderNav() {
+    const heading=$('r355-academy-group-title');if(heading)heading.textContent=gatewayGroup==='kanji'?'Kanji Training':gatewayGroup==='vocab'?'Vocabulary Training':'Hunter Academy';
     const modes = [
         ['study', 'book', t('Flashcard', 'Flashcard', 'カード')],
         ['quiz', 'quest', t('Kuis Kosakata', 'Vocabulary Quiz', '語彙クイズ')],

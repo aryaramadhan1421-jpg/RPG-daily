@@ -78,7 +78,7 @@ function drawArm(c,j,up,lo,p,bones,gripped=false){c.save();rot(c,j.s,p.a);c.save
 
 const chars=['kaze',...Object.keys(meta)], cache=new Map();let active=null;
 const weapons={dagger:'dagger',greatsword:'greatsword',holy:'holy',staff:'staff',book:'book',spear:'spear'};
-function prefs(){const p=gameState.v3512BattleAnimation;return {mode:p?.mode==='dynamic'?'dynamic':'classic',quality:['performance','balanced','immersive'].includes(p?.quality)?p.quality:'balanced'}}
+function prefs(){const p=gameState.v3512BattleAnimation;return {mode:p?.mode==='classic'?'classic':'dynamic',quality:['performance','balanced','immersive'].includes(p?.quality)?p.quality:'balanced'}}
 function eligible(){const p=prefs();return p.mode==='dynamic'&&p.quality!=='performance'&&gameState.r331Motion!=='off'&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.V7Raid?.state().effects!=='off'}
 function image(src){if(cache.has(src))return cache.get(src);const entry={ready:false,img:new Image()};cache.set(src,entry);entry.img.onload=()=>{entry.ready=true};entry.img.onerror=()=>{entry.failed=true;cache.delete(src)};entry.img.src=src;return entry}
 function resources(character,art,legacy){if(!chars.includes(character))return null;const keys=['body','lu','ll','ru','rl',...(character==='kaze'?['lt','ls','rt','rs']:[])], result={};for(const k of keys){result[k]=image('images/hunter-rig/'+(character==='kaze'?'':character+'_')+k+'.webp')};const w=weapons[art]||'holy';result[w]=image('images/hunter-battle/'+w+'.webp');if(!art&&legacy)result.legacy=image(legacy);return {result,w}}
