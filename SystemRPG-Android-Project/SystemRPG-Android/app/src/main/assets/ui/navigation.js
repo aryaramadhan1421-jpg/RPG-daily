@@ -19,7 +19,7 @@
         personalRewardsHint: ["Tukar Gold untuk hadiah pribadi.","Redeem Gold for personal rewards.","ゴールドを個人の報酬に交換。"],
         equipmentHint: ["Perlengkapan untuk petualangan berikutnya.","Gear for your next adventure.","次の冒険に備える装備。"],
         cosmeticsHint: ['Jelajahi skin pedang, frame, fingerprint dan aura.','Explore swords, frames, fingerprints and auras.','剣・フレーム・指紋・オーラのコレクション'],
-        cosmeticSwords: ['Skin Pedang','Sword Skins','剣スキン'], cosmeticFrames: ['Bingkai','Frames','フレーム'], cosmeticFingerprints: ['Sidik Jari','Fingerprints','指紋'], cosmeticAuras: ['Aura','Auras','オーラ'],
+        cosmeticSwords: ['Senjata','Weapons','武器'], cosmeticFrames: ['Bingkai','Frames','フレーム'], cosmeticFingerprints: ['Sidik Jari','Fingerprints','指紋'], cosmeticAuras: ['Aura','Auras','オーラ'],
         todayHabits: ['Habit hari ini','Today’s Habits','今日の習慣'],
         details: ['Lihat detail ›','View details ›','詳細を見る ›'],
         shadowHint: ['Tantangan pribadi · milestone','Personal challenges · milestones','個人の挑戦・節目'],

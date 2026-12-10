@@ -374,3 +374,34 @@
 .immersive-book-open progress{width:100%;height:6px}
 .immersive-book-actions{display:flex;justify-content:flex-end;gap:8px}
 .immersive-book-actions button{min-width:44px}
+
+/* R351: scoped battle-art extension. Original legacy sprites/animations untouched. */
+.v7-replay-hunter[data-r351-character]:not([data-r351-character=""]):not([data-v97-art-failed=true]) .v97-classic-body{display:none}
+.v7-replay-hunter[data-r351-character]:not([data-r351-character=""]):not([data-v97-art-failed=true]) .v97-illustrated-body{display:inline}
+.v7-battle-arena .v7-replay-hunter[data-r351-character]:not([data-r351-character=""]){width:clamp(100px,30vw,144px);height:clamp(140px,44vw,188px);left:2%}
+.v7-battle-arena.v973-trial-arena .v7-replay-hunter[data-r351-character]:not([data-r351-character=""]){height:clamp(120px,38vw,155px);width:clamp(92px,29vw,119px)}
+.r351-weapon-thumb{width:100%;height:100%;max-width:48px;max-height:54px;object-fit:contain}
+.r351-match{display:flex;gap:8px;align-items:flex-start;line-height:1.4;margin-top:8px}.r351-match input{flex:none;margin-top:3px}
+.v7-replay-stage[data-r351-family=magic].v7-replay-active .v7-replay-hunter{animation:r351Cast1 1.05s ease-in-out both}
+.v7-replay-stage[data-r351-family=magic].v7-move-phantom .v7-replay-hunter{animation-name:r351Cast2}
+.v7-replay-stage[data-r351-family=magic].v7-move-abyss .v7-replay-hunter{animation-name:r351Cast3}
+.v7-replay-stage[data-r351-family=magic] .v7-replay-slash{border-radius:50%;height:18px;width:48px;background:radial-gradient(ellipse,#fff,var(--rpg98-fx) 40%,transparent 70%);clip-path:none}
+.v7-replay-stage[data-r351-family=magic].v7-move-phantom .slash-two,.v7-replay-stage[data-r351-family=magic].v7-move-abyss .slash-three{width:64px;height:64px;border:2px solid var(--rpg98-fx);background:transparent}
+.v7-replay-stage[data-r351-family=polearm] .v7-replay-slash{height:5px;border-radius:100% 0 100% 0}
+.v7-replay-stage[data-r351-family=dagger] .v7-replay-slash{width:clamp(48px,22%,84px)}
+.v7-replay-hunter[data-r351-character=kaze]{--r351-reach:1.1;--r351-tilt:8deg}
+.v7-replay-hunter[data-r351-character=ryujin]{--r351-reach:1.05;--r351-tilt:12deg}
+.v7-replay-hunter[data-r351-character=alden]{--r351-reach:.95;--r351-tilt:5deg}
+.v7-replay-hunter[data-r351-character=shirayuki]{--r351-reach:.8;--r351-tilt:-4deg}
+.v7-replay-hunter[data-r351-character=ayame]{--r351-reach:.75;--r351-tilt:-7deg}
+.v7-replay-hunter[data-r351-character=mizuki]{--r351-reach:1;--r351-tilt:2deg}
+.v7-replay-stage:not([data-r351-family=magic]).v7-replay-active.v7-move-shadow .v7-replay-hunter[data-r351-character]:not([data-r351-character=""]){animation:r351Slash1 1.05s ease-in-out both}
+.v7-replay-stage:not([data-r351-family=magic]).v7-replay-active.v7-move-phantom .v7-replay-hunter[data-r351-character]:not([data-r351-character=""]){animation:r351Slash2 1.05s ease-in-out both}
+.v7-replay-stage:not([data-r351-family=magic]).v7-replay-active.v7-move-abyss .v7-replay-hunter[data-r351-character]:not([data-r351-character=""]){animation:r351Slash3 1.05s ease-in-out both}
+@keyframes r351Slash1{0%,100%{transform:none}25%{transform:translateX(-5px) rotate(-8deg)}44%{transform:translateX(calc(65px * var(--r351-reach,1))) rotate(var(--r351-tilt,0deg))}70%{transform:translateX(35px)}}
+@keyframes r351Slash2{0%,100%{transform:none}25%{transform:translateX(20px) rotate(-12deg)}44%{transform:translate(calc(78px * var(--r351-reach,1)),-12px) rotate(10deg)}70%{transform:translateX(40px) rotate(-5deg)}}
+@keyframes r351Slash3{0%,100%{transform:none}25%{transform:translate(8px,-22px) rotate(-12deg)}44%{transform:translateX(calc(84px * var(--r351-reach,1))) rotate(calc(10deg + var(--r351-tilt,0deg))) scale(1.04)}70%{transform:translateX(43px)}}
+@keyframes r351Cast1{0%,100%{transform:none}25%{transform:translateX(-4px) rotate(-4deg)}44%{transform:translateX(8px) scale(1.03)}70%{transform:translateX(3px)}}
+@keyframes r351Cast2{0%,100%{transform:none}30%{transform:translateY(-10px) rotate(-4deg)}44%{transform:translateY(-6px) rotate(3deg)}70%{transform:translateY(-3px)}}
+@keyframes r351Cast3{0%,100%{transform:none}32%{transform:translateY(-17px) scale(1.05)}44%{transform:translateY(-8px) rotate(5deg)}70%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.v7-replay-stage.v7-replay-active .v7-replay-hunter{animation:none!important}}

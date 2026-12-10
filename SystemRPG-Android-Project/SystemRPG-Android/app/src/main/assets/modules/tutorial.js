@@ -346,7 +346,7 @@ function installTutorial() {
       ],
       "icon": "💠",
       "title": "Raid Cosmetics & Hunter Appearance",
-      "desc": "Atur Frame, Aura, Pedang, dan Fingerprint. Pilih item di kartu penampilan dan lihat preview sebelum membeli. Equipment memberi bonus pasif; kosmetik tidak.",
+      "desc": "Pilih karakter pertarungan, Frame, Aura, Senjata, dan Fingerprint secara terpisah. Lihat preview sebelum membeli. Equipment memberi bonus pasif; kosmetik tidak.",
       "tip": ""
     },
     {
@@ -594,7 +594,7 @@ function installTutorial() {
       ],
       "icon": "💠",
       "title": "Raid Cosmetics & Hunter Appearance",
-      "desc": "Choose frames, auras, swords and fingerprint styles in Appearance and preview before buying. Equipment grants passive bonuses; cosmetics do not.",
+      "desc": "Choose your battle character, frames, auras, weapons and fingerprint styles independently. Preview before buying. Equipment grants passive bonuses; cosmetics do not.",
       "tip": ""
     },
     {
@@ -842,7 +842,7 @@ function installTutorial() {
       ],
       "icon": "💠",
       "title": "レイド装飾とハンターの外見",
-      "desc": "外見でフレーム、オーラ、剣、指紋を選び購入前に確認できます。装備にはパッシブ効果がありますが、装飾にはありません。",
+      "desc": "外見で戦闘キャラクター、フレーム、オーラ、武器、指紋を個別に選び、購入前に確認できます。装備にはパッシブ効果がありますが、装飾にはありません。",
       "tip": ""
     },
     {

@@ -140,11 +140,18 @@ const SoundFX = {
             osc.start(now);osc.stop(now + (impact ? .25 : .20));
         } catch (_) {}
     },
-    playBattleAttack(moveIndex, phase) {
+    playBattleAttack(moveIndex, phase, family = 'legacy') {
         if (this.muted || this.battleVolume <= 0) return;
         const move = ((Number(moveIndex) || 0) % 3 + 3) % 3;
         const kind = ['shadow','phantom','abyss'][move];
         const impact = phase === 'impact';
+        if (family === 'magic' || family === 'polearm') {
+            try { this.init();const ctx=this.ctx,now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();
+                const base=(family==='magic'? (impact?760:420):(impact?190:280))*(1+move*.13),duration=impact?.23:.15;
+                osc.type=family==='magic'?'sine':'triangle';osc.frequency.setValueAtTime(base,now);osc.frequency.exponentialRampToValueAtTime(impact?base*.55:base*1.7,now+duration);
+                gain.gain.setValueAtTime(.001,now);gain.gain.linearRampToValueAtTime(.15*this.battleVolume,now+.025);gain.gain.exponentialRampToValueAtTime(.001,now+duration);osc.connect(gain);gain.connect(this.sfxOutput);osc.start(now);osc.stop(now+duration);return;
+            }catch(_){}
+        }
         if (!this._playCombatClip('sword-' + kind + (impact ? '-impact' : '-swing'), impact ? .74 : .68)) {
             this._battleToneFallback(impact);
         }
