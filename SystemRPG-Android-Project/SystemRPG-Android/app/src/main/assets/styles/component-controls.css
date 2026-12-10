@@ -142,6 +142,10 @@
 :root{--r344-fx:.12;--r344-edge:24%;--r344-glow:.09;--r344-feature:var(--r3-accent)}
 :root[data-r344-effects=minimal]{--r344-fx:0;--r344-edge:0%;--r344-glow:0}
 :root[data-r344-effects=immersive]{--r344-fx:.23;--r344-edge:48%;--r344-glow:.19}
+:root[data-r344-accent=on] #tab-status{--r344-feature:#80b5f2}
+:root[data-r344-accent=on] #tab-shop{--r344-feature:#eca18c}
+:root[data-mode=light][data-r344-accent=on] #tab-status{--r344-feature:#285e9d}
+:root[data-mode=light][data-r344-accent=on] #tab-shop{--r344-feature:#9c4838}
 :root[data-r344-accent=on] #tab-dungeon{--r344-feature:#b19ae1}
 :root[data-r344-accent=on] #tab-quests{--r344-feature:#83c8b2}
 :root[data-r344-accent=on] #tab-treasury{--r344-feature:#d3b46f}
@@ -156,13 +160,13 @@
 :root[data-theme][data-mode] main :is(.ma-page-heading,.r334-heading,.r3-quest-heading) .ma-page-kicker{display:none!important}
 :root[data-theme][data-mode] main :is(.ma-page-heading,.r334-heading,.r3-quest-heading) :is(h2,.r3-status-title){font-size:1.43rem!important;line-height:1.26;letter-spacing:-.018em;color:var(--r3-ink)!important;min-width:0;overflow-wrap:normal;}
 :root[data-theme][data-mode] main :is(.ma-page-heading,.r334-heading,.r3-quest-heading) :is(h2,.r3-status-title)::after{content:"";display:block;width:29px;height:2px;margin-top:6px;border-radius:2px;background:var(--r344-feature);opacity:.72}
-:root[data-theme][data-mode] #tab-status :is(.r3-profile.ma-clean,.r3-oracle.ma-clean){background:linear-gradient(135deg,color-mix(in srgb,var(--r3-accent) calc(var(--r344-fx)*65%),var(--r3-panel)),var(--r3-panel) 68%)!important;border-color:color-mix(in srgb,var(--r3-accent) var(--r344-edge),var(--r3-line))!important;box-shadow:0 0 16px rgb(0 0 0 / var(--r344-glow));}
-:root[data-theme][data-mode] #tab-status #player-job-display{color:var(--r3-accent)!important}
+:root[data-theme][data-mode] #tab-status :is(.r3-profile.ma-clean,.r3-oracle.ma-clean){background:linear-gradient(135deg,color-mix(in srgb,var(--r344-feature) calc(var(--r344-fx)*65%),var(--r3-panel)),var(--r3-panel) 68%)!important;border-color:color-mix(in srgb,var(--r344-feature) var(--r344-edge),var(--r3-line))!important;box-shadow:0 0 16px rgb(0 0 0 / var(--r344-glow));}
+:root[data-theme][data-mode] #tab-status #player-job-display{color:var(--r344-feature)!important}
 :root[data-theme][data-mode] #tab-status #active-title-name{color:var(--r3-gold,#c5a04c)!important;overflow-wrap:anywhere!important;white-space:normal!important}
 :root[data-theme][data-mode] #tab-status .r3-title-control{border-color:color-mix(in srgb,var(--r3-gold,#c5a04c) 28%,var(--r3-line))!important;gap:6px;min-width:0;}
 :root[data-theme][data-mode] #tab-status #xp-bar{background:linear-gradient(90deg,#4778c1,#8db9ed)!important}
 :root[data-theme][data-mode] #tab-status #hp-bar{background:linear-gradient(90deg,#b64865,#ed9ca8)!important}
-:root[data-theme][data-mode] #tab-status .r3-oracle #r3-oracle-heading{color:var(--r3-accent)!important}
+:root[data-theme][data-mode] #tab-status .r3-oracle #r3-oracle-heading{color:var(--r344-feature)!important}
 :root[data-theme][data-mode] #tab-status #player-rank-badge{border-width:1px!important;}
 :root[data-theme][data-mode] #tab-status .r3-profile-person{min-width:0;}
 /* Grid min-content previously expanded the complete history card. */
@@ -368,3 +372,11 @@
 :root[data-mode=light] .r348-metric-fire path{fill:#a95b18}
 :root[data-mode=light] .r348-metric-focus g{stroke:#6950a2}
 :root[data-mode=light] .r348-metric-week g{stroke:#176b53}
+
+/* R350.1: rank emblems and local report preview. */
+.r3-rank-row{grid-template-columns:24px minmax(0,1fr) auto}
+.r3-rank-row .r3501-rank-emblem{color:var(--rank-emblem)!important;flex-shrink:0}
+:root[data-mode=light] .r3-rank-row .r3501-rank-emblem{color:color-mix(in srgb,var(--rank-emblem) 60%,#172033)!important}
+#r3501-streak-preview{display:block;width:100%;max-width:270px;height:auto;margin:0 auto 12px;border-radius:8px}
+.r3501-kanji-aid{display:grid;gap:4px;overflow-wrap:anywhere;padding:10px;border:1px solid var(--r3-line);border-radius:10px;margin:8px 0}
+.r3501-kanji-aid small{display:block}

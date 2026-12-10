@@ -154,6 +154,15 @@ class MainActivity : ComponentActivity() {
             webView.evaluateJavascript("window.v91BackupSelected?.()", null)
         } catch (_:Exception) { android.widget.Toast.makeText(this,"Backup folder unavailable",android.widget.Toast.LENGTH_LONG).show() }
     }
+    private fun streakToast(lang: String, success: Boolean) {
+        val message = when(lang){
+            "id" -> if(success) "PNG tersimpan" else "PNG gagal diproses"
+            "ja" -> if(success) "PNGを保存しました" else "PNGの処理に失敗しました"
+            else -> if(success) "PNG saved" else "Unable to process PNG"
+        }
+        android.widget.Toast.makeText(this,message,android.widget.Toast.LENGTH_SHORT).show()
+    }
+    private var pendingV8ReportLang = "en"
     private var pendingV8Report: ByteArray? = null
     private val reportLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
         val data = pendingV8Report
@@ -162,9 +171,9 @@ class MainActivity : ComponentActivity() {
             try {
                 val stream = contentResolver.openOutputStream(uri) ?: throw java.io.IOException("No output stream")
                 stream.use { it.write(data) }
-                android.widget.Toast.makeText(this, "PNG saved", android.widget.Toast.LENGTH_SHORT).show()
+                streakToast(pendingV8ReportLang,true)
             } catch (_: Exception) {
-                android.widget.Toast.makeText(this, "PNG save failed", android.widget.Toast.LENGTH_LONG).show()
+                streakToast(pendingV8ReportLang,false)
             }
         }
     }
@@ -345,12 +354,45 @@ class MainActivity : ComponentActivity() {
         }
 
         @JavascriptInterface
-        fun saveV8Report(base64: String, filename: String) {
-            if (base64.length > 12_000_000) return
-            runOnUiThread {
-                if (pendingV8Report != null) return@runOnUiThread
+        fun shareV3501Report(base64: String, filename: String, lang: String): Boolean {
+            if (base64.isEmpty() || base64.length > 12_000_000) return false
+            return try {
+                val bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT)
+                val dir = java.io.File(cacheDir, "streak-share")
+                if (!dir.exists() && !dir.mkdirs()) return false
+                val cutoff = System.currentTimeMillis() - 24L * 60 * 60 * 1000
+                dir.listFiles()?.filter { it.isFile && it.lastModified() < cutoff }?.forEach { it.delete() }
+                val safe = filename.replace(Regex("[^a-zA-Z0-9_.-]"), "_").take(80).removeSuffix(".png")
+                val file = java.io.File.createTempFile("streak-", "-$safe.png", dir)
                 try {
-                    val bytes=android.util.Base64.decode(base64, android.util.Base64.DEFAULT)
+                    file.writeBytes(bytes)
+                    val uri = androidx.core.content.FileProvider.getUriForFile(this@MainActivity, "$packageName.streakfiles", file)
+                    runOnUiThread {
+                        try {
+                            val send = Intent(Intent.ACTION_SEND).apply {
+                                type = "image/png"
+                                putExtra(Intent.EXTRA_STREAM, uri)
+                                clipData = android.content.ClipData.newRawUri("SYSTEM RPG", uri)
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            startActivity(Intent.createChooser(send, when(lang){"id" -> "Bagikan kartu streak"; "ja" -> "ストリークカードを共有"; else -> "Share streak card"}))
+                        } catch (_: Exception) { file.delete(); streakToast(lang, false) }
+                    }
+                    true
+                } catch (_: Exception) { file.delete(); false }
+            } catch (_: Exception) { false }
+        }
+
+        @JavascriptInterface
+        fun saveV8Report(base64: String, filename: String) { saveV3501Report(base64, filename, "en") }
+
+        @JavascriptInterface
+        fun saveV3501Report(base64: String, filename: String, lang: String): Boolean {
+            if (base64.isEmpty() || base64.length > 12_000_000) return false
+            val bytes = try { android.util.Base64.decode(base64, android.util.Base64.DEFAULT) } catch (_: Exception) { return false }
+            runOnUiThread {
+                if (pendingV8Report != null) { streakToast(lang, false); return@runOnUiThread }
+                try {
                     val name=filename.replace(Regex("[^a-zA-Z0-9_.-]"), "_").take(80)
                     if(Build.VERSION.SDK_INT>=29){
                         val values=android.content.ContentValues().apply{
@@ -360,13 +402,11 @@ class MainActivity : ComponentActivity() {
                             put(android.provider.MediaStore.MediaColumns.IS_PENDING,1)
                         }
                         val uri=contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values)?:error("Gallery unavailable")
-                        try{(contentResolver.openOutputStream(uri)?:error("output")).use{it.write(bytes)};contentResolver.update(uri,android.content.ContentValues().apply{put(android.provider.MediaStore.MediaColumns.IS_PENDING,0)},null,null);android.widget.Toast.makeText(this@MainActivity,"PNG · Pictures/SYSTEM RPG Alpha",android.widget.Toast.LENGTH_SHORT).show()}catch(e:Exception){contentResolver.delete(uri,null,null);throw e}
-                    }else{pendingV8Report=bytes;reportLauncher.launch(name)}
-                } catch (_: Exception) {
-                    pendingV8Report = null
-                    android.widget.Toast.makeText(this@MainActivity, "PNG save failed", android.widget.Toast.LENGTH_LONG).show()
-                }
+                        try{(contentResolver.openOutputStream(uri)?:error("output")).use{it.write(bytes)};contentResolver.update(uri,android.content.ContentValues().apply{put(android.provider.MediaStore.MediaColumns.IS_PENDING,0)},null,null);streakToast(lang,true)}catch(e:Exception){contentResolver.delete(uri,null,null);throw e}
+                    }else{pendingV8Report=bytes;pendingV8ReportLang=lang;reportLauncher.launch(name)}
+                } catch (_: Exception) { pendingV8Report=null;streakToast(lang,false) }
             }
+            return true
         }
 
         @JavascriptInterface

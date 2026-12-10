@@ -35,6 +35,11 @@
             </intent-filter>
         </activity>
 
+        <provider android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.streakfiles" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/streak_share_paths" />
+        </provider>
+
         <receiver
             android:name="com.systemrpg.productivity.ReminderReceiver"
             android:enabled="true"

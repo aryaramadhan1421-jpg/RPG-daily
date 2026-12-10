@@ -146,7 +146,7 @@
 <svg class="icon" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="14"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
 </button>
 </div>
-<p class="r3-profile-job"><span data-r3-text="job" translate="no">Job</span>: <span id="player-job-display" style="color: #67e8f9; font-weight: 600;">Shadow Monarch</span></p>
+<p class="r3-profile-job"><span data-r3-text="job" translate="no">Job</span>: <span id="player-job-display" translate="no" style="color: #67e8f9; font-weight: 600;">Shadow Monarch</span></p>
 <div class="r3-profile-rank">
 <button class="font-display" id="player-rank-badge" onclick="openRankRoadmapModal()" style="font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; cursor: pointer;" title="Klik untuk melihat Roadmap semua Rank" type="button">
                                     E-RANK • NOVICE
@@ -164,7 +164,7 @@
 <div class="flex items-center gap-1-5 min-w-0" style="font-size: 0.75rem;">
 <svg class="icon shrink-0" fill="none" height="14" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="14"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"></path></svg>
 <span style="color: var(--text-muted);">Title:</span>
-<span class="font-display truncate" id="active-title-name" style="font-weight: 700; color: #fcd34d;">Shadow Candidate</span>
+<span class="font-display truncate" id="active-title-name" translate="no" style="font-weight: 700; color: #fcd34d;">Shadow Candidate</span>
 </div>
 <div class="ma-title-actions flex items-center gap-1 shrink-0">
 <button class="font-display" onclick="cycleActiveTitle()" style="font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 4px 8px; border-radius: 0.5rem; background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45);" title="Langsung ganti ke gelar berikutnya yang sudah terbuka" type="button">
@@ -412,7 +412,7 @@
 <section aria-label="Hunter Chronicle and Weekly Insights" class="v7cj" id="v7cj">
 <div aria-label="Weekly History" class="v7cj-tabs" hidden="" role="group">
 <button aria-controls="v7cj-panel" aria-expanded="false" id="v7cj-tab-insights" onclick="V7Chronicle.toggle('insights')" type="button">📊 Insight Mingguan</button>
-<button aria-controls="v7cj-panel" aria-expanded="false" id="v7cj-tab-chronicle" onclick="V7Chronicle.toggle('chronicle')" type="button">📜 Hunter Chronicle</button>
+<button aria-controls="v7cj-panel" aria-expanded="false" id="v7cj-tab-chronicle" translate="no" onclick="V7Chronicle.toggle('chronicle')" type="button">📜 Hunter Chronicle</button>
 </div>
 <div class="v7cj-panel" hidden="" id="v7cj-panel">
 <div class="v7cj-week-nav">
@@ -623,7 +623,7 @@
 <h2><span data-r3-text="gatewayTitle" translate="no">Dungeon</span></h2>
 <p class="r334-page-sub" data-r3-text="gatewayEyebrow" translate="no"></p></header><div class="r3-gateway-hero r335-dragon r336-dragon"><img alt="" loading="eager" src="images/bosses/dragon.webp"/></div>
 <div class="r3-gateway-links" data-r3-label="gatewayTitle" role="group">
-<button id="dungeon-subtab-focus" onclick="switchDungeonSubMode('focus')" type="button"><span class="r3-gateway-icon"><svg aria-hidden="true" class="icon" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="26"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span><span class="r3-gateway-copy"><b data-r3-text="gatewayFocus">Focus &amp; Grimoire</b><small data-r3-text="gatewayFocusHint">Focus Raid · Lofi · PDF Library</small></span><svg aria-hidden="true" class="icon" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="26"><path d="m9 6 6 6-6 6"></path></svg></button>
+<button id="dungeon-subtab-focus" onclick="switchDungeonSubMode('focus')" type="button"><span class="r3-gateway-icon"><svg aria-hidden="true" class="icon" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="26"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span><span class="r3-gateway-copy"><b data-r3-text="gatewayFocus" translate="no">Focus &amp; Grimoire</b><small data-r3-text="gatewayFocusHint">Focus Raid · Lofi · PDF Library</small></span><svg aria-hidden="true" class="icon" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="26"><path d="m9 6 6 6-6 6"></path></svg></button>
 <button id="dungeon-subtab-flashcard" onclick="switchDungeonSubMode('flashcard')" type="button"><span class="r3-gateway-icon"><svg aria-hidden="true" class="icon" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="26"><path d="M12 5v15M3 4c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2z"></path></svg></span><span class="r3-gateway-copy"><b data-r3-text="gatewayAcademy">Hunter Academy</b><small data-r3-text="gatewayAcademyHint">Vocabulary · Kanji · Quiz</small></span><svg aria-hidden="true" class="icon" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="26"><path d="m9 6 6 6-6 6"></path></svg></button>
 <button id="dungeon-subtab-weekly" onclick="switchDungeonSubMode('weekly')" type="button"><span class="r3-gateway-icon"><svg aria-hidden="true" class="icon" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="26"><g><path d="M3 3l2 7 10 10 2-2L7 5 3 3Z"></path><path d="m13 17 4-4m-3 6 2 2m1-2 3 3"></path><path d="M21 3l-2 7-4 4m-3 3-3 3-2-2 4-4M21 3l-4 2-4 5M7 13l4 4m-1 2-2 2m-1-2-3 3"></path></g></svg></span><span class="r3-gateway-copy"><b data-r3-text="gatewayBoss" id="v7-weekly-boss-tab-label">Weekly Boss</b><small data-r3-text="gatewayBossHint">Battle · Raid Crystals</small></span><svg aria-hidden="true" class="icon" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="26"><path d="m9 6 6 6-6 6"></path></svg></button>
 <button id="dungeon-subtab-shadow" onclick="switchDungeonSubMode('shadow')" type="button"><span class="r3-gateway-icon"><svg aria-hidden="true" class="icon" height="26" width="26"><use href="#r3-icon-shield"></use></svg></span><span class="r3-gateway-copy"><b data-r3-text="shadow">Shadow Conquest</b><small data-r3-text="shadowHint">Personal challenges · milestones</small></span><span aria-hidden="true">›</span></button>

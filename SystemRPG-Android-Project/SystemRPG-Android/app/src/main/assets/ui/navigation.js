@@ -136,7 +136,7 @@
         gatewayTitle: ['Gerbang Dungeon', 'Dungeon Gateway', 'ダンジョンゲート'],
         gatewayEyebrow: ['LATIH · FOKUS · TAKLUKKAN', 'TRAIN · FOCUS · CONQUER', '鍛錬・集中・征服'],
         gatewaySubtitle: ['Pilih tantangan berikutnya.', 'Choose your next challenge.', '次の挑戦を選びましょう。'],
-        gatewayFocus: ['Focus & Grimoire', 'Focus & Grimoire', '集中・魔導書'],
+        gatewayFocus: ['Focus & Grimoire', 'Focus & Grimoire', 'Focus & Grimoire'],
         gatewayFocusHint: ['Focus Raid · Lofi · Pustaka PDF', 'Focus Raid · Lofi · PDF Library', '集中レイド・ローファイ・PDFライブラリ'],
         gatewayAcademy: ['Akademi Hunter', 'Hunter Academy', 'ハンターアカデミー'],
         gatewayAcademyHint: ['Kosakata · Kanji · Kuis', 'Vocabulary · Kanji · Quiz', '語彙・漢字・クイズ'],
@@ -144,7 +144,7 @@
         gatewayBossHint: ['Pertarungan · Kristal Raid', 'Battle · Raid Crystals', '戦闘・レイドクリスタル'],
         shopBalance: ['Saldo kamu', 'Your balance', '所持残高']
     };
-    const protectedNames=new Set(["personalSystem", "analytics", "habit", "hunterStatus", "questBoard", "gatewayTitle", "systemShop", "treasuryVault", "oracle", "journal", "notes", "sanctuary", "academy", "gatewayAcademy", "gatewayBoss", "weeklyBoss", "shadowConquest", "growth", "hudCrystals", "hudFreeze", "hudStreak", "shadow", "deepFocus"]);
+    const protectedNames=new Set(["personalSystem", "analytics", "habit", "hunterStatus", "questBoard", "gatewayTitle", "systemShop", "treasuryVault", "oracle", "journal", "notes", "sanctuary", "academy", "gatewayAcademy", "gatewayBoss", "weeklyBoss", "shadowConquest", "growth", "gatewayFocus", "hudCrystals", "hudFreeze", "hudStreak", "shadow", "deepFocus"]);
     const label = key => protectedNames.has(key)?text[key][1]:v6Text(...text[key]);
     function localize() {
         document.querySelectorAll('[data-r3-text]').forEach(node => {

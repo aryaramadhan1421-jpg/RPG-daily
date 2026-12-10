@@ -57,7 +57,7 @@
             storyEnd:'These pages honor the effort actually recorded, not imagined perfection.'
         },
         ja: {
-            insights:'📊 週間習慣分析',chronicle:'📜 ハンター年代記',previous:'前の週',next:'次の週',current:'今週',closed:'終了した週',
+            insights:'📊 週間習慣分析',chronicle:'📜 Hunter Chronicle',previous:'前の週',next:'次の週',current:'今週',closed:'終了した週',
             completed:'完了した習慣',scheduled:'予定された習慣',average:'平均達成率',activeDays:'習慣のある日',targetDays:'連続記録の目標達成日',
             bestDay:'最も良かった日',missing:'記録なし',noTasks:'予定なし',protected:'連続記録を保護',broken:'目標未達成',
             estimated:'旧データから推定',partial:'データ不足',coverage:'記録のある日',
@@ -65,8 +65,8 @@
             legacy:'古い評価には未確認のデータが含まれます。推定値として表示します。',
             top:'最も継続できた習慣',snapNote:'利用可能なクエスト記録のみを使用しています。',
             topNone:'習慣別の継続率を計算するための記録がまだ足りません。',
-            missingStory:'週が終了し、7日分の評価がすべて確認できた場合にのみ年代記を作成します。不明な記録は創作しません。',
-            noStoryCurrent:'今週は進行中です。週の評価が終わると年代記が作られます。',
+            missingStory:'週が終了し、7日分の評価がすべて確認できた場合にのみ週間記録を作成します。不明な記録は創作しません。',
+            noStoryCurrent:'今週は進行中です。週の評価が終わると週間記録が作成されます。',
             archived:'週間記録を保存済み',archiveHint:'実際の記録に基づく物語です。過去の連続日数は推測しません。',
             victory:'ボス討伐',challenge:'チャレンジ達成',normal:'通常クリア',raid:'レイド進捗',noRaid:'この週のレイド結果は確認できません。',
             ready:'利用可能',notReady:'未作成',storyGood:'消えない炎',storyMedium:'深淵を進む一歩',storyLow:'再び立ち上がるハンター',storyRest:'静かな準備の週',
@@ -230,7 +230,7 @@
                 `<div class="v7cj-story-meta">${safeText(`${snap.done}/${snap.total} · ${snap.average===null?'—':snap.average+'%'} · ${snap.metDays} ${txt('targetDays')}`)}</div>`+
                 `<small>${safeText(txt('archiveHint'))}</small></article>`;
         } else if(summary.verifiedDays>0||summary.estimatedDays>0) {
-            const lead=tSafe('Catatan sementara','Provisional Chronicle','暫定年代記');
+            const lead=tSafe('Catatan sementara','Provisional Chronicle','暫定記録');
             body.innerHTML=`<article class="v7cj-story"><div class="v7cj-kicker">${safeText(lead)}</div><p>${safeText(fmt(txt('storyLead'),{done:summary.done,total:summary.total,days:summary.activeDays}))}</p><p>${safeText(fmt(txt('storyStreak'),{met:summary.metDays,shield:summary.protectedDays}))}</p><small>${safeText(txt('coverage'))}: ${7-summary.missingDays}/${elapsedDays} · ${safeText(txt('partial'))}. ${safeText(txt('notes'))}</small></article>`;
         } else {
             body.innerHTML=`<div class="v7cj-empty"><strong>📖 ${safeText(txt('notReady'))}</strong><p>${safeText(offset===0?txt('noStoryCurrent'):txt('missingStory'))}</p></div>`;

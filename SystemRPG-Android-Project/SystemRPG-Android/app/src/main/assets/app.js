@@ -1086,7 +1086,7 @@ function openTitlesModal() {
                 <div>
                     <div class="flex items-center gap-1-5">
                         <span style="font-size: 0.875rem;">${unlocked ? '👑' : '🔒'}</span>
-                        <h4 class="font-display" style="font-size: 0.875rem; font-weight: 700; color: ${isActive ? '#fcd34d' : '#fff'};">${r344TitleName(t)}</h4>
+                        <h4 translate="no" class="font-display" style="font-size: 0.875rem; font-weight: 700; color: ${isActive ? '#fcd34d' : '#fff'};">${r344TitleName(t)}</h4>
                     </div>
                     <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">${r344TitleReq(t)}</p>
                     <p class="font-display" style="font-size: 10px; font-weight: 700; color: var(--cyan-400); margin-top: 4px;">${r344TitleBuff(t)}</p>
@@ -1137,13 +1137,13 @@ function openEditNameModal() {
     SoundFX.playClick();
     document.getElementById('input-player-name').value = gameState.player.name || '';
     const jobInput = document.getElementById('input-player-job');
-    if (jobInput) jobInput.value = gameState.player.job || 'Shadow Monarch';
+    if (jobInput) {jobInput.value = gameState.player.job || 'Shadow Monarch';const locked=!!window.R3Evolution?.hasCatalogJob(gameState.player);jobInput.disabled=locked;jobInput.parentElement.hidden=locked;}
     openModal('modal-edit-name');
 }
 
 function savePlayerName() {
     const val = document.getElementById('input-player-name').value.trim();
-    const jobVal = document.getElementById('input-player-job')?.value.trim();
+    const jobVal = window.R3Evolution?.hasCatalogJob(gameState.player)?'':document.getElementById('input-player-job')?.value.trim();
     if (val) gameState.player.name = val;
     if (jobVal) gameState.player.job = jobVal;
     if (val || jobVal) {

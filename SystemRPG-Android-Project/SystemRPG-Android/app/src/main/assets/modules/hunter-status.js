@@ -6,7 +6,8 @@ function openRankRoadmapModal() {
     const avgStat = getAverageStatLevel(gameState.player.stats);
     const currentRank = getPlayerRank(curLvl, gameState.player.stats);
 
-    listEl.innerHTML = RANKS_CATALOG.map((r) => {
+    const emblems=['M7 5H25V15Q25 23 16 28Q7 23 7 15Z','M16 3L27 12 23 25 9 25 5 12Z M11 15L16 9 21 15','M16 2L29 16 16 30 3 16Z M10 16L16 10 22 16 16 22Z','M16 3L20 11 29 12 23 19 25 28 16 24 7 28 9 19 3 12 12 11Z','M16 3L21 10 29 6 26 18 29 24 16 30 3 24 6 18 3 6 11 10Z','M3 8L10 15 16 4 22 15 29 8 25 26H7Z M8 22H24','M16 2L21 9 29 6 26 15 31 21 22 23 16 30 10 23 1 21 6 15 3 6 11 9Z M16 9L23 16 16 23 9 16Z'];
+    listEl.innerHTML = RANKS_CATALOG.map((r,i) => {
         const requirement = v6Text(
             `Lv. ${r.minLevel} · Rata-rata atribut ${r.minAvgStat}`,
             `Level ${r.minLevel} · Avg stat ${r.minAvgStat}`,
@@ -18,7 +19,7 @@ function openRankRoadmapModal() {
             : isUnlocked ? v6Text('Diraih', 'Reached', '到達') : v6Text('Terkunci', 'Locked', 'ロック');
         return `
             <div class="r3-rank-row" data-current="${isCurrent}">
-                <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#r3-icon-shield"/></svg>
+                <svg class="icon r3501-rank-emblem" style="--rank-emblem:${r.accentColor}" width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path d="${emblems[i]}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="currentColor" fill-opacity=".10"/></svg>
                 <div>
                     <strong>${r.title}</strong>
                     <small>${requirement}</small>
@@ -318,6 +319,7 @@ function selectCyberAvatar(avatarId) {
     if(saveState()!==true){Object.assign(gameState.player,before);window.R3Evolution?.error();return;}
     SoundFX.playQuestComplete();
     renderStatus();
+    window.V7Raid?.renderAppearance();
     window.R3Evolution?.refreshClassic();
     spawnFloatingReward(`🎭 Avatar & Job: ${foundAv.name}!`);
 }
@@ -339,11 +341,14 @@ function handleAvatarFileUpload(event) {
             const sy = (img.height - minSide) / 2;
             ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, SIZE, SIZE);
             const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            const before={...gameState.player};
+            const hadCustom=Object.prototype.hasOwnProperty.call(gameState.player,'avatarCustomDataUrl');
             gameState.player.avatarType = 'custom';
             gameState.player.avatarCustomDataUrl = compressedDataUrl;
+            if(saveState()!==true){Object.assign(gameState.player,before);if(!hadCustom)delete gameState.player.avatarCustomDataUrl;window.R3Evolution?.error();return;}
             SoundFX.playQuestComplete();
-            saveState();
-            renderPlayerPortrait();
+            renderStatus();
+            window.V7Raid?.renderAppearance();
             closeModal('modal-avatar-picker');
             spawnFloatingReward('📸 Foto Hunter Berhasil Diunggah & Dikompres!');
         };
