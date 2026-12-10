@@ -25,6 +25,20 @@ function buildDefaultFlashcardDeck(lang) {
     }));
 }
 
+// R355C: append the new built-in Japanese cards once, never rewrite existing cards or queues.
+// A custom/edited card with the same written form takes precedence.
+function r355cExpandJapaneseDeck(state) {
+    if (state.r355cJpCatalogVersion === 1) return state;
+    const old = state.decks.jp;
+    const norm = v => String(v ?? '').normalize('NFKC').trim().toLowerCase();
+    const ids = new Set(old.map(c => String(c.id)));
+    const words = new Set(old.flatMap(c => String(c.word ?? '').split(/\s*\/\s*/).map(norm)));
+    const fresh = buildDefaultFlashcardDeck('jp').slice(500).filter(c => !ids.has(c.id) && !words.has(norm(c.word)));
+    const now = Date.now();
+    const added = fresh.map(c => ({...c, dueAt: now, intervalDays: 0, reviewCount: 0, successStreak: 0, easeFactor: 2}));
+    return {...state, decks: {...state.decks, jp: [...old, ...added]}, r355cJpCatalogVersion: 1};
+}
+
 function loadFlashcardState() {
     r348FlashSession=null;
     try {
@@ -32,7 +46,17 @@ function loadFlashcardState() {
         if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && parsed.decks && Array.isArray(parsed.decks.en) && Array.isArray(parsed.decks.jp) && parsed.decks.en.length > 0 && parsed.decks.jp.length > 0) {
-                flashcardState = parsed;
+                let loaded = parsed;
+                try {
+                    const expanded = r355cExpandJapaneseDeck(parsed);
+                    if (expanded !== parsed) {
+                        localStorage.setItem(FLASHCARD_STORAGE_KEY, JSON.stringify(expanded));
+                        loaded = expanded;
+                    }
+                } catch (migrationError) {
+                    console.error('Japanese vocabulary expansion not saved:', migrationError);
+                }
+                flashcardState = loaded;
                 if (!flashcardState.queues) flashcardState.queues = { en: [], jp: [] };
                 if (!flashcardState.sessionRepeats) flashcardState.sessionRepeats = { en: 0, jp: 0 };
                 flashcardState.isFlipped = false;
@@ -46,6 +70,7 @@ function loadFlashcardState() {
 
     flashcardState.decks.en = buildDefaultFlashcardDeck('en');
     flashcardState.decks.jp = buildDefaultFlashcardDeck('jp');
+    flashcardState.r355cJpCatalogVersion = 1;
     ensureFlashcardScheduling();
     saveFlashcardState();
 }
@@ -79,6 +104,7 @@ function switchDungeonSubMode(mode, silent = false) {
 
     if (mode !== 'flashcard') window.V89Academy?.stopSpeech();
     if (mode !== 'kana') window.R352Kana?.stop();
+    if (mode !== 'kana-words') window.R355Words?.stop();
     window.V7Raid?.cancelBattle();
     if (!silent) SoundFX.playClick();
     pages.forEach(page => page.classList.toggle('hidden', page !== target));
@@ -86,6 +112,7 @@ function switchDungeonSubMode(mode, silent = false) {
     if (mode === 'weekly') window.V7Raid?.render();
     if (mode === 'academy' || mode === 'academy-review') window.R352Gateway?.refresh();
     if (mode === 'kana') window.R352Kana?.refresh();
+    if (mode === 'kana-words') window.R355Words?.refresh();
     if (mode === 'flashcard') {
         renderFlashcardUI();
         window.V89Academy?.refresh();

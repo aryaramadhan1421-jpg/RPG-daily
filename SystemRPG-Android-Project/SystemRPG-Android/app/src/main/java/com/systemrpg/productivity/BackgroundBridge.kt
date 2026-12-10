@@ -15,6 +15,12 @@ import java.io.RandomAccessFile
 /** Native timers are notification-only. RPG rewards are committed by the WebView save transaction. */
 class BackgroundBridge(private val context: Context) {
     private val app = context.applicationContext
+    @JavascriptInterface fun openDiscipline(lang: String, light: Boolean): Boolean = try {
+        val intent=Intent(app,HunterDisciplineActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .putExtra("lang",if(lang in listOf("id","en","ja"))lang else "en").putExtra("light",light)
+        app.startActivity(intent)
+        true
+    } catch (_: Exception) { false }
     @JavascriptInterface fun startDungeon(raw: String): Boolean = try { FocusNotification.start(app, JSONObject(raw)) } catch (_: Exception) { false }
     @JavascriptInterface fun finishDungeon(id: String, cleared: Boolean): Boolean = try { FocusNotification.finish(app, id, cleared); true } catch (_: Exception) { false }
     @JavascriptInterface fun setDungeonSilent(id: String, silent: Boolean): Boolean = FocusNotification.setSilent(app, id, silent)

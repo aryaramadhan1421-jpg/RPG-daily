@@ -8,5 +8,19 @@ function localize(){const lang=document.documentElement.lang||'en',i=lang==='id'
 function show(page=''){active=page;modal.querySelector('#r337-settings-home').hidden=!!page;modal.querySelectorAll('[data-r337-panel]').forEach(el=>el.hidden=el.dataset.r337Panel!==page);modal.scrollTop=0;modal.querySelector('.r337-settings-shell').scrollTop=0;localize();}
 function back(){if(!active)return false;if(active==='appearance')v941ResetPreview(false);show('');return true;}
 modal.addEventListener('click',e=>{const option=e.target.closest('[data-r340b-font],[data-r340b-motion]');if(option){const id=option.hasAttribute('data-r340b-font')?'r331-font':'r331-motion';const select=document.getElementById(id);select.value=option.dataset.r340bFont||option.dataset.r340bMotion;select.dispatchEvent(new Event('change',{bubbles:true}));return;}const tutorial=e.target.closest('[data-r337-tutorial]');if(tutorial){closeFontSettingsModal();window.openTutorialModal?.(0,tutorial.dataset.r337Tutorial);return;}const b=e.target.closest('[data-r337-page]');if(b){show(b.dataset.r337Page);return;}if(e.target.closest('#r337-settings-back')){if(!back())closeFontSettingsModal();}});
-window.R337Settings={home:()=>show(''),back};window.addEventListener('system-language-changed',()=>{localize();requestAnimationFrame(localize);});localize();show('');
+
+// R355B: native-only entry. Never show an unsupported control on Web.
+function disciplineLinks(){
+ if(typeof window.AndroidBackground?.openDiscipline!=='function')return;
+ const lang=document.documentElement.lang||'en',idx=lang==='id'?1:lang==='ja'?2:0;
+ const desc=['App limits, schedules & Dungeon Lock','Batas aplikasi, jadwal & Dungeon Lock','アプリ制限・時間帯・Dungeon Lock'][idx];
+ const open=()=>{try{if(window.AndroidBackground.openDiscipline(lang,document.documentElement.dataset.mode==='light'))return;}catch(_){};showSystemModal('Hunter Discipline',['Unable to open native settings.','Pengaturan native tidak dapat dibuka.','設定を開けません。'][idx]);};
+ let b=document.getElementById('r355-discipline-settings');
+ if(!b){const host=modal.querySelector('[data-r337-page="notifications"]')||modal.querySelector('[data-r337-page="daily"]');if(host){b=document.createElement('button');b.id='r355-discipline-settings';b.type='button';b.className='r337-setting-link';b.innerHTML='<span class="r337-icon-tile" aria-hidden="true">◇</span><span class="r337-setting-copy"><b>Hunter Discipline</b><small></small></span><span aria-hidden="true">›</span>';host.after(b);}}
+ if(b){b.querySelector('small').textContent=desc;b.onclick=open;}
+ const focus=document.querySelector('.r3-focus-card .ma-focus-caption');let f=document.getElementById('r355-discipline-focus');
+ if(focus&&!f){f=document.createElement('button');f.type='button';f.className='ma-page-back';f.id='r355-discipline-focus';focus.after(f);}
+ if(f){f.textContent='◇ Hunter Discipline · Dungeon Lock';f.onclick=open;}
+}
+window.R337Settings={home:()=>{show('');disciplineLinks();},back};window.addEventListener('system-language-changed',()=>{localize();disciplineLinks();requestAnimationFrame(localize);});localize();show('');disciplineLinks();
 })();

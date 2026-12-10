@@ -11,7 +11,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+
     <queries>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
     </queries>
 
@@ -35,6 +39,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity android:name="com.systemrpg.productivity.HunterDisciplineActivity" android:exported="false" />
+        <service android:name="com.systemrpg.productivity.HunterDisciplineService"
+            android:label="SYSTEM RPG · Hunter Discipline"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/hunter_discipline_service" />
+        </service>
 
         <provider android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.streakfiles" android:exported="false" android:grantUriPermissions="true">
