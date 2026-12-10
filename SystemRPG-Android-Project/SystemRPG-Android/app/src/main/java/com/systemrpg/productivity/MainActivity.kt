@@ -52,6 +52,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
     private var lastNotificationAccess: Boolean? = null
     private var lastExactAlarmAccess: Boolean? = null
+    @Volatile private var notificationPermissionInFlight = false
     private val CHANNEL_ID = "system_rpg_alpha_channel"
 
     private var academyTts: TextToSpeech? = null
@@ -425,6 +426,7 @@ class MainActivity : ComponentActivity() {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
             val history = getSharedPreferences("SystemRpgNotificationPermission", Context.MODE_PRIVATE)
             synchronized(history) {
+                if (notificationPermissionInFlight) return true
                 if (history.getBoolean("requested", false)) return false
                 if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) ==
                     PackageManager.PERMISSION_GRANTED ||
@@ -433,15 +435,18 @@ class MainActivity : ComponentActivity() {
                     return false
                 }
                 if (!history.edit().putBoolean("requested", true).commit()) return false
+                notificationPermissionInFlight = true
             }
             runOnUiThread {
                 if (isFinishing || isDestroyed) {
+                    notificationPermissionInFlight = false
                     history.edit().remove("requested").apply()
                     return@runOnUiThread
                 }
                 try {
                     ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
                 } catch (_: Exception) {
+                    notificationPermissionInFlight = false
                     history.edit().remove("requested").apply()
                     notifyWebPermissionResult()
                 }
@@ -456,7 +461,12 @@ class MainActivity : ComponentActivity() {
         fun offerInitialExactAlarm(language: String): Boolean {
             if (Build.VERSION.SDK_INT < 31) return false
             if (getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() == true) return false
-            if (getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() != true) return false
+            if (notificationPermissionInFlight) return false
+            // Runtime permission is authoritative immediately after its callback on API 33+.
+            val canNotify = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            } else getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() == true
+            if (!canNotify) return false
             val history = getSharedPreferences("SystemRpgNotificationPermission", Context.MODE_PRIVATE)
             synchronized(history) {
                 if (history.getBoolean("rc2ExactOffered", false)) return false
@@ -850,6 +860,7 @@ class MainActivity : ComponentActivity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode != 101) return
+        notificationPermissionInFlight = false
         if (grantResults.isEmpty()) {
             getSharedPreferences("SystemRpgNotificationPermission", Context.MODE_PRIVATE)
                 .edit().remove("requested").apply()
@@ -879,6 +890,9 @@ class MainActivity : ComponentActivity() {
         if (::webView.isInitialized) {
             webView.onResume()
             webView.evaluateJavascript("window.rpgFingerprintLifecycle?.(true,true);window.R3Surfaces?.resume?.()", null)
+            if (!isNotesEntry(intent) && !quickNotesRequested && !notificationPermissionInFlight) {
+                webView.evaluateJavascript("window.onSystemAlertAccessResumed?.()", null)
+            }
             webView.post {
                 if (!isFinishing && !isDestroyed) {
                     webView.requestLayout()

@@ -220,6 +220,19 @@
         {id:'r351_spirit_spear',name:'Spirit Spear',art:'spear',family:'polearm',css:'#6ee7b7',element:['Roh','Spirit','精霊'],symbol:'◇'}
     ].map(x=>Object.freeze({...x,kind:'weapons',starter:true})));
     const R351_NEW=new Set(R351_CHARACTERS.map(x=>x[0]));
+    const R351_LOADOUT=Object.freeze(Object.fromEntries(R351_CHARACTERS.map(([id],i)=>[id,R351_STARTERS[i].id])));
+    // Called only by an explicit portrait commit (registration or avatar picker).
+    // No save/render/reward here: caller commits portrait + character + weapon once.
+    function applyAvatarLoadout(id){
+        if(!R351_NEW.has(id)||activeBattle) return null;
+        const v=state(), c=v.cosmetics, oldOwned=c.owned.weapons.slice(),oldWeapon=c.equipped.weapon;
+        const had=Object.prototype.hasOwnProperty.call(gameState,'v351BattleCharacter'),oldChar=gameState.v351BattleCharacter;
+        const weapon=R351_LOADOUT[id];
+        if(!c.owned.weapons.includes(weapon)) c.owned.weapons.push(weapon);
+        c.equipped.weapon=weapon;gameState.v351BattleCharacter=id;
+        return ()=>{c.owned.weapons=oldOwned;c.equipped.weapon=oldWeapon;if(had)gameState.v351BattleCharacter=oldChar;else delete gameState.v351BattleCharacter;};
+    }
+    function avatarLoadoutMatches(id){return R351_NEW.has(id)&&hunterStyle()===id&&gameState.v7Raid?.cosmetics?.equipped?.weapon===R351_LOADOUT[id]&&gameState.v7Raid?.cosmetics?.owned?.weapons?.includes(R351_LOADOUT[id]);}
     const R351_LEGACY=['classic','illustrated','female'];
     const COSMETIC_ITEMS=Object.freeze([...RANK_FRAMES,...EXCHANGE,...GOLD_COLLECTION,...STREAK_COLLECTION,...R351_STARTERS]);
     const SLOT_BY_KIND={frames:'frame',auras:'aura',weapons:'weapon',fingerprints:'fingerprint'};
@@ -881,19 +894,22 @@ function v977Slots(){return [
     ['fingerprints','fingerprint',t('Fingerprint','Fingerprint','指紋'),t('Fingerprint bawaan','Default Fingerprint','標準指紋')]
 ];}
 function v977OpenPicker(slot){
+    if(slot==='weapon'&&activeBattle)return false;
     const spec=v977Slots().find(x=>x[1]===slot);if(!spec)return false;
     const [kind,,title,defaultName]=spec,v=state(),current=v.cosmetics.equipped[slot];
     const owned=COSMETIC_ITEMS.filter(i=>i.kind===kind&&v.cosmetics.owned[kind].includes(i.id));
     const rewards=[...RANK_FRAMES,...STREAK_COLLECTION,...EXCHANGE.filter(i=>i.challengeOnly)].filter(i=>i.kind===kind&&!v.cosmetics.owned[kind].includes(i.id));
     const activeLabel=t('Dipakai','Equipped','装備中'),chooseLabel=t('Pakai','Equip','装備');
     const row=(item)=>{const id=item?.id||'',active=item?current===id:!current;
-      return `<div class="v977-pick-row ${active?'is-active':''}">${item?cosmeticArt(item):'<span class="v977-default-icon" aria-hidden="true">—</span>'}<div class="v977-pick-name"><strong>${esc(item?.name||defaultName)}</strong>${item?.rankLabel?`<small>${esc(item.rankLabel)}</small>`:''}</div><button type="button" class="v7-raid-btn v977-equip" data-v977-equip="${esc(id)}" aria-label="${esc((active?activeLabel:chooseLabel)+' '+(item?.name||defaultName))}" ${active?'disabled':''}>${esc(active?'✓ '+activeLabel:chooseLabel)}</button></div>`;};
-    const locked=rewards.map(i=>`<div class="v977-pick-row v977-locked-row">${cosmeticArt(i)}<div class="v977-pick-name"><strong>${esc(i.name)}</strong><small>🔒 ${esc(i.rankLabel|| (i.challengeOnly?t('Reward Challenge','Challenge reward','チャレンジ報酬'):t('Hadiah milestone','Milestone reward','達成報酬')))}</small></div><button type="button" class="v7-raid-btn" data-v977-reward="${esc(i.id)}">${esc(t('Coba Gratis','Try on free','無料試着'))}</button></div>`).join('');
-    const overlay=v973Modal(t('Pilih ','Choose ','選択：')+title,`<div class="v977-picker"><p>${esc(t('Koleksi dimiliki','Owned collection','所持コレクション'))} · ${owned.length}</p><div class="v977-pick-list">${row(null)}${owned.map(row).join('')}</div>${!owned.length?`<p>${esc(t('Belum ada item tambahan. Koleksi tersedia di Shop dan hadiah pencapaian.','No additional items yet. Find cosmetics in Shop and achievement rewards.','追加アイテムはまだありません。ショップや達成報酬で入手できます。'))}</p>`:''}<p class="v977-error" role="status"></p>${locked?`<h4>${esc(t('Hadiah belum terbuka','Locked rewards','未解放報酬'))}</h4>${kind==='frames'?`<p>${esc(t('Rank sekarang','Current rank','現在のランク'))}: ${esc(RANK_ORDER[rankIndex()])} · ${esc(t('Bingkai Rank terbuka saat syarat Level dan Stat tercapai.','Rank frames unlock at the required level and stats.','必要なレベルと能力値でランクフレームが解放されます。'))}</p>`:''}<div class="v977-pick-list">${locked}</div>`:''}</div>`);
+      return `<div class="v977-pick-row ${active?'is-active':''}">${item?cosmeticArt(item):slot==='weapon'?`<div class="v72-art v973-shop-art v35111-default-weapon" aria-hidden="true"><svg viewBox="0 0 100 100"><g transform="translate(32 78) rotate(35)">${v972SwordArt(null)}</g></svg></div>`:'<span class="v977-default-icon" aria-hidden="true">—</span>'}<div class="v977-pick-name"><strong>${esc(item?.name||defaultName)}</strong>${item?.rankLabel?`<small>${esc(item.rankLabel)}</small>`:''}</div><button type="button" class="v7-raid-btn v977-equip" data-v977-equip="${esc(id)}" aria-label="${esc((active?activeLabel:chooseLabel)+' '+(item?.name||defaultName))}" ${active?'disabled':''}>${esc(active?'✓ '+activeLabel:chooseLabel)}</button></div>`;};
+    const locked=rewards.map(i=>`<div class="v977-pick-row v977-locked-row">${cosmeticArt(i)}<div class="v977-pick-name"><strong>${esc(i.name)}</strong><small>🔒 ${esc(i.rankLabel|| (i.challengeOnly?t('Reward Challenge','Challenge reward','チャレンジ報酬'):t('Hadiah milestone','Milestone reward','達成報酬')))}</small></div><button type="button" class="v7-raid-btn" data-v977-reward="${esc(i.id)}">${esc(slot==='weapon'?t('Coba','Try on','試着'):t('Coba Gratis','Try on free','無料試着'))}</button></div>`).join('');
+    const overlay=v973Modal(t('Pilih ','Choose ','選択：')+title,`<div class="v977-picker ${slot==='weapon'?'v35111-weapon-picker':''}"><p>${esc(t('Koleksi dimiliki','Owned collection','所持コレクション'))} · ${owned.length}</p><div class="v977-pick-list">${row(null)}${owned.map(row).join('')}</div>${!owned.length?`<p>${esc(t('Belum ada item tambahan. Koleksi tersedia di Shop dan hadiah pencapaian.','No additional items yet. Find cosmetics in Shop and achievement rewards.','追加アイテムはまだありません。ショップや達成報酬で入手できます。'))}</p>`:''}<p class="v977-error" role="status"></p>${locked?`<h4>${esc(t('Hadiah belum terbuka','Locked rewards','未解放報酬'))}</h4>${kind==='frames'?`<p>${esc(t('Rank sekarang','Current rank','現在のランク'))}: ${esc(RANK_ORDER[rankIndex()])} · ${esc(t('Bingkai Rank terbuka saat syarat Level dan Stat tercapai.','Rank frames unlock at the required level and stats.','必要なレベルと能力値でランクフレームが解放されます。'))}</p>`:''}<div class="v977-pick-list">${locked}</div>`:''}</div>`);
+    if(slot==='weapon')overlay.querySelector('.v973-modal').classList.add('v35111-weapon-modal');
     overlay.querySelectorAll('[data-v977-equip]').forEach(btn=>btn.onclick=()=>{
+        if(slot==='weapon'&&activeBattle)return;
         const id=btn.dataset.v977Equip;let ok=false;
         try{ok=id?equip(id):unequip(slot);}catch(e){console.error(e);}
-        if(ok){closeCosmeticPreview();renderAppearance();document.querySelector(`[data-v977-slot="${slot}"]`)?.focus({preventScroll:true});}
+        if(ok){closeCosmeticPreview();renderAppearance();const target=document.querySelector(`[data-v977-slot="${slot}"]`);const raidWeapon=document.querySelector('.v35111-raid-weapon');(target?.getClientRects().length?target:slot==='weapon'?raidWeapon:target)?.focus({preventScroll:true});}
         else overlay.querySelector('.v977-error').textContent=t('Gagal menyimpan pilihan. Coba lagi.','Could not save selection. Try again.','装備を保存できませんでした。もう一度お試しください。');
     });
     overlay.querySelectorAll('[data-v977-reward]').forEach(btn=>btn.onclick=()=>{if(!previewCosmetic(btn.dataset.v977Reward))return;const modal=document.querySelector('#v7-cosmetic-preview-overlay .v973-modal, #v7-cosmetic-preview-overlay.identity-gate-trial');if(!modal)return;const back=document.createElement('button');back.type='button';back.className='v7-raid-btn';back.textContent=t('← Kembali ke koleksi','← Back to collection','← コレクションに戻る');back.onclick=()=>v977OpenPicker(slot);modal.appendChild(back);});
@@ -1003,7 +1019,7 @@ function renderAppearance() {
         return hunterSelector() + `<div class="v7-boss-card ${modeCleared(w,p.displayedDamage)?'v7-defeated':normal&&!challengeClaimed(w)?'v7-enraged':''}">
             <div class="v7-muted">${esc(w.week)} · ${esc(t('RAID BEBAS','OPEN RAID','自由レイド'))}</div>
             <div class="v7-battle-arena ${b.color?'v82-new-boss':''}" style="--v82-boss-color:${b.color||'#a78bfa'};--v82-boss-speed:${3.1+b.tier*.4}s">
-              <div class="v7-arena-title"><strong>🐉 ${esc(b.name)}</strong><small>${esc(b.epithets?t(b.epithets.id,b.epithets.en,b.epithets.ja):b.epithet)}</small><button type="button" class="v7-boss-story-link" onclick="V7Raid.openBossStory('${b.id}')">📖 ${esc(t('Baca Lore','Read Lore','物語を読む'))}</button></div>
+              <div class="v7-arena-title"><strong>🐉 ${esc(b.name)}</strong><small>${esc(b.epithets?t(b.epithets.id,b.epithets.en,b.epithets.ja):b.epithet)}</small><div class="v35111-boss-actions"><button type="button" class="v7-boss-story-link" onclick="V7Raid.openBossStory('${b.id}')">📖 ${esc(t('Baca Lore','Read Lore','物語を読む'))}</button><button type="button" class="v7-boss-story-link v35111-raid-weapon" aria-haspopup="dialog" onclick="V7Raid.openWeaponPicker()"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#r3-icon-sword"/></svg> ${esc(t('Senjata','Weapon','武器'))}</button></div></div>
               <div class="v7-replay-stage" aria-label="${esc(t('Arena pertarungan Weekly Boss','Weekly Boss battle arena','週間ボスの戦闘アリーナ'))}">
                 <div class="v7-replay-hunter" id="v7-hunter-silhouette" aria-label="${esc(t('Karakter Hunter dan senjata','Hunter and weapon','ハンターと武器'))}">
                   ${v973HunterMarkup()}
@@ -1197,7 +1213,7 @@ function renderArchive() {
         let points=style==='female'?[[72,62],[28,63]]:style==='illustrated'?[[46,38],[24,54]]:[[57,57],[27,58]];
         if(image&&style!=='classic'){
             const href=newBody?`images/hunter-battle/${style}.webp`:style==='female'?'images/hunter-art/hunter-female-illustrated.webp':'images/hunter-art/hunter-illustrated.webp';
-            if(newBody){const [w,h,anchors]=R351_ART.characters[style],height=112,width=height*w/h,x=46-width/2,y=8;points=anchors.map(([u,v])=>[x+u*width,y+v*height]);for(const [key,val] of Object.entries({x,y,width,height}))image.setAttribute(key,val);}
+            if(newBody){const [w,h,anchors]=R351_ART.characters[style],height=115,width=height*w/h,x=46-width/2,y=5;points=anchors.map(([u,v])=>[x+u*width,y+v*height]);for(const [key,val] of Object.entries({x,y,width,height}))image.setAttribute(key,val);}
             else for(const [key,val] of Object.entries({x:2,y:5,width:86,height:115}))image.setAttribute(key,val);
             if(image.getAttribute('href')!==href){delete icon.dataset.v97ArtFailed;image.setAttribute('href',href);}
         }
@@ -1360,7 +1376,7 @@ function renderExchange() {
         if(saveState()===false){v.seenBosses.pop();return false;}
         render();return true;
     }
-    window.V7Raid={isBattleActive:()=>!!activeBattle,cosmeticCatalog:v973Catalog,setHunterStyle,claimStarter,requestGoldPurchase,buyGold,equipPurchased,goldCollection:GOLD_COLLECTION,openBossStory,closeBossStory,previewCosmetic,closeCosmeticPreview,state,advance,recordQuest,prepareSave,claim,requestClaim,confirmClaim,closeClaimDialog,unlock,equip,unequip,openAppearance,collapseAppearance,renderAppearance,syncStaticLabels,applyCosmetics,syncRankFrames,replay,replayVisual,skipBattle,cancelBattle,dismissEncounter,render,renderShopExchange,weekKey,
+    window.V7Raid={applyAvatarLoadout,avatarLoadoutMatches,openWeaponPicker:()=>{if(activeBattle)return false;return v977OpenPicker('weapon');},isBattleActive:()=>!!activeBattle,cosmeticCatalog:v973Catalog,setHunterStyle,claimStarter,requestGoldPurchase,buyGold,equipPurchased,goldCollection:GOLD_COLLECTION,openBossStory,closeBossStory,previewCosmetic,closeCosmeticPreview,state,advance,recordQuest,prepareSave,claim,requestClaim,confirmClaim,closeClaimDialog,unlock,equip,unequip,openAppearance,collapseAppearance,renderAppearance,syncStaticLabels,applyCosmetics,syncRankFrames,replay,replayVisual,skipBattle,cancelBattle,dismissEncounter,render,renderShopExchange,weekKey,
         roster:ROSTER,exchange:EXCHANGE,rankFrames:RANK_FRAMES};
     // Run after the V6 boot sequence, not before its gameState initialization.
     const didChange=advance(keyOf(new Date()));

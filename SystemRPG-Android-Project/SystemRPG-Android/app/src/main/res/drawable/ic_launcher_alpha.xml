@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item><bitmap android:src="@drawable/ic_launcher" android:gravity="fill" /></item>
-    <item android:drawable="@drawable/ic_alpha_badge" />
+    <item android:drawable="@drawable/ic_launcher" />
 </layer-list>

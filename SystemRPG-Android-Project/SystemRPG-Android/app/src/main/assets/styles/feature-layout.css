@@ -378,10 +378,13 @@
 /* R351: scoped battle-art extension. Original legacy sprites/animations untouched. */
 .v7-replay-hunter[data-r351-character]:not([data-r351-character=""]):not([data-v97-art-failed=true]) .v97-classic-body{display:none}
 .v7-replay-hunter[data-r351-character]:not([data-r351-character=""]):not([data-v97-art-failed=true]) .v97-illustrated-body{display:inline}
-.v7-battle-arena .v7-replay-hunter[data-r351-character]:not([data-r351-character=""]){width:clamp(100px,30vw,144px);height:clamp(140px,44vw,188px);left:2%}
-.v7-battle-arena.v973-trial-arena .v7-replay-hunter[data-r351-character]:not([data-r351-character=""]){height:clamp(120px,38vw,155px);width:clamp(92px,29vw,119px)}
+.v7-battle-arena .v7-replay-hunter[data-r351-character]:not([data-r351-character=""]):not([data-v97-art-failed=true]){width:88px;height:136px;left:3%}
 .r351-weapon-thumb{width:100%;height:100%;max-width:48px;max-height:54px;object-fit:contain}
-.r351-match{display:flex;gap:8px;align-items:flex-start;line-height:1.4;margin-top:8px}.r351-match input{flex:none;margin-top:3px}
+/* R351.1: confine registration intrinsic widths without reducing typography. */
+#hunter-registration .hr-panel,#hunter-registration .hr-form,#hunter-registration .r3-evo-register{min-width:0;max-width:100%}
+#hunter-registration .hr-form{grid-template-columns:minmax(0,1fr)}
+#hunter-registration .r3-evo-choice{min-width:0;max-width:100%}
+#hunter-registration .r3-evo-choice :is(strong,small){white-space:normal;overflow-wrap:break-word}
 .v7-replay-stage[data-r351-family=magic].v7-replay-active .v7-replay-hunter{animation:r351Cast1 1.05s ease-in-out both}
 .v7-replay-stage[data-r351-family=magic].v7-move-phantom .v7-replay-hunter{animation-name:r351Cast2}
 .v7-replay-stage[data-r351-family=magic].v7-move-abyss .v7-replay-hunter{animation-name:r351Cast3}

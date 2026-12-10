@@ -1787,7 +1787,6 @@ async function offerAndroidAlertSettings(){
     if(firstAlertPermissionPending()||!bridge?.notificationAccessIssue||!bridge.openNotificationAccessSettings)return;
     const issue=bridge.notificationAccessIssue();
     if(!issue||offeredAndroidAlertSettings.has(issue)||!window.SystemDialog?.ask)return;
-    if(issue==='exact'&&bridge.initialExactAlarmOffered?.()===true)return;
     offeredAndroidAlertSettings.add(issue);
     const message=issue==='exact'
         ? v6Text('Agar Reminder dan Dungeon bisa memberi notifikasi tepat waktu saat layar terkunci, izinkan Alarm & pengingat untuk SYSTEM RPG di pengaturan Android. Buka pengaturan sekarang?','For timely Reminder and Dungeon alerts while locked, allow Alarms & reminders for SYSTEM RPG in Android settings. Open settings now?','ロック中に通知を定刻に受け取るには、Android設定でSYSTEM RPGの「アラームとリマインダー」を許可してください。設定を開きますか？')
@@ -1796,18 +1795,23 @@ async function offerAndroidAlertSettings(){
 }
 function requestFirstNotificationPermission(){
     if(window.AndroidBridge?.skipNotesAwakeningAudio?.()&&!gameState.hunterRegistrationPending)return false;
-    if(firstNotificationPromptPending)return true;
+    if(firstAlertPermissionPending())return true;
     try { firstNotificationPromptPending=window.AndroidBridge?.requestNotificationPermission?.()===true; }
     catch (error) { console.warn('Notification permission:',error); }
     if(!firstNotificationPromptPending){requestInitialExactAlarm();syncSystemReminders();}
-    return firstNotificationPromptPending;
+    return firstAlertPermissionPending();
 }
 window.requestFirstNotificationPermission=requestFirstNotificationPermission;
 window.onSystemNotificationPermissionResult=()=>{
-    if(!firstNotificationPromptPending)return;
+    // The native result is authoritative even after a page reload or duplicate startup call.
     firstNotificationPromptPending=false;
-    syncSystemReminders();
+    if(window.AndroidBridge?.skipNotesAwakeningAudio?.())return;
     if(!requestInitialExactAlarm())resumeAfterAlertPermissions();
+};
+window.onSystemAlertAccessResumed=()=>{
+    // Recover a missed initial callback without reopening a permission already offered.
+    if(window.AndroidBridge?.skipNotesAwakeningAudio?.()||firstAlertPermissionPending())return;
+    requestInitialExactAlarm();
 };
 function resumeAfterAlertPermissions(){
     if(firstAlertPermissionPending())return;
@@ -2283,7 +2287,7 @@ window.showHunterRegistration=function(){
  const words={en:['SYSTEM INITIALIZED','HUNTER REGISTRATION','Welcome, Hunter.','Your journey begins here.','Hunter Name','System Language','BEGIN ADVENTURE','AWAITING HUNTER IDENTITY','Enter your name','Save failed. Try again.'],id:['SISTEM AKTIF','REGISTRASI HUNTER','Selamat datang, Hunter.','Perjalananmu dimulai di sini.','Nama Hunter','Bahasa Sistem','MULAI PETUALANGAN','MENUNGGU IDENTITAS HUNTER','Masukkan namamu','Gagal menyimpan. Coba lagi.'],ja:['システム起動','ハンター登録','ようこそ、ハンター。','ここから君の旅が始まる。','ハンター名','システム言語','冒険を始める','ハンター情報を待機中','名前を入力','保存に失敗しました。再試行してください。']};
  const refresh=()=>{const w=words[select.value];['system','registration','welcome','tagline','name','language','begin','awaiting'].forEach((k,i)=>host.querySelector('[data-hr="'+k+'"]').textContent=w[i]);input.placeholder=w[8];avatarDraft?.refresh(select.value);};
  select.value=gameState.language||'en';if(!words[select.value])select.value='en';refresh();select.onchange=()=>{SoundFX.playClick();refresh();};input.oninput=()=>{button.disabled=!input.value.trim();};
- host.querySelector('form').onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(!name||button.disabled)return;button.disabled=true;const before=gameState.player.name,oldLang=gameState.language,undoAvatar=avatarDraft?.apply();gameState.player.name=name;gameState.language=select.value;delete gameState.hunterRegistrationPending;if(saveState()!==true){undoAvatar?.();gameState.player.name=before;gameState.language=oldLang;gameState.hunterRegistrationPending=true;err.textContent=words[select.value][9];button.disabled=false;return;}
+ host.querySelector('form').onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(!name||button.disabled)return;button.disabled=true;const before=gameState.player.name,oldLang=gameState.language,undoAvatar=avatarDraft?.apply();if(avatarDraft&&!undoAvatar){err.textContent=words[select.value][9];button.disabled=false;return;}gameState.player.name=name;gameState.language=select.value;delete gameState.hunterRegistrationPending;if(saveState()!==true){undoAvatar?.();gameState.player.name=before;gameState.language=oldLang;gameState.hunterRegistrationPending=true;err.textContent=words[select.value][9];button.disabled=false;return;}
  const oldQuiet=window.rpgQuietNavigation;window.rpgQuietNavigation=true;try{window.setAppLanguage?.(select.value,true);switchTab('status',true);renderAll();}finally{window.rpgQuietNavigation=oldQuiet;}
  host.replaceChildren();const done=document.createElement('div');done.className='hr-panel rc2-identity-done';const mark=document.createElement('div');mark.className='rc2-identity-check';mark.textContent='✓';const heading=document.createElement('h2');heading.id='hr-title';heading.textContent=v6Text('Identitas terdaftar','Identity Registered','登録完了');const welcome=document.createElement('p');welcome.textContent=v6Text('Selamat datang, ','Welcome, ','ようこそ、')+name;done.append(mark,heading,welcome);host.append(done);try{SoundFX.triggerHaptic('complete');SoundFX.playAcademyFeedback('done');}catch(_){}
  setTimeout(()=>{host.remove();window.R3Surfaces?.refresh();showPendingDailyReport();window.systemResumeFirstTutorial?.();},1000);};
