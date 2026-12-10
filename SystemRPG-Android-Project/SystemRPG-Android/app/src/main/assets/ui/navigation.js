@@ -316,7 +316,7 @@
         notes: () => RPGUnified.openNotes(),
         sanctuary: () => { openPersonalPage('sanctuary'); window.V8?.openSanctuary(); },
         shadow: () => { switchTab('dungeon'); switchDungeonSubMode('shadow'); },
-        academy: () => { switchTab('dungeon'); switchDungeonSubMode('flashcard'); },
+        academy: () => { switchTab('dungeon'); switchDungeonSubMode('academy'); },
         library: () => V6.openLibrary(),
         themes: () => revealSettings('v94-theme-title'),
         backup: () => revealSettings('sysrpg-backup-settings'),
@@ -401,7 +401,8 @@
             }
             const dungeon = document.querySelector('#tab-dungeon:not(.hidden) [data-dungeon-page]:not(.hidden)');
             if (dungeon && dungeon.dataset.dungeonPage !== 'gateway') {
-                return switchDungeonSubMode(dungeon.dataset.dungeonPage === 'pdf' ? 'focus' : 'gateway');
+                if(dungeon.dataset.dungeonPage==='kana'&&window.R352Kana?.back())return true;
+                return switchDungeonSubMode(dungeon.dataset.dungeonPage === 'pdf' ? 'focus' : ['flashcard','kana','academy-review'].includes(dungeon.dataset.dungeonPage)?'academy':'gateway');
             }
             if (document.querySelector('#tab-shop:not(.hidden) [data-shop-page]:not([data-shop-page="store"]):not(.hidden)')) {
                 if(appearanceFromStatus && document.querySelector('#tab-shop [data-shop-page="appearance"]:not(.hidden)')){appearanceFromStatus=false;return returnToTab() || (switchTab('status',true),true);}

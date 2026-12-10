@@ -2,7 +2,7 @@ function switchTab(tabName, silentTutorial = false) {
     // R336: history lives in Status; keep old navigation calls compatible.
     if(tabName==='habit')tabName='status';
     if(!silentTutorial&&window.rpgPauseGuideForTab?.(tabName)===false)return;
-    if(tabName!=='dungeon')window.V89Academy?.stopSpeech();
+    if(tabName!=='dungeon'){window.V89Academy?.stopSpeech();window.R352Kana?.stop();}
     if(window.V7Raid && window.V7Raid.cancelBattle)window.V7Raid.cancelBattle();
     if (!silentTutorial) SoundFX.playClick();
     const panel = document.getElementById(`tab-${tabName}`);

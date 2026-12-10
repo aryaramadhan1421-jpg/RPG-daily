@@ -78,11 +78,14 @@ function switchDungeonSubMode(mode, silent = false) {
     if (!target) return false;
 
     if (mode !== 'flashcard') window.V89Academy?.stopSpeech();
+    if (mode !== 'kana') window.R352Kana?.stop();
     window.V7Raid?.cancelBattle();
     if (!silent) SoundFX.playClick();
     pages.forEach(page => page.classList.toggle('hidden', page !== target));
     window.R3Navigation?.syncBack?.();
     if (mode === 'weekly') window.V7Raid?.render();
+    if (mode === 'academy' || mode === 'academy-review') window.R352Gateway?.refresh();
+    if (mode === 'kana') window.R352Kana?.refresh();
     if (mode === 'flashcard') {
         renderFlashcardUI();
         window.V89Academy?.refresh();
