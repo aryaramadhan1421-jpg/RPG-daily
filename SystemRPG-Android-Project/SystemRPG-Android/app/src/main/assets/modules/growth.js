@@ -61,12 +61,12 @@ function summary(evt){const b=evt.before,a=evt.after,changes=evt.changes;
  for(const c of changes.filter(c=>c.type==='rank'))parts.push(`<div class="v7-growth-row">🏆 ${esc(t('rankAwaken'))}: <strong>${esc(c.from)} → ${esc(c.to)}</strong></div>`);
  return parts.join('');
 }
-function decorateLevelModal(){
+function decorateLevelModal(evt=latest){
  const el=document.getElementById('v7-growth-level-summary');
  if(!el)return;
- if(!latest){el.textContent='';return;}
- const isRank=latest.changes.some(c=>c.type==='rank');
- el.innerHTML=(isRank?'<div class="v7-growth-rank-sword" aria-hidden="true">⚔️ ✦</div>':'')+summary(latest);
+ if(!evt){el.textContent='';return;}
+ const isRank=evt.changes.some(c=>c.type==='rank');
+ el.innerHTML=(isRank?'<div class="v7-growth-rank-sword" aria-hidden="true">⚔️ ✦</div>':'')+summary(evt);
  const card=document.querySelector('#modal-levelup .system-card');
  if(card){card.classList.toggle('v7-growth-rank-awakening',isRank);card.style.borderColor=isRank?'#fbbf24':'var(--cyan-400)';}
 }
@@ -78,7 +78,7 @@ function toast(evt){
  document.body.appendChild(el);el.querySelector('button').onclick=()=>el.remove();
  window.R3Evolution?.decoratePromotion(el,evt);
 }
-function onReward(evt,options={}){if(options.silent)return; latest=evt;if(!evt.changes.some(c=>c.type==='hunter')){setTimeout(()=>toast(evt),550);} }
+function onReward(evt,options={}){if(options.silent)return; latest=evt;if(!evt.changes.some(c=>c.type==='hunter'||c.type==='rank')){setTimeout(()=>toast(evt),550);} }
 let open=false;
 function toggle(){open=!open;const d=document.getElementById('v7-growth-details'),b=document.getElementById('v7-growth-toggle');if(d)d.hidden=!open;if(b)b.setAttribute('aria-expanded',String(open));render();}
 let galleryOpen=false;

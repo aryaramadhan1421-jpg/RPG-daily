@@ -30,3 +30,21 @@ function levelModal(evt){decoratePromotion(document.querySelector('#modal-levelu
 window.R3Evolution={hasCatalogJob:p=>!!current(p),job,portrait,open,refreshClassic,error,registration,levelModal,decoratePromotion};
 window.addEventListener('system-language-changed',()=>{if(!document.getElementById('modal-avatar-picker')?.classList.contains('hidden'))draw();});
 })();
+
+/* R357: presentation only. CSS effects scale by actual earned rank. */
+window.R357Ascension={decorate(from,to,promoted){
+ const card=document.querySelector('#modal-levelup .system-card');if(!card)return;
+ card.querySelector('.r357-ascension')?.remove();card.classList.remove('r357-rank-celebration');card.style.removeProperty('--r357-rank');card.style.removeProperty('--r357-duration');
+ const h=card.querySelector('h3'),intro=card.querySelector('p.font-display');
+ h.textContent=promoted?'RANK UP!':'LEVEL UP!';if(intro)intro.textContent=promoted?'HUNTER AWAKENING':'SYSTEM NOTIFICATION';
+ if(!promoted)return;
+ const r=RANKS_CATALOG[to],old=RANKS_CATALOG[from];if(!r||!old)return;
+ const d=[1000,1700,2100,2400,2700,3200,3700][to]||2400;
+ card.classList.add('r357-rank-celebration');card.style.setProperty('--r357-rank',r.accentColor);card.style.setProperty('--r357-duration',d+'ms');
+ const scene=document.createElement('div');scene.className='r357-ascension';scene.dataset.tier=String(to);scene.setAttribute('aria-label',old.rankCode+' → '+r.rankCode);
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 240 180');svg.setAttribute('aria-hidden','true');
+ for(let i=0;i<Math.min(to+1,6);i++){const c=document.createElementNS(svg.namespaceURI,'circle');c.setAttribute('cx','120');c.setAttribute('cy','90');c.setAttribute('r',String(78-i*9));c.setAttribute('fill','none');c.setAttribute('stroke','currentColor');c.setAttribute('stroke-dasharray',i%2?'3 6':'none');c.setAttribute('class','r357-ring');c.style.setProperty('--i',i);svg.append(c);}
+ if(to>=4){const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d','M120 10 L192 50 L192 130 L120 170 L48 130 L48 50 Z');p.setAttribute('fill','none');p.setAttribute('stroke','currentColor');svg.append(p);}
+ if(to>=5){for(let i=0;i<(to===6?5:3);i++){const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',`M86 115 Q32 ${60+i*10} 8 ${28+i*12} M154 115 Q208 ${60+i*10} 232 ${28+i*12}`);p.setAttribute('fill','none');p.setAttribute('stroke','currentColor');svg.append(p);}}
+ scene.append(svg);const badge=document.createElement('strong');badge.textContent=r.rankCode;badge.className='r357-rank-badge';scene.append(badge);const oldBadge=document.createElement('span');oldBadge.textContent=old.rankCode;oldBadge.className='r357-old-rank';scene.append(oldBadge);card.prepend(scene);
+}};

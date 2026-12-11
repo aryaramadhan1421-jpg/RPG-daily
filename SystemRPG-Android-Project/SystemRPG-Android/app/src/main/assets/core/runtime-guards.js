@@ -11,7 +11,7 @@ const rows=[
  ['tidy','Rapikan ruang','Tidy Your Space','身の回りを整える','Fleksibel','WIS',15,15],
  ['journal','Jurnal malam','Evening Journaling','夜の日記','Malam','WIS',20,15]
 ];
-function questTitle(q){const r=rows.find(r=>r[0]===q.starterKey);return r&&r.slice(1,4).includes(q.title)?T(...r.slice(1,4)):q.title;}
+function questTitle(q){if(q.starterKey==='journal'&&q.title==='Tulis refleksi Hunter Journal 5 menit')return T('Tulis refleksi Hunter Journal 5 menit','Write in Hunter Journal for 5 minutes','Hunter Journalで5分振り返る');const r=rows.find(r=>r[0]===q.starterKey);return r&&r.slice(1,4).includes(q.title)?T(...r.slice(1,4)):q.title;}
 const fields=new Map();
 
 function setupSchedule(prefix,cat,days,label,date,caption){

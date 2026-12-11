@@ -110,7 +110,7 @@
         themes: ['Tema', 'Themes', 'テーマ'],
         backup: ['Cadangkan & Pulihkan', 'Backup & Restore', 'バックアップと復元'],
         tutorial: ['Tutorial', 'Tutorial', 'チュートリアル'],
-        streakCard: ['Kartu Streak', 'Streak Card', 'ストリークカード'],
+        streakCard: ['Kartu Pencapaian', 'Achievement Card', '達成カード'],
         guide: ['Panduan Survival', 'Survival Guide', 'サバイバルガイド'],
         audio: ['Suara', 'Sound', 'サウンド'],
         nextQuote: ['Petuah berikutnya', 'Next quote', '次の言葉'],

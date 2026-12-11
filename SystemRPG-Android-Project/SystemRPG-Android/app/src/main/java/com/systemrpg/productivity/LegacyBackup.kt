@@ -60,7 +60,7 @@ class LegacyBackup(private val context: Context) {
     private fun hex(bytes:ByteArray)=bytes.joinToString(""){"%02x".format(it.toInt() and 255)}
     private fun prefix(key:String):String {require(key.isNotBlank()&&key.length<=256);return hex(MessageDigest.getInstance("SHA-256").digest(key.toByteArray(Charsets.UTF_8)))}
     private fun sha(input:InputStream):String {val d=MessageDigest.getInstance("SHA-256");input.use{val buf=ByteArray(65536);while(true){val n=it.read(buf);if(n<0)break;d.update(buf,0,n)}};return hex(d.digest())}
-    private fun pdfName(key:String,name:String):String {val clean=name.removeSuffix(".pdf").replace(Regex("[^\\p{L}\\p{N} ._-]"),"_").trim().take(70).ifBlank{"Book"};return prefix(key)+"_"+clean+".pdf"}
+    private fun pdfName(key:String,name:String):String {val clean=name.removeSuffix(".pdf").replace(Regex("[^\\p{L}\\p{N} ._-]"),"_").trim().take(70).ifBlank{"Book"};return if(key.matches(Regex("[a-f0-9]{64}"))) clean+".pdf" else prefix(key)+"_"+clean+".pdf"}
     private val verifiedPdf=mutableSetOf<String>()
     private var pdfStage:File?=null
     private var pdfStageTree:Uri?=null
@@ -68,7 +68,7 @@ class LegacyBackup(private val context: Context) {
     private var pdfStageSize=0L
     private var pdfReader:InputStream?=null
     @Synchronized fun pdfInventory():String {val t=tree();val dir=pdfFolder(t,true)?:error("PDF folder unavailable");val out=JSONObject();for((_,name,size) in children(t,dir)){if(name.matches(Regex("[a-f0-9]{64}_.*\\.pdf"))&&size>=0)out.put(name.take(64),size)};return out.toString()}
-    @Synchronized fun pdfHas(key:String,size:Long):Boolean {val t=tree();val cache=t.toString()+"|"+key+"|"+size;if(cache in verifiedPdf)return true;val dir=pdfFolder(t,false)?:return false;val cr=context.contentResolver;for((uri,name,n) in children(t,dir)){if(!name.startsWith(prefix(key)+"_")||!name.endsWith(".pdf")||n!=size)continue;if(key.matches(Regex("[a-f0-9]{64}"))&&sha(cr.openInputStream(uri)?:continue)!=key)continue;verifiedPdf.add(cache);return true};return false}
+    @Synchronized fun pdfHas(key:String,size:Long):Boolean {val t=tree();val cache=t.toString()+"|"+key+"|"+size;if(cache in verifiedPdf)return true;val dir=pdfFolder(t,false)?:return false;val cr=context.contentResolver;for((uri,name,n) in children(t,dir)){if((!name.startsWith(prefix(key)+"_")&&!key.matches(Regex("[a-f0-9]{64}")))||!name.endsWith(".pdf",true)||n!=size)continue;if(key.matches(Regex("[a-f0-9]{64}"))&&sha(cr.openInputStream(uri)?:continue)!=key)continue;verifiedPdf.add(cache);return true};return false}
     @Synchronized fun pdfBegin(key:String,size:Long):Boolean {pdfAbort();val t=tree();checkAccess(t);prefix(key);require(size>0);pdfStage=File.createTempFile("pdf-backup-",".tmp",context.cacheDir);pdfStageTree=t;pdfStageKey=key;pdfStageSize=size;return true}
     @Synchronized fun pdfAppend(data:String):Boolean {val f=pdfStage?:return false;require(data.length<=400000);val bytes=Base64.decode(data,Base64.DEFAULT);require(f.length()+bytes.size<=pdfStageSize);f.appendBytes(bytes);return true}
     @Synchronized fun pdfAbort(){pdfStage?.delete();pdfStage=null;pdfStageTree=null;pdfStageKey="";pdfStageSize=0L}
@@ -76,7 +76,7 @@ class LegacyBackup(private val context: Context) {
         val f=pdfStage?:return false;val t=pdfStageTree?:return false;val key=pdfStageKey;val size=pdfStageSize
         try {require(tree()==t&&f.length()==size);val hash=sha(f.inputStream());if(key.matches(Regex("[a-f0-9]{64}")))require(hash==key){"PDF checksum mismatch"}
             val dir=pdfFolder(t,true)?:error("PDF folder unavailable");val cr=context.contentResolver
-            val existing=children(t,dir).filter{it.second.startsWith(prefix(key)+"_")&&it.second.endsWith(".pdf")&&it.third==size}
+            val existing=children(t,dir).filter{(it.second.startsWith(prefix(key)+"_")||key.matches(Regex("[a-f0-9]{64}")))&&it.second.endsWith(".pdf",true)&&it.third==size}
             for((uri,_,_) in existing){if(sha(cr.openInputStream(uri)?:continue)==hash){verifiedPdf.add(t.toString()+"|"+key+"|"+size);return true}}
             val dest=DC.createDocument(cr,dir,"application/pdf",pdfName(key,name))?:error("PDF create failed")
             try{(cr.openOutputStream(dest,"w")?:error("PDF output failed")).use{out->f.inputStream().use{it.copyTo(out)}};require(sha(cr.openInputStream(dest)?:error("PDF read failed"))==hash){"PDF checksum mismatch"}}
@@ -84,7 +84,7 @@ class LegacyBackup(private val context: Context) {
         }finally{pdfAbort()}
     }
     @Synchronized fun pdfReadBegin(key:String,size:Long):Boolean {pdfReadClose();val t=tree();val dir=pdfFolder(t,false)?:return false;val cr=context.contentResolver
-        for((uri,name,n) in children(t,dir)){if(!name.startsWith(prefix(key)+"_")||!name.endsWith(".pdf")||n!=size)continue;if(key.matches(Regex("[a-f0-9]{64}"))&&sha(cr.openInputStream(uri)?:continue)!=key)continue;pdfReader=cr.openInputStream(uri);if(pdfReader!=null)return true};return false}
+        for((uri,name,n) in children(t,dir)){if((!name.startsWith(prefix(key)+"_")&&!key.matches(Regex("[a-f0-9]{64}")))||!name.endsWith(".pdf",true)||n!=size)continue;if(key.matches(Regex("[a-f0-9]{64}"))&&sha(cr.openInputStream(uri)?:continue)!=key)continue;pdfReader=cr.openInputStream(uri);if(pdfReader!=null)return true};return false}
     @Synchronized fun pdfReadChunk():String {val r=pdfReader?:return "";val buf=ByteArray(256*1024);val n=r.read(buf);return if(n<0)"" else Base64.encodeToString(buf,0,n,Base64.NO_WRAP)}
     @Synchronized fun pdfReadClose(){try{pdfReader?.close()}catch(_:Exception){};pdfReader=null}
 

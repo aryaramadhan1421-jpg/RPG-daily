@@ -88,22 +88,23 @@ function addRewards(baseXp, baseGold, statType = null, statXpGain = 15, silentFl
         player.hp = player.maxHp;
     }
     if (rankBonus && !leveledUp && !onCommit) spawnFloatingReward(progressionHealText(hpRecovered, true, true));
-    if (leveledUp) {
+    if (leveledUp || rankIndex > prevRankIndex) {
         const newLevel = player.level;
         const rank = getPlayerRank(newLevel);
         const promoted = rank.title !== prevRankTitle;
         setTimeout(() => {
-            if (gameState.player !== player || (onCommit && rewardsSaved !== true)) return;
-            if(!suppressLevelSound)SoundFX.playLevelUp();
+            if (gameState.player !== player || rewardsSaved !== true) return;
+            if(!suppressLevelSound){if(promoted){SoundFX.triggerHaptic('levelup');SoundFX.playAcademyFeedback?.('done');}else SoundFX.playLevelUp();}
             document.getElementById('levelup-new-lvl').textContent = v6Text(`Level ${newLevel}`,`Level ${newLevel}`,`レベル ${newLevel}`);
-            document.getElementById('r348-levelup-intro').textContent=v6Text('Selamat! Kamu telah mencapai','Congratulations! You reached','おめでとうございます！到達：');
+            document.getElementById('r348-levelup-intro').textContent=promoted?v6Text('Rank baru ·','New rank ·','新しいランク：'):v6Text('Selamat! Kamu telah mencapai','Congratulations! You reached','おめでとうございます！到達：');if(promoted)document.getElementById('levelup-new-lvl').textContent=rank.rankCode;
             const recoveryLine = document.getElementById('levelup-hp-recovery');
             if (recoveryLine) recoveryLine.textContent = progressionHealText(hpRecovered, rankBonus, eligibleHeal);
             document.getElementById('levelup-new-rank').textContent = promoted
                 ? `${rank.title} (🎉 RANK UP!)`
                 : rank.title;
-            if (window.V7Growth) window.V7Growth.decorateLevelModal();
+            if (window.V7Growth) window.V7Growth.decorateLevelModal(growthEvent);
             window.R3Evolution?.levelModal(rewardsSaved === true ? growthEvent : null);
+            window.R357Ascension?.decorate(prevRankIndex,rankIndex,promoted);
             openModal('modal-levelup');
         }, 400);
     }

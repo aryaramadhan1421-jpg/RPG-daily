@@ -141,8 +141,7 @@ function loadState() {
     }
     const fresh = initDemoHistory(JSON.parse(JSON.stringify(DEFAULT_STATE)));
     freshProfileTutorial = !V84History.isBlocked();
-    if(freshProfileTutorial){fresh.firstTutorialPendingRC3=true;fresh.defaultNormalFontRC4=true;fresh.hunterRegistrationPending=true;fresh.contextTutorialTabs={};}
-    if(freshProfileTutorial)fresh.quests.push({id:'starter_journal',starterKey:'journal',title:'Evening Journaling',category:'Daily Quest',timeSlot:'Malam',stat:'WIS',xp:20,gold:15,trackingType:'check',activeDays:[0,1,2,3,4,5,6],completed:false});
+    if(freshProfileTutorial){fresh.firstTutorialPendingRC3=true;fresh.defaultNormalFontRC4=true;fresh.hunterRegistrationPending=true;fresh.r357StarterBook=true;fresh.contextTutorialTabs={};}
     return fresh;
 }
 

@@ -363,8 +363,10 @@ function orderQuestsForDisplay(quests) {
     }).map(entry=>entry.quest);
 }
 
+const R357_LEGACY_HABIT_TITLES={"dh_subuh": "Shalat Subuh", "dh_dzikir_pagi": "Dzikir Pagi", "dh_quran": "Baca Alquran dan Artinya", "dh_duolingo": "Duolingo, Airlearn, Elevate", "dh_volingo": "Volingo", "dh_neuronation": "Neuronation", "dh_hiragana": "Tulis latihan hiragana katakan", "dh_baca_buku": "Baca buku", "dh_minum_air": "Minum air putih", "dh_rapih": "Rapih rapih", "dh_plank_pushup": "Plank 1 menit dan Push Up 10x", "dh_angkat_beban_pagi": "Angkat beban", "dh_olahraga_kardio": "Olahraga, senam, jalan atau aktivitas yang mengeluarkan keringat minimal 10 menit", "dh_jepang_volingo": "Belajar bahasa jepang 1 bab volingo", "dh_inggris_volingo": "Belajar bahasa inggris 1 bab volingo", "dh_sarapan": "Sarapan", "dh_mandi_pagi": "Mandi pagi", "dh_skincare_pagi": "Skincare mosturizer dan sunscreen", "dh_podcast_self": "Podcast self improvement", "dh_zuhur": "Shalat Zuhur", "dh_makan_siang": "Makan siang", "dh_youtube_english": "YouTube podcast english", "dh_brainstorm_gpt": "Brainstorm dengan chatgpt, latihan berbicara bahasa inggris atau jepang", "dh_belajar_karir": "Belajar persiapan karir", "dh_ashar": "Shalat Ashar", "dh_dzikir_sore": "Dzikir sore", "dh_angkat_beban_sore": "Angkat beban sore", "dh_mandi_sore": "Mandi sore", "dh_magrib": "Shalat Magrib", "dh_makan_malam": "Makan malam", "dh_isya": "Shalat Isya", "dh_no_sugar": "No sugar", "dh_plank_situp": "Plank sit-up", "dh_skincare_malam": "Gosok gigi facial wash moisturizer"};
 function isDefaultHabitTitle(q){
     if(!q||q.category!=='Daily Quest')return false;
+    if(R357_LEGACY_HABIT_TITLES[q.id]===q.title||(/^dh_\d+_[a-z0-9]+$/i.test(String(q.id))&&Object.values(R357_LEGACY_HABIT_TITLES).includes(q.title)))return true;
     const preset=DEFAULT_DAILY_HABITS.find(item=>item.title===q.title);
     return !!preset&&(String(q.id)===preset.id||/^dh_\d+_[a-z0-9]+$/i.test(String(q.id)));
 }
@@ -600,7 +602,7 @@ async function restoreDefaultHabits(approved = false) {
     if(!approved)SoundFX.playClick();
     const previous = gameState.quests;
     const existing = new Set(previous.map(q=>q.title));
-    const added = DEFAULT_DAILY_HABITS.filter(preset=>!existing.has(preset.title)).map(preset=>({
+    const added = DEFAULT_DAILY_HABITS.filter(preset=>!existing.has(preset.title)&&!previous.some(q=>q.id===preset.id||(preset.starterKey==='journal'&&q.starterKey==='journal')||(R357_LEGACY_HABIT_TITLES[preset.id]&&q.title===R357_LEGACY_HABIT_TITLES[preset.id]))).map(preset=>({
         ...preset,
         id: 'dh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10),
         completed: false

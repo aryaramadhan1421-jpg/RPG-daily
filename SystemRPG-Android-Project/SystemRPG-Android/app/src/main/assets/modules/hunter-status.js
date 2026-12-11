@@ -485,10 +485,11 @@ function renderHistory() {
             heading.style.cssText='color:#67e8f9;font-size:12px;font-weight:700;margin-bottom:8px';
             heading.textContent=`${mood} ${t[0]} · ${day}`;
             card.appendChild(heading);
+            const preview=document.createElement("div");preview.className="r357-journal-preview";preview.tabIndex=0;preview.setAttribute("aria-label",lang==='en'?'Journal preview':lang==='ja'?'日記のプレビュー':'Pratinjau jurnal');card.append(preview);
             lines.forEach(([label,value])=>{
                 const labelNode=document.createElement('div');labelNode.style.cssText='color:#c4b5fd;font-size:11px;font-weight:700;margin-top:8px';labelNode.textContent=label;
                 const contentNode=document.createElement('p');contentNode.style.cssText='color:#e2e8f0;font-size:12px;line-height:1.65;white-space:pre-wrap;margin:3px 0';contentNode.textContent=String(value);
-                card.append(labelNode,contentNode);
+                preview.append(labelNode,contentNode);
             });
             const open=document.createElement('button');open.type='button';open.textContent=t[5]+' →';
             open.style.cssText='margin-top:10px;color:#67e8f9;font-size:12px;text-decoration:underline';
