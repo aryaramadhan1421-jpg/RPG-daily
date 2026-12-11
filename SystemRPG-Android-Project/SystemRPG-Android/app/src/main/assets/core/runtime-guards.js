@@ -102,11 +102,12 @@ let lastDungeonSound;
 function playDungeonCompletion(id){
     if(SoundFX.muted||lastDungeonSound===id)return false;
     lastDungeonSound=id;
+    SoundFX.triggerHaptic('levelup');
     // WebAudio can still be suspended immediately after WebView resume.
     try{
         SoundFX.init();
         const ctx=SoundFX.ctx;
-        const play=()=>{if(lastDungeonSound===id&&!SoundFX.muted&&!document.hidden&&ctx.state==='running')SoundFX.playLevelUp();};
+        const play=()=>{if(lastDungeonSound===id&&!SoundFX.muted&&!document.hidden&&ctx.state==='running')SoundFX.playLevelUp(false);};
         if(ctx.state==='running')play();else ctx.resume().then(play).catch(e=>console.warn('Dungeon audio resume:',e));
     }catch(e){console.warn('Dungeon audio:',e);}
     return true;

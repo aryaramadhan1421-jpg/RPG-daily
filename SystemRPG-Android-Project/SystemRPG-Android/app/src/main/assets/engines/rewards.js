@@ -2,7 +2,7 @@ function addRewards(baseXp, baseGold, statType = null, statXpGain = 15, silentFl
     ensureProgressionBalance(gameState.lastRealDate || formatDateKey(new Date()));
     const balance = gameState.progressionBalance;
     const player = gameState.player;
-    const prevRankTitle = getPlayerRank(player.level).title;
+    const prevLevel = player.level;
     const prevRankIndex = currentRankIndex(player);
     const version = statCurveVersion();
     const statBefore = statType && player.stats[statType] !== undefined ? statTotal(player.stats[statType], player.statXp?.[statType], getRequiredStatXP) : 0;
@@ -91,7 +91,7 @@ function addRewards(baseXp, baseGold, statType = null, statXpGain = 15, silentFl
     if (leveledUp || rankIndex > prevRankIndex) {
         const newLevel = player.level;
         const rank = getPlayerRank(newLevel);
-        const promoted = rank.title !== prevRankTitle;
+        const promoted = rankIndex > prevRankIndex;
         setTimeout(() => {
             if (gameState.player !== player || rewardsSaved !== true) return;
             if(!suppressLevelSound){if(promoted){SoundFX.triggerHaptic('levelup');SoundFX.playAcademyFeedback?.('done');}else SoundFX.playLevelUp();}
@@ -104,7 +104,7 @@ function addRewards(baseXp, baseGold, statType = null, statXpGain = 15, silentFl
                 : rank.title;
             if (window.V7Growth) window.V7Growth.decorateLevelModal(growthEvent);
             window.R3Evolution?.levelModal(rewardsSaved === true ? growthEvent : null);
-            window.R357Ascension?.decorate(prevRankIndex,rankIndex,promoted);
+            window.R357Ascension?.decorate(prevRankIndex,rankIndex,promoted,prevLevel,newLevel);
             openModal('modal-levelup');
         }, 400);
     }

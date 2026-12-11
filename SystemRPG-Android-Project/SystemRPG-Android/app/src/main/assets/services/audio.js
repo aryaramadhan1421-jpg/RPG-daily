@@ -242,8 +242,8 @@ const SoundFX = {
         });
     },
 
-    playLevelUp() {
-        this.triggerHaptic('levelup');
+    playLevelUp(haptic=true) {
+        if(haptic)this.triggerHaptic('levelup');
         if (this.muted) return;
         this.init();
         const melody = [

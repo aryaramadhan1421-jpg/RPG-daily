@@ -31,20 +31,22 @@ window.R3Evolution={hasCatalogJob:p=>!!current(p),job,portrait,open,refreshClass
 window.addEventListener('system-language-changed',()=>{if(!document.getElementById('modal-avatar-picker')?.classList.contains('hidden'))draw();});
 })();
 
-/* R357: presentation only. CSS effects scale by actual earned rank. */
-window.R357Ascension={decorate(from,to,promoted){
+/* R358: Hunter Ascension presentation, no reward or state mutation. */
+window.R357Ascension={decorate(from,to,promoted,prevLevel,newLevel){
  const card=document.querySelector('#modal-levelup .system-card');if(!card)return;
- card.querySelector('.r357-ascension')?.remove();card.classList.remove('r357-rank-celebration');card.style.removeProperty('--r357-rank');card.style.removeProperty('--r357-duration');
- const h=card.querySelector('h3'),intro=card.querySelector('p.font-display');
- h.textContent=promoted?'RANK UP!':'LEVEL UP!';if(intro)intro.textContent=promoted?'HUNTER AWAKENING':'SYSTEM NOTIFICATION';
- if(!promoted)return;
+ card.querySelector('.r357-ascension')?.remove();card.classList.remove('r357-rank-celebration','r358-level-celebration','v7-growth-rank-awakening');
  const r=RANKS_CATALOG[to],old=RANKS_CATALOG[from];if(!r||!old)return;
- const d=[1000,1700,2100,2400,2700,3200,3700][to]||2400;
- card.classList.add('r357-rank-celebration');card.style.setProperty('--r357-rank',r.accentColor);card.style.setProperty('--r357-duration',d+'ms');
- const scene=document.createElement('div');scene.className='r357-ascension';scene.dataset.tier=String(to);scene.setAttribute('aria-label',old.rankCode+' → '+r.rankCode);
+ const d=promoted?([1000,1700,2100,2400,2700,3200,3700][to]||2400):1000;
+ card.classList.add(promoted?'r357-rank-celebration':'r358-level-celebration');card.style.setProperty('--r357-rank',promoted?r.accentColor:'var(--r3-accent)');card.style.setProperty('--r357-duration',d+'ms');
+ const h=card.querySelector('h3'),intro=card.querySelector('p.font-display');
+ h.textContent=promoted?v6Text('RANK UP!','RANK UP!','ランクアップ！'):v6Text('LEVEL UP!','LEVEL UP!','レベルアップ！');if(intro)intro.textContent=promoted?v6Text('HUNTER AWAKENING','HUNTER AWAKENING','ハンター覚醒'):v6Text('SYSTEM NOTIFICATION','SYSTEM NOTIFICATION','システム通知');
+ const scene=document.createElement('div');scene.className='r357-ascension r358-scene';scene.dataset.tier=String(promoted?to:0);scene.setAttribute('aria-label',promoted?old.rankCode+' → '+r.rankCode:`${prevLevel} → ${newLevel}`);
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 240 180');svg.setAttribute('aria-hidden','true');
- for(let i=0;i<Math.min(to+1,6);i++){const c=document.createElementNS(svg.namespaceURI,'circle');c.setAttribute('cx','120');c.setAttribute('cy','90');c.setAttribute('r',String(78-i*9));c.setAttribute('fill','none');c.setAttribute('stroke','currentColor');c.setAttribute('stroke-dasharray',i%2?'3 6':'none');c.setAttribute('class','r357-ring');c.style.setProperty('--i',i);svg.append(c);}
- if(to>=4){const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d','M120 10 L192 50 L192 130 L120 170 L48 130 L48 50 Z');p.setAttribute('fill','none');p.setAttribute('stroke','currentColor');svg.append(p);}
- if(to>=5){for(let i=0;i<(to===6?5:3);i++){const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',`M86 115 Q32 ${60+i*10} 8 ${28+i*12} M154 115 Q208 ${60+i*10} 232 ${28+i*12}`);p.setAttribute('fill','none');p.setAttribute('stroke','currentColor');svg.append(p);}}
- scene.append(svg);const badge=document.createElement('strong');badge.textContent=r.rankCode;badge.className='r357-rank-badge';scene.append(badge);const oldBadge=document.createElement('span');oldBadge.textContent=old.rankCode;oldBadge.className='r357-old-rank';scene.append(oldBadge);card.prepend(scene);
+ for(let i=0;i<(promoted?Math.min(to+1,6):2);i++){const c=document.createElementNS(svg.namespaceURI,'circle');c.setAttribute('cx','120');c.setAttribute('cy','90');c.setAttribute('r',String(78-i*9));c.setAttribute('fill','none');c.setAttribute('stroke','currentColor');c.setAttribute('stroke-dasharray',i%2?'3 6':'none');c.setAttribute('class','r357-ring');c.style.setProperty('--i',i);svg.append(c);}
+ if(promoted&&to>=3){const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d','M120 10 L192 50 L192 130 L120 170 L48 130 L48 50 Z');p.setAttribute('fill','none');p.setAttribute('stroke','currentColor');svg.append(p);}
+ if(promoted&&to>=5){for(let i=0;i<(to===6?5:3);i++){const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',`M86 115 Q32 ${60+i*10} 8 ${28+i*12} M154 115 Q208 ${60+i*10} 232 ${28+i*12}`);p.setAttribute('fill','none');p.setAttribute('stroke','currentColor');svg.append(p);}}
+ scene.append(svg);const crest=document.createElement('div');crest.className='r358-crest';
+ if(promoted){const id=gameState.player.avatarEvolutionId;if(gameState.player.avatarType==='evolution'&&['kaze','ryujin','alden','shirayuki','ayame','mizuki'].includes(id)){const img=document.createElement('img');img.src=`images/hunter-evolution/${id}-${to}.webp?v=r350`;img.alt='';img.className='r358-portrait';crest.append(img);card.querySelector('.r3-evo-promotion')?.remove();}}
+ const badge=document.createElement('strong');badge.textContent=promoted?r.rankCode:String(newLevel);badge.className='r357-rank-badge';crest.append(badge);const sub=document.createElement('small');sub.textContent=promoted?old.rankCode+' → '+r.rankCode:`Lv. ${prevLevel} → ${newLevel}`;crest.append(sub);scene.append(crest);const oldBadge=document.createElement('span');oldBadge.className='r357-old-rank r358-previous';oldBadge.textContent=promoted?old.rankCode:String(prevLevel);oldBadge.setAttribute('aria-hidden','true');scene.append(oldBadge);card.prepend(scene);const skip=document.createElement('button');skip.type='button';skip.className='r358-skip';skip.textContent=v6Text('Lewati animasi','Skip animation','演出をスキップ');skip.onclick=()=>{scene.classList.add('r358-skip-motion');skip.remove();};scene.append(skip);
+ const progress=document.createElement('div');progress.className='r358-ascension-progress';progress.setAttribute('aria-hidden','true');scene.append(progress);
 }};

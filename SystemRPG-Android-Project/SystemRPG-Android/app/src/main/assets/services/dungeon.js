@@ -175,7 +175,7 @@ function nativeDungeonStart(session){
     try{
         const bridge=window.AndroidBackground;
         const silent=!!SoundFX.muted;
-        const ok=bridge?.startDungeon(JSON.stringify({...session,lang:getReminderLang(),silent}));
+        const ok=bridge?.startDungeon(JSON.stringify({...session,lang:getReminderLang(),silent,haptic:localStorage.getItem("system_rpg_haptic_enabled")!=="false"}));
         if(ok===false)dungeonNotice(v6Text('Notifikasi tidak tersedia; timer tetap berjalan.','Notification unavailable; timer still runs.','通知は利用できませんがタイマーは動作します。'));
         else if(!silent&&bridge?.dungeonAlertStatus?.()==='silent')dungeonNotice(v6Text('Bunyi selesai dibisukan di pengaturan notifikasi Android.','Completion sound is muted in Android notification settings.','Androidの通知設定で完了音が消音されています。'));
     }catch(e){console.warn(e);}
@@ -198,10 +198,8 @@ function finalizeDungeonPresentation(session){
     SoundFX.stopAmbient();
     const foreground=!document.hidden;
     const outcome=nativeDungeonStop(session.id,true,foreground);
-    if(foreground&&['web','foreground','silent','missing','unavailable','native','already','posted','notification'].includes(outcome)){
+    if(foreground&&['web','foreground','missing','unavailable','native'].includes(outcome)){
         window.RPGStability.playDungeonCompletion(session.id);
-    }else if(foreground&&outcome==='recent_notification'){
-        setTimeout(()=>{if(!document.hidden&&!isDungeonRunning)window.RPGStability.playDungeonCompletion(session.id);},1200);
     }
 }
 

@@ -110,7 +110,7 @@
     function syncSettings(){syncMotion();syncVisual();if(fontSelect){fontSelect.value=RPGAppearance.resolve(gameState).family;document.querySelectorAll('[data-r340b-font]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.r340bFont===fontSelect.value)));}if(sound)sound.checked=!SoundFX.muted;if(sfx){sfx.value=Math.round(V8Core.sfxVolume()*100);document.getElementById('r331-sfx-value').textContent=sfx.value+'%';}if(haptic)haptic.checked=localStorage.getItem('system_rpg_haptic_enabled')!=='false';}
     fontSelect?.addEventListener('change',()=>setAppFontFamily(fontSelect.value));sound?.addEventListener('change',()=>{if(sound.checked===SoundFX.muted)toggleAudio();syncSettings();});
     sfx?.addEventListener('input',()=>{V8Core.setPref('sfx',sfx.value);document.getElementById('r331-sfx-value').textContent=sfx.value+'%';if(SoundFX.masterSfxGain)SoundFX.masterSfxGain.gain.value=1.55*V8Core.sfxVolume();const other=document.querySelector('#lofi-extra-settings input[data-pref="sfx"]');if(other){other.value=sfx.value;other.nextElementSibling.textContent=sfx.value+'%';}});
-    haptic?.addEventListener('change',()=>{try{localStorage.setItem('system_rpg_haptic_enabled',String(haptic.checked));}catch(_){}syncSettings();});
+    haptic?.addEventListener('change',()=>{try{localStorage.setItem('system_rpg_haptic_enabled',String(haptic.checked));if(gameState.v88Dungeon)window.AndroidBackground?.setDungeonHaptic?.(gameState.v88Dungeon.id,haptic.checked);}catch(_){}syncSettings();});
     syncSettings();window.addEventListener('system-language-changed',syncSettings);
     function resetPageScroll(page) {
         syncMotion();

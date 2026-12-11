@@ -18,6 +18,7 @@ class BackgroundBridge(private val context: Context) {
     @JavascriptInterface fun startDungeon(raw: String): Boolean = try { FocusNotification.start(app, JSONObject(raw)) } catch (_: Exception) { false }
     @JavascriptInterface fun finishDungeon(id: String, cleared: Boolean): Boolean = try { FocusNotification.finish(app, id, cleared); true } catch (_: Exception) { false }
     @JavascriptInterface fun setDungeonSilent(id: String, silent: Boolean): Boolean = FocusNotification.setSilent(app, id, silent)
+    @JavascriptInterface fun setDungeonHaptic(id:String, enabled:Boolean):Boolean=FocusNotification.setHaptic(app,id,enabled)
     @JavascriptInterface fun dungeonAlertStatus(): String = try { FocusNotification.alertStatus(app) } catch (_: Exception) { "unavailable" }
     @JavascriptInterface fun completeDungeon(id: String, foreground: Boolean): String =
         try { FocusNotification.finish(app, id, true, foreground = foreground) }
@@ -63,7 +64,8 @@ object FocusNotification {
     private const val ID=88201
     private const val LEGACY_COMPLETION_ID=88202
     private const val CHANNEL="rpg_alpha_focus_timer_v88"
-    private const val CLEAR="rpg_alpha_focus_clear_v88"
+    private const val CLEAR="rpg_alpha_focus_clear_r358"
+    private const val CLEAR_NO_VIB="rpg_alpha_focus_clear_r358_no_vibration"
     private fun prefs(c:Context)=c.getSharedPreferences("rpg_focus_v88",Context.MODE_PRIVATE)
     private fun manager(c:Context)=requireNotNull(c.getSystemService(NotificationManager::class.java))
     private fun alarm(c:Context)=requireNotNull(c.getSystemService(AlarmManager::class.java))
@@ -71,13 +73,13 @@ object FocusNotification {
     private fun launch(c:Context)=PendingIntent.getActivity(c,ID,Intent(c,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     private fun text(l:String,id:String,en:String,ja:String)=when(l){"en"->en;"ja"->ja;else->id}
     private const val SILENT_CLEAR="dungeon_alpha_clear_silent_v98"
-    private fun channels(c:Context){if(Build.VERSION.SDK_INT>=26){manager(c).createNotificationChannel(NotificationChannel(CHANNEL,"SYSTEM RPG · Dungeon timer",NotificationManager.IMPORTANCE_LOW));manager(c).createNotificationChannel(NotificationChannel(CLEAR,"SYSTEM RPG · Dungeon clear",NotificationManager.IMPORTANCE_HIGH).apply{setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM),android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());enableVibration(true)});manager(c).createNotificationChannel(NotificationChannel(SILENT_CLEAR,"SYSTEM RPG · Dungeon clear (silent)",NotificationManager.IMPORTANCE_LOW).apply{setSound(null,null);enableVibration(false)})}}
+    private fun channels(c:Context){if(Build.VERSION.SDK_INT>=26){manager(c).createNotificationChannel(NotificationChannel(CHANNEL,"SYSTEM RPG · Dungeon timer",NotificationManager.IMPORTANCE_LOW));manager(c).createNotificationChannel(NotificationChannel(CLEAR,"SYSTEM RPG · Dungeon clear",NotificationManager.IMPORTANCE_HIGH).apply{setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM),android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());enableVibration(true)});manager(c).createNotificationChannel(NotificationChannel(CLEAR_NO_VIB,"SYSTEM RPG · Dungeon clear (sound)",NotificationManager.IMPORTANCE_HIGH).apply{setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM),android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());enableVibration(false)});manager(c).createNotificationChannel(NotificationChannel(SILENT_CLEAR,"SYSTEM RPG · Dungeon clear (silent)",NotificationManager.IMPORTANCE_LOW).apply{setSound(null,null);enableVibration(false)})}}
     @Suppress("DEPRECATION") private fun builder(c:Context,ch:String)=if(Build.VERSION.SDK_INT>=26)Notification.Builder(c,ch) else Notification.Builder(c)
     @Synchronized fun start(c:Context,s:JSONObject):Boolean {
         val id=s.getString("id");val end=s.getLong("end");val seconds=s.getInt("seconds");val lang=s.optString("lang","id")
         require(id.startsWith("focus-")&&id.length<100&&seconds in 60..10800&&end>System.currentTimeMillis()&&end-System.currentTimeMillis()<=10800000)
         val p=prefs(c); if(p.getString("completed","")==id)return true
-        if(!p.edit().putString("id",id).putLong("end",end).putString("lang",lang).putBoolean("silent",s.optBoolean("silent",false)).commit())return false
+        if(!p.edit().putString("id",id).putLong("end",end).putString("lang",lang).putBoolean("silent",s.optBoolean("silent",false)).putBoolean("haptic",s.optBoolean("haptic",true)).commit())return false
         schedule(c,end)
         manager(c).cancel(LEGACY_COMPLETION_ID)
         return showTimer(c,end,lang)
@@ -87,7 +89,7 @@ object FocusNotification {
         val a=alarm(c)
         val pending=pi(c)
         if(Build.VERSION.SDK_INT<31||a.canScheduleExactAlarms()) {
-            try { a.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,end,pending); return }
+            try { a.setAlarmClock(AlarmManager.AlarmClockInfo(end,launch(c)),pending); return }
             catch(_:SecurityException) { }
         }
         a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,end,pending)
@@ -103,7 +105,9 @@ object FocusNotification {
             .setWhen(end).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(launch(c))
         SystemNotificationBrand.largeIcon(c)?.let { b.setLargeIcon(it) }
         // System countdown requires no polling or foreground timer.
-        if(Build.VERSION.SDK_INT>=24) b.setUsesChronometer(true).setChronometerCountDown(true)
+        // Do not display an OS chronometer that continues below zero when delivery is delayed.
+        if(Build.VERSION.SDK_INT>=26) b.setUsesChronometer(true).setChronometerCountDown(true).setTimeoutAfter(remaining.coerceAtLeast(1L))
+        else b.setShowWhen(false)
         return try { manager(c).notify(ID,b.build()); Build.VERSION.SDK_INT<24||manager(c).areNotificationsEnabled() }
         catch(_:SecurityException) { false }
     }
@@ -133,6 +137,7 @@ object FocusNotification {
         val p = prefs(c)
         return p.getString("id", null) == id && p.edit().putBoolean("silent", silent).commit()
     }
+    @Synchronized fun setHaptic(c:Context,id:String,enabled:Boolean):Boolean{val p=prefs(c);return p.getString("id",null)==id&&p.edit().putBoolean("haptic",enabled).commit()}
     @Synchronized fun dueIfOverdue(c:Context){
         val p=prefs(c)
         if(p.getString("id",null)!=null && p.getLong("end",Long.MAX_VALUE)<=System.currentTimeMillis()) due(c)
@@ -147,19 +152,19 @@ object FocusNotification {
     @Synchronized fun finish(c:Context,id:String,cleared:Boolean,quiet:Boolean=false,foreground:Boolean=false):String {
         val p=prefs(c)
         if(p.getString("completed",null)==id){
-            return if(foreground) when(p.getString("completionOutcome",null)) { "foreground" -> "foreground"; "silent", "unavailable" -> "silent"; else -> if(System.currentTimeMillis()-p.getLong("completionNotifiedAt",0L) in 0L..1200L) "recent_notification" else "already" } else "already"
+            return if(foreground) when(p.getString("completionOutcome",null)) { "foreground" -> "foreground"; "silent" -> "silent"; "unavailable" -> "unavailable"; else -> if(System.currentTimeMillis()-p.getLong("completionNotifiedAt",0L) in 0L..1200L) "recent_notification" else "already" } else "already"
         }
         if(p.getString("id",null)!=id)return "missing"
         if(cleared&&System.currentTimeMillis()<p.getLong("end",0))return "early"
 
         val lang=p.getString("lang","id")?:"id"
         val silent=quiet||p.getBoolean("silent",false)
+        val haptic=p.getBoolean("haptic",true)
         val notificationManager=manager(c)
         val outcome=when {
             !cleared -> "cancelled"
-            foreground && !silent -> "foreground"
-            foreground -> "silent"
             Build.VERSION.SDK_INT>=24 && !notificationManager.areNotificationsEnabled() -> "unavailable"
+            silent -> "silent"
             else -> "notification"
         }
         if(!p.edit().remove("id").remove("end").putString("completed",id).putString("completionOutcome",outcome).remove("completionNotifiedAt").commit())return "pending"
@@ -171,18 +176,18 @@ object FocusNotification {
 
         val notificationSilent=silent || outcome=="foreground" || outcome=="silent"
         channels(c)
-        val b=builder(c,if(notificationSilent)SILENT_CLEAR else CLEAR).setSmallIcon(R.drawable.ic_r339_notification)
+        val b=builder(c,if(notificationSilent)SILENT_CLEAR else if(haptic)CLEAR else CLEAR_NO_VIB).setSmallIcon(R.drawable.ic_r339_notification)
             .setContentTitle("SYSTEM RPG · Dungeon clear!")
             .setContentText(text(lang,"Waktu fokus selesai. Buka SYSTEM RPG untuk memproses reward.","Focus timer finished. Open SYSTEM RPG to process rewards.","集中時間終了。アプリを開いて報酬を処理してください。"))
             .setAutoCancel(true).setContentIntent(launch(c))
         SystemNotificationBrand.largeIcon(c)?.let { b.setLargeIcon(it) }
-        if(Build.VERSION.SDK_INT<26&&!notificationSilent)b.setDefaults(Notification.DEFAULT_SOUND)
+        if(Build.VERSION.SDK_INT<26&&!notificationSilent)b.setDefaults(Notification.DEFAULT_SOUND or (if(haptic)Notification.DEFAULT_VIBRATE else 0))
         return try {
             notificationManager.notify(ID,b.build())
             if(outcome=="notification"&&!notificationSilent)p.edit().putLong("completionNotifiedAt",System.currentTimeMillis()).apply()
             if(outcome=="notification") "posted" else outcome
         } catch(_:SecurityException) {
-            if(outcome=="notification") "unavailable" else outcome
+            if(outcome=="notification"){p.edit().putString("completionOutcome","unavailable").apply();"unavailable"}else outcome
         }
     }
 }

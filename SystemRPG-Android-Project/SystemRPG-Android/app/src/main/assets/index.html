@@ -1708,17 +1708,18 @@
 <div class="daily-backup-card" hidden="" id="v91-backup-box">
 <div class="daily-backup-row"><div><strong data-backup-label="auto" data-r337-icon="cloud">Automatic Backup</strong><p id="daily-backup-state" role="status"></p></div><button aria-checked="false" aria-label="Automatic Backup" id="daily-backup-switch" onclick="dailyBackupToggle()" role="switch" type="button"><span></span></button></div>
 <div hidden="" id="daily-backup-summary"><p class="daily-backup-muted" data-backup-label="last">Last successful backup</p><p id="daily-backup-last">—</p><p id="pdf-auto-backup-status" role="status" translate="no"></p><p id="v91-backup-status" role="status"></p></div>
-<details id="daily-backup-details"><summary data-backup-label="details" data-r337-icon="folder">Backup details</summary><p class="daily-backup-muted" data-backup-label="folder">Backup folder</p><p id="daily-backup-folder">—</p><p class="daily-backup-muted" data-backup-label="nativeHint">JSON + PDF Library</p><button data-r337-icon="folder" id="v91-backup-enable" onclick="v91ChooseBackup()" type="button">Change folder</button></details>
+<details id="daily-backup-details" open=""><summary data-backup-label="details" data-r337-icon="folder">Backup details</summary><p class="daily-backup-muted" data-backup-label="folder">Backup folder</p><p id="daily-backup-folder">—</p><p class="daily-backup-muted" data-backup-label="nativeHint">JSON + PDF Library</p><button data-r337-icon="folder" id="v91-backup-enable" onclick="v91ChooseBackup()" type="button">Change folder</button></details>
 </div>
 <button class="daily-backup-main" data-backup-label="now" data-r337-icon="archive" id="daily-backup-now" onclick="dailyBackupOpen()" type="button">💾 Backup Now</button>
+<button class="daily-backup-secondary" id="r358-backup-advanced" type="button" onclick="dailyBackupOpen()" data-backup-label="advanced">Advanced export</button>
 <div class="daily-backup-card" hidden="" id="daily-backup-destinations">
-<strong data-backup-label="destination" data-r337-icon="folder">Choose backup destination</strong>
-<button data-backup-label="toFolder" data-r337-icon="folder" id="v91-backup-now" onclick="dailyBackupToFolder()" type="button">Automatic backup folder</button>
+<strong data-backup-label="exportOptions" data-r337-icon="folder">JSON export options</strong>
 <button data-backup-label="export" data-r337-icon="download" onclick="dailyBackupExport()" type="button">Export JSON to another location</button>
 <label class="daily-backup-pdf"><input checked="" id="sysrpg-backup-pdf-files" onchange="SoundFX.playClick()" type="checkbox"/><span id="sysrpg-backup-pdf-label">Include original PDF files</span></label>
 <p class="daily-backup-muted" id="sysrpg-backup-pdf-note"></p>
 <button data-backup-label="cancel" data-r337-icon="arrow" onclick="dailyBackupOpen(false)" type="button">Cancel</button>
 </div>
+<button class="daily-backup-secondary" data-backup-label="restoreFolder" id="r358-restore-folder" onclick="v91RestoreFolder()" hidden="" type="button">Restore from backup folder</button>
 <button class="daily-backup-secondary" data-backup-label="restore" data-r337-icon="restore" onclick="document.getElementById('sysrpg-backup-import').click()" type="button">📂 Restore Backup</button>
 <input accept=".json,application/json" id="sysrpg-backup-import" onchange="sysrpgImportBackup(event)" style="display:none" type="file"/>
 <div class="daily-backup-slots"><p class="daily-backup-muted" data-backup-label="slots">Local Save Slots</p><div><button data-backup-label="save" data-r337-icon="archive" onclick="sysrpgOpenSaveCenter()" type="button">Save Game</button><button data-backup-label="load" data-r337-icon="restore" onclick="sysrpgOpenLoadCenter()" type="button">Load Game</button></div></div>
@@ -1847,12 +1848,12 @@
 <script src="modules/academy-gateway.js?v=r352"></script>
     <!-- bundle:scripts:end -->
 <dialog aria-labelledby="v96-dialog-title" class="v96-dialog" id="v96-dialog"><div class="v96-row"><h3 id="v96-dialog-title"></h3><button class="v96-btn" data-v96="close" id="v96-dialog-close" type="button">Tutup</button></div><div id="v96-dialog-body"></div><p class="v96-status" id="v96-dialog-status" role="status"></p></dialog>
-<script src="modules/productivity.js?v=r3503"></script>
+<script src="modules/productivity.js?v=r358-r3503"></script>
 <script src="modules/habit-analytics.js?v=r340c"></script>
 <script src="ui/personal-system.js?v=r3502"></script>
-<script src="ui/shared-surfaces.js?v=r345"></script>
+<script src="ui/shared-surfaces.js?v=r358"></script>
 <script src="ui/navigation.js?v=r355"></script>
-<script src="ui/hunter-evolution.js?v=r351"></script>
+<script src="ui/hunter-evolution.js?v=r358"></script>
 <script src="ui/settings-navigation.js?v=r340c"></script>
 </body>
 </html>

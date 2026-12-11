@@ -155,6 +155,14 @@ class MainActivity : ComponentActivity() {
             webView.evaluateJavascript("window.v91BackupSelected?.()", null)
         } catch (_:Exception) { android.widget.Toast.makeText(this,"Backup folder unavailable",android.widget.Toast.LENGTH_LONG).show() }
     }
+    private val restoreFolderLauncher=registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if(uri==null){legacyBackup.endFolderRestore();webView.evaluateJavascript("window.v91RestoreFolderCancelled?.()",null)}
+        else try {
+            contentResolver.takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            if(!legacyBackup.beginFolderRestore(uri))throw IllegalStateException("Backup not found")
+            webView.evaluateJavascript("window.v91RestoreFolderSelected?.()",null)
+        }catch(_:Exception){legacyBackup.endFolderRestore();webView.evaluateJavascript("window.v91RestoreFolderFailed?.()",null)}
+    }
     private fun streakToast(lang: String, success: Boolean) {
         val message = when(lang){
             "id" -> if(success) "PNG tersimpan" else "PNG gagal diproses"
@@ -282,6 +290,12 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun chooseExternalBackup(){runOnUiThread{try{legacyFolderLauncher.launch(null)}catch(_:Exception){android.widget.Toast.makeText(this@MainActivity,"Backup folder unavailable",android.widget.Toast.LENGTH_LONG).show()}}}
         @JavascriptInterface fun disableExternalBackup(){legacyBackup.disable()}
         @JavascriptInterface fun autoBackupEnabled():Boolean=legacyBackup.enabled()
+        @JavascriptInterface fun backupFolderConfigured():Boolean=legacyBackup.configured()
+        @JavascriptInterface fun enableExternalBackup():Boolean=legacyBackup.enable()
+        @JavascriptInterface fun approveBackupReplacement():Boolean=legacyBackup.approveReplacement()
+        @JavascriptInterface fun chooseRestoreBackupFolder(){runOnUiThread{try{legacyBackup.pauseForRestore();restoreFolderLauncher.launch(null)}catch(_:Exception){legacyBackup.endFolderRestore();webView.evaluateJavascript("window.v91RestoreFolderFailed?.()",null)}}}
+        @JavascriptInterface fun folderRestoreChunk():String=try{legacyBackup.folderRestoreChunk()}catch(_:Exception){"!ERROR"}
+        @JavascriptInterface fun endFolderRestore(){legacyBackup.endFolderRestore()}
         @JavascriptInterface fun externalBackupStatus():String=legacyBackup.status()
         @JavascriptInterface fun externalBackupDetails():String=legacyBackup.details()
         @JavascriptInterface fun queueExternalBackup(raw:String,force:Boolean):Boolean=legacyBackup.enqueue(raw,force)

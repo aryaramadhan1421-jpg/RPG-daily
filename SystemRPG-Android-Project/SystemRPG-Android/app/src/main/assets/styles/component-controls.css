@@ -426,7 +426,7 @@
 /* R357: local selected-state feedback, no geometry changes. */
 :root[data-theme][data-mode] #v6-body :is(.v6-mood,.v85-j-tabs button)[aria-pressed="true"]{border-color:var(--r3-accent,#8ebcd0)!important;box-shadow:inset 0 0 0 1px var(--r3-accent,#8ebcd0),0 0 7px color-mix(in srgb,var(--r3-accent,#8ebcd0) 27%,transparent)!important;background:color-mix(in srgb,var(--r3-panel,#222) 83%,var(--r3-accent,#8ebcd0))!important}
 #v6-body :is(.v85-pick,[data-j="save"]):active{filter:brightness(.88);box-shadow:inset 0 0 0 2px var(--r3-accent,#8ebcd0)!important}
-.r357-journal-preview{font-size:12px;max-height:6.2em;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;scrollbar-width:thin}
+.r357-journal-preview{font-size:12px;overflow:visible;max-height:none;overflow-wrap:anywhere}
 #tab-status .r340-oracle-claimed .r3-oracle-heading #r3-oracle-heading{margin-inline-end:auto!important}
 #tab-status .r340-oracle-claimed .r3-oracle-heading #btn-claim-oracle{margin-inline-start:0!important;flex:0 0 24px!important}
 #v96-dialog .v96-rise-icon{font-size:3rem!important;line-height:1.1!important;min-height:1.15em}
@@ -450,3 +450,36 @@ body :is(button,[role=button])[aria-pressed="true"]{outline:1px solid var(--r3-a
 
 @media(prefers-reduced-motion:no-preference){:root:not([data-r331-motion=off]):not([data-r344-effects=minimal]) #modal-levelup .system-card:not(.r357-rank-celebration) .r340b-notice-icon{animation:r357-level-rise 1s ease-out both}}
 @keyframes r357-level-rise{0%{opacity:.45;transform:translateY(8px) scale(.92)}55%{opacity:1;transform:translateY(-2px) scale(1.05)}100%{opacity:1;transform:none}}
+
+/* R358: fixed three-row History viewport, no content-dependent height. */
+#tab-status .r336-history #history-log-list{max-height:11.5rem;overscroll-behavior-y:contain;touch-action:pan-y}
+#sysrpg-force-tutorial .r357-guide-demo .v7-replay-stage{height:clamp(168px,45vw,220px)!important;min-height:168px!important;overflow:hidden}
+#sysrpg-force-tutorial .r357-guide-demo .v7-replay-hunter{bottom:14px!important;left:7%!important;height:116px!important;width:78px!important}
+#sysrpg-force-tutorial .r357-guide-demo .v7-replay-boss{bottom:14px!important;right:4%!important;width:51%!important;height:calc(100% - 25px)!important}
+#sysrpg-force-tutorial .r357-guide-demo .v973-actions button{flex:1 1 90px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+:root[data-theme][data-mode] #modal-levelup>.r340b-notice:is(.r357-rank-celebration,.r358-level-celebration){border-color:var(--r357-rank)!important;box-shadow:0 0 28px color-mix(in srgb,var(--r357-rank) 20%,transparent)!important}
+#modal-levelup .r358-level-celebration .r340b-notice-icon{display:none!important}
+#modal-levelup .r358-scene{height:clamp(178px,47vw,236px);width:100%;isolation:isolate;background:radial-gradient(ellipse,color-mix(in srgb,var(--r357-rank) 16%,transparent),transparent 66%);border-radius:14px}
+#modal-levelup .r358-level-celebration .r358-scene{height:clamp(155px,43vw,205px)}
+#modal-levelup .r358-scene .r358-crest{display:grid;gap:6px;justify-items:center;align-content:center;z-index:1;min-width:0;position:relative}
+#modal-levelup .r358-scene .r357-rank-badge{grid-area:auto;font-size:clamp(25px,7vw,37px);color:var(--r357-rank);line-height:1.08;max-width:100%;overflow-wrap:anywhere}
+#modal-levelup .r358-level-celebration .r357-rank-badge{font-size:clamp(40px,14vw,66px)}
+#modal-levelup .r358-portrait{width:76px;height:76px;object-fit:contain;border:1px solid var(--r357-rank);border-radius:12px}
+#modal-levelup .r358-crest small{font-size:13px;color:var(--r3-ink);line-height:1.4}
+#modal-levelup .r358-ascension-progress{position:absolute;bottom:2px;left:10%;right:10%;height:3px;background:var(--r357-rank);border-radius:4px;transform-origin:left}
+@media(prefers-reduced-motion:no-preference){:root:not([data-r331-motion=off]):not([data-r344-effects=minimal]) #modal-levelup .r358-crest{animation:r358-crest-reveal var(--r357-duration) ease-out both}:root:not([data-r331-motion=off]):not([data-r344-effects=minimal]) #modal-levelup .r358-ascension-progress{animation:r358-charge var(--r357-duration) linear both}}
+@keyframes r358-crest-reveal{0%{opacity:.2;transform:scale(.76)}50%{opacity:.6;transform:scale(.96)}75%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes r358-charge{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#v96-shadow .v96-btn.v96-relapse-action{border:1px solid #e77b86!important;background:color-mix(in srgb,#d34c62 14%,var(--r3-panel))!important;color:var(--r3-ink)!important;font-weight:700}
+#v96-dialog .v96-rise-icon{display:grid;place-items:center;width:88px;height:88px;border:1px solid #d4a64b;border-radius:50%;color:#d4a64b;background:radial-gradient(circle,#d4a64b22,transparent);box-shadow:0 0 24px #d4a64b33}
+#v96-dialog .v96-relapse-result>strong{font-size:1.15rem;line-height:1.5}
+
+#modal-levelup .r358-scene .r358-previous{position:absolute;top:50%;left:50%;translate:-50% -50%;font-size:clamp(25px,7vw,37px);color:var(--r357-rank);z-index:2;pointer-events:none}
+#modal-levelup .r358-level-celebration .r358-previous{font-size:clamp(40px,14vw,66px)}
+#modal-levelup .r358-scene .r358-skip{position:absolute;right:3px;top:3px;font-size:11px;line-height:1.3;background:var(--r3-raised);color:var(--r3-ink);border:1px solid var(--r3-line);border-radius:6px;min-height:32px;padding:5px 8px;z-index:3}
+#modal-levelup .r358-skip-motion *,#modal-levelup .r358-skip-motion *::before{animation:none!important;transition:none!important}
+#modal-levelup .r358-skip-motion .r358-previous{opacity:0!important}
+#modal-levelup .r358-skip-motion .r358-crest{opacity:1!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){#modal-levelup .r358-skip{display:none!important}}
+:root:is([data-r331-motion=off],[data-r344-effects=minimal]) #modal-levelup .r358-skip{display:none!important}
+.journal-tools{flex-wrap:wrap}.journal-tools .r358-journal-delete{color:var(--r3-ink);border-color:#e77b86}

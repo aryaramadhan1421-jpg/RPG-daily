@@ -421,7 +421,7 @@ function renderHistory() {
         const select=document.createElement('select');select.style.cssText='max-width:100%;background:var(--bg-slate-900);color:var(--cyan-400);border:1px solid #334155;border-radius:6px;padding:6px;';
         select.setAttribute('aria-label',v6Text('Bulan arsip','Archive month','記録月'));
         const months=new Set(V84History.listMonths(gameState));
-        try{for(const d of Object.keys(JSON.parse(localStorage.getItem('system_rpg_v6_journal')||'{}')))if(/^\d{4}-\d{2}-\d{2}$/.test(d))months.add(d.slice(0,7));}catch(_){}
+        try{for(const d of [...Object.keys(JSON.parse(localStorage.getItem('system_rpg_v6_journal')||'{}')),...Object.keys(JSON.parse(localStorage.getItem('system_rpg_v85_journal_drafts')||'{}'))])if(/^\d{4}-\d{2}-\d{2}$/.test(d))months.add(d.slice(0,7));}catch(_){}
         for(const m of ['',...[...months].sort().reverse()]){const o=document.createElement('option');o.value=m;o.textContent=m||v6Text('Semua bulan','All months','全期間');select.append(o);}select.value=v84HistoryMonth;
         select.onchange=()=>{SoundFX.playClick();v84HistoryMonth=select.value;v84HistoryPage=0;renderHistory();};archiveControls.append(select);
         const pages=Math.max(1,Math.ceil(logs.length/pageSize));
@@ -442,7 +442,7 @@ function renderHistory() {
     logListEl.innerHTML = '';
     logListEl.style.removeProperty('--r346-history-height');
     const journals = (gameState.history?.journals || []).filter(j => (!window.V86Treasury || V86Treasury.showJournal(j)) && (showAllHistoryLogs ? (!v84HistoryMonth || String(j.dateStr).startsWith(v84HistoryMonth)) : j.dateStr === activeDateStr));
-    if (!window.V86Treasury && displayedLogs.length === 0 && journals.length === 0 && !Object.keys((()=>{try{return JSON.parse(localStorage.getItem("system_rpg_v6_journal")||"{}")}catch(_){return {}}})()).some(day => showAllHistoryLogs ? (!v84HistoryMonth || day.startsWith(v84HistoryMonth)) : day === activeDateStr)) {
+    if (!window.V86Treasury && displayedLogs.length === 0 && journals.length === 0 && !Object.keys((()=>{try{return {...JSON.parse(localStorage.getItem("system_rpg_v6_journal")||"{}"),...JSON.parse(localStorage.getItem("system_rpg_v85_journal_drafts")||"{}")}}catch(_){return {}}})()).some(day => showAllHistoryLogs ? (!v84HistoryMonth || day.startsWith(v84HistoryMonth)) : day === activeDateStr)) {
         logListEl.innerHTML = `<p style="font-size: 0.75rem; color: #64748b; text-align: center; padding: 0.75rem 0;">${statusText('noQuests', {date:activeDateStr})}</p>`;
         return;
     }
@@ -464,9 +464,11 @@ function renderHistory() {
     // Full Hunter Journal is independent of the short Habit Tracker journal.
     // Read-only here: browsing history must never change the active game day.
     try {
-        const hunterEntries = JSON.parse(localStorage.getItem('system_rpg_v6_journal') || '{}');
+        const savedEntries = JSON.parse(localStorage.getItem('system_rpg_v6_journal') || '{}');
+        const draftEntries = JSON.parse(localStorage.getItem('system_rpg_v85_journal_drafts') || '{}');
+        const hunterEntries=Object.fromEntries([...new Set([...Object.keys(savedEntries),...Object.keys(draftEntries)])].map(day=>[day,{...savedEntries[day],...draftEntries[day],readingReflections:[...new Map([...(savedEntries[day]?.readingReflections||[]),...(draftEntries[day]?.readingReflections||[])].map(r=>[JSON.stringify([r?.bookId,r?.chapter,r?.text]),r])).values()]}]));
         const selectedEntries = Object.entries(hunterEntries)
-            .filter(([day,j]) => (!window.V86Treasury || V86Treasury.showJournal(j)) && (showAllHistoryLogs ? (!v84HistoryMonth || day.startsWith(v84HistoryMonth)) : day === activeDateStr))
+            .filter(([day,j]) => (['title','body','good','improve','tomorrow','activities','achievements','mood'].some(k=>String(j[k]||'').trim())||j.photos?.length||j.readingReflections?.length) && (!window.V86Treasury || V86Treasury.showJournal(j)) && (showAllHistoryLogs ? (!v84HistoryMonth || day.startsWith(v84HistoryMonth)) : day === activeDateStr))
             .sort(([a],[b]) => b.localeCompare(a));
         const lang = typeof v6UiLang === 'function' ? v6UiLang() : 'id';
         const translations = {
@@ -479,13 +481,13 @@ function renderHistory() {
             const card = document.createElement('div');
             card.style.cssText = 'background:rgba(8,47,73,.38);border:1px solid rgba(34,211,238,.4);border-radius:.75rem;padding:.75rem;margin-bottom:.5rem;overflow-wrap:anywhere';
             const mood = {'Very Happy':'🤩','Happy':'😊','Neutral':'😐','Sad':'😔','Stressed':'😣'}[j.mood] || '📖';
-            const lines = [[lang==='ja'?'タイトル':lang==='en'?'Title':'Judul',j.title],[lang==='ja'?'自由記述':lang==='en'?'Free writing':'Tulisan bebas',j.body],[t[1],j.good],[t[2],j.improve],[t[3],j.tomorrow],['Activities',j.activities],['Achievements',j.achievements]]
+            const lines = [[lang==='ja'?'タイトル':lang==='en'?'Title':'Judul',j.title],[lang==='ja'?'自由記述':lang==='en'?'Free writing':'Tulisan bebas',j.body],[t[1],j.good],[t[2],j.improve],[t[3],j.tomorrow],[lang==='ja'?'活動':lang==='en'?'Activities':'Aktivitas',j.activities],[lang==='ja'?'成果':lang==='en'?'Achievements':'Pencapaian',j.achievements],...(Array.isArray(j.readingReflections)?j.readingReflections.map(r=>[lang==='ja'?'読書の振り返り':lang==='en'?'Reading reflection':'Refleksi bacaan',r?.text]):[]),...(Array.isArray(j.photos)?j.photos.map(p=>[lang==='ja'?'写真':lang==='en'?'Photo':'Foto',p?.caption||'📷']):[])]
                 .filter(([,value]) => value && String(value).trim());
             const heading = document.createElement('div');
             heading.style.cssText='color:#67e8f9;font-size:12px;font-weight:700;margin-bottom:8px';
-            heading.textContent=`${mood} ${t[0]} · ${day}`;
+            heading.textContent=`${mood} ${t[0]} · ${day}${Object.hasOwn(draftEntries,day)?' · '+(lang==='ja'?'下書き':lang==='en'?'Draft':'Draft'):''}`;
             card.appendChild(heading);
-            const preview=document.createElement("div");preview.className="r357-journal-preview";preview.tabIndex=0;preview.setAttribute("aria-label",lang==='en'?'Journal preview':lang==='ja'?'日記のプレビュー':'Pratinjau jurnal');card.append(preview);
+            const preview=document.createElement("div");preview.className="r357-journal-preview";preview.setAttribute("aria-label",lang==='en'?'Journal preview':lang==='ja'?'日記のプレビュー':'Pratinjau jurnal');card.append(preview);
             lines.forEach(([label,value])=>{
                 const labelNode=document.createElement('div');labelNode.style.cssText='color:#c4b5fd;font-size:11px;font-weight:700;margin-top:8px';labelNode.textContent=label;
                 const contentNode=document.createElement('p');contentNode.style.cssText='color:#e2e8f0;font-size:12px;line-height:1.65;white-space:pre-wrap;margin:3px 0';contentNode.textContent=String(value);
@@ -522,16 +524,10 @@ function renderHistory() {
         logListEl.appendChild(row);
     });
     if(window.V86Treasury) V86Treasury.appendHistory(logListEl,activeDateStr,showAllHistoryLogs,v84HistoryMonth);
-    // Keep all records, but measure a viewport of three rows (including wrapped titles).
-    if(!logListEl._r346Resize && typeof ResizeObserver==='function'){
-        logListEl._r346Resize=new ResizeObserver(()=>{
-            const children=Array.from(logListEl.children);
-            if(children.length<=3){logListEl.style.removeProperty('--r346-history-height');return;}
-            const first=children[0].getBoundingClientRect(), third=children[2].getBoundingClientRect();
-            if(third.bottom>first.top){const height=Math.ceil(third.bottom-first.top+2)+'px';if(logListEl.style.getPropertyValue('--r346-history-height')!==height)logListEl.style.setProperty('--r346-history-height',height);}
-        });
-    }
-    if(logListEl._r346Resize){logListEl._r346Resize.disconnect();Array.from(logListEl.children).slice(0,3).forEach(el=>logListEl._r346Resize.observe(el));}
+    // R358: cap the whole list at the height of three ordinary activity rows.
+    // Journal contents never influence the viewport height; no nested scrolling.
+    logListEl._r346Resize?.disconnect();
+    logListEl._r346Resize=null;
     // History analytics is display-only; no Quest or reward settlement here.
     if (window.V7Chronicle) window.V7Chronicle.render();
 }
