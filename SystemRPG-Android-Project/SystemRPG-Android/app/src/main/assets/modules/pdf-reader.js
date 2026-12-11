@@ -2,11 +2,11 @@
 let grimoireOpeningStatus=false, grimoireSlideCleanup=null, grimoireLastScale=1,grimoireHasPage=false;
 let r357NeighborEpoch=0,r357Neighbors=new Map(),r357DragHost=null;
 function r357ClearNeighbors(){r357NeighborEpoch++;for(const a of r357Neighbors.values())grimoireDropCanvas(a.canvas);r357Neighbors.clear();r357DragHost?.remove();r357DragHost=null;}
-async function r357PrepareNeighbors(doc,current,version){r357ClearNeighbors();const epoch=r357NeighborEpoch;for(const target of [current+1,current-1]){if(document.hidden||epoch!==r357NeighborEpoch||version!==grimoireRenderVersion)return;if(target<1||target>doc.numPages)continue;try{const page=await doc.getPage(target);if(epoch!==r357NeighborEpoch||version!==grimoireRenderVersion)return;const box=document.getElementById('grimoire-viewport'),unit=page.getViewport({scale:1}),scale=Math.min(grimoireScale,Math.sqrt(350000/(unit.width*unit.height))),vp=page.getViewport({scale});const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.floor(vp.width));canvas.height=Math.max(1,Math.floor(vp.height));await page.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport:vp}).promise;if(epoch!==r357NeighborEpoch||version!==grimoireRenderVersion){grimoireDropCanvas(canvas);return;}r357Neighbors.set(target,{canvas,width:unit.width*grimoireScale,height:unit.height*grimoireScale});}catch(_){}}
+async function r357PrepareNeighbors(doc,current,version){r357ClearNeighbors();const epoch=r357NeighborEpoch;for(const target of [current+1,current-1]){if(document.hidden||epoch!==r357NeighborEpoch||version!==grimoireRenderVersion)return;if(target<1||target>doc.numPages)continue;try{const page=await doc.getPage(target);if(epoch!==r357NeighborEpoch||version!==grimoireRenderVersion)return;const box=document.getElementById('grimoire-viewport'),unit=page.getViewport({scale:1}),displayScale=Math.abs(grimoireScale-grimoireFitScale)<.015?grimoireFitFor(box,unit):grimoireScale,scale=Math.min(displayScale,Math.sqrt(350000/(unit.width*unit.height))),vp=page.getViewport({scale});const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.floor(vp.width));canvas.height=Math.max(1,Math.floor(vp.height));await page.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport:vp}).promise;if(epoch!==r357NeighborEpoch||version!==grimoireRenderVersion){grimoireDropCanvas(canvas);return;}r357Neighbors.set(target,{canvas,width:unit.width*displayScale,height:unit.height*displayScale});}catch(_){}}
 }
 function r357ShowNeighbor(box,over){const direction=over<0?1:-1,hit=r357Neighbors.get(grimoireCurrentPage+direction);if(!hit||Math.abs(over)<1){r357DragHost?.remove();r357DragHost=null;return;}
- if(!r357DragHost){r357DragHost=document.createElement('div');r357DragHost.className='r357-pdf-neighbor';document.getElementById('grimoire-reader-workspace').append(r357DragHost);}const b=box.getBoundingClientRect(),stage=document.getElementById('grimoire-page-stage').getBoundingClientRect(),shift=Math.max(-b.width*.48,Math.min(b.width*.48,over));const width=Math.min(hit.width,b.width),height=hit.height*width/hit.width;
- Object.assign(r357DragHost.style,{position:'fixed',pointerEvents:'none',overflow:'hidden',zIndex:'3',left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'});let c=r357DragHost.querySelector('canvas');if(!c||c.dataset.page!==String(grimoireCurrentPage+direction)){c=document.createElement('canvas');c.width=hit.canvas.width;c.height=hit.canvas.height;c.getContext('2d').drawImage(hit.canvas,0,0);c.dataset.page=String(grimoireCurrentPage+direction);r357DragHost.replaceChildren(c);}Object.assign(c.style,{position:'absolute',width:width+'px',height:height+'px',left:(direction===1?b.width+shift:shift-width)+'px',top:Math.max(0,stage.top-b.top)+'px'});
+ if(!r357DragHost){r357DragHost=document.createElement('div');r357DragHost.className='r357-pdf-neighbor';document.getElementById('grimoire-reader-workspace').append(r357DragHost);}const b=box.getBoundingClientRect(),stage=document.getElementById('grimoire-page-stage').getBoundingClientRect(),shift=Math.max(-b.width*.48,Math.min(b.width*.48,over));const width=hit.width,height=hit.height;
+ Object.assign(r357DragHost.style,{position:'fixed',pointerEvents:'none',overflow:'hidden',zIndex:'3',left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'});let c=r357DragHost.querySelector('canvas');if(!c||c.dataset.page!==String(grimoireCurrentPage+direction)){c=document.createElement('canvas');c.width=hit.canvas.width;c.height=hit.canvas.height;c.getContext('2d').drawImage(hit.canvas,0,0);c.dataset.page=String(grimoireCurrentPage+direction);r357DragHost.replaceChildren(c);}Object.assign(c.style,{position:'absolute',width:width+'px',height:height+'px',left:(direction===1?b.width+shift:shift-width)+'px',top:(stage.top-b.top)+'px'});
 }
 function grimoireDropCanvas(canvas){if(canvas){canvas.width=1;canvas.height=1;}}
 function grimoireClearWarm(){
@@ -571,7 +571,7 @@ function grimoireCanvasScale(width,height,dpr){
     return Math.min(Math.max(1,Number(dpr)||1),4,5120/width,5120/height,Math.sqrt(grimoirePixelBudget()/width/height));
 }
 
-async function renderGrimoirePage(pageNum,anchor=null,animate=false) {
+async function renderGrimoirePage(pageNum,anchor=null,animate=false,swipePan=null) {
     if(!grimoirePdfDoc)return;
     const doc=grimoirePdfDoc,version=++grimoireRenderVersion,target=Math.max(1,Math.min(grimoireTotalPages,pageNum)),previous=grimoireLastRenderedPage;
     const workspace=document.getElementById('grimoire-reader-workspace'),box=document.getElementById('grimoire-viewport');
@@ -592,7 +592,7 @@ async function renderGrimoirePage(pageNum,anchor=null,animate=false) {
         if(version!==grimoireRenderVersion)return;
         grimoireRenderTask=null;
         grimoireSwapCanvas(scratch,viewport,animate&&!initial&&previous!==target?Math.sign(target-previous):0);committed=true;
-        if(anchor)grimoireRestoreAnchor(anchor);else if(previous!==target||initial){box.scrollTop=0;box.scrollLeft=0;}
+        if(anchor)grimoireRestoreAnchor(anchor);else if(previous!==target||initial){box.scrollTop=swipePan?Math.min(swipePan.top,Math.max(0,box.scrollHeight-box.clientHeight)):0;box.scrollLeft=swipePan?.backward?Math.max(0,box.scrollWidth-box.clientWidth):0;}
         grimoireHasPage=true;grimoireReady=true;grimoireLastRenderedPage=target;grimoireLastScale=grimoireScale;grimoireClearOpeningStatus();
         void grimoireRenderText(page,viewport,version);grimoireSyncPageControl(target);
         document.getElementById('grimoire-zoom-label').textContent=Math.round(grimoireScale*100)+'%';
@@ -627,7 +627,9 @@ async function changeGrimoirePage(delta,gesture=false) {
     const target = grimoireCurrentPage + delta;
     if (target < 1 || target > grimoireTotalPages) return;
     if(!gesture)SoundFX.playClick();
-    await renderGrimoirePage(target,null,true);
+    const box=document.getElementById('grimoire-viewport');
+    const pan=gesture&&grimoireScale>grimoireFitScale+.015?{top:box.scrollTop,backward:delta<0}:null;
+    await renderGrimoirePage(target,null,true,pan);
 }
 
 async function zoomGrimoire(delta) {

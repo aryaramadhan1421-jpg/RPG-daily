@@ -198,9 +198,7 @@ function finalizeDungeonPresentation(session){
     SoundFX.stopAmbient();
     const foreground=!document.hidden;
     const outcome=nativeDungeonStop(session.id,true,foreground);
-    if(foreground&&['web','foreground','missing','unavailable','native'].includes(outcome)){
-        window.RPGStability.playDungeonCompletion(session.id);
-    }
+    if(foreground){window.RPGStability.playDungeonCompletion(session.id,outcome);}
 }
 
 function dungeonCanPresent(){

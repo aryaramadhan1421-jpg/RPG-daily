@@ -1283,7 +1283,7 @@ function showSystemModal(title, body, deathReport = null, evalReport = null) {
             detailEl.classList.add('hidden');
             if (iconEl) {
                 const emblem = document.createElement('img');
-                emblem.src = 'images/branding/emblem.svg';
+                emblem.src = 'images/branding/system-rpg-logo.png';
                 emblem.alt = '';
                 emblem.width = emblem.height = 30;
                 iconEl.replaceChildren(emblem);

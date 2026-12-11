@@ -53,12 +53,12 @@ function statText(k,l){
  }catch(_){}
  return `Lv.${l}`;
 }
-function summary(evt){const b=evt.before,a=evt.after,changes=evt.changes;
+function summary(evt,ascension=false){const b=evt.before,a=evt.after,changes=evt.changes;
  const parts=[];
- if(a.level>b.level){parts.push(`<div class="v7-growth-row">${esc(t('level'))}: <strong>${b.level} → ${a.level}</strong><small>${esc(t('xp'))}: ${typeof getRequiredXP==='function'?getRequiredXP(a.level):'—'} XP</small></div>`);}
+ if(a.level>b.level){parts.push(`<div class="v7-growth-row">${ascension?'':`${esc(t('level'))}: <strong>${b.level} → ${a.level}</strong>`}<small>${esc(t('xp'))}: ${typeof getRequiredXP==='function'?getRequiredXP(a.level):'—'} XP</small></div>`);}
  if(a.maxHp!==b.maxHp)parts.push(`<div class="v7-growth-row">❤️ ${esc(t('hp'))}: <strong>${b.maxHp} → ${a.maxHp}</strong></div>`);
  for(const c of changes.filter(c=>c.type==='stat'))parts.push(`<div class="v7-growth-row" style="border-color:${COLORS[c.stat]}"><strong>${c.stat} Lv.${c.from} → Lv.${c.to}</strong><small>${esc(t('passive'))}: ${esc(statText(c.stat,c.to))}</small></div>`);
- for(const c of changes.filter(c=>c.type==='rank'))parts.push(`<div class="v7-growth-row">🏆 ${esc(t('rankAwaken'))}: <strong>${esc(c.from)} → ${esc(c.to)}</strong></div>`);
+ for(const c of changes.filter(c=>!ascension&&c.type==='rank'))parts.push(`<div class="v7-growth-row">🏆 ${esc(t('rankAwaken'))}: <strong>${esc(c.from)} → ${esc(c.to)}</strong></div>`);
  return parts.join('');
 }
 function decorateLevelModal(evt=latest){
@@ -66,7 +66,7 @@ function decorateLevelModal(evt=latest){
  if(!el)return;
  if(!evt){el.textContent='';return;}
  const isRank=evt.changes.some(c=>c.type==='rank');
- el.innerHTML=(isRank?'<div class="v7-growth-rank-sword" aria-hidden="true">⚔️ ✦</div>':'')+summary(evt);
+ el.innerHTML=summary(evt,!!window.R357Ascension);
  const card=document.querySelector('#modal-levelup .system-card');
  if(card){card.classList.toggle('v7-growth-rank-awakening',isRank);card.style.borderColor=isRank?'#fbbf24':'var(--cyan-400)';}
 }

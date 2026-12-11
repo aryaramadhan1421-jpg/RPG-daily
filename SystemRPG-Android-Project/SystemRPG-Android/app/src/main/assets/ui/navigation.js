@@ -9,6 +9,7 @@
         treasuryIntro: ["Kelola sumber daya dunia nyata.", "Manage your real-world resources.", "現実の資産を管理しよう。"],
         personalSystem: ["Sistem Personal", "Personal System", "パーソナルシステム"],
         habitHint: ["Pantau konsistensimu", "Track your consistency", "習慣の継続を確認"],
+        analyticsHint: ["Pantau konsistensi kebiasaanmu", "Track your habit consistency", "習慣の継続状況を確認"],
         journalHint: ["Refleksikan harimu", "Reflect on your day", "一日を振り返る"],
         notesHint: ["Catat pemikiranmu", "Capture your thoughts", "考えを記録する"],
         sanctuaryHint: ["Ruang pribadimu", "Your personal space", "自分だけの空間"],

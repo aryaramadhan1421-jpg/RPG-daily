@@ -99,17 +99,33 @@ function shopTap(id){
 function purchaseFailed(){spawnFloatingReward(T('Gagal menyimpan pembelian.','Purchase save failed.','購入を保存できませんでした。'));}
 
 let lastDungeonSound;
-function playDungeonCompletion(id){
-    if(SoundFX.muted||lastDungeonSound===id)return false;
+function playDungeonCompletion(id,outcome='web'){
+    if(lastDungeonSound===id)return false;
     lastDungeonSound=id;
-    SoundFX.triggerHaptic('levelup');
-    // WebAudio can still be suspended immediately after WebView resume.
-    try{
-        SoundFX.init();
-        const ctx=SoundFX.ctx;
-        const play=()=>{if(lastDungeonSound===id&&!SoundFX.muted&&!document.hidden&&ctx.state==='running')SoundFX.playLevelUp(false);};
-        if(ctx.state==='running')play();else ctx.resume().then(play).catch(e=>console.warn('Dungeon audio resume:',e));
-    }catch(e){console.warn('Dungeon audio:',e);}
+    const localTimer=['web','missing','unavailable','foreground','native'].includes(outcome);
+    if(localTimer||outcome==='silent')SoundFX.triggerHaptic('complete');
+    if(SoundFX.muted)return false;
+    // Notification audio and reward fanfare are separate; allow a fresh native beep to finish.
+    const nativeRecent=['posted','recent_notification'].includes(outcome);
+    const play=()=>{
+        if(lastDungeonSound!==id||SoundFX.muted||document.hidden)return;
+        try{
+            SoundFX.init();const ctx=SoundFX.ctx;
+            const sound=()=>{
+                if(lastDungeonSound!==id||SoundFX.muted||document.hidden||ctx.state!=='running')return;
+                if(localTimer){
+                    for(let i=0;i<3;i++){
+                        const t=ctx.currentTime+i*.28,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=1046.5;
+                        g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.18,t+.009);g.gain.exponentialRampToValueAtTime(.001,t+.15);
+                        o.connect(g);g.connect(SoundFX.sfxOutput);o.start(t);o.stop(t+.16);
+                    }
+                    setTimeout(()=>{if(lastDungeonSound===id&&!SoundFX.muted&&!document.hidden)SoundFX.playLevelUp(false);},840);
+                }else SoundFX.playLevelUp(false);
+            };
+            if(ctx.state==='running')sound();else ctx.resume().then(sound).catch(e=>console.warn('Dungeon audio resume:',e));
+        }catch(e){console.warn('Dungeon audio:',e);}
+    };
+    if(nativeRecent)setTimeout(play,900);else play();
     return true;
 }
 

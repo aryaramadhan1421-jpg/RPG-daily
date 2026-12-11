@@ -64,8 +64,8 @@ object FocusNotification {
     private const val ID=88201
     private const val LEGACY_COMPLETION_ID=88202
     private const val CHANNEL="rpg_alpha_focus_timer_v88"
-    private const val CLEAR="rpg_alpha_focus_clear_r358"
-    private const val CLEAR_NO_VIB="rpg_alpha_focus_clear_r358_no_vibration"
+    private const val CLEAR="rpg_alpha_focus_clear_r359"
+    private const val CLEAR_NO_VIB="rpg_alpha_focus_clear_r359_no_vibration"
     private fun prefs(c:Context)=c.getSharedPreferences("rpg_focus_v88",Context.MODE_PRIVATE)
     private fun manager(c:Context)=requireNotNull(c.getSystemService(NotificationManager::class.java))
     private fun alarm(c:Context)=requireNotNull(c.getSystemService(AlarmManager::class.java))
@@ -73,7 +73,8 @@ object FocusNotification {
     private fun launch(c:Context)=PendingIntent.getActivity(c,ID,Intent(c,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     private fun text(l:String,id:String,en:String,ja:String)=when(l){"en"->en;"ja"->ja;else->id}
     private const val SILENT_CLEAR="dungeon_alpha_clear_silent_v98"
-    private fun channels(c:Context){if(Build.VERSION.SDK_INT>=26){manager(c).createNotificationChannel(NotificationChannel(CHANNEL,"SYSTEM RPG · Dungeon timer",NotificationManager.IMPORTANCE_LOW));manager(c).createNotificationChannel(NotificationChannel(CLEAR,"SYSTEM RPG · Dungeon clear",NotificationManager.IMPORTANCE_HIGH).apply{setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM),android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());enableVibration(true)});manager(c).createNotificationChannel(NotificationChannel(CLEAR_NO_VIB,"SYSTEM RPG · Dungeon clear (sound)",NotificationManager.IMPORTANCE_HIGH).apply{setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM),android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());enableVibration(false)});manager(c).createNotificationChannel(NotificationChannel(SILENT_CLEAR,"SYSTEM RPG · Dungeon clear (silent)",NotificationManager.IMPORTANCE_LOW).apply{setSound(null,null);enableVibration(false)})}}
+    private fun timerSound(c:Context)=android.net.Uri.parse("android.resource://${c.packageName}/raw/r359_dungeon_timer")
+    private fun channels(c:Context){if(Build.VERSION.SDK_INT>=26){manager(c).createNotificationChannel(NotificationChannel(CHANNEL,"SYSTEM RPG · Dungeon timer",NotificationManager.IMPORTANCE_LOW));manager(c).createNotificationChannel(NotificationChannel(CLEAR,"SYSTEM RPG · Dungeon timer complete",NotificationManager.IMPORTANCE_HIGH).apply{setSound(timerSound(c),android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());enableVibration(true)});manager(c).createNotificationChannel(NotificationChannel(CLEAR_NO_VIB,"SYSTEM RPG · Dungeon timer complete (sound)",NotificationManager.IMPORTANCE_HIGH).apply{setSound(timerSound(c),android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());enableVibration(false)});manager(c).createNotificationChannel(NotificationChannel(SILENT_CLEAR,"SYSTEM RPG · Dungeon clear (silent)",NotificationManager.IMPORTANCE_LOW).apply{setSound(null,null);enableVibration(false)})}}
     @Suppress("DEPRECATION") private fun builder(c:Context,ch:String)=if(Build.VERSION.SDK_INT>=26)Notification.Builder(c,ch) else Notification.Builder(c)
     @Synchronized fun start(c:Context,s:JSONObject):Boolean {
         val id=s.getString("id");val end=s.getLong("end");val seconds=s.getInt("seconds");val lang=s.optString("lang","id")
@@ -181,7 +182,7 @@ object FocusNotification {
             .setContentText(text(lang,"Waktu fokus selesai. Buka SYSTEM RPG untuk memproses reward.","Focus timer finished. Open SYSTEM RPG to process rewards.","集中時間終了。アプリを開いて報酬を処理してください。"))
             .setAutoCancel(true).setContentIntent(launch(c))
         SystemNotificationBrand.largeIcon(c)?.let { b.setLargeIcon(it) }
-        if(Build.VERSION.SDK_INT<26&&!notificationSilent)b.setDefaults(Notification.DEFAULT_SOUND or (if(haptic)Notification.DEFAULT_VIBRATE else 0))
+        if(Build.VERSION.SDK_INT<26&&!notificationSilent){b.setSound(timerSound(c));if(haptic)b.setDefaults(Notification.DEFAULT_VIBRATE)}
         return try {
             notificationManager.notify(ID,b.build())
             if(outcome=="notification"&&!notificationSilent)p.edit().putLong("completionNotifiedAt",System.currentTimeMillis()).apply()

@@ -483,3 +483,12 @@ body :is(button,[role=button])[aria-pressed="true"]{outline:1px solid var(--r3-a
 @media(prefers-reduced-motion:reduce){#modal-levelup .r358-skip{display:none!important}}
 :root:is([data-r331-motion=off],[data-r344-effects=minimal]) #modal-levelup .r358-skip{display:none!important}
 .journal-tools{flex-wrap:wrap}.journal-tools .r358-journal-delete{color:var(--r3-ink);border-color:#e77b86}
+
+/* R359: compact Ascension, no repeated level details. */
+#modal-levelup .r358-level-celebration>p:has(#levelup-new-lvl),#modal-levelup .r357-rank-celebration>p:has(#levelup-new-lvl){display:none!important}
+:root[data-theme][data-mode] #modal-levelup>.r340b-notice:is(.r358-level-celebration,.r357-rank-celebration){gap:8px;max-height:calc(100dvh - 40px);overflow:auto}
+#modal-levelup .r358-level-celebration .r358-scene{height:clamp(130px,37vw,175px)}
+#modal-levelup .r358-level-celebration #v7-growth-level-summary,#modal-levelup .r357-rank-celebration #v7-growth-level-summary{margin-top:0}
+#modal-levelup .r359-animation-done .r358-ascension-progress{display:none}
+#modal-levelup .r359-animation-done .r358-previous{opacity:0!important}
+#sys-msg-icon img{object-fit:contain;border-radius:5px}

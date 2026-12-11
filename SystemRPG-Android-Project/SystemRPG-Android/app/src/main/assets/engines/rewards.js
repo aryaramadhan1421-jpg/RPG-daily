@@ -98,10 +98,11 @@ function addRewards(baseXp, baseGold, statType = null, statXpGain = 15, silentFl
             document.getElementById('levelup-new-lvl').textContent = v6Text(`Level ${newLevel}`,`Level ${newLevel}`,`レベル ${newLevel}`);
             document.getElementById('r348-levelup-intro').textContent=promoted?v6Text('Rank baru ·','New rank ·','新しいランク：'):v6Text('Selamat! Kamu telah mencapai','Congratulations! You reached','おめでとうございます！到達：');if(promoted)document.getElementById('levelup-new-lvl').textContent=rank.rankCode;
             const recoveryLine = document.getElementById('levelup-hp-recovery');
-            if (recoveryLine) recoveryLine.textContent = progressionHealText(hpRecovered, rankBonus, eligibleHeal);
-            document.getElementById('levelup-new-rank').textContent = promoted
-                ? `${rank.title} (🎉 RANK UP!)`
-                : rank.title;
+            if (recoveryLine) {
+                recoveryLine.textContent = rankBonus ? v6Text(`HP penuh (+${hpRecovered} HP)`,`HP fully restored (+${hpRecovered} HP)`,`HP全回復（+${hpRecovered} HP）`) : hpRecovered>0 ? v6Text(`Pemulihan HP: +${hpRecovered}`,`HP restored: +${hpRecovered}`,`HP回復：+${hpRecovered}`) : eligibleHeal ? v6Text('HP: tidak ada pemulihan','HP: no recovery','HP回復なし') : v6Text('Bonus HP sudah diterima','HP bonus already awarded','HPボーナス受取済み');
+                recoveryLine.title=progressionHealText(hpRecovered, rankBonus, eligibleHeal);
+            }
+            document.getElementById('levelup-new-rank').textContent = rank.title;
             if (window.V7Growth) window.V7Growth.decorateLevelModal(growthEvent);
             window.R3Evolution?.levelModal(rewardsSaved === true ? growthEvent : null);
             window.R357Ascension?.decorate(prevRankIndex,rankIndex,promoted,prevLevel,newLevel);
