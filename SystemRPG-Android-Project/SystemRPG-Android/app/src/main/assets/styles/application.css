@@ -2446,3 +2446,8 @@ html.native-notes-entry [data-r3-app-chrome]{visibility:hidden!important}html.na
 .r3611-form-step[hidden],#r3611-detox-apps[hidden]{display:none!important}.r3611-form-step:not([hidden]),#r3611-detox-apps:not([hidden]){display:grid;gap:.75rem}.r3611-trend{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem;align-items:end}.r3611-trend>div{min-width:0;display:grid;justify-items:center;gap:.3rem}.r3611-trend small{font-size:.72rem;overflow-wrap:anywhere;text-align:center}.r3611-trend-track{height:64px;width:80%;background:var(--r3-panel);display:flex;align-items:flex-end;border-radius:4px}.r3611-trend-track i{width:100%;background:var(--r3-accent);border-radius:4px}.r3611-trend-track i.over{background:#e84d55}.r3611-trend-track i.unknown{border:1px dashed var(--r3-muted);background:transparent;opacity:.45}
 
 .r3611-picker-art{position:relative;display:grid;place-items:center;flex:none!important;width:36px;height:36px;border-radius:8px;background:var(--r3-raised);color:var(--r3-muted)}.r3611-picker-art::before{content:"";width:12px;height:21px;border:1.5px solid currentColor;border-radius:3px}.r3611-picker-art img{position:absolute;inset:0;background:var(--r3-raised)}.r3611-picker-art img:not([src]){visibility:hidden}.r361-app-row>span.grow{flex:1;min-width:0}.r3611-motivations+textarea{width:100%;margin-top:.5rem}
+
+/* R361.2: keep Detox picker rows at their natural height in the scrollable form. */
+#r3611-detox-list{grid-auto-rows:max-content;align-content:start;min-width:0}
+#r3611-detox-list .r361-app-row{cursor:pointer;box-sizing:border-box}
+#r3611-detox-list .r361-app-row input[type=checkbox]{flex:0 0 1.2rem;width:1.2rem;height:1.2rem;margin:0;align-self:center}

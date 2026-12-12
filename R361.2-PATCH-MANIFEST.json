@@ -1,0 +1,30 @@
+{
+  "base": "R361.1 Conquest & Focus Quality",
+  "target": "R361.2 Detox & Permission Hotfix",
+  "files": [
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/feature-layout.css",
+      "sha256": "a44f55aae5cec1bd9b7b7dd6c75e72038e941f64169b58455d16f7a9097fc740"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/application.css",
+      "sha256": "83b5dd579389a732e64b09aa66be748dd38849c053b89854179a0ee2866a8f5a"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/hunter-discipline.js",
+      "sha256": "d77623a88d488c4982a87c7aa7f823a7b3c383b7570bb800aba8ebceb1426055"
+    },
+    {
+      "path": "qa/evolution/ui_smoke.py",
+      "sha256": "d003860ef01b66c917d70c43ba41b0ee925666180f2edc19c0b9add6a7ad7b28"
+    },
+    {
+      "path": "qa/discipline/ui_smoke.py",
+      "sha256": "7249cd1a139e820822111f0a08c6e1a65009d5b066ef605bfb042f7d48347761"
+    },
+    {
+      "path": "docs/R361.2-Detox-Permission-Hotfix.md",
+      "sha256": "8e660cd0595f1a9c239124a85b35a43184979f2520125053e057d8806cb7abe8"
+    }
+  ]
+}

@@ -63,7 +63,7 @@
 .v96-badges>span{padding:4px 6px}
 .v96-dialog{position:fixed;inset:0;margin:auto;width:min(480px,calc(100% - 24px));max-width:calc(100% - 24px);max-height:85dvh;overflow:auto;box-sizing:border-box;z-index:9999}
 .v96-dialog:not([open]){display:none}
-.v96-dialog form,.v96-dialog form label,.v96-dialog #v96-plan-dates,.v96-dialog #v96-plan-steps,.v96-dialog #v96-step-draft{display:grid;gap:8px;min-width:0}
+.v96-dialog form,.v96-dialog form label:not(.r361-app-row),.v96-dialog #v96-plan-dates,.v96-dialog #v96-plan-steps,.v96-dialog #v96-step-draft{display:grid;gap:8px;min-width:0}
 .v96-dialog [hidden]{display:none!important}
 .v96-dialog h3,.v96-dialog h4{margin:4px 0}
 .v96-dialog p{margin:5px 0}
