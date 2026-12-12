@@ -1,0 +1,34 @@
+{
+  "base": "R361 Evolution Combined",
+  "target": "R361.1 Conquest & Focus Quality candidate",
+  "files": [
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/hunter-discipline.js",
+      "sha256": "db81a1ff766e1f1110a28460d6b4ab745a87b2633d6e8eb59c97adf9444a8b95"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/productivity.js",
+      "sha256": "45cb74435f42f191a305d5d3e61161c4a5e1a50936fb7fad4b72a0035fe96dff"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/services/dungeon.js",
+      "sha256": "bd33c4b7224941a060e923f842cc1d00427f55f1eed4fc02aba8d33b738e20e6"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/application.css",
+      "sha256": "24cc6e7e045273a7aee78826b443b0c62488a2f5d98318235b006dc2f9b04132"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/discipline/DisciplineBridge.java",
+      "sha256": "7fe07d32250c93b15d94b86b8fb4f516776382797ecb624d96c384dffa032b5d"
+    },
+    {
+      "path": "docs/R361.1-Conquest-Focus-Quality.md",
+      "sha256": "6d1295de61d8dca84a8050fb233937770da63c7d9b5a7e3e41d5992dc6c7651e"
+    },
+    {
+      "path": "qa/evolution/ui_smoke.py",
+      "sha256": "4f8c66cc38206e4306e8fa8bf216145b546bb3afce8fa368584fc91cde9d34fa"
+    }
+  ]
+}
