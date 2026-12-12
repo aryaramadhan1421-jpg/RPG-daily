@@ -628,8 +628,10 @@
 <button id="dungeon-subtab-flashcard" onclick="switchDungeonSubMode('academy')" type="button"><span class="r3-gateway-icon"><svg aria-hidden="true" class="icon" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="26"><path d="M12 5v15M3 4c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2z"></path></svg></span><span class="r3-gateway-copy"><b data-r3-text="gatewayAcademy">Hunter Academy</b><small data-r3-text="gatewayAcademyHint">Vocabulary · Kana · Kanji</small></span><svg aria-hidden="true" class="icon" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="26"><path d="m9 6 6 6-6 6"></path></svg></button>
 <button id="dungeon-subtab-weekly" onclick="switchDungeonSubMode('weekly')" type="button"><span class="r3-gateway-icon"><svg aria-hidden="true" class="icon" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="26"><g><path d="M3 3l2 7 10 10 2-2L7 5 3 3Z"></path><path d="m13 17 4-4m-3 6 2 2m1-2 3 3"></path><path d="M21 3l-2 7-4 4m-3 3-3 3-2-2 4-4M21 3l-4 2-4 5M7 13l4 4m-1 2-2 2m-1-2-3 3"></path></g></svg></span><span class="r3-gateway-copy"><b data-r3-text="gatewayBoss" id="v7-weekly-boss-tab-label">Weekly Boss</b><small data-r3-text="gatewayBossHint">Battle · Raid Crystals</small></span><svg aria-hidden="true" class="icon" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="26"><path d="m9 6 6 6-6 6"></path></svg></button>
 <button id="dungeon-subtab-shadow" onclick="switchDungeonSubMode('shadow')" type="button"><span class="r3-gateway-icon"><svg aria-hidden="true" class="icon" height="26" width="26"><use href="#r3-icon-shield"></use></svg></span><span class="r3-gateway-copy"><b data-r3-text="shadow">Shadow Conquest</b><small data-r3-text="shadowHint">Personal challenges · milestones</small></span><span aria-hidden="true">›</span></button>
+<button id="dungeon-subtab-discipline" onclick="switchDungeonSubMode('discipline')" type="button"><span class="r3-gateway-icon"><svg aria-hidden="true" class="icon" height="26" width="26"><use href="#r3-icon-shield"></use></svg></span><span class="r3-gateway-copy"><b translate="no">Hunter Discipline</b><small data-r3-text="disciplineHint">Digital awareness · app restrictions</small></span><span aria-hidden="true">›</span></button>
 </div>
 </section>
+<section class="ma-page ma-clean hidden" data-dungeon-page="discipline"><div id="hunter-discipline-root"></div></section>
 <section class="ma-page ma-clean hidden" data-dungeon-page="focus" id="dungeon-mode-focus">
 <header class="ma-page-heading">
 <p class="ma-page-kicker">SYSTEM RPG</p>
@@ -1849,6 +1851,7 @@
     <!-- bundle:scripts:end -->
 <dialog aria-labelledby="v96-dialog-title" class="v96-dialog" id="v96-dialog"><div class="v96-row"><h3 id="v96-dialog-title"></h3><button class="v96-btn" data-v96="close" id="v96-dialog-close" type="button">Tutup</button></div><div id="v96-dialog-body"></div><p class="v96-status" id="v96-dialog-status" role="status"></p></dialog>
 <script src="modules/productivity.js?v=r358-r3503"></script>
+<script src="modules/hunter-discipline.js?v=r360.3"></script>
 <script src="modules/habit-analytics.js?v=r340c"></script>
 <script src="ui/personal-system.js?v=r3502"></script>
 <script src="ui/shared-surfaces.js?v=r358"></script>

@@ -50,6 +50,16 @@ import java.util.Locale
 class MainActivity : ComponentActivity() {
 
     private lateinit var webView: WebView
+    private var discipline: com.systemrpg.productivity.discipline.DisciplineBridge? = null
+    private fun routeDiscipline() {
+        val request = intent ?: return
+        if (request.action != "com.systemrpg.DISCIPLINE" || !::webView.isInitialized || discipline == null) return
+        val id = request.getStringExtra("rule") ?: ""
+        val help = request.getBooleanExtra("help",false)
+        request.action = null
+        request.removeExtra("rule"); request.removeExtra("help")
+        webView.evaluateJavascript("window.HunterDiscipline?.openFromIntent(${JSONObject.quote(id)},$help)", null)
+    }
     private var lastNotificationAccess: Boolean? = null
     private var lastExactAlarmAccess: Boolean? = null
     @Volatile private var notificationPermissionInFlight = false
@@ -899,6 +909,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        discipline?.onResume()
         FocusNotification.activityForeground = true
         try { FocusNotification.dueIfOverdue(this) } catch (e: Exception) { android.util.Log.w("SystemRPGFocus", "Resume deadline check failed", e) }
         if (::webView.isInitialized) {
@@ -942,6 +953,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        discipline?.close()
+        discipline = null
         FocusNotification.activityForeground = false
         academyVoices = emptyMap()
         academyTts?.stop()
@@ -1032,6 +1045,10 @@ class MainActivity : ComponentActivity() {
                 cacheMode = WebSettings.LOAD_DEFAULT
             }
             addJavascriptInterface(AndroidBridge(), "AndroidBridge")
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                discipline = com.systemrpg.productivity.discipline.DisciplineBridge(this@MainActivity,this)
+                addJavascriptInterface(discipline!!,"DisciplineNative")
+            }
             addJavascriptInterface(BackgroundBridge(this@MainActivity), "AndroidBackground")
             addJavascriptInterface(WidgetBridge(this@MainActivity), "SystemWidget")
             webViewClient = object : WebViewClient() {
@@ -1060,6 +1077,7 @@ class MainActivity : ComponentActivity() {
                     if (!isNotesEntry(intent) && !quickNotesRequested) view?.evaluateJavascript("window.requestFirstNotificationPermission?.()", null)
                     if (intent?.action == SystemQuestWidget.ACTION_OPEN) openQuestWidgetPage()
                     openQuickNotesPage()
+                    routeDiscipline()
                 }
             }
 
@@ -1153,12 +1171,13 @@ class MainActivity : ComponentActivity() {
         }
         if (intent.action == SystemQuestWidget.ACTION_OPEN) openQuestWidgetPage()
         openQuickNotesPage()
+        routeDiscipline()
     }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (!this::webView.isInitialized) { super.onBackPressed(); return }
-        webView.evaluateJavascript("Boolean(window.RPGUnified?.quickBack?.() || (window.systemReaderBack ? window.systemReaderBack() : (window.grimoireBack && window.grimoireBack())))") { handled ->
+        webView.evaluateJavascript("Boolean(window.HunterDiscipline?.back?.() || window.RPGUnified?.quickBack?.() || (window.systemReaderBack ? window.systemReaderBack() : (window.grimoireBack && window.grimoireBack())))") { handled ->
             if (handled != "true") {
                 if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
             }

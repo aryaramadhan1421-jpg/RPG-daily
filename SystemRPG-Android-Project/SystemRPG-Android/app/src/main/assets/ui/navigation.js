@@ -23,6 +23,7 @@
         cosmeticSwords: ['Senjata','Weapons','武器'], cosmeticFrames: ['Bingkai','Frames','フレーム'], cosmeticFingerprints: ['Sidik Jari','Fingerprints','指紋'], cosmeticAuras: ['Aura','Auras','オーラ'],
         todayHabits: ['Habit hari ini','Today’s Habits','今日の習慣'],
         details: ['Lihat detail ›','View details ›','詳細を見る ›'],
+        disciplineHint: ['Kebiasaan digital · batas aplikasi','Digital awareness · app restrictions','デジタル習慣・アプリ制限'],
         shadowHint: ['Tantangan pribadi · milestone','Personal challenges · milestones','個人の挑戦・節目'],
         motion: ['Animasi','Motion','アニメーション'], smooth: ['Halus','Smooth','スムーズ'], immersive: ['Imersif','Immersive','没入型'], off: ['Mati','Off','オフ'],
         fontStyle: ['Gaya font','Font style','フォントスタイル'], audioFeedback: ['Suara & umpan balik','Audio & feedback','音声・フィードバック'], sfxVolume: ['Volume efek suara','Sound effect volume','効果音音量'], haptic: ['Getaran','Haptic feedback','触覚フィードバック'],
@@ -415,6 +416,7 @@
             }
             const dungeon = document.querySelector('#tab-dungeon:not(.hidden) [data-dungeon-page]:not(.hidden)');
             if (dungeon && dungeon.dataset.dungeonPage !== 'gateway') {
+                if(dungeon.dataset.dungeonPage==='discipline')return window.HunterDiscipline?.back() ?? switchDungeonSubMode('gateway');
                 if(dungeon.dataset.dungeonPage==='kana-words')return window.R355Words?.back() ?? switchDungeonSubMode('kana');
                 if(dungeon.dataset.dungeonPage==='kana'&&window.R352Kana?.back())return true;
                 return switchDungeonSubMode(dungeon.dataset.dungeonPage === 'pdf' ? 'focus' : ['flashcard','kana','academy-review'].includes(dungeon.dataset.dungeonPage)?'academy':'gateway');

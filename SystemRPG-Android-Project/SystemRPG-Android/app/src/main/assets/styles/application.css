@@ -2232,3 +2232,189 @@ html.native-notes-entry [data-r3-app-chrome]{visibility:hidden!important}html.na
 #grimoire-selection-actions{position:absolute;bottom:47px;left:50%;transform:translateX(-50%);z-index:9;display:flex;gap:4px;padding:5px;background:var(--r3-raised,#222b39);border:1px solid var(--r3-line,#445168);border-radius:10px;max-width:calc(100% - 16px);}
 #grimoire-selection-actions[hidden]{display:none!important;}
 #grimoire-selection-actions button{min-width:0;white-space:normal;overflow-wrap:break-word;padding:7px 12px;font-size:.85rem!important;color:var(--r3-ink,#fff);}
+
+/* R360.1 Hunter Discipline: feature-specific layout only; shared design primitives. */
+#hunter-discipline-root input[type=checkbox]{accent-color:var(--accent);width:19px;height:19px;flex:none}
+#hunter-discipline-root svg{display:block;flex:none}
+#hunter-discipline-root #hd-shell{display:grid;gap:10px;min-width:0}
+#hunter-discipline-root .hd-content{display:grid;gap:10px;min-width:0;padding:0 0 12px}
+#hunter-discipline-root .row{display:flex;align-items:center;gap:10px;min-width:0}
+#hunter-discipline-root .grow{flex:1;min-width:0}
+#hunter-discipline-root .between{justify-content:space-between}
+#hunter-discipline-root .stack{display:grid;gap:12px}
+#hunter-discipline-root .tight{display:grid;gap:4px}
+#hunter-discipline-root .card{min-width:0;display:grid;gap:10px}
+#hunter-discipline-root .iconbtn{width:40px;min-height:40px;padding:0;display:inline-grid;place-items:center;flex:none}
+#hunter-discipline-root .link{background:none;border:0;color:var(--accent);padding:5px;min-height:36px;font-weight:600}
+#hunter-discipline-root .full{width:100%}
+#hunter-discipline-root .center{text-align:center;justify-items:center}
+#hunter-discipline-root .accent{color:var(--accent)}
+#hunter-discipline-root .good{color:var(--good)}
+#hunter-discipline-root .warn{color:var(--gold)}
+#hunter-discipline-root .danger{color:var(--bad)}
+#hunter-discipline-root .divider{height:1px;background:var(--line)}
+#hunter-discipline-root .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--bg);padding:4px;border:1px solid var(--line);border-radius:12px}
+#hunter-discipline-root .seg button{border:0;background:transparent;color:var(--muted);font-size:.9rem;padding:6px 4px;min-height:38px}
+#hunter-discipline-root .seg button.on{background:var(--raised);color:var(--ink);font-weight:700}
+#hunter-discipline-root .tile{display:grid;place-items:center;width:42px;height:42px;flex:none}
+#hunter-discipline-root .appicon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;color:white;flex:none}
+#hunter-discipline-root .appicon svg{width:23px;height:23px}
+#hunter-discipline-root .bar{height:6px;background:var(--raised);border-radius:10px;overflow:hidden}
+#hunter-discipline-root .bar>span{display:block;height:100%;border-radius:10px;background:var(--accent)}
+#hunter-discipline-root .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#hunter-discipline-root .metric{background:var(--raised);border-radius:12px;padding:11px;display:grid;gap:4px;min-width:0}
+#hunter-discipline-root .metric b{font-size:1.2rem}
+#hunter-discipline-root .big{font-size:2.15rem;font-weight:750;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#hunter-discipline-root .legend{display:grid;gap:8px}
+#hunter-discipline-root .dot{width:9px;height:9px;border-radius:100%;flex:none}
+#hunter-discipline-root .app-list{display:grid;gap:8px}
+#hunter-discipline-root .listrow{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:0;padding:6px 0;min-height:44px}
+#hunter-discipline-root .listrow + .listrow{border-top:1px solid var(--line)}
+#hunter-discipline-root .option{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;width:100%;text-align:left}
+#hunter-discipline-root .option.on{border-color:var(--accent);background:var(--raised)}
+#hunter-discipline-root .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#hunter-discipline-root .days button{padding:4px;min-height:40px}
+#hunter-discipline-root .days button.on{background:var(--primary);color:white}
+#hunter-discipline-root .chart{max-width:260px;margin:auto;width:100%}
+#hunter-discipline-root .chart text{fill:var(--ink)}
+#hunter-discipline-root .chart .sub{fill:var(--muted)}
+#hunter-discipline-root .chart-btn{border:0;background:none;padding:0;display:block;width:100%}
+#hunter-discipline-root .bars{display:flex;align-items:end;gap:6px;height:132px;padding-top:10px}
+#hunter-discipline-root .bars button{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:5px;flex:1;min-width:0;padding:0;border:0;background:none;height:100%;font-size:.72rem;color:var(--muted)}
+#hunter-discipline-root .bars i{width:80%;background:var(--primary);border-radius:4px 4px 0 0}
+#hunter-discipline-root .bars button.on i{background:var(--accent)}
+#hunter-discipline-root .label{font-size:.83rem;color:var(--muted);font-weight:600}
+#hunter-discipline-root .rule-state{font-size:.8rem;color:var(--good);white-space:nowrap}
+#hunter-discipline-root .rule-state.off{color:var(--muted)}
+#hunter-discipline-root .wrap{flex-wrap:wrap}
+#hunter-discipline-root .sr{position:absolute;left:-10000px}
+@media (max-width:350px){#hunter-discipline-root .hd-content{display:grid;gap:10px;min-width:0;padding:0 0 12px}
+#hunter-discipline-root .card{min-width:0;display:grid;gap:10px}
+#hunter-discipline-root .row{gap:7px}
+#hunter-discipline-root .seg button{font-size:.8rem}
+#hunter-discipline-root .big{font-size:1.9rem}}
+#hunter-discipline-root .appicon img{width:38px;height:38px;object-fit:contain}
+#hunter-discipline-root .wrap{flex-wrap:wrap}
+#hunter-discipline-root .legend{overflow-wrap:anywhere}
+#hunter-discipline-root .chart text{font-family:inherit}
+#hunter-discipline-root .listrow .grow{overflow-wrap:anywhere}
+#hunter-discipline-root .usagegraph{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px}
+#hunter-discipline-root .axis{display:flex;flex-direction:column;justify-content:space-between;height:138px;text-align:right;color:var(--muted);font-size:11px}
+#hunter-discipline-root .plot{display:flex;gap:3px;align-items:stretch;height:138px;background:repeating-linear-gradient(to top,var(--line) 0px,var(--line) 1px,transparent 1px,transparent 25%);border-bottom:1px solid var(--line)}
+#hunter-discipline-root .plot button{flex:1;min-width:0;min-height:0;padding:0;border:0;background:transparent;display:flex;align-items:end;justify-content:center;border-radius:0}
+#hunter-discipline-root .plot button i{width:72%;background:var(--primary);border-radius:4px 4px 0 0;transition:height .15s,background .15s}
+#hunter-discipline-root .plot button.on i{background:var(--accent)}
+#hunter-discipline-root .plot button.missing i{background:repeating-linear-gradient(45deg,var(--line) 0 2px,transparent 2px 4px)}
+#hunter-discipline-root .xlabels{display:flex;gap:3px;min-width:0}
+#hunter-discipline-root .xlabels span{flex:1;min-width:0;text-align:center;font-size:10px;color:var(--muted)}
+#hunter-discipline-root .selectinfo{background:var(--raised);border-radius:12px;padding:12px}
+#hunter-discipline-root .clickcard{cursor:pointer;text-align:left;width:100%;font-weight:400}
+#hunter-discipline-root .clickcard:focus-visible{outline:2px solid var(--accent)}
+#hunter-discipline-root .timepick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#hunter-discipline-root .legend button{border:0;background:transparent;min-height:38px;padding:4px 0;text-align:left;width:100%}
+#hunter-discipline-root .legend button.on{background:var(--raised);border-radius:8px;padding:4px}
+#hunter-discipline-root .chart circle[data-act]{cursor:pointer;pointer-events:stroke}
+#hunter-discipline-root .chart text{pointer-events:none}
+#hunter-discipline-root .app-list .listrow b{white-space:nowrap}
+#hunter-discipline-root .rule-state{white-space:normal}
+#hunter-discipline-root .statline{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#hunter-discipline-root .statline b{white-space:nowrap}
+#hunter-discipline-root .sectionhead{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--r3-line)}
+#hunter-discipline-root .nested{background:var(--bg);border-radius:12px}
+#hunter-discipline-root .choosefoot{position:sticky;bottom:0;background:var(--bg);padding:10px 0;z-index:4}
+#hunter-discipline-root .choose-list{max-height:calc(100dvh - 270px);min-height:120px;overflow:auto;overscroll-behavior:contain}
+#hunter-discipline-root .wheel{display:grid;gap:5px;text-align:center}
+#hunter-discipline-root .wheeltrack{height:140px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;background:linear-gradient(to bottom,var(--bg),var(--raised) 43%,var(--raised) 57%,var(--bg));border:1px solid var(--line);border-radius:12px;padding:48px 0}
+#hunter-discipline-root .wheeltrack::-webkit-scrollbar{display:none}
+#hunter-discipline-root .wheeltrack button{scroll-snap-align:center;height:44px;min-height:44px;display:block;width:100%;border:0;background:transparent;color:var(--muted);padding:0;font-size:1.2rem}
+#hunter-discipline-root .wheeltrack button.on{font-size:1.6rem;color:var(--ink);font-weight:750;background:var(--raised)}
+#hunter-discipline-root .leveloption{display:grid;gap:4px}
+#hunter-discipline-root .leveloption.on{border-color:var(--accent)}
+#hunter-discipline-root .app-list .listrow b{white-space:normal}
+#hunter-discipline-root .goal-percent{font-size:1rem;font-weight:700}
+#hunter-discipline-root .rule-state.warn{color:var(--gold)}
+@media (max-width:350px){#hunter-discipline-root .sectionhead{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--r3-line)}}
+#hunter-discipline-root .periodfilter{margin:0}
+#hunter-discipline-root .settingsgroup{gap:0;padding:5px 13px}
+#hunter-discipline-root .settingrow{display:flex;align-items:center;gap:10px;text-align:start;width:100%;border:0;background:none;padding:12px 0;min-height:52px;border-radius:0}
+#hunter-discipline-root .settingrow+.settingrow{border-top:1px solid var(--line)}
+#hunter-discipline-root .settingrow .grow{overflow-wrap:break-word}
+#hunter-discipline-root .permstatus{white-space:nowrap;flex:none;font-size:.8rem}
+#hunter-discipline-root .settingslabel{margin:4px 2px -5px;color:var(--muted);font-weight:650}
+#hunter-discipline-root .settingrow select{width:auto;max-width:47%}
+#hunter-discipline-root .catmark{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:9px;background:var(--raised)}
+#hunter-discipline-root .catrow{width:100%;text-align:start;border:0;background:none;padding:9px 0}
+#hunter-discipline-root .catrow .grow{overflow-wrap:anywhere}
+#hunter-discipline-root .catapps{padding:10px;background:var(--bg);border-radius:12px;display:grid;gap:8px}
+#hunter-discipline-root .catapps .listrow{background:transparent}
+#hunter-discipline-root .catapps .appicon{width:30px;height:30px}
+#hunter-discipline-root .catapps .appicon img{width:30px;height:30px}
+#hunter-discipline-root .pending{opacity:.65;pointer-events:none}
+#hunter-discipline-root .chartloading{min-height:180px;display:grid;align-content:center;gap:10px}
+#hunter-discipline-root .settingsgroup .tile{width:34px;height:34px}
+#hunter-discipline-root .settingsgroup .seg{min-width:0}
+#hunter-discipline-root .settingrow .grow small{display:block}
+#hunter-discipline-root .categorylink{display:flex;align-items:center;gap:8px}
+#hunter-discipline-root .chart .sub{fill:var(--muted)}
+#hunter-discipline-root .compactrule{background:transparent;padding:10px 0;border:0;border-radius:0;gap:7px;box-shadow:none}
+#hunter-discipline-root .compactrule+.compactrule{border-top:1px solid var(--line)}
+#hunter-discipline-root .ruleicons{display:flex;flex:none;align-items:center;gap:3px}
+#hunter-discipline-root .ruleicons .appicon,#hunter-discipline-root .ruleicons .tile,#hunter-discipline-root .ruleicons img{width:32px;height:32px}
+#hunter-discipline-root .ruleicons:has(.appicon:nth-child(2)) .appicon,#hunter-discipline-root .ruleicons:has(.appicon:nth-child(2)) img,#hunter-discipline-root .ruleicons:has(.tile:nth-child(2)) .tile{width:25px;height:25px}
+#hunter-discipline-root .pickerrow{min-height:56px;padding:9px 2px;border-bottom:1px solid var(--line);gap:12px}
+#hunter-discipline-root .pickerrow:last-child{border-bottom:0}
+#hunter-discipline-root .pickerrow input{flex:none;margin:0 2px 0 0;width:22px;height:22px}
+#hunter-discipline-root .pickerlist{max-height:min(45dvh,340px);min-height:0}
+#hunter-discipline-root .selectedchip{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border:1px solid var(--line);border-radius:9px;max-width:100%;overflow-wrap:anywhere}
+#hunter-discipline-root .selectedchip .appicon,#hunter-discipline-root .selectedchip .tile,#hunter-discipline-root .selectedchip img{width:24px;height:24px}
+#hunter-discipline-root .wheeltrack{height:112px;padding:38px 0}
+#hunter-discipline-root .wheeltrack button{height:36px;min-height:36px}
+#hunter-discipline-root .wheeltrack button.on{font-size:1.4rem}
+#hunter-discipline-root .preset.on{background:var(--raised);border-color:var(--accent);color:var(--ink)}
+#hunter-discipline-root .radioMark{color:var(--accent)}
+#hunter-discipline-root .modal .choosefoot{background:var(--panel);padding-bottom:0}
+#hunter-discipline-root .card{min-width:0;display:grid;gap:10px}
+#hunter-discipline-root .choosefoot{bottom:calc(var(--hd-nav-height,72px) + env(safe-area-inset-bottom,0px));z-index:4}
+#hunter-discipline-root .modal .choosefoot{bottom:0}
+#hunter-discipline-root .settingsgroup .settingrow{min-width:0}
+#hunter-discipline-root .permstatus{white-space:normal;text-align:right}
+#hunter-discipline-root .grow{overflow-wrap:anywhere}
+#hunter-discipline-root .protected-list{border-top:1px solid var(--line);padding-top:10px}
+#hunter-discipline-root .choose-list{max-height: min(44dvh,360px)}
+#hunter-discipline-root{min-width:0;color:var(--r3-ink);font-family:var(--rpg-font-body);font-size:1rem;--bg:var(--r3-bg);--panel:var(--r3-panel);--raised:var(--r3-raised);--line:var(--r3-line);--ink:var(--r3-ink);--muted:var(--r3-muted);--accent:var(--r3-accent);--primary:var(--r3-primary);--good:var(--r3-good);--bad:var(--r3-hp);--gold:var(--r3-gold);--violet:var(--r3-wis)}
+#hunter-discipline-root .hd-content{padding:0 0 12px;display:grid;gap:10px;min-width:0}
+#hunter-discipline-root .ma-page-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+#hunter-discipline-root :is(h2,h3){font-family:var(--rpg-font-heading);overflow-wrap:break-word}
+#hunter-discipline-root .hd-content h2{font-size:1.06rem;line-height:1.35}
+#hunter-discipline-root .hd-content h3{font-size:.98rem;line-height:1.35}
+#hunter-discipline-root .hd-content .system-card{padding:14px;gap:10px}
+#hunter-discipline-root .settingsgroup.system-card{padding:4px 13px;gap:0}
+#hunter-discipline-root .sectionhead{margin:0;padding:0 0 10px;border-radius:0;background:transparent}
+#hunter-discipline-root :is(button,input,textarea,select){min-width:0;max-width:100%;text-transform:none}
+#hunter-discipline-root .r3-button{min-height:40px;white-space:normal;overflow-wrap:break-word}
+#hunter-discipline-root .r3-primary{width:100%;color:var(--r3-on-solid,#fff);background:var(--r3-primary);border-color:transparent}
+#hunter-discipline-root .ghost{background:transparent;border-color:transparent;color:var(--r3-accent)}
+#hunter-discipline-root .outline{background:var(--r3-raised);color:var(--r3-accent)}
+#hunter-discipline-root .grow{overflow-wrap:break-word;word-break:normal}
+#hunter-discipline-root .seg button{min-height:38px;font-size:.9rem}
+#hunter-discipline-root .days button.on{color:var(--r3-on-solid,#fff)}
+#hunter-discipline-root .system-dialog{max-height:calc(100dvh - 32px);overflow:auto;display:grid;gap:10px}
+#hunter-discipline-root .system-dialog h2{font-size:1.2rem}
+#hunter-discipline-root .system-dialog:not([open]){display:none}
+#hunter-discipline-root .system-dialog .choosefoot{bottom:0;background:var(--r3-panel)}
+#hunter-discipline-root .system-dialog::backdrop{background:#0009}
+#hunter-discipline-root .hd-back{width:100%}
+#hunter-discipline-root .compactrule{padding:10px 0;border:0;border-radius:0;background:transparent;box-shadow:none}
+#hunter-discipline-root .compactrule+.compactrule{border-top:1px solid var(--r3-line)}
+#hunter-discipline-root .wheeltrack button{min-height:36px}
+#hunter-discipline-root .plot button{min-height:0}
+#hunter-discipline-root .xlabels span,#hunter-discipline-root .axis{font-size:.73rem}
+#hunter-discipline-root .big{font-family:var(--rpg-font-body)}
+#hunter-discipline-root .permstatus{white-space:normal;text-align:end}
+#hunter-discipline-root .hd-content .protected-list{padding-top:10px}
+
+#hunter-discipline-root .plot button.future i{background:var(--r3-line);opacity:.4}
+
+/* R360.3: donut labels inherit the SYSTEM RPG root text scale. */
+#hunter-discipline-root .hd-donut-value{font-size:1.733333rem}
+#hunter-discipline-root .hd-donut-caption{font-size:.8rem}

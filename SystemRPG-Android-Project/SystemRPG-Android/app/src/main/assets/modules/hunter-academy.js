@@ -100,7 +100,7 @@ function applyFlashcardLanguage() {
 function switchDungeonSubMode(mode, silent = false) {
     const pages = Array.from(document.querySelectorAll('[data-dungeon-page]'));
     const target = pages.find(page => page.dataset.dungeonPage === mode);
-    if (!target) return false;
+    if (!target || (mode==='discipline' && !window.HunterDiscipline?.supported)) return false;
 
     if (mode !== 'flashcard') window.V89Academy?.stopSpeech();
     if (mode !== 'kana') window.R352Kana?.stop();
@@ -127,6 +127,7 @@ function switchDungeonSubMode(mode, silent = false) {
             heading.focus({ preventScroll: true });
         }
     }
+    if(mode==='discipline')window.HunterDiscipline?.enter();else window.HunterDiscipline?.leave();
     return true;
 }
 

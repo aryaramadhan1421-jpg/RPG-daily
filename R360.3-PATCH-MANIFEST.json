@@ -1,0 +1,167 @@
+{
+  "release": "R360.3 Hunter Discipline final UX integration release candidate",
+  "base_archive": "RPG-daily-R359-Experience-Polish.zip",
+  "base_sha256": "c76b46ff4d02ff32c83ae603dd03c1cdc9daf49885247f258efb27d3d9f2cdbd",
+  "changed_files": [
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/AndroidManifest.xml",
+      "sha256": "f695793beefe2e5c8f759ff1cbda9ecdf020e091acf0192ec97735b2a5ffcb29",
+      "base_sha256": "f0b22fa6e0d1b353a069e4c22c4374fb1a242a4f24999a08441a74eab55de624"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/core/navigation.js",
+      "sha256": "10f80329e184152651f49e97a3fcd9a1296d8fe2fbf28735074af4e9668bf44e",
+      "base_sha256": "11151fa27d4e8dc0adf479aa1c87bc24a2b4ee45cf0255bca6ff643eb0aa2180"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/index.html",
+      "sha256": "9930af313ddb008361b97cf0cc6da2c0ba97bcc0636936aa40812572d088af65",
+      "base_sha256": "0bf97f127a658838c4dc74873d519b0e28420d2fcb2a828abb8c325e5274a916"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/hunter-academy.js",
+      "sha256": "fb472fc199948b93a66902ae095bc42db3159874300d1e74b6ddb4481bbab6a6",
+      "base_sha256": "0bc15efda8c51c9777e3f0df4afd0b0e3f085484f290ef2fdefb45d4ff6e4c0f"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/hunter-discipline.js",
+      "sha256": "d6af9825d5e6bd0193675cf6972ec54bb5d52cfde2bb6ac738672087cd7fb9bc",
+      "base_sha256": null
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/tutorial.js",
+      "sha256": "54c575afbdb97f7c5a9df918e32b8d432a3e7aeac3b3674b4dadd47ec7ca85f9",
+      "base_sha256": "480d54560e3fc5278d2e0458ad1560c5fc2ed19c82c95996209b151df2a14b4b"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/services/audio.js",
+      "sha256": "2c640e716a10e7040a823b1973c4d3eebdf8b9265e932517420f98da321dd3da",
+      "base_sha256": "9feeff6abf9336c84473e93edb93a2164f2bf89053b1308e788ab55588f2418b"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/application.css",
+      "sha256": "1317c3d655dfe8887c46463a99affd09831291a3abe9fc67768da20b3bc4f0a5",
+      "base_sha256": "07f22b4960012cbb89615749cb13b37aaa354bfb529e81450196cb633a3e2784"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/ui/navigation.js",
+      "sha256": "964a13c8a7f121922b0cd9cd23ac80556bcc75e85af3439a5bdcd2202d7af3ed",
+      "base_sha256": "eda61b61c9bacda7c0d8bac27c9df539a5c2cc20dcce6aaefac06892239d5fde"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/ui/shared-surfaces.js",
+      "sha256": "9cda3ff32eb33d2aea09ddf6d023b14155adb2494f6e40ffdf60d6df44640bde",
+      "base_sha256": "4380acc80c05faad7844b2209124812805d15a777d675eb47ed7d9449458cbf8"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/MainActivity.kt",
+      "sha256": "beb0fe866688869ca22e9504fa6aefd8360b8f6e74ae9d5d7b699dd24b9fe43a",
+      "base_sha256": "f087e2b10e80113956edde844334024d499cee0ca817f3ef2b5b7fc43b6f4e96"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/discipline/Categories.java",
+      "sha256": "91fa85bfadc1ad1738c6656401530cda9b269f6399af7c59bced1df4d85febdb",
+      "base_sha256": null
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/discipline/DeviceAccess.java",
+      "sha256": "775e5705c8d267113570304b631c8658b47efebb399d062c2bf0b5c23d0d8b51",
+      "base_sha256": null
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/discipline/DisciplineBridge.java",
+      "sha256": "135d0514321b233348a78eb5d0c8baa5bca9d8eba75327a69a64302420489a22",
+      "base_sha256": null
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/discipline/DisciplineStore.java",
+      "sha256": "1a08a87f34242af0a7f6dcef74aa376a59a9608d9da9c3a8b06011dc6fe17402",
+      "base_sha256": null
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/discipline/Lang.java",
+      "sha256": "17c5049ed48a734b71ffa341960bfb781b1740df30f7f2a916216019b73b8731",
+      "base_sha256": null
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/discipline/NativeAppearance.java",
+      "sha256": "433adc6a8f59f6d0d20b5e3b30995cd840f2ee19e5b397dba760c40a71e309fc",
+      "base_sha256": null
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/discipline/PermissionGuideActivity.java",
+      "sha256": "498d0a76353a6adaf6dc3c39fb65092be8c4bf5ac0fd0c4726928041b26aba31",
+      "base_sha256": null
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/discipline/RuleMath.java",
+      "sha256": "b830a0d0d76aa7b200854ebe62121a71083087088d89837d51edf3f925381426",
+      "base_sha256": null
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/discipline/SealService.java",
+      "sha256": "f2c04cbaf3f3fd94ce3480d5bd9b29a70f99add36ef7e1708104521bebbe2de9",
+      "base_sha256": null
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/discipline/Sounds.java",
+      "sha256": "dbef6f3c29e4738776c442fda0a49b5af0efe76a038e77e067697d73dd8e376a",
+      "base_sha256": null
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/discipline/Ui.java",
+      "sha256": "64a14fc510432e1c8132d8617484867802086ec4a38afac80f95767835fd65db",
+      "base_sha256": null
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/discipline/UsageReader.java",
+      "sha256": "63e16db64c2db5166e0dd5719a2e7df0195bc22d36be802516f88edbfe7ee7e1",
+      "base_sha256": null
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/discipline/UsageTimeline.java",
+      "sha256": "7ef11999b900ae262a7f78cbea87f8f45a8b1317427408f8616c46ed1f57ea51",
+      "base_sha256": null
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/res/xml/discipline_backup_rules.xml",
+      "sha256": "c0c43f928398bb47449dc9995515c4848c20c131e07da79a94210fdfea6789c4",
+      "base_sha256": null
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/res/xml/discipline_data_rules.xml",
+      "sha256": "653ba74b99f21bc50e2929631fd0e6d7ef7c46cec748680f0ef1c7d5f0335b42",
+      "base_sha256": null
+    },
+    {
+      "path": "docs/R360.3-Hunter-Discipline-Integration.md",
+      "sha256": "d03c72a0e8299087f7af8eb03fea2ba9ccd3d1f3277a31d2115c98ee9cbad0a8",
+      "base_sha256": null
+    },
+    {
+      "path": "qa/discipline/NativeAppearanceTest.java",
+      "sha256": "213886fef75628a08536d8885dcc2aa7cf73143a9d8e4aadbb941c81c38e425f",
+      "base_sha256": null
+    },
+    {
+      "path": "qa/discipline/RulesTest.java",
+      "sha256": "7ab73a32b1ae888af1b434f8e1135a996e0cbd425d8ef8a178f864c754629739",
+      "base_sha256": null
+    },
+    {
+      "path": "qa/discipline/UsageTimelineTest.java",
+      "sha256": "49432964b4523669a529b130d2bd3afb89eb9e3ddec8a87315b870f877f61d51",
+      "base_sha256": null
+    },
+    {
+      "path": "qa/discipline/appearance_matrix.py",
+      "sha256": "62fe74552a8b2e45d8e9998af04a5438a0910f13282bf78d6299cc79e4145f1f",
+      "base_sha256": null
+    },
+    {
+      "path": "qa/discipline/ui_smoke.py",
+      "sha256": "c0f4abb2e76a6d08aafc17729fbefc450141e87614109f357a2a2a7ee5a25761",
+      "base_sha256": null
+    }
+  ]
+}

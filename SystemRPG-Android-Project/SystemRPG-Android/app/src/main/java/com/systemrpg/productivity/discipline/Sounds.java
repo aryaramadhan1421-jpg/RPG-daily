@@ -1,0 +1,8 @@
+package com.systemrpg.productivity.discipline;
+import android.content.*;import android.media.*;import android.app.*;import android.os.*;import android.content.res.AssetFileDescriptor;
+final class Sounds {
+ static long last; static MediaPlayer player;
+ static void ui(Context c,String event){} // Host SoundFX handles foreground UI clicks.
+ static void play(Context c,boolean unlocked){float volume=DisciplineStore.prefs(c).getFloat("volume",1f);if(volume<=0||!DisciplineStore.prefs(c).getBoolean("sfx",true)||SystemClock.elapsedRealtime()-last<1600)return;AudioManager a=c.getSystemService(AudioManager.class);NotificationManager n=c.getSystemService(NotificationManager.class);if(a==null||a.getRingerMode()!=AudioManager.RINGER_MODE_NORMAL||a.isMusicActive()||n==null||n.getCurrentInterruptionFilter()!=NotificationManager.INTERRUPTION_FILTER_ALL)return;
+ try{last=SystemClock.elapsedRealtime();if(player!=null){player.release();player=null;}MediaPlayer p=new MediaPlayer();player=p;p.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());try(AssetFileDescriptor fd=c.getAssets().openFd(unlocked?"audio/effects/sword-shadow-impact.ogg":"audio/effects/sword-abyss-impact.ogg")){p.setDataSource(fd.getFileDescriptor(),fd.getStartOffset(),fd.getLength());}p.setVolume(volume,volume);p.setOnPreparedListener(x->{if(player==x)x.start();});p.setOnCompletionListener(x->{if(player==x){player=null;x.release();}});p.setOnErrorListener((x,w,e)->{if(player==x){player=null;x.release();}return true;});p.prepareAsync();}catch(Exception ignored){if(player!=null){player.release();player=null;}}}
+}

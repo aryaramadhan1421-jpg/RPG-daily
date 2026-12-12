@@ -1,0 +1,1 @@
+<data-extraction-rules><cloud-backup><exclude domain="sharedpref" path="discipline_v3.xml"/><exclude domain="sharedpref" path="discipline_daily_v31.xml"/></cloud-backup><device-transfer><exclude domain="sharedpref" path="discipline_v3.xml"/><exclude domain="sharedpref" path="discipline_daily_v31.xml"/></device-transfer></data-extraction-rules>

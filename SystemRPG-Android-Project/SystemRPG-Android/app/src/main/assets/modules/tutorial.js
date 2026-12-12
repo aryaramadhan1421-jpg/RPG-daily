@@ -267,7 +267,7 @@ function installTutorial() {
       ],
       "icon": "⏳",
       "title": "Dungeon Gateway",
-      "desc": "Pilih Focus & Grimoire, Hunter Academy, Weekly Boss atau Shadow Conquest.",
+      "desc": "Pilih fitur Dungeon.",
       "tip": "",
       "submode": "gateway"
     },
@@ -515,7 +515,7 @@ function installTutorial() {
       ],
       "icon": "⏳",
       "title": "Dungeon Gateway",
-      "desc": "Choose Focus & Grimoire, Hunter Academy, Weekly Boss or Shadow Conquest.",
+      "desc": "Choose a Dungeon feature.",
       "tip": "",
       "submode": "gateway"
     },
@@ -763,7 +763,7 @@ function installTutorial() {
       ],
       "icon": "⏳",
       "title": "ダンジョンゲート",
-      "desc": "Focus & Grimoire、Hunter Academy、Weekly Boss、Shadow Conquestを選びます。",
+      "desc": "ダンジョン機能を選択。",
       "tip": "",
       "submode": "gateway"
     },
@@ -925,8 +925,11 @@ function installTutorial() {
     function rawSteps() {
         const demo={tab:'dungeon',submode:'weekly',targets:[],icon:'⚔',title:v6Text('Coba serangan Hunter','Try a Hunter attack','ハンターの攻撃を試す'),desc:v6Text('Selesaikan Quest untuk memperoleh kesempatan menyerang Boss. Coba serangan di bawah ini tanpa menggunakan jatah atau mengurangi HP Boss.','Complete quests to earn attacks. Try the demonstration below without spending attacks or reducing Boss HP.','クエストを達成して攻撃回数を獲得します。下のデモでは攻撃回数やボスHPは消費されません。'),tip:'',r357Demo:true};
         const feature=R340B_FEATURE_GUIDES[detectActiveLang()]?.[automaticTab];if(automaticTab==='raid'&&feature)return [...feature,demo];if(feature)return automaticTab==='shadow'&&!document.querySelector('#v96-shadow-content [data-v96=reset-shadow]')?feature.slice(0,1):feature;
-        const steps=TUT_DATA[detectActiveLang()] || TUT_DATA.id;
-        if(automaticTab==='dungeon'){const guides=R340B_FEATURE_GUIDES[detectActiveLang()]||{};return [...steps.filter(s=>s.tab==='dungeon'&&s.targets.includes('[data-dungeon-page=gateway] .r3-gateway-links')),...['focus','academy','raid','shadow'].flatMap(k=>k==='shadow'&&!document.querySelector('#v96-shadow-content [data-v96=reset-shadow]')?(guides[k]||[]).slice(0,1):k==='raid'?[...(guides[k]||[]),demo]:(guides[k]||[]))];}
+        const baseSteps=TUT_DATA[detectActiveLang()] || TUT_DATA.id;
+        const disciplineIntro={tab:'dungeon',submode:'gateway',targets:['#dungeon-subtab-discipline'],icon:'✦',title:'Hunter Discipline',desc:v6Text('Pantau waktu layar, atur batas harian, jadwal, dan pembatasan langsung untuk mengurangi distraksi.','Monitor screen time, set daily limits, schedules and instant restrictions to reduce distractions.','利用時間を確認し、毎日の上限・予定・即時制限で気を散らすアプリを管理します。'),tip:'',disciplineInfo:true};
+        const gatewayTarget='[data-dungeon-page=gateway] .r3-gateway-links';
+        const steps=window.HunterDiscipline?.supported?baseSteps.flatMap(step=>step.targets.includes(gatewayTarget)?[step,disciplineIntro]:[step]):baseSteps;
+        if(automaticTab==='dungeon'){const guides=R340B_FEATURE_GUIDES[detectActiveLang()]||{};return [...steps.filter(s=>s.tab==='dungeon'&&(s.targets.includes(gatewayTarget)||s.disciplineInfo)),...['focus','academy','raid','shadow'].flatMap(k=>k==='shadow'&&!document.querySelector('#v96-shadow-content [data-v96=reset-shadow]')?(guides[k]||[]).slice(0,1):k==='raid'?[...(guides[k]||[]),demo]:(guides[k]||[]))];}
         return automaticTab?steps.filter(s=>s.tab===automaticTab):steps;
     }
 

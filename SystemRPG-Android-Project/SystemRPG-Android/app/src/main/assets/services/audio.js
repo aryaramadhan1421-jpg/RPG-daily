@@ -479,6 +479,7 @@ function updateAudioIcon() {
 
 function toggleAudio() {
     SoundFX.muted = !SoundFX.muted;
+    window.HunterDiscipline?.syncConfig();
     if(gameState.v88Dungeon)window.AndroidBackground?.setDungeonSilent?.(gameState.v88Dungeon.id,SoundFX.muted);
     updateAudioIcon();
     if (SoundFX.muted) {
