@@ -147,6 +147,7 @@ function updateDungeonTimerUI() {
 
 function startDungeon() {
     if (isDungeonRunning || document.getElementById('sysrpg-dungeon-entry-warning')) return;
+    if(window.FocusProtection&&!window.FocusProtection.prepare())return;
     SoundFX.playClick();
     const lang = getReminderLang();
     const copy = {
@@ -182,6 +183,7 @@ function nativeDungeonStart(session){
 }
 
 function nativeDungeonStop(id,cleared,foreground=false){
+    window.FocusProtection?.finish(id);
     const bridge=window.AndroidBackground;
     if(!bridge)return 'web';
     try{
@@ -219,7 +221,7 @@ function activateDungeonSession(session,restore=false){
     const label=document.getElementById('dungeon-status-label');label.textContent=v6Text('FOKUS BERLANGSUNG','FOCUS IN PROGRESS','集中セッション中');label.style.color='#22d3ee';
     if(!restore){ScreenWakeManager.enable();if(SoundFX.ambientMode!=='none'&&!SoundFX.muted&&!lofiIsPlaying)SoundFX.startAmbient(SoundFX.ambientMode);}
     clearInterval(dungeonInterval);dungeonInterval=setInterval(dungeonTick,500);
-    if(session.end>Date.now())nativeDungeonStart(session);dungeonTick();
+    if(session.end>Date.now())nativeDungeonStart(session);if(restore)window.FocusProtection?.restore(session);window.FocusProtection?.render();dungeonTick();
 }
 
 function beginDungeonSession(){
@@ -227,7 +229,8 @@ function beginDungeonSession(){
     settleDungeonLinkedQuest();
     if(gameState.v88DungeonLinkedPending){dungeonNotice(v6Text('Progres sesi sebelumnya belum tersimpan.','Previous session progress has not been saved.','前回のセッションの進行状況を保存できていません。'));return;}
     const session={id:'focus-'+Date.now()+'-'+Math.random().toString(36).slice(2),seconds:dungeonTotalSec,xp:dungeonRewardXp,gold:dungeonRewardGold,end:Date.now()+dungeonRemainingSec*1000,day:getCurrentGameDateKey(),questId:document.getElementById('dungeon-linked-quest')?.value||''};
-    gameState.v88Dungeon=session;if(saveState()!==true){delete gameState.v88Dungeon;dungeonNotice(v6Text('Sesi tidak tersimpan.','Session could not be saved.','セッションを保存できません。'));return;}activateDungeonSession(session);void offerAndroidAlertSettings();
+    window.FocusProtection?.attach(session);
+    gameState.v88Dungeon=session;if(saveState()!==true){delete gameState.v88Dungeon;dungeonNotice(v6Text('Sesi tidak tersimpan.','Session could not be saved.','セッションを保存できません。'));return;}activateDungeonSession(session);window.FocusProtection?.start(session);void offerAndroidAlertSettings();
 }
 
 function settleDungeonLinkedQuest(){
@@ -355,6 +358,14 @@ function abortDungeon() {
 
     document.body.appendChild(modal);
 
+    // Typed confirmation only when explicitly abandoning; navigation stays free.
+    const phrase=v6Text('Aku memilih berhenti','I choose to stop','ここで終了する');
+    const field=document.createElement('div');field.className='r361-confirm-field';
+    const prompt=document.createElement('p');prompt.textContent=v6Text('Ketik untuk konfirmasi: ','Type to confirm: ','確認のため入力：')+phrase;
+    const input=document.createElement('input');input.className='v96-input';input.autocomplete='off';input.setAttribute('aria-label',prompt.textContent);
+    field.append(prompt,input);const quit=document.getElementById('btn-dungeon-confirm-quit');quit.parentElement.before(field);quit.disabled=true;
+    const norm=s=>s.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+    input.addEventListener('input',()=>{quit.disabled=norm(input.value)!==norm(phrase);});
     // Opsi 1: Tetap lanjut fokus -> lanjutkan timer dari detik terakhir
     document.getElementById('btn-dungeon-keep-going').onclick = () => {
         if (typeof SoundFX !== 'undefined' && SoundFX.playClick) SoundFX.playClick();
@@ -367,6 +378,7 @@ function abortDungeon() {
 
     // Opsi 2: Ya, berhenti -> eksekusi keluar & penalti HP
     document.getElementById('btn-dungeon-confirm-quit').onclick = () => {
+        if(quit.disabled)return;
         modal.remove();
         isDungeonConfirmOpen = false;
         executeDungeonAbort();
@@ -394,6 +406,7 @@ function executeDungeonAbort() {
 }
 
 function resetDungeonUI() {
+    window.FocusProtection?.render();
     dungeonRemainingSec = dungeonTotalSec;
     updateDungeonTimerUI();
     document.getElementById('dungeon-mode-selector').classList.remove('hidden');
@@ -403,3 +416,28 @@ function resetDungeonUI() {
     label.textContent = 'GATE READY';
     label.style.color = '#c084fc';
 }
+
+/* R361: optional native focus protection, using the existing discipline service. */
+window.FocusProtection=(()=>{
+ const N=()=>window.DisciplineNative, t=(id,en,ja)=>v6Text(id,en,ja), $=id=>document.getElementById(id), key='r361_focus_apps';
+ let selected=[];try{const v=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(v))selected=v.filter(x=>typeof x==='string');}catch(_){}
+ let enabled=false, waiting=false, pending='', dialog=null;
+ const notify=msg=>{try{dungeonNotice(msg)}catch(_){}};
+ const state=()=>{try{return JSON.parse(N().state())}catch(_){return {}}};
+ function ready(){const s=state();return !!(s.usage&&s.overlay)}
+ function close(){dialog?.close();dialog?.remove();dialog=null;}
+ function open(title){close();const d=document.createElement('dialog');d.className='v96-dialog r361-focus-dialog';const header=document.createElement('div');header.className='v96-row';const h=document.createElement('h3');h.textContent=title;const x=document.createElement('button');x.className='v96-btn';x.type='button';x.textContent=t('Tutup','Close','閉じる');x.onclick=close;header.append(h,x);d.append(header);document.body.append(d);dialog=d;d.addEventListener('close',()=>{d.remove();if(dialog===d)dialog=null;});d.showModal();return d;}
+ function render(){const root=$('r361-focus-protection');if(!root)return;root.hidden=!N()?.focusApps;if(root.hidden)return;const session=gameState?.v88Dungeon;const running=!!session;const active=running&&!!session.focusApps?.length&&!!N().focusActive(session.id);root.replaceChildren();const row=document.createElement('label');row.className='r361-focus-row';const words=document.createElement('span');const strong=document.createElement('strong');strong.textContent=t('Blokir Distraksi','Block Distractions','気を散らすアプリを制限');const sub=document.createElement('small');sub.textContent=running?(active?t('Perlindungan aktif','Protection active','保護中'):t('Perlindungan tidak aktif','Protection off','保護なし')):t('Opsional selama sesi fokus','Optional during focus','集中時のみ任意で使用');words.append(strong,sub);row.append(words);if(!running){const toggle=document.createElement('input');toggle.type='checkbox';toggle.setAttribute('role','switch');toggle.checked=enabled;toggle.onchange=()=>{try{SoundFX.playClick()}catch(_){}enabled=toggle.checked;render();if(enabled&&!selected.length)pick();};row.append(toggle);}root.append(row);if(!running&&enabled){const b=document.createElement('button');b.type='button';b.className='r3-button r361-focus-action';b.textContent=t('Pilih aplikasi','Blocked Applications','制限するアプリ')+' · '+selected.length+' ›';b.onclick=()=>{try{SoundFX.playClick()}catch(_){}pick();};root.append(b);}if(active){const b=document.createElement('button');b.type='button';b.className='r3-button r361-focus-action';b.textContent=t('Akhiri pembatasan','End Focus Restriction','集中制限を終了');b.onclick=()=>confirmEnd(session.id,false);root.append(b);}}
+ function permissions(){const s=state();const next=!s.usage?'usage':!s.overlay?'overlay':'';if(!next){waiting=false;const action=pending;pending='';if(action==='pick')pick();else if(action==='start')startDungeon();return;}waiting=true;const d=open(t('Izin pembatasan','Restriction permissions','制限の権限'));const p=document.createElement('p');p.textContent=next==='usage'?t('Izinkan akses penggunaan aplikasi.','Allow Usage Access.','使用状況へのアクセスを許可してください。'):t('Izinkan tampil di atas aplikasi lain.','Allow Display Over Other Apps.','他のアプリの上に表示を許可してください。');const b=document.createElement('button');b.className='v96-btn selected';b.textContent=t('Berikan izin','Grant access','許可する');b.onclick=()=>{close();window.HunterDiscipline?.syncConfig(true);N().permission(next);};d.append(p,b);}
+ function resume(){if(!N()||!waiting||document.hidden)return;const s=state();if(s.usage&&s.overlay){close();permissions();}else if(s.usage&&pending&&!dialog)permissions();}
+ function pick(){if(!ready()){pending='pick';permissions();return;}let list=[];try{list=JSON.parse(N().focusApps());}catch(_){}const d=open(t('Pilih aplikasi','Select Applications','アプリを選択'));const chosen=new Set(selected),search=document.createElement('input');search.className='v96-input';search.type='search';search.placeholder=t('Cari aplikasi','Search apps','アプリを検索');const box=document.createElement('div');box.className='r361-app-list';const save=document.createElement('button');save.className='v96-btn selected';const draw=()=>{box.replaceChildren();for(const a of list){if(!a.name.toLowerCase().includes(search.value.toLowerCase()))continue;const row=document.createElement('label');row.className='r361-app-row';const c=document.createElement('input');c.type='checkbox';c.checked=chosen.has(a.id);c.onchange=()=>{c.checked?chosen.add(a.id):chosen.delete(a.id);save.textContent=t('Simpan','Save','保存')+' ('+chosen.size+')';};const span=document.createElement('span');span.textContent=a.name;row.append(c,span);box.append(row);}save.textContent=t('Simpan','Save','保存')+' ('+chosen.size+')';};search.oninput=draw;save.onclick=()=>{try{SoundFX.playClick()}catch(_){}selected=[...chosen].filter(id=>list.some(a=>a.id===id));try{localStorage.setItem(key,JSON.stringify(selected));}catch(_){}close();render();};d.append(search,box,save);draw();}
+ function prepare(){if(!enabled||!N()?.focusApps)return true;if(!ready()){pending='start';permissions();return false;}if(!selected.length){pick();return false;}return true;}
+ function attach(session){if(enabled&&N()?.focusApps&&ready()&&selected.length)session.focusApps=selected.slice();}
+ function start(session){if(!session.focusApps?.length)return;try{window.HunterDiscipline?.syncConfig(true);if(!N().startFocus(session.id,session.end,JSON.stringify(session.focusApps)))notify(t('Perlindungan gagal dimulai; timer tetap berjalan.','Protection could not start; timer continues.','保護を開始できません。タイマーは継続します。'));}catch(_){notify(t('Perlindungan tidak tersedia.','Protection unavailable.','保護は利用できません。'));}render();}
+ function restore(session){if(session.focusApps?.length&&session.end>Date.now())try{N()?.restoreFocus(session.id);}catch(_){} }
+ function finish(id){try{N()?.finishFocus(id);}catch(_){}render();}
+ function confirmEnd(id,emergency){if(!gameState.v88Dungeon||gameState.v88Dungeon.id!==id)return;const d=open(emergency?t('Akses darurat','Emergency access','緊急アクセス'):t('Akhiri pembatasan?','End Focus Restriction?','集中制限を終了しますか？'));const p=document.createElement('p');p.textContent=t('Timer Dungeon tetap berjalan. Hanya pembatasan sesi ini yang berakhir.','The Dungeon timer continues. Only this session’s restriction ends.','タイマーは継続し、このセッションの制限のみ終了します。');d.append(p);const b=document.createElement('button');b.className='v96-btn v961-danger';b.textContent=emergency?t('Konfirmasi akses darurat','Confirm emergency access','緊急アクセスを確認'):t('Akhiri pembatasan','End Restriction','制限を終了');if(!emergency){const phrase=t('Aku memilih berhenti','I choose to stop','ここで終了する'),l=document.createElement('label'),i=document.createElement('input');l.textContent=phrase;i.className='v96-input';i.autocomplete='off';l.append(i);d.append(l);b.disabled=true;i.oninput=()=>{b.disabled=i.value.trim().normalize('NFKC').toLowerCase()!==phrase.toLowerCase();};}b.onclick=()=>{if(b.disabled)return;try{SoundFX.playClick()}catch(_){}finish(id);close();notify(t('Pembatasan sesi berakhir','Session restriction ended','セッション制限が終了しました'));};d.append(b);}
+ function route(id,help){switchTab('dungeon',true);switchDungeonSubMode('focus',true);render();if(help)confirmEnd(id,true);}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){resume();render();}});window.addEventListener('system-language-changed',render);document.addEventListener('DOMContentLoaded',render);
+ return {render,prepare,attach,start,restore,finish,resume,route};
+})();

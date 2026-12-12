@@ -416,6 +416,7 @@
             }
             const dungeon = document.querySelector('#tab-dungeon:not(.hidden) [data-dungeon-page]:not(.hidden)');
             if (dungeon && dungeon.dataset.dungeonPage !== 'gateway') {
+                if(dungeon.dataset.dungeonPage==='shadow'&&window.V96?.shadowBack())return true;
                 if(dungeon.dataset.dungeonPage==='discipline')return window.HunterDiscipline?.back() ?? switchDungeonSubMode('gateway');
                 if(dungeon.dataset.dungeonPage==='kana-words')return window.R355Words?.back() ?? switchDungeonSubMode('kana');
                 if(dungeon.dataset.dungeonPage==='kana'&&window.R352Kana?.back())return true;

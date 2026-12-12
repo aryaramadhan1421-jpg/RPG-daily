@@ -17,4 +17,5 @@ final class DisciplineStore {
  static boolean ended(JSONObject r){return cycle(r).equals(r.optString("endedCycle"));}
  static void endCurrent(JSONObject r){if(r.optInt("type")==2)put(r,"enabled",false);else put(r,"endedCycle",cycle(r));}
  static boolean pauseAll(Context c){JSONArray a=rules(c);for(int i=0;i<a.length();i++)put(a.optJSONObject(i),"enabled",false);save(c,a);return true;}
+ static JSONArray regularRules(Context c){JSONArray a=rules(c),n=new JSONArray();for(int i=0;i<a.length();i++){JSONObject r=a.optJSONObject(i);if(r!=null&&!r.optBoolean("focus"))n.put(r);}return n;}
 }

@@ -53,12 +53,13 @@ class MainActivity : ComponentActivity() {
     private var discipline: com.systemrpg.productivity.discipline.DisciplineBridge? = null
     private fun routeDiscipline() {
         val request = intent ?: return
-        if (request.action != "com.systemrpg.DISCIPLINE" || !::webView.isInitialized || discipline == null) return
+        if (request.action !in listOf("com.systemrpg.DISCIPLINE", "com.systemrpg.FOCUS_PROTECTION") || !::webView.isInitialized || discipline == null) return
+        val focus = request.action == "com.systemrpg.FOCUS_PROTECTION"
         val id = request.getStringExtra("rule") ?: ""
         val help = request.getBooleanExtra("help",false)
         request.action = null
         request.removeExtra("rule"); request.removeExtra("help")
-        webView.evaluateJavascript("window.HunterDiscipline?.openFromIntent(${JSONObject.quote(id)},$help)", null)
+        webView.evaluateJavascript(if (focus) "window.FocusProtection?.route(${JSONObject.quote(id)},$help)" else "window.HunterDiscipline?.openFromIntent(${JSONObject.quote(id)},$help)", null)
     }
     private var lastNotificationAccess: Boolean? = null
     private var lastExactAlarmAccess: Boolean? = null

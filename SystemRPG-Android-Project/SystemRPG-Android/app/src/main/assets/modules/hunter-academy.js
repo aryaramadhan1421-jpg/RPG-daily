@@ -118,7 +118,8 @@ function switchDungeonSubMode(mode, silent = false) {
         window.V89Academy?.refresh();
     }
     if (mode === 'pdf') void renderGrimoireRecent();
-    if (mode === 'shadow') { window.V96?.refresh(); }
+    if (mode === 'shadow') { window.V96?.enterShadow?.(); }
+    if(mode==='focus')window.FocusProtection?.render();
     if (!silent) {
         window.R3Surfaces?.resetPageScroll(target);
         const heading = target.querySelector('h2');

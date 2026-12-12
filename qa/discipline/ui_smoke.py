@@ -10,7 +10,7 @@ with sync_playwright() as pw:
   css='\n'.join((a/'styles'/n).read_text() for n in ['themes.css','foundation-layout.css','feature-layout.css','specialized-layout.css','academy-gateway.css','application.css','component-controls.css']); module=(a/'modules/hunter-discipline.js').read_text(); fixture=f'<html data-theme="{theme}" data-mode="{mode}" data-r3-font="{family}" data-rpg-text-scale="{scale}"><head><style>'+css+'</style></head><body><main class="r3-main" style="height:700px;overflow:auto"><section id="tab-dungeon"><section data-dungeon-page="gateway"><button id="dungeon-subtab-discipline">Hunter Discipline</button></section><section data-dungeon-page="discipline" class="ma-page ma-clean hidden"><div id="hunter-discipline-root"></div></section></section></main><script>function v6UiLang(){return "'+lang+'"}const SoundFX={playClick(){},muted:false};const V8Core={sfxVolume:()=>1};function switchDungeonSubMode(m){document.querySelectorAll("[data-dungeon-page]").forEach(e=>e.classList.toggle("hidden",e.dataset.dungeonPage!==m));if(m==="discipline")HunterDiscipline.enter();else HunterDiscipline.leave();}</script><script>'+mock+'</script><script>'+module+'</script></body></html>'
   p.set_content(fixture);assert p.evaluate('calls.length')==0;p.evaluate('switchDungeonSubMode("discipline")')
   p.wait_for_timeout(150);r=p.locator('#hunter-discipline-root');sel=lambda x:r.locator('[data-act="'+x+'"]').first
-  def click(x): sel(x).evaluate('e=>e.click()');p.wait_for_timeout(100)
+  def click(x): sel(x).dispatch_event('click');p.wait_for_timeout(100)
   assert sel('introDone').count()==1;assert p.evaluate('calls.length')==0;assert r.locator('[data-act^="grant:"]').count()==0
   p.evaluate('HunterDiscipline.back()');p.evaluate('switchDungeonSubMode("discipline")');assert sel('introDone').count()==1
   click('introDone');assert r.locator('[data-act^="new:"]').count()==3;assert r.locator('.ma-page-back').count()==0;assert p.evaluate('JSON.parse(DisciplineNative.state()).intro')
@@ -18,7 +18,7 @@ with sync_playwright() as pw:
   assert r.locator('.system-card.r3-surface').count()>=4
   assert r.locator('.ma-page-heading').count()==1
   assert p.evaluate('getComputedStyle(document.documentElement).fontSize')=='15px'
-  click('enable');assert r.locator('svg.chart').count()==1;click('analytics');assert r.locator('.plot button').count()==8
+  click('enable');assert r.locator('svg.chart').count()==1;assert r.locator('.hd-view-analytics').count()==1;click('slice:5');assert r.locator('.hd-other-app').count()==3;click('slice:5');click('analytics');assert r.locator('.plot button').count()==8;assert r.locator('.ma-page-back').count()==0;assert r.locator('.hd-chart-hint').count()==1
   for sc,sz in [('small',24.7),('normal',26),('large',27.3)]:
    p.evaluate('(sc)=>document.documentElement.dataset.rpgTextScale=sc',sc);assert abs(r.locator('.hd-donut-value').first.evaluate('e=>parseFloat(getComputedStyle(e).fontSize)')-sz)<.05
   p.evaluate('document.documentElement.dataset.rpgTextScale="normal"')
@@ -26,9 +26,9 @@ with sync_playwright() as pw:
   assert r.locator('.protected-list').count()==1;assert r.locator('.protected-list [data-act^="quicklimit:"]').count()==0
   before_usage=r.locator('[data-act="detail:0"]').last.inner_text();click('bar:2');assert r.locator('.plot button.on').count()==1;assert r.locator('[data-act="detail:0"]').last.inner_text()!=before_usage;click('bar:2');assert r.locator('.plot button.on').count()==0;assert r.locator('[data-act="detail:0"]').last.inner_text()==before_usage
   click('period:1');assert r.locator('.plot button').count()==7
-  click('detail:0');click('period:2');assert r.locator('.plot button').count()==6;click('back');assert r.locator('.plot button').count()==7
+  click('detail:0');click('period:2');assert r.locator('.plot button').count()==6;p.evaluate('HunterDiscipline.back()');p.wait_for_timeout(100);assert r.locator('.plot button').count()==7
   p.evaluate('HunterDiscipline.back()');p.evaluate('document.querySelector("main.r3-main").scrollTop=9999');p.wait_for_timeout(150);saved_scroll=p.evaluate('document.querySelector("main.r3-main").scrollTop');assert saved_scroll>0;click('new:2');p.evaluate('HunterDiscipline.back()');p.evaluate('HunterDiscipline.back()');p.wait_for_timeout(100);assert abs(p.evaluate('document.querySelector("main.r3-main").scrollTop')-saved_scroll)<5;click('new:2');assert r.locator('[data-act="grant:notifications"]').count()==0;click('choose');assert r.locator('[data-app="app7"]').count()==0;r.locator('[data-app="app0"]').evaluate('e=>e.click()');click('saveApps');click('preset:duration:30');assert r.locator('#hd-durationM').input_value()=='30';click('save');assert r.locator('[data-act="rule:0"]').count()==1
-  click('rule:0');click('back');click('settings');assert r.locator('.settingrow').count()==3;assert r.locator('[data-act="grant:usage"]').count()==1;assert r.locator('[data-act="grant:overlay"]').count()==1;click('back');assert r.locator('[data-act^="new:"]').count()==3
+  click('rule:0');p.evaluate('HunterDiscipline.back()');p.wait_for_timeout(100);click('settings');assert r.locator('.settingrow').count()==3;assert r.locator('[data-act="grant:usage"]').count()==1;assert r.locator('[data-act="grant:overlay"]').count()==1;p.evaluate('HunterDiscipline.back()');p.wait_for_timeout(100);assert r.locator('[data-act^="new:"]').count()==3
   p.evaluate('HunterDiscipline.back()');p.evaluate('switchDungeonSubMode("discipline")');assert sel('introDone').count()==0
   assert not err,err
   print('PASS',width,lang,theme,mode,family,scale,'mock bridge: lazy, analytics, protected apps, periods, rule, settings',flush=True);p.close()

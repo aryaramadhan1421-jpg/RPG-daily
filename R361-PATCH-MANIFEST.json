@@ -1,0 +1,70 @@
+{
+  "base": "R360.3 (also compatible with R360.4)",
+  "target": "R361 Evolution candidate",
+  "files": [
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/index.html",
+      "sha256": "0822af019b01ae77500b72e542d3d0930b76265ae8af3634f96a6870489c43f4"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/hunter-academy.js",
+      "sha256": "63faf6cf648f0ea017b7de32a5cb48024312f8eb9a540522fd1a21fca291a372"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/hunter-discipline.js",
+      "sha256": "6314ce18c6b24778f8157214f5ba11ed6060ece67d40f11e404a7e501830eadc"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/productivity.js",
+      "sha256": "50cec6da5211b52bcbbc64ce7c1fda7400fb9534179ae7278cbea517f14482da"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/tutorial.js",
+      "sha256": "8a936dfe278d6c4a7dabb5680801b753f99b4428ad09bd9f8e49a91f969adbc4"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/services/dungeon.js",
+      "sha256": "50b9dfc2f8e492edc3b55d0cade15c1bc4c5f70de74a8815f2554709be938008"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/application.css",
+      "sha256": "007e27b65b53c70c10c0e91273a61219f60a0303224f7c37d8b9635473822930"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/ui/navigation.js",
+      "sha256": "d2030a27b01a0d52af99e7d9c2d0b80b7e59db90be1f39e569699ffa0a34c0ae"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/MainActivity.kt",
+      "sha256": "90d0c20953ea648aad927abb314857f9c25662d033a3bcb96c509aa45214a558"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/discipline/DisciplineBridge.java",
+      "sha256": "43464e0d502806d73245231c490a6e81a3baa3292b79c10c7e7819cb0d4ab9c7"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/discipline/DisciplineStore.java",
+      "sha256": "b34bf2a3a431e124d784f3e5098dbde227077110b5eaf768a005c4b0385c616c"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/discipline/SealService.java",
+      "sha256": "e358a0240e01c31b92be2b7d1537e7a1767a36008292570a65a2e68059a47515"
+    },
+    {
+      "path": "docs/R360.4-Hunter-Discipline-Polish.md",
+      "sha256": "34804b2aaa43b42e4d41b0db698288e1c74f138b71e4aa048936593af87591b7"
+    },
+    {
+      "path": "docs/R361-Evolution-Update.md",
+      "sha256": "9d6468defbd5f24591031b622c55cbac25fc0745693fd61aab2660b157ab279d"
+    },
+    {
+      "path": "qa/discipline/ui_smoke.py",
+      "sha256": "3e445381749d007241f557ac3d6066fe7762d83cbecb422db630c827441b6602"
+    },
+    {
+      "path": "qa/evolution/ui_smoke.py",
+      "sha256": "dbe30f5339a82e2bcdb8c27223d7c29f8579a322979d9acfbc67d52880dad803"
+    }
+  ]
+}
