@@ -1,0 +1,42 @@
+{
+  "candidate": "R361.2-Phase1-Code-Quality",
+  "baseline_archive_commit": "0bf88cc7c833829a5a21b7e40093278e225b5dae",
+  "baseline_rc4_1": "overlay owner-confirmed, remote unverified",
+  "files": [
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/app.js",
+      "before_sha256": "18d5eab94e3bbb26781c9cc558736f6c8c6c2b120351197edba90abdfd9bfd4a",
+      "after_sha256": "55792211bd1a9d0c442330286ea2a0bd6e86d0adc48b4b1a69702efbdd8f9fd9"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/productivity.js",
+      "before_sha256": "45cb74435f42f191a305d5d3e61161c4a5e1a50936fb7fad4b72a0035fe96dff",
+      "after_sha256": "c7ab5aeefdd8b352fa6de4cfaa55959fe90dc2a430322cd956303486a71e9d89"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/hunter-discipline.js",
+      "before_sha256": "d77623a88d488c4982a87c7aa7f823a7b3c383b7570bb800aba8ebceb1426055",
+      "after_sha256": "2423b1fce71dbb2db45a1efe3f99540bce06cfa44293b17ebdd494b89c38b6a0"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/academy-library.js",
+      "before_sha256": "2ac6a406924e7781837e304f11c089283f89b6602a6732ba712f6baa7dccc864",
+      "after_sha256": "f1b6b38514540805bbb0f788fc8679786aba17de362fcf0d3c31a0241f2766a5"
+    },
+    {
+      "path": "tools/quality/phase1-audit.cjs",
+      "before_sha256": null,
+      "after_sha256": "2f2779ec092bd8b607e42ea988efa0a3199623a3490ba8aac0925bc9c5cb93fb"
+    },
+    {
+      "path": "docs/PHASE1-DEPENDENCY-MAP.md",
+      "before_sha256": null,
+      "after_sha256": "a402d0e9892b43588c9e64aef448b95a3af144b52c216dd92d9b2cb8e2ad965d"
+    },
+    {
+      "path": "docs/PHASE1-CODE-QUALITY.md",
+      "before_sha256": null,
+      "after_sha256": "649fa5d4028fb32e89067d2e2f11f80fe3fda8159a24c23f3695d94289646f99"
+    }
+  ]
+}

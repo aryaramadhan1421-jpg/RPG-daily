@@ -1,0 +1,177 @@
+{
+  "candidate": "R361.2-Phase3-UI-Architecture",
+  "baseline_archive_commit": "0bf88cc7c833829a5a21b7e40093278e225b5dae",
+  "baseline_rc4_1": "owner confirmed applied; remote unverified",
+  "scope": "cumulative Phase 1 + 2 + 3; existing RC4.1 required",
+  "files": [
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/app.js",
+      "baseline_sha256": "18d5eab94e3bbb26781c9cc558736f6c8c6c2b120351197edba90abdfd9bfd4a",
+      "phase2_sha256": "0dbf540109542669d150e074add7385ad5301586d5425d0490fced2e106fbcd8",
+      "candidate_sha256": "0dbf540109542669d150e074add7385ad5301586d5425d0490fced2e106fbcd8"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/productivity.js",
+      "baseline_sha256": "45cb74435f42f191a305d5d3e61161c4a5e1a50936fb7fad4b72a0035fe96dff",
+      "phase2_sha256": "c7ab5aeefdd8b352fa6de4cfaa55959fe90dc2a430322cd956303486a71e9d89",
+      "candidate_sha256": "c7ab5aeefdd8b352fa6de4cfaa55959fe90dc2a430322cd956303486a71e9d89"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/hunter-discipline.js",
+      "baseline_sha256": "d77623a88d488c4982a87c7aa7f823a7b3c383b7570bb800aba8ebceb1426055",
+      "phase2_sha256": "2423b1fce71dbb2db45a1efe3f99540bce06cfa44293b17ebdd494b89c38b6a0",
+      "candidate_sha256": "2423b1fce71dbb2db45a1efe3f99540bce06cfa44293b17ebdd494b89c38b6a0"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/academy-library.js",
+      "baseline_sha256": "2ac6a406924e7781837e304f11c089283f89b6602a6732ba712f6baa7dccc864",
+      "phase2_sha256": "f1b6b38514540805bbb0f788fc8679786aba17de362fcf0d3c31a0241f2766a5",
+      "candidate_sha256": "f1b6b38514540805bbb0f788fc8679786aba17de362fcf0d3c31a0241f2766a5"
+    },
+    {
+      "path": "tools/quality/phase1-audit.cjs",
+      "baseline_sha256": null,
+      "phase2_sha256": "2f2779ec092bd8b607e42ea988efa0a3199623a3490ba8aac0925bc9c5cb93fb",
+      "candidate_sha256": "2f2779ec092bd8b607e42ea988efa0a3199623a3490ba8aac0925bc9c5cb93fb"
+    },
+    {
+      "path": "docs/PHASE1-DEPENDENCY-MAP.md",
+      "baseline_sha256": null,
+      "phase2_sha256": "a402d0e9892b43588c9e64aef448b95a3af144b52c216dd92d9b2cb8e2ad965d",
+      "candidate_sha256": "a402d0e9892b43588c9e64aef448b95a3af144b52c216dd92d9b2cb8e2ad965d"
+    },
+    {
+      "path": "docs/PHASE1-CODE-QUALITY.md",
+      "baseline_sha256": null,
+      "phase2_sha256": "649fa5d4028fb32e89067d2e2f11f80fe3fda8159a24c23f3695d94289646f99",
+      "candidate_sha256": "649fa5d4028fb32e89067d2e2f11f80fe3fda8159a24c23f3695d94289646f99"
+    },
+    {
+      "path": "R361.2-PHASE1-MANIFEST.json",
+      "baseline_sha256": null,
+      "phase2_sha256": "00ab43a8eba809f25a53e07f685cf6fb7107ca92c6af111dfa289864130edf4d",
+      "candidate_sha256": "00ab43a8eba809f25a53e07f685cf6fb7107ca92c6af111dfa289864130edf4d"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/index.html",
+      "baseline_sha256": "0822af019b01ae77500b72e542d3d0930b76265ae8af3634f96a6870489c43f4",
+      "phase2_sha256": "6ad45ad0912e741cbdcd8cbcbcd16b6ff0a0124306721d756fe2d5d2e5280fbe",
+      "candidate_sha256": "949782470b7b57074e32f607afa9242a530064bb472b62500c7687837d77c98a"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/oracle-actions.js",
+      "baseline_sha256": null,
+      "phase2_sha256": "184f3ab5d7810d6454d643d189ccf17894d7fd09b99fd1c71a2b433d4cee70bc",
+      "candidate_sha256": "184f3ab5d7810d6454d643d189ccf17894d7fd09b99fd1c71a2b433d4cee70bc"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/engines/relic-passives.js",
+      "baseline_sha256": null,
+      "phase2_sha256": "e5467c0a265c709c1b805efe49892dc4d0ff83ed37e95c536136a71a0baa6f99",
+      "candidate_sha256": "e5467c0a265c709c1b805efe49892dc4d0ff83ed37e95c536136a71a0baa6f99"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/locales/status.js",
+      "baseline_sha256": null,
+      "phase2_sha256": "0c452910337268ec1190d16d718dd33146af5cc6013d2edc064cce13b6d7bbc7",
+      "candidate_sha256": "0c452910337268ec1190d16d718dd33146af5cc6013d2edc064cce13b6d7bbc7"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/hunter-identity-actions.js",
+      "baseline_sha256": null,
+      "phase2_sha256": "7672338977bb2f94729dad6bb99e79c6353551d4ab1f82f900aaa972bb08d550",
+      "candidate_sha256": "7672338977bb2f94729dad6bb99e79c6353551d4ab1f82f900aaa972bb08d550"
+    },
+    {
+      "path": "tools/quality/phase2-verify.cjs",
+      "baseline_sha256": null,
+      "phase2_sha256": "3e0529352fcf59e091918ccb964e2be0244c058d8642d40a99955d3664112faa",
+      "candidate_sha256": "3e0529352fcf59e091918ccb964e2be0244c058d8642d40a99955d3664112faa"
+    },
+    {
+      "path": "tools/quality/phase2-browser-check.py",
+      "baseline_sha256": null,
+      "phase2_sha256": "b6cc5bbc054b7176d0cd9f98eed780d320815cd856a8a69400b96f5886127cdd",
+      "candidate_sha256": "b6cc5bbc054b7176d0cd9f98eed780d320815cd856a8a69400b96f5886127cdd"
+    },
+    {
+      "path": "docs/PHASE2-FEATURE-MODULARIZATION.md",
+      "baseline_sha256": null,
+      "phase2_sha256": "b373972db7ca15903f8422735566b45dbffaf6f0ffe1a1f4b762c4d403c89f95",
+      "candidate_sha256": "b373972db7ca15903f8422735566b45dbffaf6f0ffe1a1f4b762c4d403c89f95"
+    },
+    {
+      "path": "R361.2-PHASE2-MANIFEST.json",
+      "baseline_sha256": null,
+      "phase2_sha256": "0bd1db50acff40ce126171545056dd0f839398dd3a0ed560c0f807f306bb4478",
+      "candidate_sha256": "0bd1db50acff40ce126171545056dd0f839398dd3a0ed560c0f807f306bb4478"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/application.css",
+      "baseline_sha256": "83b5dd579389a732e64b09aa66be748dd38849c053b89854179a0ee2866a8f5a",
+      "phase2_sha256": "83b5dd579389a732e64b09aa66be748dd38849c053b89854179a0ee2866a8f5a",
+      "candidate_sha256": "6714087fcf8c9feed2090639f78664f3d6423c2680a0257776fe0f17f7bd7ca9"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/application-modern.css",
+      "baseline_sha256": null,
+      "phase2_sha256": null,
+      "candidate_sha256": "e33763d922d744bf08a389a218ebcd692991c15c651d09d22c011aa2232cd9c8"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/application-refinements.css",
+      "baseline_sha256": null,
+      "phase2_sha256": null,
+      "candidate_sha256": "ca21ebc46209739141628e6e58a0e91248504c4fb54872a03601b63038a3b012"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/application-reader.css",
+      "baseline_sha256": null,
+      "phase2_sha256": null,
+      "candidate_sha256": "23969b8cafde8729ab54a49632c3875928d230a3d4fd27d8187638df4120c575"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/application-discipline.css",
+      "baseline_sha256": null,
+      "phase2_sha256": null,
+      "candidate_sha256": "8dd97cba9117b09563ac4974ff1e2300de44c423b75bf569226bbc86d9e41dfb"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/application-conquest-focus.css",
+      "baseline_sha256": null,
+      "phase2_sha256": null,
+      "candidate_sha256": "098e1ab0e4d679622bfce6aff2ca45280cc85265cd25de6c7e2a81322bcb245c"
+    },
+    {
+      "path": "qa/discipline/ui_smoke.py",
+      "baseline_sha256": "7249cd1a139e820822111f0a08c6e1a65009d5b066ef605bfb042f7d48347761",
+      "phase2_sha256": "7249cd1a139e820822111f0a08c6e1a65009d5b066ef605bfb042f7d48347761",
+      "candidate_sha256": "cd490f000196fd09dd3c811a23e65df3357dfaecc2a939727f79f12268ad19ba"
+    },
+    {
+      "path": "qa/discipline/appearance_matrix.py",
+      "baseline_sha256": "62fe74552a8b2e45d8e9998af04a5438a0910f13282bf78d6299cc79e4145f1f",
+      "phase2_sha256": "62fe74552a8b2e45d8e9998af04a5438a0910f13282bf78d6299cc79e4145f1f",
+      "candidate_sha256": "e18ae41e95b97be71dc7ec9967c87d821e2c60decb9cb189790040002328b1a9"
+    },
+    {
+      "path": "qa/evolution/ui_smoke.py",
+      "baseline_sha256": "d003860ef01b66c917d70c43ba41b0ee925666180f2edc19c0b9add6a7ad7b28",
+      "phase2_sha256": "d003860ef01b66c917d70c43ba41b0ee925666180f2edc19c0b9add6a7ad7b28",
+      "candidate_sha256": "f7f1dfb68dd24f0cdd6dc54148d602a07da3ce43b990e011b0ca8857ffbfb213"
+    },
+    {
+      "path": "tools/quality/phase3-verify.py",
+      "baseline_sha256": null,
+      "phase2_sha256": null,
+      "candidate_sha256": "f1e40e16215324bfd8873105af413a12d7cfc50fda88a37d64f06717475cdd5f"
+    },
+    {
+      "path": "docs/PHASE3-UI-ARCHITECTURE.md",
+      "baseline_sha256": null,
+      "phase2_sha256": null,
+      "candidate_sha256": "30e62b467733ddae9d326579ea2eadc7f4b5cd57972d28d4a68c128b1cf170af"
+    }
+  ],
+  "deletions": []
+}

@@ -175,11 +175,7 @@ class MainActivity : ComponentActivity() {
         }catch(_:Exception){legacyBackup.endFolderRestore();webView.evaluateJavascript("window.v91RestoreFolderFailed?.()",null)}
     }
     private fun streakToast(lang: String, success: Boolean) {
-        val message = when(lang){
-            "id" -> if(success) "PNG tersimpan" else "PNG gagal diproses"
-            "ja" -> if(success) "PNGを保存しました" else "PNGの処理に失敗しました"
-            else -> if(success) "PNG saved" else "Unable to process PNG"
-        }
+        val message = NativeExportMessages.streak(lang, success)
         android.widget.Toast.makeText(this,message,android.widget.Toast.LENGTH_SHORT).show()
     }
     private var pendingV8ReportLang = "en"
@@ -201,11 +197,7 @@ class MainActivity : ComponentActivity() {
     private var pendingV84Backup: java.io.File? = null
     private var pendingV84Lang: String = "id"
     private fun backupToast(lang: String, success: Boolean) {
-        val message = when (lang) {
-            "ja" -> if (success) "バックアップを保存しました" else "バックアップの保存に失敗しました"
-            "en" -> if (success) "Backup saved" else "Backup save failed"
-            else -> if (success) "Backup berhasil disimpan" else "Backup gagal disimpan"
-        }
+        val message = NativeExportMessages.backup(lang, success)
         android.widget.Toast.makeText(this, message, if (success) android.widget.Toast.LENGTH_SHORT else android.widget.Toast.LENGTH_LONG).show()
     }
     private val backupLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -224,11 +216,7 @@ class MainActivity : ComponentActivity() {
     private var pendingV86Csv: java.io.File? = null
     private var pendingV86Lang = "id"
     private fun csvToast(lang: String, success: Boolean) {
-        val text = when (lang) {
-            "ja" -> if (success) "CSVを保存しました" else "CSVの保存に失敗しました"
-            "en" -> if (success) "CSV saved" else "CSV save failed"
-            else -> if (success) "CSV berhasil disimpan" else "CSV gagal disimpan"
-        }
+        val text = NativeExportMessages.csv(lang, success)
         android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_SHORT).show()
     }
     private val csvLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->

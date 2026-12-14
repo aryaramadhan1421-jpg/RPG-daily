@@ -1,0 +1,232 @@
+{
+  "phase": "5 performance/native pilot; cumulative clean architecture 1\u20135",
+  "baseline_archive_commit": "0bf88cc7c833829a5a21b7e40093278e225b5dae",
+  "baseline": "original archive R361.1 with R361.2 hotfix + RC4.1",
+  "phase4_zip_sha256": "daf412b7697838a5f50a26d651a274e4b56c60d788c696df37151136b9c34702",
+  "phase5_changes": [
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/icon-192.png",
+      "before_sha256": "394815b87e55c096c18d4ad7a4ec6129af53698f947b89aea83785656404b21b",
+      "after_sha256": "e7bff3d6af98dcdb077153882d4fae412200832d91e36cbb41df4c9583651286"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/icon-512.png",
+      "before_sha256": "9c8d8fe8eb3ce9fe20c4c1a5f23fb342a7c132aaed031cd3845cf88d80d9cfad",
+      "after_sha256": "b578ff93269c125fa2aa8f136be9e83a17ef621c804f507c542f10819171bc7b"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/icon-maskable-512.png",
+      "before_sha256": "f3b080a68ed3867c50e56d304dfbe3be83fe157a124caa04e60621c33359b8a0",
+      "after_sha256": "7bc8555a8d7302c552b44251e21bee0fee74d6679fb88e71a52d291078addc88"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/images/branding/system-rpg-logo.png",
+      "before_sha256": "9c8d8fe8eb3ce9fe20c4c1a5f23fb342a7c132aaed031cd3845cf88d80d9cfad",
+      "after_sha256": "b578ff93269c125fa2aa8f136be9e83a17ef621c804f507c542f10819171bc7b"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/MainActivity.kt",
+      "before_sha256": "90d0c20953ea648aad927abb314857f9c25662d033a3bcb96c509aa45214a558",
+      "after_sha256": "5fbf3fea0f2808ef14766cd7be1bd968db4e910ab8a5b51e6874f6b42c3e8c36"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/NativeExportMessages.kt",
+      "before_sha256": null,
+      "after_sha256": "52d22f168c958b047b46c931ce5deb053ee92791c76eb68aae374d97740411c5"
+    },
+    {
+      "path": "docs/PHASE5-PERFORMANCE-NATIVE.md",
+      "before_sha256": null,
+      "after_sha256": "20491485447d699d71c41a21319097737ea5114d1aaca0de5ce0bfa53ffd4432"
+    },
+    {
+      "path": "tools/quality/phase5-native-check.py",
+      "before_sha256": null,
+      "after_sha256": "f209bd12ccb9a2694e67ff5e212d0bc5924da1cd76e1e44ba5a3b70537fe7b22"
+    },
+    {
+      "path": "tools/quality/phase5-png-check.py",
+      "before_sha256": null,
+      "after_sha256": "c90337d5b22416520b9f09f95be6f81b737bba20937e44bcf27774a265e2bea0"
+    }
+  ],
+  "cumulative_files_excluding_manifest": [
+    {
+      "path": "R361.2-PHASE1-MANIFEST.json",
+      "sha256": "00ab43a8eba809f25a53e07f685cf6fb7107ca92c6af111dfa289864130edf4d"
+    },
+    {
+      "path": "R361.2-PHASE2-MANIFEST.json",
+      "sha256": "0bd1db50acff40ce126171545056dd0f839398dd3a0ed560c0f807f306bb4478"
+    },
+    {
+      "path": "R361.2-PHASE3-MANIFEST.json",
+      "sha256": "8cd946c32d86fb47b9525026f0c69d96a7d60727226a5ba5d097c0a9efb44a14"
+    },
+    {
+      "path": "R361.2-PHASE4-MANIFEST.json",
+      "sha256": "99f6dd13eeadd88e2acac511589de3ec8cdc75a5362dcc86179d2106d32dc561"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/app.js",
+      "sha256": "0dbf540109542669d150e074add7385ad5301586d5425d0490fced2e106fbcd8"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/engines/relic-passives.js",
+      "sha256": "e5467c0a265c709c1b805efe49892dc4d0ff83ed37e95c536136a71a0baa6f99"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/icon-192.png",
+      "sha256": "e7bff3d6af98dcdb077153882d4fae412200832d91e36cbb41df4c9583651286"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/icon-512.png",
+      "sha256": "b578ff93269c125fa2aa8f136be9e83a17ef621c804f507c542f10819171bc7b"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/icon-maskable-512.png",
+      "sha256": "7bc8555a8d7302c552b44251e21bee0fee74d6679fb88e71a52d291078addc88"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/images/branding/system-rpg-logo.png",
+      "sha256": "b578ff93269c125fa2aa8f136be9e83a17ef621c804f507c542f10819171bc7b"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/index.html",
+      "sha256": "dec0d2db378dbd054c62f53dcf9ce87b268e1a6cbb4a1716d44e1df61ecbc7f2"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/locales/status.js",
+      "sha256": "0c452910337268ec1190d16d718dd33146af5cc6013d2edc064cce13b6d7bbc7"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/academy-library.js",
+      "sha256": "f1b6b38514540805bbb0f788fc8679786aba17de362fcf0d3c31a0241f2766a5"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/hunter-discipline.js",
+      "sha256": "2423b1fce71dbb2db45a1efe3f99540bce06cfa44293b17ebdd494b89c38b6a0"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/hunter-identity-actions.js",
+      "sha256": "7672338977bb2f94729dad6bb99e79c6353551d4ab1f82f900aaa972bb08d550"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/oracle-actions.js",
+      "sha256": "184f3ab5d7810d6454d643d189ccf17894d7fd09b99fd1c71a2b433d4cee70bc"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/productivity.js",
+      "sha256": "c7ab5aeefdd8b352fa6de4cfaa55959fe90dc2a430322cd956303486a71e9d89"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/storage/persistence.js",
+      "sha256": "c0d6639613463032861a81db0a33eca4bc0ed2ed88cfb8bea8b2c596eae51057"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/storage/post-commit.js",
+      "sha256": "e319d05d61b11e56f14ef5ef5a4a0d280e12edeedf7a25f2869f9411e225fb07"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/storage/state-migrations.js",
+      "sha256": "bfbd5a06423115f63f2e2d56370a8f9f9082ad2535b64af58ef7fd80bdebd578"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/application-conquest-focus.css",
+      "sha256": "098e1ab0e4d679622bfce6aff2ca45280cc85265cd25de6c7e2a81322bcb245c"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/application-discipline.css",
+      "sha256": "8dd97cba9117b09563ac4974ff1e2300de44c423b75bf569226bbc86d9e41dfb"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/application-modern.css",
+      "sha256": "e33763d922d744bf08a389a218ebcd692991c15c651d09d22c011aa2232cd9c8"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/application-reader.css",
+      "sha256": "23969b8cafde8729ab54a49632c3875928d230a3d4fd27d8187638df4120c575"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/application-refinements.css",
+      "sha256": "ca21ebc46209739141628e6e58a0e91248504c4fb54872a03601b63038a3b012"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/application.css",
+      "sha256": "6714087fcf8c9feed2090639f78664f3d6423c2680a0257776fe0f17f7bd7ca9"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/MainActivity.kt",
+      "sha256": "5fbf3fea0f2808ef14766cd7be1bd968db4e910ab8a5b51e6874f6b42c3e8c36"
+    },
+    {
+      "path": "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/NativeExportMessages.kt",
+      "sha256": "52d22f168c958b047b46c931ce5deb053ee92791c76eb68aae374d97740411c5"
+    },
+    {
+      "path": "docs/PHASE1-CODE-QUALITY.md",
+      "sha256": "649fa5d4028fb32e89067d2e2f11f80fe3fda8159a24c23f3695d94289646f99"
+    },
+    {
+      "path": "docs/PHASE1-DEPENDENCY-MAP.md",
+      "sha256": "a402d0e9892b43588c9e64aef448b95a3af144b52c216dd92d9b2cb8e2ad965d"
+    },
+    {
+      "path": "docs/PHASE2-FEATURE-MODULARIZATION.md",
+      "sha256": "b373972db7ca15903f8422735566b45dbffaf6f0ffe1a1f4b762c4d403c89f95"
+    },
+    {
+      "path": "docs/PHASE3-UI-ARCHITECTURE.md",
+      "sha256": "30e62b467733ddae9d326579ea2eadc7f4b5cd57972d28d4a68c128b1cf170af"
+    },
+    {
+      "path": "docs/PHASE4-STATE-DATA.md",
+      "sha256": "34e57be1a781689352f015662eef1fa9b4ec52e1536e05f25fef101cd0bfc2b8"
+    },
+    {
+      "path": "docs/PHASE5-PERFORMANCE-NATIVE.md",
+      "sha256": "20491485447d699d71c41a21319097737ea5114d1aaca0de5ce0bfa53ffd4432"
+    },
+    {
+      "path": "qa/discipline/appearance_matrix.py",
+      "sha256": "e18ae41e95b97be71dc7ec9967c87d821e2c60decb9cb189790040002328b1a9"
+    },
+    {
+      "path": "qa/discipline/ui_smoke.py",
+      "sha256": "cd490f000196fd09dd3c811a23e65df3357dfaecc2a939727f79f12268ad19ba"
+    },
+    {
+      "path": "qa/evolution/ui_smoke.py",
+      "sha256": "f7f1dfb68dd24f0cdd6dc54148d602a07da3ce43b990e011b0ca8857ffbfb213"
+    },
+    {
+      "path": "tools/quality/phase1-audit.cjs",
+      "sha256": "2f2779ec092bd8b607e42ea988efa0a3199623a3490ba8aac0925bc9c5cb93fb"
+    },
+    {
+      "path": "tools/quality/phase2-browser-check.py",
+      "sha256": "b6cc5bbc054b7176d0cd9f98eed780d320815cd856a8a69400b96f5886127cdd"
+    },
+    {
+      "path": "tools/quality/phase2-verify.cjs",
+      "sha256": "3e0529352fcf59e091918ccb964e2be0244c058d8642d40a99955d3664112faa"
+    },
+    {
+      "path": "tools/quality/phase3-verify.py",
+      "sha256": "f1e40e16215324bfd8873105af413a12d7cfc50fda88a37d64f06717475cdd5f"
+    },
+    {
+      "path": "tools/quality/phase4-state-check.cjs",
+      "sha256": "e41f4d4ffb25dda3e9b91fa497906b00cf2a6f1e7b27c04d58fe66d9c83859cb"
+    },
+    {
+      "path": "tools/quality/phase5-native-check.py",
+      "sha256": "f209bd12ccb9a2694e67ff5e212d0bc5924da1cd76e1e44ba5a3b70537fe7b22"
+    },
+    {
+      "path": "tools/quality/phase5-png-check.py",
+      "sha256": "c90337d5b22416520b9f09f95be6f81b737bba20937e44bcf27774a265e2bea0"
+    }
+  ],
+  "deleted_paths": []
+}

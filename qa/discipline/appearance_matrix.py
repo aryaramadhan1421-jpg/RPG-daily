@@ -3,7 +3,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os
 repo=Path(__file__).resolve().parents[2]; a=repo/'SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets'
-css='\n'.join((a/'styles'/n).read_text() for n in ['themes.css','foundation-layout.css','feature-layout.css','specialized-layout.css','academy-gateway.css','application.css','component-controls.css'])
+css='\n'.join((a/'styles'/n).read_text() for n in ['themes.css','foundation-layout.css','feature-layout.css','specialized-layout.css','academy-gateway.css','application.css','application-modern.css','application-refinements.css','application-reader.css','application-discipline.css','application-conquest-focus.css','component-controls.css'])
 module=(a/'modules/hunter-discipline.js').read_text()
 mock='''window.DisciplineNative={config(v){window.lastConfig=JSON.parse(v)},hasPreferences(){return false},state(){return JSON.stringify({rules:[],goal:300,usage:false,overlay:false,active:false})}}; function v6UiLang(){return document.documentElement.lang||'en'};const SoundFX={muted:false,playClick(){}};const V8Core={sfxVolume:()=>.7};'''
 with sync_playwright() as pw:
