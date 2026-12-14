@@ -1,5 +1,5 @@
 """SYSTEM RPG browser QA. No changes to the app, repo or user profile."""
-import argparse, functools, html, http.server, json, os, re, threading, time, traceback
+import argparse, functools, hashlib, html, http.server, json, os, re, subprocess, sys, threading, time, traceback
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
@@ -14,6 +14,9 @@ CLICK_LOG = []
 URL = 'https://system-rpg.netlify.app/'
 PROFILES = [('desktop-en',1366,768,'en','normal'), ('small-id',320,640,'id','small'), ('mobile-ja',412,915,'ja','large')]
 RESULTS=[]
+STRESS_PROFILE=('small-ja-large',320,640,'ja','large')
+COMPONENT_SUITES=[('layout-classifier','rc4_component_checks.py','layout'),('data-integrity-mock','rc4_component_checks.py','data'),('discipline-mock','discipline/ui_smoke.py'),('conquest-focus-mock','evolution/ui_smoke.py'),('discipline-appearance-matrix','discipline/appearance_matrix.py')]
+LAYOUT_JS=(ROOT/'qa/layout_scan.js').read_text()
 KEY='system_rpg_productivity_offline_v2'
 
 class QuietServer(http.server.SimpleHTTPRequestHandler):
@@ -48,24 +51,9 @@ def real_click(p, loc, label):
     p.mouse.click(point['x'],point['y'])
 
 def scan_layout(p, name):
-    # Heuristic warnings, not proof of bugs. Skip intentionally disabled controls and offscreen elements.
-    findings=p.evaluate("""()=>{
-      const out=[]; const W=innerWidth,H=innerHeight;
-      const identify=e=>({tag:e.tagName,id:e.id||'',text:(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,90)});
-      for(const e of document.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea')){
-        if(e.disabled||!e.getClientRects().length)continue;
-        const r=e.getBoundingClientRect(),s=getComputedStyle(e);
-        if(s.visibility!=='visible'||s.pointerEvents==='none'||r.width<2||r.height<2||r.right<=0||r.bottom<=0||r.left>=W||r.top>=H)continue;
-        if(r.left>=0&&r.right<=W&&r.top>=0&&r.bottom<=H){
-          const x=r.left+r.width/2,y=r.top+r.height/2,top=document.elementFromPoint(x,y);
-          if(top&&top!==e&&!e.contains(top))out.push({type:'center-occluded',element:identify(e),cover:identify(top)});
-        }
-        if(e.tagName==='BUTTON'&&e.clientWidth>0&&e.scrollWidth-e.clientWidth>4)out.push({type:'button-horizontal-overflow',element:identify(e),pixels:e.scrollWidth-e.clientWidth});
-        if(out.length>=40)break;
-      }
-      return out;
-    }""")
+    findings=p.evaluate(LAYOUT_JS)
     if findings:LAYOUT.append({'screenshot':name,'findings':findings})
+
 
 def shot(p, name):
     # Preserve native viewport resolution; JPEG only changes encoding.
@@ -103,6 +91,10 @@ def unlock(p):
 def open_page(p,url,out):
     r=p.goto(url,wait_until='domcontentloaded',timeout=30000)
     assert r and r.ok, f'HTTP response: {r.status if r else "none"}'
+    try:
+        (out/'entry-response.json').write_text(json.dumps({'url':r.url,'sha256':hashlib.sha256(r.body()).hexdigest(),'etag':r.headers.get('etag')},indent=2))
+    except Exception as e:
+        (out/'entry-response.json').write_text(json.dumps({'url':r.url,'hash_error':str(e)},indent=2))
     expect(p.locator('#btn-fingerprint-auth')).to_be_visible(timeout=12000)
     # Web RC4 opens the install dialog at startup, before fingerprint interaction.
     # Wait for the app scripts, not for full network-idle (audio/cache can continue).
@@ -354,21 +346,44 @@ def run_case(browser,url,profile,target,name,fn,storage=None):
                     dest=TRACES/target/label/name/'trace.zip';dest.parent.mkdir(parents=True,exist_ok=True);ctx.tracing.stop(path=str(dest))
                 else:ctx.tracing.stop()
         finally:ctx.close()
-    RESULTS.append({'target':target,'profile':label,'case':name,'status':status,'seconds':round(time.monotonic()-start,1),'detail':detail,'path':str(out.relative_to(REPORT)),'layout_warnings':sum(len(x.get('findings',[])) for x in LAYOUT)})
+    RESULTS.append({'target':target,'profile':label,'case':name,'status':status,'seconds':round(time.monotonic()-start,1),'detail':detail,'path':str(out.relative_to(REPORT)),'layout_warnings':sum(len(x.get('findings',[])) for x in LAYOUT),'layout_review':sum(f.get('classification','review')=='review' for x in LAYOUT for f in x.get('findings',[])),'layout_expected_candidates':sum(f.get('classification','').startswith('expected-') for x in LAYOUT for f in x.get('findings',[])),'layout_scan_errors':sum('scan_error' in x for x in LAYOUT),'suite':'full-app-browser'})
     print(f'{status} {target} {label} {name}: {detail[:180]}',flush=True)
     return state
 
+def component_suite(browser_path):
+    # Source-only fixtures, once per full run; never label them as deployed Netlify or native APK.
+    for name,script,*params in COMPONENT_SUITES:
+        out=REPORT/'source-components'/name;out.mkdir(parents=True,exist_ok=True)
+        start=time.monotonic();status='FAIL';detail=''
+        env={**os.environ,'CHROMIUM_PATH':str(browser_path)}
+        try:
+            proc=subprocess.run([sys.executable,str(ROOT/'qa'/script),*params],cwd=ROOT,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=120)
+            (out/'component-log.txt').write_text(proc.stdout,encoding='utf-8')
+            # Check exit code; test scripts raise on assertions. No counting print statements as scenarios.
+            status='PASS' if proc.returncode==0 else 'FAIL'
+            detail='Synthetic component fixture; see log' if status=='PASS' else f'Exit {proc.returncode}: {proc.stdout[-500:]}'
+        except subprocess.TimeoutExpired as e:
+            status='BLOCKED';detail='Component timeout; not passed'
+            raw=e.stdout or b'';(out/'component-log.txt').write_text(raw.decode(errors='replace') if isinstance(raw,bytes) else raw,encoding='utf-8')
+        except Exception as e:
+            detail=str(e);(out/'component-log.txt').write_text(traceback.format_exc())
+        RESULTS.append({'target':'repository-source','profile':'component-fixture','case':name,'suite':'source-component','status':status,'seconds':round(time.monotonic()-start,1),'detail':detail,'path':str(out.relative_to(REPORT))})
+        print(f'{status} repository-source {name}: {detail[:180]}',flush=True)
+
+
 def report():
-    REPORT.mkdir(exist_ok=True);(REPORT/'run-info.json').write_text(json.dumps({'qa_version':'RC3','evidence':EVIDENCE,'github_sha':os.environ.get('GITHUB_SHA'),'github_ref':os.environ.get('GITHUB_REF')},indent=2));(REPORT/'results.json').write_text(json.dumps(RESULTS,ensure_ascii=False,indent=2))
+    REPORT.mkdir(exist_ok=True);(REPORT/'run-info.json').write_text(json.dumps({'qa_version':'RC4.1','evidence':EVIDENCE,'github_sha':os.environ.get('GITHUB_SHA'),'github_ref':os.environ.get('GITHUB_REF')},indent=2));(REPORT/'results.json').write_text(json.dumps(RESULTS,ensure_ascii=False,indent=2))
     esc=lambda v:html.escape(str(v))
     rows=[]
     for r in RESULTS:
         folder=REPORT/r['path']; links=' · '.join(f'<a href="{esc(str(f.relative_to(REPORT)))}">{esc(f.name)}</a>' for f in sorted(folder.glob('*')) if f.is_file())
-        rows.append('<tr>'+''.join(f'<td>{esc(r[k])}</td>' for k in ['target','profile','case','status','seconds','detail'])+f'<td>{r.get("layout_warnings",0)}</td>'+f'<td>{links}</td></tr>')
+        rows.append('<tr>'+''.join(f'<td>{esc(r[k])}</td>' for k in ['target','profile','case','status','seconds','detail'])+f'<td>{r.get("layout_warnings",0)} raw / {r.get("layout_review",0)} review / {r.get("layout_expected_candidates",0)} expected candidates / {r.get("layout_scan_errors",0)} scan errors</td>'+f'<td>{links}</td></tr>')
     counts={s:sum(r['status']==s for r in RESULTS) for s in ['PASS','FAIL','BLOCKED']}
-    (REPORT/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>SYSTEM RPG QA</title><style>body{font:15px system-ui;margin:30px;color:#182235}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}td:nth-child(6){max-width:420px}a{color:#076a88}</style><h1>SYSTEM RPG — Browser QA</h1><p>'+esc(counts)+'</p><p>JPEG evidence, layout warnings are heuristic and require review. Optional diagnostic traces are a separate artifact. Native Android features not tested. Profiles use synthetic local data. BLOCKED means setup failed, not a passed test.</p><table><tr><th>Target</th><th>Profile</th><th>Case</th><th>Status</th><th>Seconds</th><th>Detail</th><th>Layout flags</th><th>Evidence</th></tr>'+''.join(rows)+'</table>')
+    by_target={t:{s:sum(r['target']==t and r['status']==s for r in RESULTS) for s in counts} for t in sorted({r['target'] for r in RESULTS})}
+    (REPORT/'summary-by-target.json').write_text(json.dumps(by_target,indent=2))
+    (REPORT/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>SYSTEM RPG QA</title><style>body{font:15px system-ui;margin:30px;color:#182235}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}td:nth-child(6){max-width:420px}a{color:#076a88}</style><h1>SYSTEM RPG — Browser QA</h1><p>'+esc(counts)+'</p><p>By target: '+esc(by_target)+'</p><p>JPEG evidence. Layout warnings are heuristic; expected candidates remain in JSON and must be reviewed if needed. Source components are synthetic fixtures, not Netlify or native APK tests. Entry response SHA identifies HTML only, not all deployment assets. Optional diagnostic traces are a separate artifact. Native Android features not tested. Profiles use synthetic local data. BLOCKED means setup failed, not a passed test.</p><table><tr><th>Target</th><th>Profile</th><th>Case</th><th>Status</th><th>Seconds</th><th>Detail</th><th>Layout flags</th><th>Evidence</th></tr>'+''.join(rows)+'</table>')
     if os.environ.get('GITHUB_STEP_SUMMARY'):
-        with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(f'## SYSTEM RPG QA\n\n{counts}\n\nDownload artifact for HTML report and screenshots. Native Android not tested.\n')
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(f'## SYSTEM RPG QA\n\n{counts}\n\nBy target: {by_target}\n\nDownload artifact for HTML report and screenshots. Native Android not tested. Source-component rows are separate from browser app scenarios.\n')
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--target',choices=['android-assets','netlify','both','local-web'],default='android-assets');ap.add_argument('--coverage',choices=['quick','full'],default='quick');ap.add_argument('--web-root',type=Path);ap.add_argument('--browser-executable');ap.add_argument('--evidence',choices=['light','diagnostic'],default='light');args=ap.parse_args()
@@ -379,6 +394,7 @@ def main():
     try:
         with sync_playwright() as pw:
             b=pw.chromium.launch(headless=True,**({'executable_path':args.browser_executable} if args.browser_executable else {}))
+            component_browser=args.browser_executable or pw.chromium.executable_path
             for target in targets:
                 server=None
                 try:
@@ -387,14 +403,16 @@ def main():
                         root=ASSETS if target=='android-assets' else args.web_root
                         if root is None or not (root/'index.html').is_file():raise FileNotFoundError(f'App index missing at {root}')
                         server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(QuietServer,directory=str(root)));threading.Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}/index.html'
-                    for profile in PROFILES[:1] if args.coverage=='quick' else PROFILES:
+                    for profile in PROFILES[:1] if args.coverage=='quick' else [*PROFILES,STRESS_PROFILE]:
                         storage=run_case(b,url,profile,target,'onboarding',None)
-                        for name,fn in CASES:
+                        for name,fn in ([('navigation',nav_case)] if profile==STRESS_PROFILE else CASES):
                             if storage is not None:run_case(b,url,profile,target,name,fn,storage)
                             else:RESULTS.append({'target':target,'profile':profile[0],'case':name,'status':'BLOCKED','seconds':0,'detail':'Onboarding failed; no test executed','path':f'{target}/{profile[0]}/{name}'})
                 finally:
                     if server:server.shutdown();server.server_close()
             b.close()
+        if args.coverage=='full' and 'android-assets' in targets:
+            component_suite(component_browser)
     except Exception as e:
         RESULTS.append({'target':'runner','profile':'-','case':'setup','status':'FAIL','seconds':0,'detail':str(e),'path':'.'});(REPORT/'runner-error.txt').write_text(traceback.format_exc())
     finally:report()
