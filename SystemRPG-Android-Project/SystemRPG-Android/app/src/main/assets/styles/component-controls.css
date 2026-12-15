@@ -492,3 +492,44 @@ body :is(button,[role=button])[aria-pressed="true"]{outline:1px solid var(--r3-a
 #modal-levelup .r359-animation-done .r358-ascension-progress{display:none}
 #modal-levelup .r359-animation-done .r358-previous{opacity:0!important}
 #sys-msg-icon img{object-fit:contain;border-radius:5px}
+
+/* R364 — selection feedback, restrained motion, and Notes polish. */
+:root[data-theme][data-mode] #tab-dungeon :is(#v89-academy-nav,#v89-academy-panel,#r352-kana-root,#r355-word-root) button[aria-pressed="true"]:not(:disabled),
+:root[data-theme][data-mode] #v96-shadow-form button[data-motivation][aria-pressed="true"]:not(:disabled){
+ border-color:var(--r344-feature,var(--r3-accent))!important;
+ background:color-mix(in srgb,var(--r344-feature,var(--r3-accent)) 18%,var(--r3-panel))!important;
+ box-shadow:inset 0 0 0 1px var(--r344-feature,var(--r3-accent))!important;
+ color:var(--r3-ink)!important;
+}
+:root[data-r344-accent=on] #v96-shadow-form{--r344-feature:#b19ae1}
+:root[data-mode=light][data-r344-accent=on] #v96-shadow-form{--r344-feature:#67438d}
+#font-settings-modal .r364-hint{margin:4px 0 8px;line-height:1.4;white-space:normal;overflow-wrap:break-word}
+#unified-notes[data-screen=list]>.unified-note-header{flex-wrap:wrap}
+#unified-notes[data-screen=list]>.unified-note-header>strong{order:5;flex:1 0 100%;min-width:0;margin:2px 0 4px}
+#unified-notes #unified-note-status.r364-note-saved{position:absolute;z-index:6;top:76px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:10px 16px;border:1px solid var(--r3-accent);border-radius:12px;background:var(--r3-panel);color:var(--r3-ink);box-shadow:0 5px 18px #0003;pointer-events:none;text-align:center}
+@media(prefers-reduced-motion:no-preference){
+ :root[data-r331-motion=smooth] .tab-content:not(.hidden){animation:r344-enter 170ms ease-out}
+ :root[data-r331-motion=smooth] .r331-enter{animation:r331Smooth 200ms ease-out}
+ :root[data-r331-motion=immersive] .r331-enter{animation:r331Immersive 240ms cubic-bezier(.2,.8,.2,1)}
+}
+
+/* R365 — reading marker in existing contents sheet; no reader reflow. */
+#ec-reader-toc .r365-reader-marker-tools{display:grid;gap:5px;padding-bottom:8px;border-bottom:1px solid currentColor;margin-bottom:3px}
+#ec-reader-toc .r365-reader-marker-tools button[hidden]{display:none!important}
+#v6-body .r365-marked-paragraph{box-shadow:-3px 0 0 var(--accent,#d97706);background:rgba(245,158,11,.075)}
+/* Post-commit, non-modal, single-number streak feedback. */
+#r365-streak-feedback{position:fixed;z-index:9500;left:50%;transform:translateX(-50%);box-sizing:border-box;pointer-events:none;display:grid;justify-items:center;text-align:center;gap:5px;width:min(86vw,350px);padding:18px 14px;border:1px solid #c88b4c;border-radius:18px;background:radial-gradient(ellipse at 50% 0,#49301f,#111827 75%);color:#ffe4b5;box-shadow:0 12px 40px #0007;overflow:hidden;font-family:inherit}
+#r365-streak-feedback.is-large{top:50%;transform:translate(-50%,-50%);min-height:230px;align-content:center}
+#r365-streak-feedback strong{font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
+#r365-streak-feedback .r365-streak-flame{width:80px;height:96px;display:block}
+#r365-streak-feedback .r365-streak-flame svg{width:100%;height:100%;display:block}
+#r365-streak-feedback .r365-streak-counter{height:66px;line-height:66px;overflow:hidden;width:100%;font-variant-numeric:tabular-nums}
+#r365-streak-feedback .r365-streak-counter b{display:block;font-size:clamp(36px,12vw,62px);line-height:66px;color:#ffdda0}
+#r365-streak-feedback small{font-size:.8rem;letter-spacing:.08em}
+#r365-streak-feedback.is-compact{top:max(12px,env(safe-area-inset-top));width:min(90vw,310px);padding:9px 12px;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 9px;align-items:center;text-align:left}
+#r365-streak-feedback.is-compact strong{grid-column:2;grid-row:1;justify-self:start;font-size:.9rem}
+#r365-streak-feedback.is-compact .r365-streak-flame{grid-column:1;grid-row:1/3;width:32px;height:40px}
+#r365-streak-feedback.is-compact .r365-streak-counter{grid-column:3;grid-row:1/3;height:42px;line-height:42px;min-width:40px}
+#r365-streak-feedback.is-compact .r365-streak-counter b{font-size:30px;line-height:42px}
+#r365-streak-feedback.is-compact small{grid-column:2;grid-row:2;justify-self:start;letter-spacing:0}
+#r365-streak-feedback.is-down{border-color:#64748b;background:#172233;color:#e2e8f0}

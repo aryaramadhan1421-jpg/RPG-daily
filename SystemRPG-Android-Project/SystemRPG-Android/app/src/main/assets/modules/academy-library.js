@@ -33,7 +33,8 @@ let mode='study',
     reviewOwner=null,
     unlockedNow=false;
 const intervals=[1,2,4,7,14,30];
-let learningMode=false,learnCheck=false,sessionSummary=null,trainingStats=null,dialogOpen=false;
+let learningMode=false,learnCheck=false,sessionSummary=null,trainingStats=null,dialogOpen=false,paused=false;
+const activeSession=()=>!!(isQuiz()&&session&&!session.finished&&session.owner===gameState || mode==='kanji'&&(learningMode||reviewMode)&&kanji&&reviewOwner===gameState);
 const weakRecord=r=>r?.challengeMiss===true||!!(r?.first&&(r.lastRating==='bad'||r.lastRating==='hard'||r.initialRecall===false));
 function readingMode(){
     return state().readingMode==='kana'?'kana':'romaji';
@@ -97,7 +98,7 @@ function kanjiDialog(title,message,ask=true){
 function summaryPanel(){
     if(!sessionSummary)return '';
     const a=sessionSummary;
-    return `<section class="v92-summary"><h4>🏆 ${L('Latihan selesai','Training complete','学習完了')}</h4><div class="v89-stats"><div>${L('Dilatih','Practised','練習数')}<b>${a.done}/${a.total}</b></div><div>${L('Ingat / benar','Recalled / correct','正解・記憶')}<b>${a.correct}</b></div><div>${L('Perlu latihan','Needs practice','要練習')}<b>${a.weak.length}</b></div></div>${a.weak.length?`<p>${esc(a.weak.join(' ・ '))}</p>${button(L('Latih Kanji sulit','Practise weak kanji','苦手な漢字を練習'),'kanji-weak')}`:''}</section>`;
+    return `<section class="v92-summary"><h4>🏆 ${L('Latihan selesai','Training complete','学習完了')}</h4><div class="v89-stats"><div>${L('Dilatih','Practised','練習数')}<b>${a.done}/${a.total}</b></div><div>${L('Ingat / benar','Recalled / correct','正解・記憶')}<b>${a.correct}</b></div><div>${L('Perlu latihan','Needs practice','要練習')}<b>${a.weak.length}</b></div></div>${a.type==='review'?button(L('Review berikutnya','Next review','次の復習'),'r363-next-review'):''}${a.weak.length?`<p>${esc(a.weak.join(' ・ '))}</p>${button(L('Latih Kanji sulit','Practise weak kanji','苦手な漢字を練習'),'kanji-weak')}`:''}</section>`;
   }
 function ratingButtons(r){
     return `<div class="v92-rating"><p>${L('Seberapa baik kamu mengingatnya sebelum melihat jawaban?','How well did you recall it before revealing?','答えを見る前にどの程度思い出せましたか？')}</p><div class="v92-rating-grid">${[['bad','×',L('Tidak tahu','Again','不明'),L('Tidak ingat sama sekali','Could not recall','思い出せない')],['hard','△',L('Sulit','Hard','難しい'),L('Ingat sebagian / ragu','Partial or unsure','一部のみ・不確か')],['good','✓',L('Ingat','Good','覚えた'),L('Ingat arti dan satu bacaan','Meaning and one reading','意味と読みを思い出せた')],['easy','ϟ',L('Mudah','Easy','簡単'),L('Langsung ingat tanpa ragu','Immediate recall','すぐ思い出せた')]].map(([type,icon,label,desc])=>button(`<span class="v92-rating-icon">${icon}</span><strong>${label}</strong><small>${desc}</small><span class="v92-rating-next">${L('Review','Review','復習')} · ${nextRating(r,type).days} ${L('hari lagi','days','日後')}</span>`,'kanji-'+type,`class="v92-rate-${type}"`)).join('')}</div></div>`;
@@ -282,7 +283,7 @@ function renderNav() {
         ['challenge', 'sword', t('Kuis Kanji', 'Kanji Challenge', '漢字クイズ')]
     ];
     nav.innerHTML = `<div class="v89-nav-grid">${modes.filter(([id])=>gatewayGroup==='all'||(gatewayGroup==='vocab'?['study','quiz'].includes(id):['kanji','challenge'].includes(id))).map(([id, icon, name]) =>
-        `<button type="button" data-mode="${id}" aria-pressed="${mode === id}">
+        `<button type="button" data-mode="${id}" aria-pressed="${mode === id}" ${paused&&activeSession()?'disabled':''}>
             <svg width="19" height="19" class="icon" aria-hidden="true"><use href="#r3-icon-${icon}"/></svg>
             <span>${esc(name)}</span>
         </button>`).join('')}</div>`;
@@ -627,7 +628,7 @@ const q=s.questions[s.index],r=s.result;
   }
 function answer(input,index){
     const s=session,q=s?.questions[s.index];
-    if(!q||s.result||s.owner!==gameState){
+    if(!q||paused||s.result||s.owner!==gameState){
       render();
       return;
     }
@@ -646,7 +647,7 @@ function answer(input,index){
   }
 function matchMeaning(i){
     const s=session,m=s?.match;
-    if(!m||m.picked===null||m.done.has(i))return;
+    if(paused||!m||m.picked===null||m.done.has(i))return;
     const p=m.picked;
     if(m.done.has(p))return;
     const q=m.group[p],correct=p===i; // Record first attempt only; retry does not inflate stats.
@@ -846,8 +847,44 @@ function checkDrawing(){
     });
     out.textContent=t(`${pass}/${paths.length} goresan mendekati panduan. Ini bukan penilaian tulisan resmi.`,`${pass}/${paths.length} strokes approximate the guide. This is not formal handwriting assessment.`,` ${pass}/${paths.length}画が略図に近いです。正式な書字評価ではありません。`);
   }
+function restoreCheckpoint(){
+    const a=window.R363Academy,x=a?.read('academy');if(activeSession()||!x)return false;
+    if(!['quiz','challenge','kanji'].includes(x.mode)||!['en','jp'].includes(x.lang)||!['mc','type','match','listen'].includes(x.kind)||!['N5','N4'].includes(x.tier)||!['forward','reverse'].includes(x.direction)||!['ask','always','off'].includes(x.hintMode))return false;
+    const str=v=>typeof v==='string'&&v.length<=2000;
+    let nextSession=null,nextQueue=[],nextStats=null;
+    if(x.mode==='kanji'){
+      if(!Array.isArray(x.queue)||!x.queue.length||x.queue.length>data.length||new Set(x.queue).size!==x.queue.length||!['learn','review'].includes(x.training?.type))return false;
+      nextQueue=x.queue.map(c=>data.find(k=>k.char===c));const z=x.training;
+      if(nextQueue.some(c=>!c)||!a.integer(z.total,1,data.length)||!a.integer(z.done,0,z.total)||z.done+nextQueue.length!==z.total||!a.integer(z.correct,0,z.done)||!Array.isArray(z.weak)||z.weak.length!==z.done-z.correct||z.weak.some(c=>!data.some(k=>k.char===c)))return false;
+      nextStats={type:z.type,total:z.total,done:z.done,correct:z.correct,weak:[...z.weak]};
+    }else{
+      const q=x.quiz;
+      if(!q||!Array.isArray(q.questions)||!q.questions.length||q.questions.length>30||!a.integer(q.index,0,q.questions.length-1)||!a.integer(q.answered,q.index,q.questions.length)||!a.integer(q.correct,0,q.answered))return false;
+      const cards=flashcardState.decks[x.lang]||[];
+      const qs=q.questions.map(y=>{if(!y?.card||!str(y.prompt)||!str(y.answer))return null;
+        let card;if(x.mode==='challenge'){const k=data.find(k=>k.char===y.card.kanji);if(!k||!['shape','meaning','reading','listen'].includes(y.card.proofLabel)||!['reading','meaning','listening'].includes(y.card.proofType)||!str(y.card.word)||!str(y.card.romaji))return null;card={id:k.char,kanji:k.char,proofType:y.card.proofType,proofLabel:y.card.proofLabel,word:y.card.word,romaji:y.card.romaji,meaning:y.answer};}
+        else{const c=cards.find(c=>String(c.id)===String(y.card.id));if(!c||c.word!==y.card.word||c.meaning!==y.card.meaning||c.romaji!==y.card.romaji)return null;card={...c};}
+        if(x.kind==='match')return {card,prompt:y.prompt,answer:y.answer};
+        if(!Array.isArray(y.options)||!y.options.length||y.options.length>4||!y.options.every(str)||!y.options.includes(y.answer)||!Array.isArray(y.aliases)||!y.aliases.every(str))return null;
+        return {card,prompt:y.prompt,answer:y.answer,options:[...y.options],aliases:[...y.aliases]};});
+      if(qs.some(y=>!y))return false;
+      let match=null,result=null;
+      if(x.kind==='match'){const m=q.match,group=qs.slice(q.index,q.index+5),n=group.length;const indices=v=>Array.isArray(v)&&new Set(v).size===v.length&&v.every(i=>a.integer(i,0,n-1));if(!m||!indices(m.words)||m.words.length!==n||!indices(m.meanings)||m.meanings.length!==n||!indices(m.done)||!indices(m.attempted)||m.done.some(i=>!m.attempted.includes(i))||q.answered!==q.index+m.attempted.length||!(m.picked===null||a.integer(m.picked,0,n-1)))return false;match={group,words:m.words,meanings:m.meanings,picked:m.picked,done:new Set(m.done),attempted:new Set(m.attempted),feedback:str(m.feedback)?m.feedback:''};}
+      else{if(q.answered!==q.index+(q.result?1:0))return false;if(q.result){if(typeof q.result.correct!=='boolean'||!str(q.result.input))return false;result={correct:q.result.correct,input:q.result.input,index:a.integer(q.result.index,0,3)?q.result.index:undefined};}}
+      nextSession={owner:gameState,questions:qs,index:q.index,correct:q.correct,answered:q.answered,result,match};
+    }
+    mode=x.mode;lang=x.lang;kind=x.kind;tier=x.tier;direction=x.direction;hintMode=x.hintMode;hintShown=x.hintShown===true;gatewayGroup=mode==='quiz'?'vocab':'kanji';session=nextSession;kanjiQueue=nextQueue;kanji=nextQueue[0]||null;trainingStats=nextStats;sessionSummary=null;learningMode=nextStats?.type==='learn';reviewMode=nextStats?.type==='review';reviewOwner=nextStats?gameState:null;reviewStarted=reviewMode?nextStats.total:0;learnCheck=learningMode&&x.learnCheck===true;revealed=x.revealed===true;reviewRewardText='';drawn=[];notice='';paused=true;return true;
+  }
+function pauseCheckpoint(){
+    const base={mode,lang,kind,tier,direction,hintMode,hintShown};
+    if(isQuiz()){
+      const {questions,index,correct,answered,result,match}=session;
+      base.quiz={questions,index,correct,answered,result,match:match?{words:match.words,meanings:match.meanings,picked:match.picked,done:[...match.done],attempted:[...(match.attempted||[])],feedback:match.feedback}:null};
+    }else{base.queue=kanjiQueue.map(k=>k.char);base.training=trainingStats;base.learnCheck=learnCheck;base.revealed=revealed;}
+    if(!window.R363Academy.store('academy',base))return false;paused=true;stopSpeech();return true;
+  }
 function render(){
-    if(session&&session.owner!==gameState)session=null;
+    if(session&&session.owner!==gameState){session=null;paused=false;}
     if(reviewOwner&&reviewOwner!==gameState){
       reviewStarted=0;
       reviewMode=false;
@@ -860,6 +897,7 @@ function render(){
       trainingStats=null;
       sessionSummary=null;
     }
+    if(!activeSession())paused=false;
     stopAnimation();
     drawing=null;
     renderNav();
@@ -867,6 +905,7 @@ function render(){
     root.hidden=mode==='study';
     if(mode==='study')return;
     root.dataset.academyMode=mode;
+    if(paused&&activeSession()&&window.R363Academy){root.innerHTML=window.R363Academy.resumeMarkup(isQuiz()?`${session.answered}/${session.questions.length}`:`${trainingStats?.done||0}/${trainingStats?.total||0}`);return;}
     root.innerHTML=(isQuiz()?quizPanel():kanjiPanel())+`<p id="v89-notice" role="status" class="v89-warn">${esc(notice)}</p>`;
     if(mode==='kanji')bindDrawing();
   }
@@ -876,6 +915,11 @@ async function click(e){
     if(!b||b.disabled)return;
     if(!b.dataset.act&&!b.dataset.mode)return;
     const act=b.dataset.act;
+    if(paused&&activeSession()){
+      if(act==='r363-resume'){if(!window.R363Academy.consume('academy'))return;paused=false;if(kind==='listen')listenVoice=voices()[0]||null;render();}
+      else if(act==='r363-discard'&&window.R363Academy?.discard()&&window.R363Academy.consume('academy')){paused=false;session=null;learningMode=false;learnCheck=false;reviewMode=false;reviewStarted=0;trainingStats=null;kanjiQueue=[];kanji=null;render();}
+      return;
+    }
     if(session&&session.owner!==gameState||reviewOwner&&reviewOwner!==gameState){
       render();
       return;
@@ -957,6 +1001,8 @@ async function click(e){
           if(session.index<session.questions.length)prepareMatch();else finishQuiz();
         }
         break;
+      case 'r363-next-review':
+        window.R363Academy.nextReview();return;
       case 'kanji-learn':
         {
           const list=freshList();
@@ -1145,11 +1191,19 @@ window.addEventListener('system-language-changed',render);
   }catch(_){}
 async function openGroup(group){
     if(!['vocab','kanji'].includes(group)||dialogOpen)return false;
+    restoreCheckpoint();
+    const wasPaused=paused;
+    if(activeSession()){
+      if(paused){render();return true;}
+      if((group==='vocab'&&mode==='quiz')||(group==='kanji'&&['kanji','challenge'].includes(mode))){gatewayGroup=group;render();return true;}
+      // Existing mode-change confirmation handles discarding another group's live session.
+      paused=false;
+    }
     const desired=group==='vocab'?'study':'kanji';
     const b=document.createElement('button');
     b.dataset.mode=desired;
     await click({target:b});
-    if(mode!==desired)return false;
+    if(mode!==desired){paused=wasPaused;render();return false;}
     gatewayGroup=group;
     renderNav();
     return true;
@@ -1157,6 +1211,16 @@ async function openGroup(group){
 window.V89Academy={
     stopSpeech,
     openGroup,
+    sessionActive:activeSession,
+    sessionPaused:()=>paused,
+    pauseSession:pauseCheckpoint,
+    kanaQuizReward(total,correct){
+      if(total!==10||!Number.isInteger(correct)||correct<8||correct>total)return t('Reward: 10 soal, minimal 8 benar.','Reward: 10 questions, at least 8 correct.','報酬：10問中8問以上正解。');
+      const result=reward('quiz',total,correct);
+      if(/^\+/.test(result))spawnFloatingReward(result);
+      return result;
+    },
+    async startDueReview(){if(activeSession())return false;const b=document.createElement('button');b.dataset.act='kanji-review';await click({target:b});return reviewMode;},
     reviewCounts:()=>({kanji:reviewList().length}),
     masteryCounts:()=>['N5','N4'].map(tier=>{
       const items=data.filter(k=>k.tier===tier),r=state().kanji;
@@ -1168,7 +1232,8 @@ window.V89Academy={
       }
     }),
     refresh:()=>{
-      if(mode==='study'||isQuiz()&&!session||mode==='kanji'&&!kanji)render();
+      restoreCheckpoint();
+      if(paused||mode==='study'||isQuiz()&&!session||mode==='kanji'&&!kanji)render();
     }
   };
   render();

@@ -1,0 +1,40 @@
+{
+  "release": "R366",
+  "base_archive_sha256": "b31db0e96a094cbe9139fc40909f8f141e6bbb25bf4d9ae41760ffa3ea3d9fa4",
+  "prior_cumulative_sha256": "6f1e4715345133a81887c8948dbe190b26983e7a9bb63b3cc470b9d4124ba1e9",
+  "approved_lab_sha256": "b06e1a95b2a395d3d0e290a9e7877f046863b956b58520f2cd235ae34c92db6f",
+  "changes_relative_to_R365": {
+    "tools/quality/r366-replay-check.py": {
+      "before": null,
+      "after": "4e3db3726dbf26f85375d0f0dc933f25ddaf4042e35f264e244b78e13138ccfa"
+    },
+    "tools/quality/r366-renderer-check.py": {
+      "before": null,
+      "after": "728a01a08750bf4e872b6d5c4947f637cd5a9a7d84d95a5c91021a1bb0814461"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/index.html": {
+      "before": "22ca88677b3918cb09f711a7661f813632d8717141530055e26666e60fe449fc",
+      "after": "1544f8e406f6327680675da57d2b8c9f0a1b4deefe7968dce360a41356efc875"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/weekly-boss.js": {
+      "before": "9d31f047937dd5212148f5e82ca951a325a0c3cd7971b4cfe153c40540cac85c",
+      "after": "73592e4c05cb843ec55df52a6facf4ebac1ec9a8f952257c806b2f70e32fa2a1"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/combat-motion.js": {
+      "before": null,
+      "after": "b25d870f90b5d49f5f1be84902d2cdcaa4265878acf4d146247bcee39b6549e7"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/dynamic-combat.js": {
+      "before": "d0376b5fdab4abf80ec0d6675cce60d91515b1bd91a66c9b9696081595b718a6",
+      "after": "58ec401497f96c11cd493805c8b251fc0d6a5b7f7ded5b901e60e8a93113a762"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/feature-layout.css": {
+      "before": "a44f55aae5cec1bd9b7b7dd6c75e72038e941f64169b58455d16f7a9097fc740",
+      "after": "c36eb406e02d0c86f801f9ac73f2ce750c75baddd1ba11e2d10d8a9badcbb4f4"
+    },
+    "docs/R366-Combat-Animation-Evolution.md": {
+      "before": null,
+      "after": "d94ddea8a3a303024057a2e13d5ca31c2d25608134786ac1a4ec21749859bc05"
+    }
+  }
+}

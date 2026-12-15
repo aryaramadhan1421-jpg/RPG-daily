@@ -415,3 +415,8 @@
 #font-settings-modal #r3512-battle-settings .r3512-mode-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
 #r3512-battle-settings .r340b-choice{min-width:0;white-space:normal;overflow-wrap:normal;word-break:normal}
 #r3512-quality[hidden]{display:none!important}
+
+/* R366: visual-only layer; existing slash/impact, HP and SFX remain unchanged. */
+.r366-combat-fx{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;z-index:4;pointer-events:none}
+.r366-combat-fx .r366-glow{filter:drop-shadow(0 0 4px currentColor)}
+@media(prefers-reduced-motion:reduce){.r366-combat-fx{display:none!important}}

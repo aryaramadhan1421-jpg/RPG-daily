@@ -617,7 +617,11 @@ function paintVictory(w,p) {
         if(name)name.textContent=attackFxName(session.weapon,session.step)+(frame.length>1?'  ×'+frame.length:'');
         if(impact)impact.textContent='';
         stage.classList.add('v7-replay-active',move.style);
-        if(!session.reduced)r3512Visual(stage,session.weapon,session.step%3);
+        if(!session.reduced&&r3512Visual(stage,session.weapon,session.step%3,true)){
+            const slot=window.R3512Combat?.visualSlot(),visual=window.R3512Combat?.visualName();
+            if(Number.isInteger(slot)&&slot<3){stage.classList.remove(...ATTACKS.map(a=>a.style));stage.classList.add(ATTACKS[slot].style);}
+            if(name&&(visual||Number.isInteger(slot)&&slot<3))name.textContent=(visual?t(...visual):attackFxName(session.weapon,slot))+(frame.length>1?'  ×'+frame.length:'');
+        }
         stage.classList.toggle('v7-visual-only-active',session.visualOnly);
         // Only decorative audio. The damage ledger is never touched by SoundFX.
         try { if(typeof SoundFX!=='undefined' && SoundFX.playBattleAttack) SoundFX.playBattleAttack(session.step%ATTACKS.length,'windup',r351Family(session.weapon)); } catch (_) {}
@@ -1210,7 +1214,7 @@ function renderArchive() {
     }
     const r3512LegacyImages=new Map();
     function r3512LegacyImage(item){const key=item?.id||'shadow';if(!r3512LegacyImages.has(key))r3512LegacyImages.set(key,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 -80 52 100" width="104" height="200">${v972SwordArt(item)}</svg>`));return r3512LegacyImages.get(key);}
-    function r3512Visual(stage,id,index){if(window.R3512Combat?.prefs().mode!=='dynamic')return false;const item=getCosmetic(id);return window.R3512Combat?.start(stage,hunterStyle(),item?.starter?item.art:null,item?.starter?null:r3512LegacyImage(item),index,weaponFx(id)[1]);}
+    function r3512Visual(stage,id,index,evolve=false){if(window.R3512Combat?.prefs().mode!=='dynamic')return false;const item=getCosmetic(id);return window.R3512Combat?.start(stage,hunterStyle(),item?.starter?item.art:null,item?.starter?null:r3512LegacyImage(item),index,weaponFx(id)[1],evolve);}
     function v973PaintHunter(icon,aura,weapon){
         if(!icon)return;
         const style=hunterStyle(),newBody=R351_NEW.has(style);icon.dataset.v97Hunter=style;icon.dataset.r351Character=newBody?style:'';if(newBody&&window.R3512Combat?.prefs().mode==='dynamic')window.R3512Combat.prepare(style,weapon?.starter?weapon.art:null,weapon?.starter?null:r3512LegacyImage(weapon));

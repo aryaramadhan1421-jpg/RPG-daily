@@ -164,8 +164,8 @@ function createKnowledgeArchive() {
   body().innerHTML=`<div class="v6-card v6-article ec-reader-article"><p class="v6-muted">${esc(v6CategoryLabel(a[2]))} · ${label('BAB','CHAPTER','第')} ${idx+1} / ${chapters.length}</p><h4 class="v6-chapter-text" translate="no">${esc(c.title)}</h4>${mainParagraphs.map(x=>`<p class="v6-chapter-text" lang="${v6UiLang()}" translate="no">${esc(x)}</p>`).join('')}<p id="ec-reading-end" class="ec-reading-status" role="status">${completed.includes(idx)?label('✓ Bab selesai','✓ Chapter completed','✓ 読了済み'):label('Akhir bab','End of chapter','章の終わり')}</p>${libraryReferences(id,idx)}${inlineSourceBlock}<details class="ec-reader-details"><summary>${label('Catatan pribadi','Personal notes','個人メモ')}</summary><label class="v6-field"><textarea translate="no" id="v6-notes" aria-label="${label('Catatan pribadi','Personal notes','個人メモ')}" placeholder="${label('Catat hal yang kamu pelajari...','Write down what you learned...','学んだことをメモしましょう...')}">${esc(p.chapterNotes?.[idx]||'')}</textarea></label><div class="v6-toolbar"><button id="v6-note-save">${label('Simpan catatan','Save note','メモを保存')}</button><button id="v6-note-journal">${label('Ke Journal','Send to Journal','日記に追加')}</button></div>${p.notes?`<details><summary>${label('Catatan umum buku (lama)','General book note (previous)','本全体のメモ（以前の記録）')}</summary><p class="v6-chapter-text" translate="no">${esc(p.notes)}</p></details>`:''}</details><p class="v6-muted ec-reading-count">${completed.length} / ${chapters.length} ${label('bab selesai','chapters completed','章を読了')}</p></div>`;
   localizeOverlay();
   document.getElementById('ec-reader-nav')?.remove();document.getElementById('ec-reader-controls')?.remove();document.getElementById('ec-reader-progress')?.remove();document.getElementById('ec-reader-toc')?.remove();
-  const nav=document.createElement('div');nav.id='ec-reader-nav';nav.setAttribute('role','navigation');nav.setAttribute('aria-label',v7LibraryT('Navigasi bab','Chapter navigation','章の移動'));nav.innerHTML=`<button type="button" id="v6-prev" ${idx===0?'disabled':''}>← ${label('Sebelumnya','Prev','前へ')}</button><button type="button" id="ec-toc-toggle" aria-expanded="false">☷ ${idx+1} / ${chapters.length}</button><button type="button" id="v6-next" ${idx===chapters.length-1?'disabled':''}>${label('Berikutnya','Next','次へ')} →</button>`;overlay.querySelector('.v6-panel').append(nav);
-  const toc=document.createElement('section');toc.id='ec-reader-toc';toc.hidden=true;toc.innerHTML=`<strong>${label('Daftar isi','Contents','目次')}</strong>${chapters.map((chapter,n)=>`<button type="button" data-chapter="${n}" ${n===idx?'aria-current="true"':''}>${n+1}. ${esc(chapter.title)} ${chapterMarks.includes(n)?bookmarkSvg(true):''} ${completed.includes(n)?'✓':''}</button>`).join('')}`;nav.before(toc);
+  const nav=document.createElement('div');nav.id='ec-reader-nav';nav.setAttribute('role','navigation');nav.setAttribute('aria-label',v7LibraryT('Navigasi bab','Chapter navigation','章の移動'));nav.innerHTML=`<button type="button" id="v6-prev" ${idx===0?'disabled':''}>← ${label('Sebelumnya','Prev','前へ')}</button><button type="button" id="ec-toc-toggle" aria-expanded="false" aria-label="${label('Daftar isi & penanda baca','Contents & reading marker','目次・読書位置のしおり')}" title="${label('Daftar isi & penanda baca','Contents & reading marker','目次・読書位置のしおり')}">☷ ${idx+1} / ${chapters.length}</button><button type="button" id="v6-next" ${idx===chapters.length-1?'disabled':''}>${label('Berikutnya','Next','次へ')} →</button>`;overlay.querySelector('.v6-panel').append(nav);
+  const toc=document.createElement('section');toc.id='ec-reader-toc';toc.hidden=true;toc.innerHTML=`<strong>${label('Daftar isi & penanda baca','Contents & reading marker','目次・読書位置のしおり')}</strong><div class="r365-reader-marker-tools"><button type="button" id="r365-mark-paragraph">${label('Tandai paragraf saat ini','Mark current paragraph','現在の段落にしおり')}</button><button type="button" id="r365-jump-paragraph" hidden>${label('Ke paragraf ditandai','Go to marked paragraph','しおりの段落へ')}</button><button type="button" id="r365-clear-paragraph" hidden>${label('Hapus penanda paragraf','Remove paragraph marker','段落のしおりを削除')}</button></div>${chapters.map((chapter,n)=>`<button type="button" data-chapter="${n}" ${n===idx?'aria-current="true"':''}>${n+1}. ${esc(chapter.title)} ${chapterMarks.includes(n)?bookmarkSvg(true):''} ${completed.includes(n)?'✓':''}</button>`).join('')}`;nav.before(toc);
   const controls=document.createElement('span');controls.id='ec-reader-controls';controls.innerHTML=`<button type="button" id="v7-bookmark-chapter" aria-pressed="${chapterMarks.includes(idx)}" aria-label="${label('Tandai bab ini','Bookmark this chapter','この章を保存')}">${bookmarkSvg(chapterMarks.includes(idx))}</button><button type="button" id="ec-immersive" aria-label="${label('Layar penuh','Immersive reading','全画面読書')}">⛶</button>`;document.getElementById('v6-mini-hud').before(controls);const progress=document.createElement('progress');progress.id='ec-reader-progress';progress.max=chapters.length;progress.value=completed.length;progress.setAttribute('aria-label',v7LibraryT('Bab selesai','Chapters completed','読了した章'));overlay.querySelector('.v6-panel-header').append(progress);
   const go=n=>{if(n===idx){toc.hidden=true;document.getElementById('ec-toc-toggle').setAttribute('aria-expanded','false');return;}SoundFX.playClick();openArticle(id,n);};
   document.getElementById('v6-prev').onclick=()=>go(idx-1);document.getElementById('v6-next').onclick=()=>go(idx+1);
@@ -173,9 +173,43 @@ function createKnowledgeArchive() {
   toc.querySelectorAll('[data-chapter]').forEach(btn=>btn.onclick=()=>go(Number(btn.dataset.chapter)));
   document.getElementById('ec-immersive').onclick=()=>{SoundFX.playClick();toc.hidden=true;document.getElementById('ec-toc-toggle').setAttribute('aria-expanded','false');readerImmersive=true;overlay.classList.add('ec-reader-immersive');};
   body().onclick=e=>{if(readerImmersive&&!e.target.closest('a,button,textarea,input,summary')&&!window.getSelection()?.toString()){readerImmersive=false;overlay.classList.remove('ec-reader-immersive');}};
+  // Paragraph anchors supplement, rather than replace, legacy pixel positions.
+  const readerLang=v6UiLang(),markKey=`${idx}:${readerLang}`;
+  const paragraphs=[...body().querySelectorAll('.ec-reader-article > p.v6-chapter-text')];
+  const paragraphAtTop=(forMarker=false)=>{
+   const top=body().getBoundingClientRect().top+12;
+   if(!forMarker&&paragraphs[0]&&paragraphs[0].getBoundingClientRect().top>top)return null;
+   const index=paragraphs.findIndex(el=>el.getBoundingClientRect().bottom>top);
+   if(index<0)return null;
+   const rect=paragraphs[index].getBoundingClientRect();
+   return {index,fraction:Math.round(Math.max(0,Math.min(1,(top-rect.top)/Math.max(1,rect.height)))*1000)/1000,lang:readerLang};
+  };
+  const validAnchor=a=>!!a&&a.lang===readerLang&&Number.isInteger(a.index)&&a.index>=0&&a.index<paragraphs.length&&Number.isFinite(a.fraction)&&a.fraction>=0&&a.fraction<=1;
+  const scrollToAnchor=a=>{
+   if(!validAnchor(a))return false;
+   const rect=paragraphs[a.index].getBoundingClientRect();
+   body().scrollTop+=rect.top-body().getBoundingClientRect().top+a.fraction*rect.height-12;
+   return true;
+  };
+  const currentMark=()=>read(LKEY,{})[id]?.paragraphMarks?.[markKey];
+  const markBtn=document.getElementById('r365-mark-paragraph'),jumpBtn=document.getElementById('r365-jump-paragraph'),clearBtn=document.getElementById('r365-clear-paragraph');
+  const refreshMarker=()=>{
+   const mark=currentMark(),valid=validAnchor(mark);
+   paragraphs.forEach((el,n)=>{const active=valid&&n===mark.index;el.classList.toggle('r365-marked-paragraph',active);if(active)el.setAttribute('data-reading-marker',v7LibraryT('Paragraf ditandai','Marked paragraph','しおり付き段落'));else el.removeAttribute('data-reading-marker');});
+   jumpBtn.hidden=clearBtn.hidden=!valid;
+  };
+  const closeToc=()=>{toc.hidden=true;document.getElementById('ec-toc-toggle').setAttribute('aria-expanded','false');};
+  markBtn.onclick=()=>{
+   const anchor=paragraphAtTop(true);if(!anchor){v6Notice(v7LibraryT('Gulir ke paragraf yang ingin ditandai','Scroll to the paragraph you want to mark','しおりを付ける段落までスクロールしてください'));return;}
+   const latest=read(LKEY,{})[id]||{};
+   if(updateArticle({paragraphMarks:{...latest.paragraphMarks,[markKey]:{...anchor,fraction:0}}})){refreshMarker();closeToc();v6Notice(v7LibraryT('Paragraf ditandai','Paragraph marked','段落にしおりを付けました'));}
+  };
+  jumpBtn.onclick=()=>{if(scrollToAnchor(currentMark())){closeToc();savePosition();}};
+  clearBtn.onclick=()=>{const latest=read(LKEY,{})[id]||{},marks={...latest.paragraphMarks};delete marks[markKey];if(updateArticle({paragraphMarks:marks})){refreshMarker();v6Notice(v7LibraryT('Penanda dihapus','Marker removed','しおりを削除しました'));}};
+  refreshMarker();
   const noteInput=document.getElementById('v6-notes');
   const saveNote=()=>{const latest=read(LKEY,{})[id]||{},value=noteInput.value;if((latest.chapterNotes?.[idx]||'')===value)return true;return updateArticle({chapterNotes:{...latest.chapterNotes,[idx]:value}});};
-  const savePosition=()=>{if(articleId!==id||document.getElementById('ec-reader-nav')!==nav||!overlay.classList.contains('v6-reading'))return true;const latest=read(LKEY,{})[id]||{},pos=Math.max(0,Math.round(body().scrollTop));if((latest.readerPositions?.[idx]||0)===pos)return true;return updateArticle({readerPositions:{...latest.readerPositions,[idx]:pos}});};
+  const savePosition=()=>{if(articleId!==id||document.getElementById('ec-reader-nav')!==nav||!overlay.classList.contains('v6-reading'))return true;const latest=read(LKEY,{})[id]||{},pos=Math.max(0,Math.round(body().scrollTop)),anchor=pos>0?paragraphAtTop():null;if((latest.readerPositions?.[idx]||0)===pos&&JSON.stringify(latest.readerAnchors?.[idx]||null)===JSON.stringify(anchor))return true;return updateArticle({readerPositions:{...latest.readerPositions,[idx]:pos},readerAnchors:{...latest.readerAnchors,[idx]:anchor}});};
   articleSave=()=>{clearTimeout(readerScrollTimer);return saveNote()&&savePosition()&&persistReadingTime();};noteInput.onchange=saveNote;
   body().onscroll=()=>{clearTimeout(readerScrollTimer);readerScrollTimer=setTimeout(savePosition,350);};
   document.getElementById('v6-note-save').onclick=()=>{if(saveNote())v6Notice(v7LibraryT('Catatan tersimpan','Note saved','メモを保存しました'));};
@@ -208,8 +242,10 @@ function createKnowledgeArchive() {
    if(saveNote()&&updateArticle({chapterMarks:[...marks].sort((a,b)=>a-b),currentChapter:idx})){e.currentTarget.innerHTML=bookmarkSvg(marks.has(idx));e.currentTarget.setAttribute('aria-pressed',String(marks.has(idx)));const row=toc.querySelector(`[data-chapter="${idx}"]`);if(row)row.innerHTML=`${idx+1}. ${esc(c.title)} ${marks.has(idx)?bookmarkSvg(true):''} ${completedChapters(read(LKEY,{})[id]||{},chapters.length).includes(idx)?'✓':''}`;}
   };
   updateReaderHeader();document.getElementById('v6-heading').textContent=a[1];
-  const resume=preserveScroll?oldScroll:chapterOverride==null?Math.max(0,Number(p.readerPositions?.[idx])||0):0;
-  body().scrollTop=resume;requestAnimationFrame(()=>{if(articleId===id&&document.getElementById('ec-reader-nav')===nav)body().scrollTop=resume;});
+  const resume=preserveScroll?oldScroll:Math.max(0,Number(p.readerPositions?.[idx])||0);
+  // Always restore previously visited chapters, including explicit TOC/Prev/Next routes.
+  const restorePosition=()=>{body().scrollTop=resume;if(!preserveScroll&&resume>0&&validAnchor(p.readerAnchors?.[idx]))scrollToAnchor(p.readerAnchors[idx]);};
+  restorePosition();requestAnimationFrame(()=>{if(articleId===id&&document.getElementById('ec-reader-nav')===nav)restorePosition();});
 
  }
  function updateArticle(patch){const all=read(LKEY,{});all[articleId]={...all[articleId],...patch,updatedAt:new Date().toISOString()};return write(LKEY,all);}

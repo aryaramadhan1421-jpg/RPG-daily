@@ -2,8 +2,10 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/q96_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@drawable/widget_bg_cyber">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
         <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_marginEnd="6dp" android:src="@drawable/ic_launcher" android:contentDescription="@null"/>
-        <TextView android:id="@+id/q96_title" android:layout_width="0dp" android:layout_weight="2" android:layout_height="wrap_content" android:text="QUEST" android:textStyle="bold" android:textSize="13sp" android:textColor="#67E8F9" android:maxLines="1" android:ellipsize="end"/>
-        <TextView android:id="@+id/q96_filter" android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:gravity="center_vertical|end" android:layout_marginEnd="6dp" android:maxLines="1" android:ellipsize="end" android:text="Semua ▾" android:textColor="#E2E8F0" android:textSize="13sp" />
+        <TextView android:id="@+id/q96_title" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="SYSTEM RPG QUEST" android:textStyle="bold" android:textSize="13sp" android:textColor="#67E8F9" android:maxLines="1" android:ellipsize="end"/>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/q96_filter" android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:gravity="center_vertical|center_horizontal" android:background="@drawable/widget_quest_filter_outline" android:paddingStart="8dp" android:paddingEnd="8dp" android:layout_marginEnd="6dp" android:maxLines="1" android:ellipsize="end" android:text="Semua ▾" android:textColor="#E2E8F0" android:textSize="13sp" />
         <TextView android:id="@+id/q96_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textColor="#E2E8F0" android:textStyle="bold"/>
     </LinearLayout>
     <ProgressBar android:id="@+id/q96_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:max="100" android:progress="0"/>

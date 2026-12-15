@@ -745,7 +745,7 @@ function handleAddQuest(e) {
 
 function questMutation(action) {
     if (V8Core.batch) return action();
-    const before=JSON.stringify(gameState); let committed=false;
+    const before=JSON.stringify(gameState), beforeStreak=Number(gameState.player.streak)||0; let committed=false;
     const feedback=[];questMutationFeedback=feedback;
     V8Core.batch=true;
     try { action(); gameState.history=gameState.history||{}; gameState.history.questTouchedDate=formatDateKey(new Date()); V8Core.batch=false; questCommitInProgress=true; committed=saveState()===true; }
@@ -762,7 +762,10 @@ function questMutation(action) {
     }catch(e){console.warn('Quest display:',e);questViewsDirty=true;}
     if(committed){for(const fn of feedback){try{fn();}catch(e){console.warn('Quest feedback:',e);}}}
     // Nonessential Android updates run after the UI has had a chance to paint.
-    if(committed)queueCommittedQuestWidgets();
+    if(committed){
+        queueCommittedQuestWidgets();
+        try{R365StreakFeedback.show(beforeStreak,Number(gameState.player.streak)||0,getCurrentGameDateKey());}catch(e){console.warn('Streak feedback:',e);}
+    }
     return committed;
 }
 
@@ -894,10 +897,7 @@ function applyQuestToggle(id, preserveCount = false, tier = null) {
                     gameState.player.longestStreak = gameState.player.streak;
                 }
                 gameState.lastStreakDate = todayKey;
-                setTimeout(() => {
-                    if(gameState!==mutationState)return;
-                    spawnFloatingReward(`🔥 TARGET ≥${getStreakThresholdPct()}% TERCAPAI! Streak Hari Ini +1 (${gameState.player.streak} Hari)`);
-                }, 650);
+
             }
         }
         syncSystemReminders();

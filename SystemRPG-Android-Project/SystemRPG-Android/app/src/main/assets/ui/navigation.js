@@ -284,6 +284,7 @@
     }
 
     function returnToTab() {
+        if(!document.getElementById('tab-mastery')?.classList.contains('hidden')&&window.RPGGrowth?.masterBack())return true;
         if(!document.getElementById('tab-analytics')?.classList.contains('hidden')&&window.RPGUnified?.habitBack?.())return true;
         const previous = history.pop();
         if (!previous) return false;
@@ -321,6 +322,7 @@
         oracle: () => reveal('status', 'quick-oracle-card'),
         habit: () => { switchTab('status'); requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('unified-history-content')?.scrollIntoView({block:'start',behavior:'auto'}))); },
         analytics: () => openPersonalPage('analytics'),
+        mastery: () => {openPersonalPage('mastery');window.RPGGrowth.openMaster();},
         journal: () => V6.openJournal(),
         notes: () => RPGUnified.openNotes(),
         sanctuary: () => { openPersonalPage('sanctuary'); window.V8?.openSanctuary(); },
@@ -420,7 +422,9 @@
                 if(dungeon.dataset.dungeonPage==='discipline')return window.HunterDiscipline?.back() ?? switchDungeonSubMode('gateway');
                 if(dungeon.dataset.dungeonPage==='kana-words')return window.R355Words?.back() ?? switchDungeonSubMode('kana');
                 if(dungeon.dataset.dungeonPage==='kana'&&window.R352Kana?.back())return true;
-                return switchDungeonSubMode(dungeon.dataset.dungeonPage === 'pdf' ? 'focus' : ['flashcard','kana','academy-review'].includes(dungeon.dataset.dungeonPage)?'academy':'gateway');
+                const academyPage=['flashcard','kana','academy-review'].includes(dungeon.dataset.dungeonPage);
+                const moved=switchDungeonSubMode(dungeon.dataset.dungeonPage === 'pdf' ? 'focus' : academyPage?'academy':'gateway');
+                return academyPage?true:moved;
             }
             if (document.querySelector('#tab-shop:not(.hidden) [data-shop-page]:not([data-shop-page="store"]):not(.hidden)')) {
                 if(appearanceFromStatus && document.querySelector('#tab-shop [data-shop-page="appearance"]:not(.hidden)')){appearanceFromStatus=false;return returnToTab() || (switchTab('status',true),true);}

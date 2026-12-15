@@ -1,0 +1,35 @@
+{
+  "release": "R365",
+  "base_archive_sha256": "b31db0e96a094cbe9139fc40909f8f141e6bbb25bf4d9ae41760ffa3ea3d9fa4",
+  "prior_cumulative_sha256": "5ea79ec06a4de2c33c3e9305ea954c63ff5e1fcda23ef6e6b0fc8502ab4f4164",
+  "changes_relative_to_R364": {
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/archive.js": {
+      "before": "cce10f4b62bc78563a40b06605e569a11545d7170033483e201b074a00aa628c",
+      "after": "dec88ff8cfbb820feaec99eb1d6778ccc18b0848d0c181f27631d8db5a0878cd"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/quest-board.js": {
+      "before": "3febc91005b953d812df4dd6e6375a59231f43f66a88666739f63789e89ba9d9",
+      "after": "8810ea49e185f033bc603adb5e1f9e4083c04c1799220aef3742b8943988f679"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/ui/streak-feedback.js": {
+      "before": null,
+      "after": "82dbbef2be4ab9f56c3e66ac83026d60d3707dd09222c653d466a2bde6667b77"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/index.html": {
+      "before": "0d8724dfa1b5676c9fd2ec6e856fa2dc8bc540c140c378aa6c72a926545495cd",
+      "after": "22ca88677b3918cb09f711a7661f813632d8717141530055e26666e60fe449fc"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/component-controls.css": {
+      "before": "e2d41d70d2719113e119fe26ec8dc8832ca851130ff048e1c847fe931314677b",
+      "after": "68f33b72ecb18ad0957668138f2efcdad915285880d87c761f8557155c8eeeb9"
+    },
+    "tools/quality/r365-reading-streak-check.py": {
+      "before": null,
+      "after": "6b739d2a38c74ae3d34a1961bab4ec1c5ef0ec81accca6653595c8542e1a21e4"
+    },
+    "docs/R365-Reading-Streak.md": {
+      "before": null,
+      "after": "71ad6bc739921d0de3b7d9bb5ea266dae81f191d0a34abddb13ac26d804d28a2"
+    }
+  }
+}

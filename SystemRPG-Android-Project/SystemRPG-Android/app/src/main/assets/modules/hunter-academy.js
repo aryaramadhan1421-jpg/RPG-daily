@@ -101,6 +101,7 @@ function switchDungeonSubMode(mode, silent = false) {
     const pages = Array.from(document.querySelectorAll('[data-dungeon-page]'));
     const target = pages.find(page => page.dataset.dungeonPage === mode);
     if (!target || (mode==='discipline' && !window.HunterDiscipline?.supported)) return false;
+    if(window.R363Academy?.beforeLeave(mode)===false)return false;
 
     if (mode !== 'flashcard') window.V89Academy?.stopSpeech();
     if (mode !== 'kana') window.R352Kana?.stop();
@@ -133,8 +134,11 @@ function switchDungeonSubMode(mode, silent = false) {
 }
 
 let r348FlashSession=null;
+let r363ReviewDeck=null;
+function r363OpenVocabularyReview(lang){setFlashcardDeck(lang);r363ReviewDeck=lang;flashcardState.freePracticeByDeck[lang]=false;const search=document.getElementById('fc-search-input'),filter=document.getElementById('fc-status-filter');if(search)search.value='';if(filter)filter.value='ALL';saveFlashcardState();renderFlashcardUI();}
 function r348StartFlashSession(){const lang=flashcardState.activeDeck;r348FlashSession={lang,ids:[...(flashcardState.queues[lang]||[])].slice(0,5),repeated:new Set()};}
 function setFlashcardDeck(lang) {
+    r363ReviewDeck=null;
     if (typeof SoundFX !== 'undefined' && SoundFX.playClick) SoundFX.playClick();
     flashcardState.activeDeck = lang === 'jp' ? 'jp' : 'en';
     r348FlashSession=null;
@@ -199,6 +203,7 @@ function getFilteredActiveQueueIds() {
     const query = (document.getElementById('fc-search-input')?.value || '').trim().toLowerCase();
     const filter = document.getElementById('fc-status-filter')?.value || 'ALL';
     const byId = new Map(deck.map(c => [c.id, c]));
+    if(r363ReviewDeck===lang)return queue.filter(id=>{const c=byId.get(id);return c&&c.status!=='new'&&c.dueAt<=Date.now();});
     if(filter==='SESSION5'){if(!r348FlashSession||r348FlashSession.lang!==lang)r348StartFlashSession();return r348FlashSession.ids.filter(id=>{const card=byId.get(id);return card&&(!query||`${card.word} ${card.romaji||""} ${card.meaning}`.toLowerCase().includes(query));});}
     const ids = (filter === 'MASTERED' || filter === 'REVIEW' || filter === 'CUSTOM' || query)
         ? deck.map(c => c.id) : queue;
@@ -296,6 +301,7 @@ function rateCurrentFlashcard(rating) {
 }
 
 function restartFlashcardSessionQueue(freePractice = false) {
+    r363ReviewDeck=null;
     if (typeof SoundFX !== 'undefined' && SoundFX.playClick) SoundFX.playClick();
     const lang = flashcardState.activeDeck;
     const deck = flashcardState.decks[lang] || [];
@@ -314,8 +320,9 @@ function restartFlashcardSessionQueue(freePractice = false) {
     renderFlashcardUI();
 }
 
-function handleFlashcardSearchChange(){flashcardState.isFlipped=false;renderFlashcardUI();}
+function handleFlashcardSearchChange(){r363ReviewDeck=null;flashcardState.isFlipped=false;renderFlashcardUI();}
 function handleFlashcardFilterChange() {
+    r363ReviewDeck=null;
     r348FlashSession=null;
     flashcardState.isFlipped = false;
     renderFlashcardUI();
@@ -350,6 +357,9 @@ function renderFlashcardUI() {
 
     const stage = document.getElementById('fc-stage-container');
     const empty = document.getElementById('fc-empty-state');
+    let nextReview=document.getElementById('r363-next-vocab-review');
+    if(empty&&!nextReview){nextReview=document.createElement('button');nextReview.type='button';nextReview.id='r363-next-vocab-review';nextReview.className='primary';nextReview.addEventListener('click',()=>window.R363Academy?.nextReview());empty.append(nextReview);}
+    if(nextReview){nextReview.hidden=r363ReviewDeck!==lang;nextReview.textContent=v6Text('Review berikutnya','Next review','次の復習');}
     const card = getCurrentActiveFlashcard();
 
     if (!card) {

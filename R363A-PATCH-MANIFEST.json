@@ -1,0 +1,68 @@
+{
+  "version": "R363A",
+  "baselineArchive": "RPG-daily-R362-Clean-Architecture.zip",
+  "baselineSHA256": "b31db0e96a094cbe9139fc40909f8f141e6bbb25bf4d9ae41760ffa3ea3d9fa4",
+  "archiveCommit": "84ed86377bd8fb3e7008d05c7be7649db471b6a5",
+  "changes": {
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/core/navigation.js": {
+      "before": "10f80329e184152651f49e97a3fcd9a1296d8fe2fbf28735074af4e9668bf44e",
+      "after": "b3f119fba4aac41bfa3f72de769d0c77c343f26d73890bcad8559b0a1bf971e8",
+      "bytes": 2275
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/index.html": {
+      "before": "dec0d2db378dbd054c62f53dcf9ce87b268e1a6cbb4a1716d44e1df61ecbc7f2",
+      "after": "c9fab63aa0acb8960d0bfae37085b0145acd8b08a444bfdfa7e2bbf0ec74161b",
+      "bytes": 179579
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/academy-gateway.js": {
+      "before": "d93bb5554f5fdf1dadc5d5b88159d220f7b5294a50e49f506c2eb249a373945e",
+      "after": "c99868b30256e0f4159742f132ea895f794c73f8d5271e61f8dc5960d4d39508",
+      "bytes": 6173
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/academy-library.js": {
+      "before": "f1b6b38514540805bbb0f788fc8679786aba17de362fcf0d3c31a0241f2766a5",
+      "after": "3efed9370b46782c6dc97ec5c3afb3f99281f35075edf635d3c80cc89c1529f2",
+      "bytes": 64143
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/academy-session.js": {
+      "before": null,
+      "after": "b731538c92fc347f0d24c9a8ea7444fdbbc07b89acf8599a8bf9c6e25ab2cb4c",
+      "bytes": 2004
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/hunter-academy.js": {
+      "before": "63faf6cf648f0ea017b7de32a5cb48024312f8eb9a540522fd1a21fca291a372",
+      "after": "fa2a77aa247d9b00e4f3cd935ea08dc30798060c562afdff81ba3daf7edf7a62",
+      "bytes": 29343
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/kana-training.js": {
+      "before": "78f3f8b5b406ea92bf67b145f025c7ed8cd9704279dd77014815c201ed10fac0",
+      "after": "78dfd55d06dc8824986389c1bd5262b5942d02f13966a34f48e42f03f1c18dca",
+      "bytes": 23718
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/kana-word-training.js": {
+      "before": "e374800463313e298863e33834dbb40c1b988ad41a380882457748b2dbca8770",
+      "after": "382e0b4f1f4d1e987a9a9c0a992035229dbef842b21c5833372e4202d2758753",
+      "bytes": 16449
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/academy-gateway.css": {
+      "before": "2f278f3a7f2fc0022ffe1821ce3641dc87692a95172dc4c2c3a10e48cbe1b29f",
+      "after": "f771c6d3299f3194a0b6109efd1e4d3cd8f6940d1aca7d0be3571773366d086d",
+      "bytes": 6310
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/ui/navigation.js": {
+      "before": "d2030a27b01a0d52af99e7d9c2d0b80b7e59db90be1f39e569699ffa0a34c0ae",
+      "after": "c8802773369c6115f6c6af3fd7b4ead44c8e43a5d5ef4c7d9df34c03acc5026d",
+      "bytes": 29057
+    },
+    "docs/R363A-Hunter-Academy-Improvement.md": {
+      "before": null,
+      "after": "2c4b23b3cf62067f6f333f12e1b296c2dc3c9837bb0780a5133919aaf930364b",
+      "bytes": 4589
+    },
+    "tools/quality/r363-academy-check.py": {
+      "before": null,
+      "after": "b854206a26c9dba5623ebd5e9146ce1af4a389ec1a9a8eab0a347cb97a8dafbf",
+      "bytes": 9664
+    }
+  }
+}

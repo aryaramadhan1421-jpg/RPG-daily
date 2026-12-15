@@ -2646,7 +2646,7 @@ window.addEventListener('DOMContentLoaded', () => {
 (function () {
  'use strict';
  const FORMAT='system-rpg-v6-backup', MAIN='system_rpg_productivity_offline_v2';
- const EXTRA=['system_rpg_writing_appearance_v1','system_rpg_notes_v1','system_rpg_flashcards_v1','sysrpg_tutorial_v2','system_rpg_lang','sysrpg_zoom_key','sysrpg_ffam_key','system_rpg_v6_journal','system_rpg_v85_journal_drafts','system_rpg_v6_journal_rewards','system_rpg_v6_library','system_rpg_v6_read_rewards'];
+ const EXTRA=['system_rpg_writing_appearance_v1','system_rpg_notes_v1','system_rpg_flashcards_v1','sysrpg_tutorial_v2','system_rpg_lang','sysrpg_zoom_key','sysrpg_ffam_key','system_rpg_v6_journal','system_rpg_v85_journal_drafts','system_rpg_v6_journal_rewards','system_rpg_v6_library','system_rpg_v6_read_rewards','system_rpg_growth_evolution_v1'];
  const SLOT_PREFIX='system_rpg_manual_save_slot_v2_';
  let manualBackupBusy=false;
  const MAX_BACKUP_BYTES=100*1024*1024;
@@ -2676,6 +2676,7 @@ window.addEventListener('DOMContentLoaded', () => {
       const v=localStorage.getItem(k);
       if(v!==null){
         if(k==='system_rpg_notes_v1')window.RPGUnified.validateNotes(JSON.parse(v));
+        if(k==='system_rpg_growth_evolution_v1')window.RPGGrowth.validate(JSON.parse(v));
         storage[k]=v;
       }
     });
@@ -2689,6 +2690,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if(!valid(state)||!V84History.validRaw(raw))throw Error(v6Text('Struktur Quest, Hunter, atau arsip tidak valid.','Invalid Quest, Hunter, or archive data.','クエスト、ハンター、または記録データが無効です。'));
    for(const k of EXTRA)if(Object.hasOwn(obj.storage,k)&&typeof obj.storage[k]!=='string')throw Error('Data tambahan rusak: '+k);
    if(Object.hasOwn(obj.storage,'system_rpg_notes_v1'))window.RPGUnified.validateNotes(JSON.parse(obj.storage.system_rpg_notes_v1));
+   if(Object.hasOwn(obj.storage,'system_rpg_growth_evolution_v1'))window.RPGGrowth.validate(JSON.parse(obj.storage.system_rpg_growth_evolution_v1));
    if(Object.hasOwn(obj,'journalMedia')&&(!obj.journalMedia||typeof obj.journalMedia!=='object'||Array.isArray(obj.journalMedia)))throw Error('Invalid journal media');
    if(Object.hasOwn(obj,'grimoireMedia'))grimoireBackupValidate(obj.grimoireMedia);
    return {raw,state};
@@ -2978,6 +2980,7 @@ window.addEventListener('DOMContentLoaded', () => {
         const v=localStorage.getItem(k);
         if(v!==null){
           if(k==='system_rpg_notes_v1')window.RPGUnified.validateNotes(JSON.parse(v));
+        if(k==='system_rpg_growth_evolution_v1')window.RPGGrowth.validate(JSON.parse(v));
           storage[k]=v;
         }
       });

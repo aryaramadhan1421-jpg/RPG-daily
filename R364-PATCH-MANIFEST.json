@@ -1,0 +1,55 @@
+{
+  "release": "R364",
+  "base_archive_sha256": "b31db0e96a094cbe9139fc40909f8f141e6bbb25bf4d9ae41760ffa3ea3d9fa4",
+  "prior_cumulative_sha256": "b6e23c0f192ad7d3c59ac9f8291d7e7e2a3485c3fe1fcde58436d30e4b9acbbb",
+  "changes_relative_to_R363B": {
+    "tools/quality/r364-polish-check.py": {
+      "before": null,
+      "after": "fb6bbc031a8721d864c6a7e139747623b029cd6015b51b3bec05d9619e4e8504"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/index.html": {
+      "before": "4673a04f7e04dbfb4ca75ee0a1063cf553f4e69d58bb7184fc09cc3ebce7c32d",
+      "after": "0d8724dfa1b5676c9fd2ec6e856fa2dc8bc540c140c378aa6c72a926545495cd"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/dynamic-combat.js": {
+      "before": "ec0e5387af30cecaacda0b4fb0a36d5d2e3a897f2cdd0a4c513c9c3b2e742cda",
+      "after": "d0376b5fdab4abf80ec0d6675cce60d91515b1bd91a66c9b9696081595b718a6"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/component-controls.css": {
+      "before": "d1676003a47754fdb6d21df54752128e151f822951da70591fbe7bde97d4e199",
+      "after": "e2d41d70d2719113e119fe26ec8dc8832ca851130ff048e1c847fe931314677b"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/ui/shared-surfaces.js": {
+      "before": "9cda3ff32eb33d2aea09ddf6d023b14155adb2494f6e40ffdf60d6df44640bde",
+      "after": "e2bcf5047280e5a675a287c52eebf77f46d95a82d4c363dd33b4240af542842a"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/ui/settings-navigation.js": {
+      "before": "c52a2fce3c163d556485c26fde8630bcd03faef0bb2a48b19984efdb884f57cc",
+      "after": "f1e55949e7237d78a41b95110b8e7873dd15480256eb162645688a2398ae676a"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/ui/personal-system.js": {
+      "before": "eb948b27766e6737e8bfe2b539fdaad5464bdc7e07435689b864b54edc110358",
+      "after": "77bd690ced09389857d4d9ad9e8d239bfde127b46a545c2efba1698c39d454ed"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/res/layout/system_quest_widget_v96.xml": {
+      "before": "47b7baa3a586f18b2425c46471972b315ca92faa826be7e922fb50cb5721299a",
+      "after": "9aba04e1cd7cd57da09f49dd397631eac68aec707b78422faccf3b9a0b22751b"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/res/layout/preview_quest.xml": {
+      "before": "832f72984825c513b14a651d57c2d663d19871d88e9005950363ff7f0a5594fc",
+      "after": "0940f8d528af22ffa09f9d91ff072ea43863109255feddb7bc7d04313c2ac7c9"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/res/drawable/widget_quest_filter_outline.xml": {
+      "before": null,
+      "after": "5229debf73a4bf2399d936a7df7346f78e2a667fb162d5a1e7b6ba34ea3d1f0a"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/java/com/systemrpg/productivity/SystemQuestWidget.kt": {
+      "before": "2b2c84392e4d96ddbeab09987f07cbfc76091c354d347be40625b950971d5879",
+      "after": "bef4eb0135fd339e2879898e2f4a6d666d8741ffa1df5a5e2bad8dab6e9ed5bd"
+    },
+    "docs/R364-Interaction-Visual-Polish.md": {
+      "before": null,
+      "after": "3a9e95c9f2838a624ba1673da00c301eaa69efacb5250357432d5f202e3fe4c6"
+    }
+  }
+}

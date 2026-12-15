@@ -75,9 +75,10 @@ class SystemQuestWidget : AppWidgetProvider() {
             val fg=palette?.ink ?: Color.parseColor(if(light) "#172554" else "#E2E8F0")
             val accent=palette?.accent ?: if(light) Color.parseColor("#075985") else WidgetHistory.accent(theme)
             views.setInt(R.id.q96_root,"setBackgroundColor",palette?.panel ?: Color.parseColor(if(light) "#F1F5F9" else "#0F172A"))
-            views.setTextViewText(R.id.q96_title,tr("ALPHA QUEST","ALPHA QUEST","Alpha クエスト")); views.setTextColor(R.id.q96_title,accent)
+            views.setTextViewText(R.id.q96_title,tr("SYSTEM RPG QUEST","SYSTEM RPG QUEST","SYSTEM RPG クエスト")); views.setTextColor(R.id.q96_title,accent)
             val fallback=when(slot){"Pagi"->tr("Pagi","Morning","朝");"Siang"->tr("Siang","Midday","昼");"Sore"->tr("Sore","Afternoon","午後");"Malam"->tr("Malam","Night","夜");else->tr("Semua","All","すべて")}
-            views.setTextViewText(R.id.q96_filter,(list?.optString("label")?.takeIf{it.isNotBlank()}?:fallback)+" ▾");views.setTextColor(R.id.q96_filter,fg)
+            val filterLabel=list?.optString("label")?.takeIf{it.isNotBlank()}?:fallback
+            views.setTextViewText(R.id.q96_filter,filterLabel+" ▾");views.setTextColor(R.id.q96_filter,accent);views.setContentDescription(R.id.q96_filter,filterLabel+" · "+tr("Ubah filter waktu","Change time filter","時間帯を切り替える"))
             views.setTextViewText(R.id.q96_count,if(current) "$done/$total" else "—");views.setTextColor(R.id.q96_count,fg)
             views.setProgressBar(R.id.q96_progress,total.coerceAtLeast(1),done.coerceIn(0,total.coerceAtLeast(1)),false)
             val adapter=Intent(context,QuestWidgetRowsService::class.java).apply {

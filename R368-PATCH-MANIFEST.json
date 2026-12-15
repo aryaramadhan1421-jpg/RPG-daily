@@ -1,0 +1,43 @@
+{
+  "release": "R368",
+  "base_archive_sha256": "b31db0e96a094cbe9139fc40909f8f141e6bbb25bf4d9ae41760ffa3ea3d9fa4",
+  "prior_cumulative_sha256": "295de38e8552cde0efc147f75cd86e3922306d18f30d2e50c9a64cfb7f9c7dd9",
+  "changes_relative_to_R366": {
+    "docs/R368-Growth-Evolution.md": {
+      "before": null,
+      "after": "998c77174b129789c81f88c5d76af52462eae14f9c346d255eed0bdddd70838b"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/app.js": {
+      "before": "0dbf540109542669d150e074add7385ad5301586d5425d0490fced2e106fbcd8",
+      "after": "426dc95cf98835345ee931bf47d02bc2e2c6b1b080347d345bab09f9d76a0573"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/index.html": {
+      "before": "1544f8e406f6327680675da57d2b8c9f0a1b4deefe7968dce360a41356efc875",
+      "after": "1d0d0f68e6367fc48d476841638f136a7625869064e487c8c560a0d0b8255286"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/core/navigation.js": {
+      "before": "b3f119fba4aac41bfa3f72de769d0c77c343f26d73890bcad8559b0a1bf971e8",
+      "after": "27fa8904e2a3602d035816820b533521d6d0e4167c30aa7df6c258e0c9cf9b19"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/ui/navigation.js": {
+      "before": "c8802773369c6115f6c6af3fd7b4ead44c8e43a5d5ef4c7d9df34c03acc5026d",
+      "after": "e3d80bafc7a707f392a3ae078d0b01c695d98b259b26d85926cb29ce66850ec4"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/journal.js": {
+      "before": "e26bad88091189ca16cecd43b5a97c82d0ef3c559c49662deb4e0f3525419253",
+      "after": "76ce9d6478f53b298fc0ab17e01cb00ea9db6cf02665daa04caa17e72f66a215"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/modules/growth-evolution.js": {
+      "before": null,
+      "after": "c47201fbedd7eca115620524ca1776ceac6d00e2253274e3d5cb84832a8d33e8"
+    },
+    "SystemRPG-Android-Project/SystemRPG-Android/app/src/main/assets/styles/growth-evolution.css": {
+      "before": null,
+      "after": "e4949af1b8f2522fc0468082e4d30923ef3d8dd4ce28125d6cce74ec6891d6ce"
+    },
+    "tools/quality/r368-growth-check.py": {
+      "before": null,
+      "after": "0432605c59aaf18fe18fb7502a14acde3687c51017979a7d4b8ead1a1756f814"
+    }
+  }
+}
