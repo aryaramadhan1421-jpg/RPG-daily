@@ -24,6 +24,10 @@ class SystemMiniStatsWidget : AppWidgetProvider() {
         }
     }
 
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: android.os.Bundle) {
+        updateAppWidget(context, appWidgetManager, appWidgetId)
+    }
+
     companion object {
         fun updateAllWidgets(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
@@ -67,17 +71,24 @@ class SystemMiniStatsWidget : AppWidgetProvider() {
             val noQuests=lastUpdated==todayStr&&WidgetHistory.current(prefs,todayStr).getOrNull(dayIndex)=='4'
             val lang=context.getSharedPreferences("SystemRpgReminderPrefs",Context.MODE_PRIVATE).getString("language","en")?:"en"
 
+            val snapshot = GrowthStatsWidgets.snapshot(prefs)
+            val width = appWidgetManager.getAppWidgetOptions(appWidgetId).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 130)
+            val avatar=if(width>=135)GrowthStatsWidgets.avatar(context,snapshot.optString("avatar")) else null
+            views.setViewVisibility(R.id.mini_avatar, if (width >= 135) android.view.View.VISIBLE else android.view.View.GONE)
+            if (avatar != null) views.setImageViewBitmap(R.id.mini_avatar, avatar) else views.setImageViewResource(R.id.mini_avatar, R.drawable.r351_brand_launcher)
+            val counts = if (snapshot.optString("date") == todayStr) GrowthStatsWidgets.dailyCounts(snapshot) else null
+
             // Rank & Level
-            views.setTextViewText(R.id.mini_rank, rank)
+            views.setTextViewText(R.id.mini_rank, snapshot.optString("rankCode",rank).takeIf{it in setOf("E-RANK","D-RANK","C-RANK","B-RANK","A-RANK","S-RANK","NATIONAL")} ?: rank)
             views.setTextColor(R.id.mini_rank, palette?.accent ?: WidgetHistory.accent(prefs))
-            views.setTextViewText(R.id.mini_level, "A · Lv.$level")
+            views.setTextViewText(R.id.mini_level, "Lv.$level")
 
             // HP Bar & Text
             views.setTextViewText(R.id.mini_hp_text, "HP $hp/$maxHp")
             views.setProgressBar(R.id.mini_hp_bar, maxHp, hp.coerceIn(0, maxHp), false)
 
             // Daily Quest Progress Bar & Text
-            views.setTextViewText(R.id.mini_daily_text, if(noQuests) when(lang){"ja"->"予定なし";"id"->"Tanpa quest";else->"No quests"} else "DAILY $dailyPct%")
+            views.setTextViewText(R.id.mini_daily_text, if(noQuests) when(lang){"ja"->"予定なし";"id"->"Tanpa quest";else->"No quests"} else if (counts != null) "${when(lang){"ja"->"デイリー";"id"->"HARIAN";else->"DAILY"}} $counts" else "DAILY $dailyPct%")
             views.setTextColor(
                 R.id.mini_daily_text,
                 if (!noQuests && dailyPct >= prefs.getInt("dailyTargetPct",80)) Color.parseColor(if (light && palette != null) "#176244" else "#4ADE80") else palette?.accent ?: Color.parseColor("#22D3EE")

@@ -97,7 +97,7 @@ function createKnowledgeArchive() {
  function saveArticleDraft(){return !articleId||!articleSave||articleSave();}
  function back(){const overlay=document.getElementById('v6-overlay');if(!overlay||overlay.classList.contains('hidden'))return false;if(articleId){if(readerImmersive){readerImmersive=false;overlay.classList.remove('ec-reader-immersive');return true;}const toc=document.getElementById('ec-reader-toc');if(toc&&!toc.hidden){toc.hidden=true;document.getElementById('ec-toc-toggle')?.setAttribute('aria-expanded','false');return true;}if(saveArticleDraft()){renderLibrary();archiveScrollTop();}return true;}if(window.V85Journal?.back?.())return true;close();return true;}
  function show(title){updateReaderHeader();document.getElementById('v6-heading').textContent=title;document.getElementById('v6-overlay').classList.remove('hidden');document.body.style.overflow='hidden';updateV6ArchiveHud();if(!window.V85Journal?.isActive())setTimeout(localizeOverlay,0);document.getElementById('v6-overlay').scrollTop=0;}
- function close(approved=false){if(!saveArticleDraft())return false;if(window.V85Journal?.isActive()){if(!V85Journal.close())return false;}else if(journalDate && journalDirty && !approved){const day=journalDate;confirmDiscard().then(ok=>{if(ok&&journalDate===day&&!window.V85Journal?.isActive())close(true);});return false;} journalDate=null;articleId=null;articleSave=null;updateReaderHeader();document.getElementById('v6-overlay').classList.add('hidden');document.body.style.overflow='';return true;}
+ function close(approved=false){if(!saveArticleDraft())return false;if(window.V85Journal?.isActive()){if(!V85Journal.close(()=>close(approved)))return false;}else if(journalDate && journalDirty && !approved){const day=journalDate;confirmDiscard().then(ok=>{if(ok&&journalDate===day&&!window.V85Journal?.isActive())close(true);});return false;} journalDate=null;articleId=null;articleSave=null;updateReaderHeader();document.getElementById('v6-overlay').classList.add('hidden');document.body.style.overflow='';return true;}
  const moods=[['Very Happy','🤩'],['Happy','😊'],['Neutral','😐'],['Sad','😔'],['Stressed','😣']];
  let journalDirty=false;
  async function confirmDiscard(){return !journalDirty || await SystemDialog.ask(ui('Perubahan jurnal belum disimpan. Buang perubahan?','Journal changes are unsaved. Discard changes?','日記の変更が保存されていません。破棄しますか？'));}
@@ -127,7 +127,7 @@ function createKnowledgeArchive() {
   renderJournal();document.getElementById('v6-save-status').textContent='✓ Journal saved'+reward;
   if(typeof renderHistory==='function')renderHistory();
  }
- function openLibrary(){if(!saveArticleDraft())return;if(window.V85Journal?.isActive()&&!V85Journal.close())return;articleId=null;filter='All';renderLibrary();show(v7LibraryT('Perpustakaan Pengetahuan','Knowledge Library','知識ライブラリー'));requestAnimationFrame(()=>{const overlay=document.getElementById('v6-overlay');if(overlay)overlay.scrollTop=0;const content=document.getElementById('v6-body');if(content)content.scrollTop=0;});}
+ function openLibrary(){if(!saveArticleDraft())return;if(window.V85Journal?.isActive()&&!V85Journal.close(openLibrary))return;articleId=null;filter='All';renderLibrary();show(v7LibraryT('Perpustakaan Pengetahuan','Knowledge Library','知識ライブラリー'));requestAnimationFrame(()=>{const overlay=document.getElementById('v6-overlay');if(overlay)overlay.scrollTop=0;const content=document.getElementById('v6-body');if(content)content.scrollTop=0;});}
  function completedChapters(p,n){
   // Older saves stored only a high-water mark, not individual completions.
   if(Array.isArray(p.completedChapters))return [...new Set(p.completedChapters.filter(i=>Number.isInteger(i)&&i>=0&&i<n))].sort((a,b)=>a-b);
@@ -146,13 +146,13 @@ function createKnowledgeArchive() {
   body().innerHTML=continueBox+`<div class="ec-archive-heading"><h3>${label('Arsip Pengetahuan','Knowledge Archive','知識アーカイブ')}</h3><span class="v6-muted">${articles.length} ${label('bacaan','readings','冊')}</span></div><div class="v6-toolbar ec-library-filter"><select id="v6-category" aria-label="${label('Kategori bacaan','Reading category','カテゴリ')}">${cats.map(x=>`<option value="${esc(x)}" ${x===filter?'selected':''}>${esc(x==='All'?v7LibraryT('Semua Kategori','All Categories','すべてのカテゴリ'):x==='__bookmarked'?v7LibraryT('Ditandai','Bookmarked','しおり付き'):v6CategoryLabel(x))}</option>`).join('')}</select></div>${visible.length?'':`<p class="v6-muted">${label('Belum ada bacaan yang ditandai.','No bookmarked readings yet.','しおり付きの本はまだありません。')}</p>`}${visible.map(a=>{const p=progress[a[0]]||{},n=CHAPTERS[a[0]].length,done=completedChapters(p,n).length,ml=v6UiLang(),desc=ml==='id'?a[3]:(V6_CONTENT_LOCALES.metadata[a[0]]?.[ml==='ja'?1:0]||a[3]);return `<div class="v6-card ec-library-book"><div class="ec-library-row ec-book-heading"><h3>${esc(a[1])}${p.read?' ✓':''}</h3><button type="button" class="ec-book-mark" data-ec-bookmark="${esc(a[0])}" aria-pressed="${!!p.bookmark}" aria-label="${label('Tandai bacaan','Bookmark book','本のしおり')}">${bookmarkSvg(p.bookmark)}</button></div><p class="v6-muted">${esc(v6CategoryLabel(a[2]))} · ${n} ${label('bab','chapters','章')}</p><p>${esc(desc)}</p><div class="v6-progress"><span style="width:${done/n*100}%"></span></div><div class="ec-library-row"><span class="v6-muted">${done}/${n} ${label('bab selesai','chapters completed','章を読了')}</span><button class="v6-action" onclick="V6.openArticle('${a[0]}')">${p.updatedAt||done?label('Lanjutkan','Continue','続きを読む'):label('Mulai','Start reading','読み始める')} →</button></div></div>`}).join('')}`;
   localizeOverlay();
   document.getElementById('v6-category').onchange=e=>{filter=e.target.value;renderLibrary()};
-  body().querySelectorAll('[data-ec-bookmark]').forEach(btn=>btn.onclick=()=>{SoundFX.playClick();const all=read(LKEY,{}),key=btn.dataset.ecBookmark,p=all[key]||{};all[key]={...p,bookmark:!p.bookmark};if(write(LKEY,all)){const overlay=document.getElementById('v6-overlay'),top=overlay.scrollTop,inner=body().scrollTop;renderLibrary();overlay.scrollTop=top;body().scrollTop=inner;}});
+  body().querySelectorAll('[data-ec-bookmark]').forEach(btn=>btn.onclick=()=>{SoundFX.playClick();const all=read(LKEY,{}),key=btn.dataset.ecBookmark,p=all[key]||{};all[key]={...p,bookmark:!p.bookmark};if(write(LKEY,all)){if(typeof r369SyncWidgetStats==='function')r369SyncWidgetStats();const overlay=document.getElementById('v6-overlay'),top=overlay.scrollTop,inner=body().scrollTop;renderLibrary();overlay.scrollTop=top;body().scrollTop=inner;}});
  }
  function openArticle(id,chapterOverride,preserveScroll=false){
   if(!saveArticleDraft())return;
   const overlay=document.getElementById('v6-overlay'),oldScroll=body().scrollTop;clearTimeout(readerScrollTimer);clearInterval(readerClock);
   const a=articles.find(x=>x[0]===id);if(!a)return;
-  if(window.V85Journal?.isActive()&&!V85Journal.close())return;
+  if(window.V85Journal?.isActive()&&!V85Journal.close(()=>openArticle(id,chapterOverride)))return;
   articleId=id;articleSave=null;const p=read(LKEY,{})[id]||{},chapters=(V6_CONTENT_LOCALES.chapters[id]?.[v6UiLang()]||CHAPTERS[id]),idx=Math.min(chapters.length-1,Math.max(0,Number(chapterOverride == null ? p.currentChapter : chapterOverride)||0)),c=chapters[idx];
   const completed=completedChapters(p,chapters.length);
   if(p.currentChapter!==idx||!p.updatedAt)updateArticle({currentChapter:idx});
@@ -199,11 +199,32 @@ function createKnowledgeArchive() {
    jumpBtn.hidden=clearBtn.hidden=!valid;
   };
   const closeToc=()=>{toc.hidden=true;document.getElementById('ec-toc-toggle').setAttribute('aria-expanded','false');};
-  markBtn.onclick=()=>{
-   const anchor=paragraphAtTop(true);if(!anchor){v6Notice(v7LibraryT('Gulir ke paragraf yang ingin ditandai','Scroll to the paragraph you want to mark','しおりを付ける段落までスクロールしてください'));return;}
+  const markParagraph=anchor=>{if(!anchor){v6Notice(v7LibraryT('Gulir ke paragraf yang ingin ditandai','Scroll to the paragraph you want to mark','しおりを付ける段落までスクロールしてください'));return;}
    const latest=read(LKEY,{})[id]||{};
    if(updateArticle({paragraphMarks:{...latest.paragraphMarks,[markKey]:{...anchor,fraction:0}}})){refreshMarker();closeToc();v6Notice(v7LibraryT('Paragraf ditandai','Paragraph marked','段落にしおりを付けました'));}
   };
+  markBtn.onclick=()=>markParagraph(paragraphAtTop(true));
+  let pressTimer=0,press=null,markerDialog=false;
+  const cancelPress=()=>{clearTimeout(pressTimer);pressTimer=0;press=null;};
+  const chooseParagraph=async(el,index)=>{
+   if(markerDialog||window.getSelection()?.toString()||readerImmersive||!el.isConnected)return;
+   markerDialog=true;cancelPress();
+   try{const anchor={index,fraction:0,lang:readerLang},marked=validAnchor(currentMark())&&currentMark().index===index;
+    const ok=await SystemDialog.ask(marked?v7LibraryT('Hapus penanda paragraf ini?','Remove this paragraph marker?','この段落のしおりを削除しますか？'):v7LibraryT('Tandai paragraf ini?','Bookmark this paragraph?','この段落にしおりを付けますか？'),{title:v7LibraryT('Penanda baca','Reading marker','読書のしおり')});
+    if(!ok||!el.isConnected||articleId!==id||readerLang!==v6UiLang())return;
+    if(marked)clearBtn.click();else markParagraph(anchor);
+   }finally{markerDialog=false;}
+  };
+  paragraphs.forEach((el,index)=>{
+   el.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0){cancelPress();return;}if(e.pointerType==='mouse')return;cancelPress();press={id:e.pointerId,x:e.clientX,y:e.clientY};pressTimer=setTimeout(()=>chooseParagraph(el,index),600);});
+   el.addEventListener('pointermove',e=>{if(press&&(press.id!==e.pointerId||Math.hypot(e.clientX-press.x,e.clientY-press.y)>10))cancelPress();});
+   for(const ev of ['pointerup','pointercancel','pointerleave'])el.addEventListener(ev,cancelPress);
+   el.addEventListener('contextmenu',e=>{if(window.getSelection()?.toString()||readerImmersive)return;e.preventDefault();chooseParagraph(el,index);});
+  });
+  const pick=document.createElement('details');pick.className='r369-paragraph-pick';const pickTitle=document.createElement('summary');pickTitle.textContent=v7LibraryT('Pilih paragraf','Choose paragraph','段落を選択');pick.append(pickTitle);
+  paragraphs.forEach((el,index)=>{const b=document.createElement('button');b.type='button';b.textContent=`${index+1}. ${el.textContent.slice(0,90)}${el.textContent.length>90?'…':''}`;b.onclick=()=>chooseParagraph(el,index);pick.append(b);});
+  toc.querySelector('.r365-reader-marker-tools').append(pick);
+
   jumpBtn.onclick=()=>{if(scrollToAnchor(currentMark())){closeToc();savePosition();}};
   clearBtn.onclick=()=>{const latest=read(LKEY,{})[id]||{},marks={...latest.paragraphMarks};delete marks[markKey];if(updateArticle({paragraphMarks:marks})){refreshMarker();v6Notice(v7LibraryT('Penanda dihapus','Marker removed','しおりを削除しました'));}};
   refreshMarker();

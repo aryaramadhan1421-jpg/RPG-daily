@@ -17,9 +17,9 @@ const names={
 };
 const palette={dagger:'#8b5cf6',holy:'#fbbf24',greatsword:'#f97316',spear:'#38bdf8'};
 const pathsFor=w=>spellPaths[w]||physicalPaths[w];
-const sequence=[0,3,1,4,2,5,6,7], cursors=new Map();
-function choose(character,w){return sequence[(cursors.get(character+':'+w)||0)%8]}
-function advance(character,w){const k=character+':'+w;cursors.set(k,((cursors.get(k)||0)+1)%8)}
+const sequence=[3,4,5,6,7], cursors=new Map();
+function choose(character,w){return sequence[(cursors.get(character+':'+w)||0)%sequence.length]}
+function advance(character,w){const k=character+':'+w;cursors.set(k,((cursors.get(k)||0)+1)%sequence.length)}
 function begin(stage,icon,w,slot){
  if(!pathsFor(w)||slot<3)return null;
  const layer=document.createElementNS('http://www.w3.org/2000/svg','svg');layer.setAttribute('class','r366-combat-fx');layer.setAttribute('aria-hidden','true');stage.append(layer);

@@ -745,7 +745,7 @@ function handleAddQuest(e) {
 
 function questMutation(action) {
     if (V8Core.batch) return action();
-    const before=JSON.stringify(gameState), beforeStreak=Number(gameState.player.streak)||0; let committed=false;
+    const before=JSON.stringify(gameState), beforeStreak=Number(gameState.player.streak)||0,beforeLevel=gameState.player.level,beforeRank=currentRankIndex(gameState.player); let committed=false;
     const feedback=[];questMutationFeedback=feedback;
     V8Core.batch=true;
     try { action(); gameState.history=gameState.history||{}; gameState.history.questTouchedDate=formatDateKey(new Date()); V8Core.batch=false; questCommitInProgress=true; committed=saveState()===true; }
@@ -764,7 +764,7 @@ function questMutation(action) {
     // Nonessential Android updates run after the UI has had a chance to paint.
     if(committed){
         queueCommittedQuestWidgets();
-        try{R365StreakFeedback.show(beforeStreak,Number(gameState.player.streak)||0,getCurrentGameDateKey());}catch(e){console.warn('Streak feedback:',e);}
+        try{R365StreakFeedback.show(beforeStreak,Number(gameState.player.streak)||0,getCurrentGameDateKey(),gameState.player.level>beforeLevel||currentRankIndex(gameState.player)>beforeRank);}catch(e){console.warn('Streak feedback:',e);}
     }
     return committed;
 }

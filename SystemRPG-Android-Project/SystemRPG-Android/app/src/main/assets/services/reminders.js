@@ -297,6 +297,30 @@ function v91StreakDays(start, length=7) {
     return Array.from({length},(_,i)=>{const d=new Date(start);d.setDate(d.getDate()+i);const key=formatDateKey(d);if(key>actual)return '0';const e=gameState.history?.evaluations?.[key];if(e&&!e.estimated&&map[e.streakStatus])return map[e.streakStatus];if(key===actual&&key===active){const q=getPendingDailySummary();return !q.total?'4':q.done/q.total>=getStreakThresholdRatio()?'1':'0';}return '0';}).join('');
 }
 
+// R369: bounded, read-only cache for optional native statistics widgets.
+function r369SyncWidgetStats(refresh=true){
+    const bridge=window.AndroidBridge;
+    if(typeof bridge?.updateGrowthWidgetStats!=='function'||typeof gameState==='undefined'||!gameState.player)return;
+    try{
+        const p=gameState.player, now=new Date(), date=formatDateKey(now), summary=getPendingDailySummary(), active=getCurrentGameDateKey()===date;
+        const monday=new Date(now);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
+        const week=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(d.getDate()+i);const key=formatDateKey(d);if(key>date)return null;
+          if(key===date&&active)return summary.total?{pct:Math.floor(summary.done/summary.total*100+1e-9),target:getStreakThresholdPct()}:null;
+          const a=gameState.dailyScheduleSnapshots?.[key];if(!Array.isArray(a?.questIds)||!Array.isArray(a.completedIds))return null;
+          const ids=new Set(a.questIds.map(String));if(!ids.size)return null;
+          const done=new Set(a.completedIds.map(String).filter(x=>ids.has(x))),part=new Set((a.partialIds||[]).map(String).filter(x=>ids.has(x)&&!done.has(x)));
+          return {pct:Math.floor((done.size+part.size*.4)/ids.size*100+1e-9),target:Number.isFinite(a.thresholdPct)?a.thresholdPct:null};
+        });
+        let mastery=null,reading=null,focus=null;
+        try{mastery=window.RPGGrowth?.read()?.skills.length??null;}catch(_){}
+        try{const lib=JSON.parse(localStorage.getItem('system_rpg_v6_library')||'{}');if(lib&&typeof lib==='object'&&!Array.isArray(lib))reading=Object.values(lib).filter(x=>x?.bookmark===true).length;}catch(_){}
+        try{if(active)focus=(window.V84History?.records(gameState,'logs',date.slice(0,7))||[]).filter(l=>l.dateStr===date&&l.type==='Dungeon Clear'&&Number.isFinite(l.focusMinutes)&&l.focusMinutes>=0).reduce((n,l)=>n+l.focusMinutes,0);}catch(_){}
+        const avatars=['kaze','ryujin','alden','shirayuki','ayame','mizuki'];
+        const rank=['E-RANK','D-RANK','C-RANK','B-RANK','A-RANK','S-RANK','NATIONAL'].indexOf(getPlayerRank(p.level,p.stats).rankCode);
+        const avatar=p.avatarType==='evolution'&&avatars.includes(p.avatarEvolutionId)?p.avatarEvolutionId+'-'+Math.max(0,rank):'';
+        bridge.updateGrowthWidgetStats(JSON.stringify({date,avatar,rankCode:getPlayerRank(p.level,p.stats).rankCode,gold:p.gold,xp:p.xp,xpGoal:getRequiredXP(p.level),focus,mastery,reading,done:active?summary.fullDone:null,total:active?summary.total:null,weekStart:formatDateKey(monday),week}),!!refresh);
+    }catch(e){console.warn('Optional stats widget cache:',e);}
+}
 function syncHomeScreenWidget() {
     try {
         if (!window.AndroidBridge || typeof gameState === 'undefined' || !gameState.player) return;
@@ -309,6 +333,7 @@ function syncHomeScreenWidget() {
             window.AndroidBridge.setAppLanguage(v6UiLang());
         }
         window.AndroidBridge.setWidgetTheme?.(gameState.uiTheme||'cyber',gameState.uiMode||'dark');
+        r369SyncWidgetStats(false);
         if (typeof window.AndroidBridge.updateWidgetDataWithHistory === 'function') {
             const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);
             const rolling=new Date();rolling.setDate(rolling.getDate()-6);

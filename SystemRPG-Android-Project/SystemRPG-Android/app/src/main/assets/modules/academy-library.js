@@ -142,7 +142,7 @@ function finishLearnCheck(ok){
         reviewRewardText=reward('review',1,0);
         reviewOwner=gameState;
       }
-      sound('done');
+      if(!/^\+/.test(reviewRewardText||''))sound('done');
     }
     render();
   }
@@ -175,7 +175,7 @@ function reward(type,total,correct){
         ok=success;
         if(!success)gameState=snapshot;
       });
-      if(ok)return '+'+r.finalXp+' XP · +'+r.finalGold+' Gold'+(r.statType?' · +'+r.statXpGain+' INT XP':'');
+      if(ok){try{if(gameState.player.level===snapshot.player.level&&currentRankIndex(gameState.player)===currentRankIndex(snapshot.player))SoundFX.playCoin?.();}catch(_){}return '+'+r.finalXp+' XP · +'+r.finalGold+' Gold'+(r.statType?' · +'+r.statXpGain+' INT XP':'');}
     }catch(_){
       if(!ok)gameState=snapshot;
     }
@@ -187,7 +187,7 @@ function finishQuiz(){
     const current=session;
     current.reward=reward('quiz',current.answered,current.correct);
     current.owner=gameState;
-    sound('done');
+    if(!/^\+/.test(current.reward||''))sound('done');
     if(/^\+/.test(current.reward||''))spawnFloatingReward(current.reward);
   }
 
@@ -917,7 +917,7 @@ async function click(e){
     const act=b.dataset.act;
     if(paused&&activeSession()){
       if(act==='r363-resume'){if(!window.R363Academy.consume('academy'))return;paused=false;if(kind==='listen')listenVoice=voices()[0]||null;render();}
-      else if(act==='r363-discard'&&window.R363Academy?.discard()&&window.R363Academy.consume('academy')){paused=false;session=null;learningMode=false;learnCheck=false;reviewMode=false;reviewStarted=0;trainingStats=null;kanjiQueue=[];kanji=null;render();}
+      else if(act==='r363-discard'&&await window.R363Academy?.discard()&&paused&&window.R363Academy.consume('academy')){paused=false;session=null;learningMode=false;learnCheck=false;reviewMode=false;reviewStarted=0;trainingStats=null;kanjiQueue=[];kanji=null;render();}
       return;
     }
     if(session&&session.owner!==gameState||reviewOwner&&reviewOwner!==gameState){

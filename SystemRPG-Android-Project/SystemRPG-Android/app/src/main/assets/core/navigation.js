@@ -1,10 +1,10 @@
-function switchTab(tabName, silentTutorial = false) {
+function switchTab(tabName, silentTutorial = false, after = null) {
     // R336: history lives in Status; keep old navigation calls compatible.
     if(tabName==='habit')tabName='status';
     if(!silentTutorial&&window.rpgPauseGuideForTab?.(tabName)===false)return;
     if(!document.getElementById(`tab-${tabName}`))return;
-    if(tabName!=='mastery'&&!document.getElementById('tab-mastery')?.classList.contains('hidden')&&window.RPGGrowth?.masterLeave()===false)return false;
-    if(tabName!=='dungeon' && window.R363Academy?.beforeLeave(null)===false)return false;
+    if(tabName!=='mastery'&&!document.getElementById('tab-mastery')?.classList.contains('hidden')&&window.RPGGrowth?.masterLeave(()=>switchTab(tabName,silentTutorial,after))===false)return false;
+    if((tabName!=='dungeon'||!silentTutorial) && window.R363Academy?.beforeLeave(tabName==='dungeon'?'gateway':null,()=>switchTab(tabName,silentTutorial,after))===false)return false;
     if(tabName!=='dungeon'){window.HunterDiscipline?.leave();window.V89Academy?.stopSpeech();window.R352Kana?.stop();window.R355Words?.stop();}
     if(window.V7Raid && window.V7Raid.cancelBattle)window.V7Raid.cancelBattle();
     if (!silentTutorial) SoundFX.playClick();
@@ -32,6 +32,8 @@ function switchTab(tabName, silentTutorial = false) {
     window.R3Navigation?.syncBack?.();
     if(tabName==='shop')v97RefreshFreezeClock();
     if(!silentTutorial)window.systemResumeFirstTutorial?.();
+    after?.();
+    return true;
 }
 
 function openModal(id) {

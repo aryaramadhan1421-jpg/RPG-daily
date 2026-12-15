@@ -764,6 +764,18 @@ class MainActivity : ComponentActivity() {
             saveAndRefreshWidget(streak, rank, level, hp, maxHp, dailyPct, cleanHistory)
         }
 
+        @JavascriptInterface fun updateGrowthWidgetStats(raw: String, refresh: Boolean) {
+            if (raw.length > 4096) return
+            runCatching {
+                val json = JSONObject(raw)
+                if (!json.optString("date").matches(Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}"))) return
+                val prefs = getSharedPreferences(SystemStreakWidget.PREFS_NAME, Context.MODE_PRIVATE)
+                if (prefs.getString("r369Stats", "") == raw) return
+                prefs.edit().putString("r369Stats", raw).apply()
+                if (refresh) GrowthStatsWidgets.updateAll(this@MainActivity)
+            }
+        }
+
         @JavascriptInterface fun updateWidgetDataRolling(streak: Int, rank: String, level: Int, hp: Int, maxHp: Int, dailyPct: Int, week: String, rolling: String) {
             val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
             if (rolling.matches(Regex("[0-4]{7}"))) getSharedPreferences("SystemRpgWidgetPrefs", Context.MODE_PRIVATE).edit()
@@ -819,6 +831,7 @@ class MainActivity : ComponentActivity() {
             SystemNotesWidget.updateAllWidgets(this@MainActivity)
             SystemStreakWidget.updateAllWidgets(this@MainActivity)
             SystemMiniStatsWidget.updateAllWidgets(this@MainActivity)
+            GrowthStatsWidgets.updateAll(this@MainActivity)
             SystemQuestWidget.updateAllWidgets(this@MainActivity)
         }
 
@@ -1180,6 +1193,7 @@ class MainActivity : ComponentActivity() {
         fun refreshAllAppWidgets(context: Context) {
             SystemStreakWidget.updateAllWidgets(context)
             SystemMiniStatsWidget.updateAllWidgets(context)
+            GrowthStatsWidgets.updateAll(context)
             SystemQuestWidget.updateAllWidgets(context)
             SystemNotesWidget.updateAllWidgets(context)
         }

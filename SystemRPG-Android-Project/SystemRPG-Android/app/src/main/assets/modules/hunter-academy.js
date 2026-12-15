@@ -101,7 +101,7 @@ function switchDungeonSubMode(mode, silent = false) {
     const pages = Array.from(document.querySelectorAll('[data-dungeon-page]'));
     const target = pages.find(page => page.dataset.dungeonPage === mode);
     if (!target || (mode==='discipline' && !window.HunterDiscipline?.supported)) return false;
-    if(window.R363Academy?.beforeLeave(mode)===false)return false;
+    if(window.R363Academy?.beforeLeave(mode,()=>switchDungeonSubMode(mode,silent))===false)return false;
 
     if (mode !== 'flashcard') window.V89Academy?.stopSpeech();
     if (mode !== 'kana') window.R352Kana?.stop();

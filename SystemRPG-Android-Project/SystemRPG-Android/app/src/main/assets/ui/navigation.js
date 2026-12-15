@@ -286,8 +286,10 @@
     function returnToTab() {
         if(!document.getElementById('tab-mastery')?.classList.contains('hidden')&&window.RPGGrowth?.masterBack())return true;
         if(!document.getElementById('tab-analytics')?.classList.contains('hidden')&&window.RPGUnified?.habitBack?.())return true;
-        const previous = history.pop();
+        const previous = history.at(-1);
         if (!previous) return false;
+        if(previous.tab!=='dungeon'&&window.R363Academy?.beforeLeave(null,returnToTab)===false)return true;
+        history.pop();
         switchTab(previous.tab, true);
         if (previous.dungeon) switchDungeonSubMode(previous.dungeon, true);
         if (previous.shop) showShopPage(previous.shop);
@@ -297,15 +299,18 @@
         return true;
     }
 
-    function openPersonalPage(name) {
-        switchTab(name);
-        if(name==='analytics')window.RPGUnified?.habitView('gateway');
-        document.querySelector(`#tab-${name} h2`)?.focus({ preventScroll: true });
+    function openPersonalPage(name,after=null) {
+        return switchTab(name,false,()=>{
+            if(name==='analytics')window.RPGUnified?.habitView('gateway');
+            document.querySelector(`#tab-${name} h2`)?.focus({ preventScroll: true });
+            after?.();
+        });
     }
+    function openDungeonRoute(mode){return switchTab('dungeon',false,()=>switchDungeonSubMode(mode));}
 
     const routes = {
         back: () => returnToTab() || switchTab('status', true),
-        growth: () => { openPersonalPage('growth'); if (document.getElementById('v7-growth-details').hidden) V7Growth.toggle(); },
+        growth: () => openPersonalPage('growth',()=>{if(document.getElementById('v7-growth-details').hidden)V7Growth.toggle();}),
         appearance: () => openShopPage('appearance'),
         equipment: () => openPersonalPage('equipment'),
         shop: () => openShopPage('store'),
@@ -322,17 +327,17 @@
         oracle: () => reveal('status', 'quick-oracle-card'),
         habit: () => { switchTab('status'); requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('unified-history-content')?.scrollIntoView({block:'start',behavior:'auto'}))); },
         analytics: () => openPersonalPage('analytics'),
-        mastery: () => {openPersonalPage('mastery');window.RPGGrowth.openMaster();},
+        mastery: () => openPersonalPage('mastery',()=>window.RPGGrowth.openMaster()),
         journal: () => V6.openJournal(),
         notes: () => RPGUnified.openNotes(),
-        sanctuary: () => { openPersonalPage('sanctuary'); window.V8?.openSanctuary(); },
-        shadow: () => { switchTab('dungeon'); switchDungeonSubMode('shadow'); },
-        academy: () => { switchTab('dungeon'); switchDungeonSubMode('academy'); },
-        focus: () => { switchTab('dungeon'); switchDungeonSubMode('focus'); },
-        pdf: () => { switchTab('dungeon'); switchDungeonSubMode('pdf'); },
-        reviewCenter: () => { switchTab('dungeon'); switchDungeonSubMode('academy-review'); },
-        shadowConquest: () => { switchTab('dungeon'); switchDungeonSubMode('shadow'); },
-        weeklyBoss: () => { switchTab('dungeon'); switchDungeonSubMode('weekly'); },
+        sanctuary: () => openPersonalPage('sanctuary',()=>window.V8?.openSanctuary()),
+        shadow: () => openDungeonRoute('shadow'),
+        academy: () => openDungeonRoute('academy'),
+        focus: () => openDungeonRoute('focus'),
+        pdf: () => openDungeonRoute('pdf'),
+        reviewCenter: () => openDungeonRoute('academy-review'),
+        shadowConquest: () => openDungeonRoute('shadow'),
+        weeklyBoss: () => openDungeonRoute('weekly'),
         library: () => V6.openLibrary(),
         themes: () => revealSettings('v94-theme-title'),
         backup: () => revealSettings('sysrpg-backup-settings'),

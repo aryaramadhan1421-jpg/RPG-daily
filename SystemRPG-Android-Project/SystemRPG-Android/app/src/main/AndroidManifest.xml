@@ -102,6 +102,21 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quest_info_v96" />
         </receiver>
+        <activity android:name="com.systemrpg.productivity.GrowthWidgetConfigActivity" android:exported="true" android:excludeFromRecents="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
+        </activity>
+        <receiver android:name="com.systemrpg.productivity.SystemGrowthGridWidget" android:exported="false" android:label="SYSTEM RPG Stats Grid">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_growth_grid_info" />
+        </receiver>
+        <receiver android:name="com.systemrpg.productivity.SystemGrowthSingleWidget" android:exported="false" android:label="SYSTEM RPG Single Stat">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_growth_single_info" />
+        </receiver>
+        <receiver android:name="com.systemrpg.productivity.SystemGrowthWeekWidget" android:exported="false" android:label="SYSTEM RPG Weekly Activity">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_growth_week_info" />
+        </receiver>
     </application>
 
 </manifest>

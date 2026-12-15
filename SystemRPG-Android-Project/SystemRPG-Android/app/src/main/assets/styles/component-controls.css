@@ -533,3 +533,5 @@ body :is(button,[role=button])[aria-pressed="true"]{outline:1px solid var(--r3-a
 #r365-streak-feedback.is-compact .r365-streak-counter b{font-size:30px;line-height:42px}
 #r365-streak-feedback.is-compact small{grid-column:2;grid-row:2;justify-self:start;letter-spacing:0}
 #r365-streak-feedback.is-down{border-color:#64748b;background:#172233;color:#e2e8f0}
+
+#ec-reader-toc{background:var(--r3-panel,#172642);color:var(--r3-ink,#eaf2ff);border:1px solid var(--r3-line);border-radius:12px}#ec-reader-toc .r369-paragraph-pick{background:var(--r3-raised);border:1px solid var(--r3-line);border-radius:8px;padding:8px;min-width:0}#ec-reader-toc .r369-paragraph-pick button{display:block;width:100%;margin-top:5px;background:var(--r3-bg);color:var(--r3-ink);border:1px solid var(--r3-line);border-radius:6px}

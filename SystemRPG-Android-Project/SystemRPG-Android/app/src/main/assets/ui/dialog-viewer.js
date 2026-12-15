@@ -13,8 +13,8 @@
   return new Promise(resolve=>{
    const prev=document.activeElement,d=el('dialog','system-dialog'),head=el('h2','system-dialog-title',options.title||tr('SYSTEM NOTICE','SYSTEM NOTICE','システム通知')),p=el('p','system-dialog-message',String(message)),actions=el('div','system-dialog-actions');
    head.id='system-dialog-title';d.setAttribute('aria-labelledby',head.id);d.setAttribute('aria-modal','true');p.id='system-dialog-message';d.setAttribute('aria-describedby',p.id);
-   let field=null;const accept=button(kind==='notice'?'OK':kind==='input'?tr('Terapkan','Apply','適用'):tr('Lanjutkan','Continue','続行'),'system-dialog-accept');
-   const cancel=button(tr('Batal','Cancel','キャンセル'),'system-dialog-cancel');
+   let field=null;const accept=button(options.acceptLabel||(kind==='notice'?'OK':kind==='input'?tr('Terapkan','Apply','適用'):tr('Lanjutkan','Continue','続行')),'system-dialog-accept');
+   const cancel=button(options.cancelLabel||tr('Batal','Cancel','キャンセル'),'system-dialog-cancel');
    const finish=value=>{if(active?.d!==d)return;active=null;remove(d);window.R3Surfaces?.refresh();if(prev?.isConnected)prev.focus({preventScroll:true});resolve(value);queueMicrotask(drain);};
    const back=()=>finish(kind==='input'?null:kind==='notice'?true:false);
    active={d,back};d.append(head,p);

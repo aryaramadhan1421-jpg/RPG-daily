@@ -3481,6 +3481,7 @@ window.showHunterRegistration=function(){
       const words=labels[el.dataset.backupLabel];
       if(words)el.textContent=T(...words);
     }
+ const groupLabels={create:['Buat cadangan','Create backup','バックアップ作成'],restore:['Pulihkan data','Restore data','データ復元'],createHint:['Simpan salinan progres.','Save a copy of your progress.','進捗のコピーを保存します。'],restoreHint:['Pulihkan data dari cadangan sebelumnya.','Restore data from a previous backup.','以前のバックアップからデータを復元します。']};for(const el of document.querySelectorAll('[data-r369-backup]'))el.textContent=T(...groupLabels[el.dataset.r369Backup]);
  const native=!!bridge?.chooseExternalBackup;
     let selected=false,auto=false,access=false,folder='',last='',raw='',lastAt=0,lastMethod='',replacePending=false;
     try{
@@ -3496,6 +3497,9 @@ window.showHunterRegistration=function(){
       lastMethod=d.lastMethod||'';
     }catch(_){}
  box.hidden=!native;
+    const mainBackup=E('daily-backup-now'),createGroup=document.querySelector('[data-r369-backup="create"]')?.parentElement;
+    if(native&&mainBackup.parentElement!==box)box.append(mainBackup);
+    else if(!native&&createGroup&&mainBackup.parentElement!==createGroup)createGroup.insertBefore(mainBackup,E('r358-backup-advanced'));
     const toggle=E('daily-backup-switch');
     toggle.setAttribute('aria-checked',String(auto));
     toggle.setAttribute('aria-label',T(...labels.auto));
@@ -3513,6 +3517,7 @@ window.showHunterRegistration=function(){
     E('r358-backup-advanced').hidden=!native;
     E('r358-restore-folder').hidden=!bridge?.chooseRestoreBackupFolder;
     E('daily-backup-now').disabled=!!window.r358FolderRestore;
+    E('daily-backup-now').textContent=native&&access?T('Perbarui cadangan sekarang','Backup Now','今すぐバックアップ'):native?T('Pilih folder backup','Choose backup folder','バックアップ先を選択'):T('Ekspor cadangan JSON','Export JSON backup','JSONバックアップを出力');
     E('daily-backup-now').onclick=()=>{
       if(native&&access){
         window.v91BackupNow();
