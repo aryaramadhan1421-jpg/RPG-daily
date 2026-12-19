@@ -506,7 +506,7 @@ body :is(button,[role=button])[aria-pressed="true"]{outline:1px solid var(--r3-a
 #font-settings-modal .r364-hint{margin:4px 0 8px;line-height:1.4;white-space:normal;overflow-wrap:break-word}
 #unified-notes[data-screen=list]>.unified-note-header{flex-wrap:wrap}
 #unified-notes[data-screen=list]>.unified-note-header>strong{order:5;flex:1 0 100%;min-width:0;margin:2px 0 4px}
-#unified-notes #unified-note-status.r364-note-saved{position:absolute;z-index:6;top:76px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:10px 16px;border:1px solid var(--r3-accent);border-radius:12px;background:var(--r3-panel);color:var(--r3-ink);box-shadow:0 5px 18px #0003;pointer-events:none;text-align:center}
+#unified-notes #unified-note-status.r364-note-saved{position:absolute;z-index:6;bottom:calc(84px + env(safe-area-inset-bottom,0px));top:auto;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:10px 16px;border:1px solid var(--r3-accent);border-radius:12px;background:var(--r3-panel);color:var(--r3-ink);box-shadow:0 5px 18px #0003;pointer-events:none;text-align:center}
 @media(prefers-reduced-motion:no-preference){
  :root[data-r331-motion=smooth] .tab-content:not(.hidden){animation:r344-enter 170ms ease-out}
  :root[data-r331-motion=smooth] .r331-enter{animation:r331Smooth 200ms ease-out}
@@ -535,3 +535,5 @@ body :is(button,[role=button])[aria-pressed="true"]{outline:1px solid var(--r3-a
 #r365-streak-feedback.is-down{border-color:#64748b;background:#172233;color:#e2e8f0}
 
 #ec-reader-toc{background:var(--r3-panel,#172642);color:var(--r3-ink,#eaf2ff);border:1px solid var(--r3-line);border-radius:12px}#ec-reader-toc .r369-paragraph-pick{background:var(--r3-raised);border:1px solid var(--r3-line);border-radius:8px;padding:8px;min-width:0}#ec-reader-toc .r369-paragraph-pick button{display:block;width:100%;margin-top:5px;background:var(--r3-bg);color:var(--r3-ink);border:1px solid var(--r3-line);border-radius:6px}
+
+.r370-save.r349-reward-toast{position:fixed;inset:auto 0 calc(84px + env(safe-area-inset-bottom,0px));margin-inline:auto;z-index:2147483600;width:max-content;max-width:min(92vw,420px);pointer-events:none;overflow-wrap:anywhere;box-sizing:border-box}

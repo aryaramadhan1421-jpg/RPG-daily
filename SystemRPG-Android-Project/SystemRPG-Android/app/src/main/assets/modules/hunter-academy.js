@@ -519,7 +519,7 @@ function saveFlashcardForm(e) {
     if (typeof spawnFloatingReward === 'function') {
         const uiLang = localStorage.getItem('system_rpg_lang') || localStorage.getItem('sysrpg_lang') || 'id';
         const uiDict = FC_I18N_MAP[uiLang] || FC_I18N_MAP.id;
-        spawnFloatingReward(mode === 'edit' ? uiDict.fc_toast_updated : uiDict.fc_toast_saved);
+        actionSaved(mode === 'edit' ? uiDict.fc_toast_updated : uiDict.fc_toast_saved);
     }
 }
 

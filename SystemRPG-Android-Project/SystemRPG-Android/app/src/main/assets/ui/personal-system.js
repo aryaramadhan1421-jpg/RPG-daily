@@ -44,7 +44,7 @@ function write(rows){validateNotes(rows);localStorage.setItem(KEY,JSON.stringify
 const label=(k)=>({active:t('Aktif','Active','有効'),archive:t('Arsip','Archive','アーカイブ'),trash:t('Sampah','Trash','ごみ箱'),text:t('Teks','Text','テキスト'),checklist:t('Checklist','Checklist','チェックリスト')})[k];
 const noteText=n=>[n.title,n.kind==='text'?n.body:n.items.map(i=>(i.done?'☑ ':'☐ ')+i.text).join('\n')].filter(Boolean).join('\n');
 function notice(text){const e=E('unified-note-status');if(e)e.textContent=text;}
-function commit(n){try{const all=read(),i=all.findIndex(x=>x.id===n.id);n.updated=Date.now();if(i<0)all.push(n);else all[i]=n;write(all);failedDraft=false;notice(t('Tersimpan','Saved','保存済み'));return true;}catch(e){failedDraft=true;notice(t('Gagal menyimpan. Coba lagi sebelum keluar.','Save failed. Retry before leaving.','保存に失敗しました。閉じる前に再試行してください。'));return false;}}
+function commit(n){try{const all=read(),i=all.findIndex(x=>x.id===n.id);n.updated=Date.now();if(i<0)all.push(n);else all[i]=n;write(all);failedDraft=false;actionSaved(t('Tersimpan','Saved','保存済み'),dialog?.open?dialog:document.body);return true;}catch(e){failedDraft=true;notice(t('Gagal menyimpan. Coba lagi sebelum keluar.','Save failed. Retry before leaving.','保存に失敗しました。閉じる前に再試行してください。'));return false;}}
 let selected=new Set(),screen='list',menu='',searchOpen=false,working=null;
 let editOriginal=null;
 const noteContent=n=>JSON.stringify([n.title,n.body,n.items,n.color]);

@@ -361,7 +361,7 @@ api.receiveState=x=>{
     };
     api.result=()=>{
       returnHome();
-      toast(T('Saved','Tersimpan','保存しました'))
+      actionSaved(T('Saved','Tersimpan','保存しました'))
     };
     api.error=t=>toast(({
       "An app already has this restriction. Edit the existing rule.":L('An app already has this restriction. Edit the existing rule.','Aplikasi sudah memiliki pembatasan ini. Edit aturan yang ada.','既存の制限を編集してください。'),

@@ -173,7 +173,7 @@ function saveEditedQuest(e) {
     if(saveState()!==true){gameState=JSON.parse(beforeEdit);return;}
     closeModal('modal-edit-quest');
     renderAll();
-    spawnFloatingReward('✏️ Quest Berhasil Diperbarui!');
+    actionSaved('✏️ Quest Berhasil Diperbarui!');
 }
 
 function questOrderVisibleIds(group) {
@@ -740,7 +740,7 @@ function handleAddQuest(e) {
         form.classList.add('hidden');
     }
     renderAll();
-    spawnFloatingReward('⚔️ Quest Baru Ditambahkan!');
+    actionSaved('⚔️ Quest Baru Ditambahkan!');
 }
 
 function questMutation(action) {
@@ -962,5 +962,5 @@ function deleteQuest(id) {
     if(saveState()!==true){gameState=JSON.parse(beforeDelete);return;}
     renderAll();
     syncSystemReminders();
-    spawnFloatingReward('🗑️ Quest Dihapus');
+    actionSaved('🗑️ Quest Dihapus');
 }

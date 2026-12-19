@@ -784,6 +784,7 @@ function checkRealDayRollover() {
     });
     gameState.selectedDate = today;
     gameState.lastRealDate = today;
+    gameState.selectedHistoryDate = today;
     gameState.lastStreakDate = null;
     gameState.activeDayThresholdPct = getStreakThresholdPct();
     activateBalancedStats(today); // Only after the previous day has settled.
@@ -797,6 +798,9 @@ function checkRealDayRollover() {
       return;
     }
     rolloverCommitted=true;
+    showAllHistoryLogs=false;
+    v84HistoryPage=0;
+    v84HistoryMonth='';
     renderAll();
     // The full persistent report appears after the fingerprint splash is dismissed.
     if (settled) setTimeout(showPendingDailyReport, 500);
@@ -1496,6 +1500,16 @@ function confirmResetData() {
 
 
 let r349RewardTimer=null;
+function actionSaved(text,host=document.body){
+    const old=host.querySelector('.r370-save');
+    if(old)old.remove();
+    const el=document.createElement('div');
+    el.className='r370-save r349-reward-toast';
+    el.setAttribute('role','status');
+    el.textContent=text;
+    host.append(el);
+    setTimeout(()=>el.remove(),1900);
+}
 function spawnFloatingReward(text, reward = null) {
     if(questMutationFeedback){
     questMutationFeedback.push(()=>spawnFloatingReward(text,reward));
