@@ -587,3 +587,19 @@ button[data-shop-insufficient]{opacity:.58!important;cursor:not-allowed}
 #v7-raid-content .v35111-boss-actions .v7-boss-story-link{width:100%;min-width:0;justify-content:center;gap:5px;white-space:normal;word-break:normal;overflow-wrap:normal;text-align:center}
 .v35111-boss-actions .icon{flex:none}
 @media(max-width:350px){.v35111-weapon-picker .v977-pick-row{grid-template-columns:36px minmax(0,1fr) max-content;gap:5px}.v35111-weapon-picker .v977-pick-row .v72-art{width:36px!important;height:48px!important}#v7-cosmetic-preview-overlay .v35111-weapon-picker .v7-raid-btn{padding:6px!important}}
+
+/* Sembunyikan aura di preview portrait & kartu aura kalau mau bersih */
+.v973-portrait > .v973-layer-aura {
+  display: none !important;
+}
+
+/* Samakan ukuran & bayangan ikon Gold/Crystal di Shop & modal klaim */
+#tab-shop .r345-currency-icon,
+.v7-claim-items .r345-currency-icon {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.19em;
+  display: inline-block;
+  flex: none;
+  filter: drop-shadow(0 1px 2px #0003);
+}
