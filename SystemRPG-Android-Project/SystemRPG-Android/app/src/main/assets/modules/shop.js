@@ -155,6 +155,13 @@ function v6ShopDescription(item){
  return t[l]||item.desc;
 }
 
+function r345CurrencyIcon(type) {
+    if (type === 'crystal') {
+        return '<svg aria-hidden="true" class="icon r345-currency-icon" viewBox="0 0 32 32"><path d="M16 2 27 11 23 25 16 30 9 25 5 11Z" fill="#bfaeff" stroke="#6e50c7"></path><path d="m16 2-4 11 4 17 5-17z" fill="#6e50c7"></path><path d="m5 11 7 2h9l6-2" fill="none" stroke="#f2eaff"></path></svg>';
+    }
+    return '<svg aria-hidden="true" class="icon r345-currency-icon" viewBox="0 0 32 32"><circle cx="16" cy="16" fill="#f6d57d" r="12" stroke="#a96c24" stroke-width="2"></circle><circle cx="16" cy="16" fill="none" r="8.5" stroke="#a96c24"></circle><path d="M18.5 11h-4a2.6 2.6 0 0 0 0 5.2h3a2.6 2.6 0 0 1 0 5.2h-4M16 9v14" fill="none" stroke="#a96c24" stroke-width="1.8"></path></svg>';
+}
+
 function renderShop() {
     if (enforceFixedSurvivalItems()) saveState();
     const searching = !!shopSearchQuery;
@@ -213,6 +220,7 @@ function renderShop() {
         const desc = isShield
             ? v6Text(`Stok ${currentShields}/${MAX_STREAK_SHIELDS} · 2/minggu`, `Stock ${currentShields}/${MAX_STREAK_SHIELDS} · 2 per week`, `所持 ${currentShields}/${MAX_STREAK_SHIELDS} · 週2個`)
             : v6ShopDescription(item);
+        const goldIcon = r345CurrencyIcon('gold');
         const price = isShieldWeekly ? v6Text('Kuota habis','Quota reached','上限')
             : isShieldMaxed ? v6Text('Stok penuh','Stock full','所持上限')
             : `${finalCost.toLocaleString(statusLocale())} G`;
@@ -354,7 +362,7 @@ function renderRedeemHistory() {
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-                <span class="font-display" style="font-size: 11px; font-weight: 700; color: var(--amber-400);">-${r.cost} G</span>
+                <span class="font-display" style="font-size: 11px; font-weight: 700; color: var(--amber-400);">-${r345CurrencyIcon('gold')} ${r.cost}</span>
                 <button onclick="deleteRedeemRecord('${r.id}')" style="color: #64748b; padding: 3px;" title="Hapus Catatan Ini">
                     <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
