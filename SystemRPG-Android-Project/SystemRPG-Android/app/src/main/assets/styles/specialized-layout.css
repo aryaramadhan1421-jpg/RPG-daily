@@ -100,9 +100,11 @@
 .v973-shop-frame-card .v973-shop-mock-portrait .v973-photo{width:62%;height:62%;position:relative;z-index:2}
 .v973-shop-frame-card .v973-shop-mock-portrait .v973-photo-icon svg{width:100%;height:100%}
 .v973-shop-frame-card .v973-shop-mock-portrait>.v973-layer-frame{inset:-4px;z-index:3}
-.v973-shop-aura-card .v973-shop-mock-aura{overflow:hidden}
-.v973-shop-aura-card .v973-shop-mock-aura>.v973-layer-aura{inset:2px -4px -2px;z-index:1;opacity:.95}
+.v973-shop-aura-card .v973-shop-mock-aura{overflow:hidden;isolation:isolate}
+.v973-shop-aura-card .v973-shop-mock-aura>.v973-layer-aura{inset:2px -4px -2px;z-index:0;opacity:.92;pointer-events:none}
 .v973-shop-aura-card .v973-shop-mock-aura img{width:78%;height:78%;object-fit:contain;position:relative;z-index:2}
+.v7-claim-chest .r333-chest-art{display:block;margin:0 auto;width:112px;height:84px;object-fit:contain}
+.v7-claim-items .r345-currency-icon{width:1.15em;height:1.15em;vertical-align:-.19em;display:inline-block;flex:none}
 .v973-shop-print-card .v973-shop-mock-fingerprint>.v973-layer-scanner{inset:-2px;z-index:2}
 .v973-shop-print-card .v973-shop-mock-fingerprint>.v973-print{position:relative;z-index:3;width:42%;height:42%;filter:drop-shadow(0 0 5px currentColor)}
 .v973-shop-print-card .v973-shop-mock-fingerprint>.v973-shop-core{inset:13%}

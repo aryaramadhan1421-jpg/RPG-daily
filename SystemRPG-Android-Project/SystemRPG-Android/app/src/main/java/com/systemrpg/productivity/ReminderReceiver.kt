@@ -34,6 +34,7 @@ class ReminderReceiver : BroadcastReceiver() {
             MainActivity.scheduleExactAlarmsFromPrefs(context)
             MainActivity.scheduleMidnightWidgetReset(context)
             try { FocusNotification.recover(context) } catch (_: Exception) { }
+            try { com.systemrpg.productivity.discipline.SealService.ensureRunning(context) } catch (_: Exception) { }
             return
         }
 

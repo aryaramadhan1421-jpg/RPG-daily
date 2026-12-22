@@ -331,21 +331,21 @@ function renderRedeemHistory() {
     }
 
     const typeIcons = {
-        potion: '🧪',
-        elixir: '💖',
-        shield: '🛡️',
-        reward: '🎁',
-        gacha: '🎲',
-        relic: '⚔️',
-        equipment: '⚔️',
-        cosmetic: '✨'
+        potion: '<img class="r370-history-icon" alt="" src="images/shop/potion-25.svg">',
+        elixir: '<img class="r370-history-icon" alt="" src="images/shop/potion-100.svg">',
+        shield: '<img class="r370-history-icon" alt="" src="images/shop/streak-freeze.svg">',
+        reward: '<img class="r370-history-icon" alt="" src="images/shop/mystery-chest.svg">',
+        gacha: '<img class="r370-history-icon" alt="" src="images/shop/mystery-chest.svg">',
+        relic: '<svg class="icon r370-history-icon" width="16" height="16" aria-hidden="true"><use href="#r3-icon-sword"/></svg>',
+        equipment: '<svg class="icon r370-history-icon" width="16" height="16" aria-hidden="true"><use href="#r3-icon-sword"/></svg>',
+        cosmetic: '<svg class="icon r370-history-icon" width="16" height="16" aria-hidden="true"><use href="#r3-icon-sparkles"/></svg>'
     };
 
     listEl.innerHTML = records.map(r => `
         <div style="background: rgba(15,23,42,0.75); border: 1px solid rgba(30,41,59,0.9); border-radius: 0.75rem; padding: 0.5rem 0.75rem;" class="flex items-center justify-between gap-2">
             <div class="min-w-0 flex-1">
-                <p class="truncate" style="font-size: 0.75rem; font-weight: 600; color: #f1f5f9;">
-                    ${typeIcons[r.type] || '🎁'} ${escapeHtml(r.title)}
+                <p class="truncate r370-history-title" style="font-size: 0.75rem; font-weight: 600; color: #f1f5f9;">
+                    ${typeIcons[r.type] || typeIcons.reward} ${escapeHtml(r.title)}
                 </p>
                 <div class="flex items-center gap-2" style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">
                     <span style="color: #67e8f9; font-weight: 600;">${escapeHtml(r.effectNote || 'Terklaim')}</span>
@@ -613,7 +613,7 @@ function openMysteryGacha() {
     try{SoundFX.playClick();card.style.borderColor='#c084fc';card.style.boxShadow='0 0 20px rgba(168,85,247,0.35)';badge.textContent='SYSTEM GACHA • 150G';badge.style.cssText='font-size:10px;font-weight:800;color:#d8b4fe';icon.innerHTML='<img class="r333-chest-art animate-chest-shake" src="images/shop/mystery-chest.svg" width="160" height="120" alt="">';titleEl.textContent=v6Text('Membuka Peti Misteri...','Opening Mystery Chest...','宝箱を開封中…');titleEl.style.color='#fff';descEl.textContent=v6Text('Hadiah telah tersimpan.','Reward saved.','報酬は保存済みです。');closeBtn.classList.add('hidden');openModal('modal-gacha');renderAll();}catch(e){console.warn('Chest presentation:',e);}
     let revealed=false; const revealChest=()=>{
         if(revealed)return;revealed=true;document.getElementById('r331-skip-chest')?.remove();
-        try{const {rarity,rarityStyle,borderCol,glowShadow,emoji,rewardTitle,rewardDesc}=result;card.style.borderColor=borderCol;card.style.boxShadow=glowShadow;badge.textContent=rarity;badge.style.cssText=`display:inline-block;font-size:10px;font-weight:800;letter-spacing:.1em;padding:3px 10px;border-radius:9999px;${rarityStyle}`;icon.textContent=emoji;titleEl.textContent=rewardTitle;titleEl.style.color=borderCol;descEl.textContent=rewardDesc;rewardSound?.();}finally{closeBtn.classList.remove('hidden');mysteryChestBusy=false;}
+        try{const {rarity,rarityStyle,borderCol,glowShadow,emoji,rewardTitle,rewardDesc}=result;const artMap={'🛡️':'<img class="r370-gacha-icon" src="images/shop/streak-freeze.svg" alt="">','🧪':'<img class="r370-gacha-icon" src="images/shop/potion-25.svg" alt="">','💖':'<img class="r370-gacha-icon" src="images/shop/potion-100.svg" alt="">','🪙':typeof r345CurrencyIcon==='function'?`<span class="r370-gacha-icon" style="display:grid;place-items:center">${r345CurrencyIcon('gold')}</span>`:emoji,'💰':typeof r345CurrencyIcon==='function'?`<span class="r370-gacha-icon" style="display:grid;place-items:center">${r345CurrencyIcon('gold')}</span>`:emoji,'💎':typeof r345CurrencyIcon==='function'?`<span class="r370-gacha-icon" style="display:grid;place-items:center">${r345CurrencyIcon('crystal')}</span>`:emoji};card.style.borderColor=borderCol;card.style.boxShadow=glowShadow;badge.textContent=rarity;badge.style.cssText=`display:inline-block;font-size:10px;font-weight:800;letter-spacing:.1em;padding:3px 10px;border-radius:9999px;${rarityStyle}`;if(artMap[emoji])icon.innerHTML=artMap[emoji];else icon.textContent=emoji;titleEl.textContent=rewardTitle;titleEl.style.color=borderCol;descEl.textContent=rewardDesc;rewardSound?.();}finally{closeBtn.classList.remove('hidden');mysteryChestBusy=false;}
     };
     const skip=document.createElement('button');skip.type='button';skip.id='r331-skip-chest';skip.className='r3-button';skip.textContent=v6Text('Lewati animasi','Skip animation','演出をスキップ');skip.onclick=revealChest;closeBtn.before(skip);setTimeout(revealChest,750);
     return true;

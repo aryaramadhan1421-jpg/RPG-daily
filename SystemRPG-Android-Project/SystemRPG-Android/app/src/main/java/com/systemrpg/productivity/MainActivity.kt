@@ -912,6 +912,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         discipline?.onResume()
+        try { com.systemrpg.productivity.discipline.SealService.ensureRunning(this) } catch (_: Exception) { }
         FocusNotification.activityForeground = true
         try { FocusNotification.dueIfOverdue(this) } catch (e: Exception) { android.util.Log.w("SystemRPGFocus", "Resume deadline check failed", e) }
         if (::webView.isInitialized) {

@@ -3,7 +3,7 @@ import android.Manifest;import android.app.*;import android.content.*;import and
 public final class DisciplineBridge {
  private final Activity host; private final WebView web; private final ExecutorService worker=Executors.newSingleThreadExecutor(); private final android.util.LruCache<String,String> iconCache=new android.util.LruCache<>(96); private volatile boolean used,closed;
  public DisciplineBridge(Activity h,WebView w){host=h;web=w;}
- public void onResume(){PermissionGuideActivity.closeForHost();if(closed||!used)return; if(!ready()&&DisciplineStore.any(host)){DisciplineStore.pauseAll(host);host.stopService(new Intent(host,SealService.class));}sendState();host.runOnUiThread(()->web.evaluateJavascript("window.FocusProtection?.resume();window.FocusProtection?.render();window.V96?.resumeDetox()",null));}
+ public void onResume(){PermissionGuideActivity.closeForHost();if(closed||!used)return; if(!ready()&&DisciplineStore.any(host)){DisciplineStore.pauseAll(host);host.stopService(new Intent(host,SealService.class));}else if(ready()&&DisciplineStore.any(host)){SealService.ensureRunning(host);}sendState();host.runOnUiThread(()->web.evaluateJavascript("window.FocusProtection?.resume();window.FocusProtection?.render();window.V96?.resumeDetox()",null));}
  public void close(){closed=true;worker.shutdownNow();iconCache.evictAll();}
  private void sendState(){if(used&&!closed)deliver("receiveState",status());}
  private void deliver(String f,String json){host.runOnUiThread(()->{if(!closed&&used)web.evaluateJavascript("window.HunterDiscipline?."+f+"("+json+")",null);});}

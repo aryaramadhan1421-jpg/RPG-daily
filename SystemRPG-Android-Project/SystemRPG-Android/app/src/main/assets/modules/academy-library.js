@@ -54,7 +54,7 @@ function completeTraining(){
       trainingStats=null;
     }
   }
-function kanjiDialog(title,message,ask=true){
+function kanjiDialog(title,message,ask=true,acceptLabel=null){
     return new Promise(resolve=>{
       if(dialogOpen){
         resolve(false);
@@ -66,7 +66,7 @@ function kanjiDialog(title,message,ask=true){
       el.setAttribute('role','dialog');
       el.setAttribute('aria-modal','true');
       el.setAttribute('aria-label',title);
-      el.innerHTML=`<section class="v8-dialog v92-dialog"><div class="v8-dialog-head"><strong>◇ ${esc(title)}</strong></div><div class="v8-dialog-body"><p>${esc(message)}</p><div class="v92-dialog-actions">${ask?`<button type="button" data-no>${L('Batal','Cancel','キャンセル')}</button>`:''}<button type="button" data-yes>${ask?L('Lanjut','Continue','続ける'):L('Dimengerti','OK','了解')}</button></div></div></section>`;
+      el.innerHTML=`<section class="v8-dialog v92-dialog"><div class="v8-dialog-head"><strong>◇ ${esc(title)}</strong></div><div class="v8-dialog-body"><p>${esc(message)}</p><div class="v92-dialog-actions">${ask?`<button type="button" data-no>${L('Batal','Cancel','キャンセル')}</button>`:''}<button type="button" data-yes>${esc(acceptLabel||(ask?L('Lanjut','Continue','続ける'):L('Dimengerti','OK','了解')))}</button></div></div></section>`;
       const finish=ok=>{
         el.remove();
         dialogOpen=false;
@@ -624,7 +624,7 @@ if(kind==='match'){
       return `<div class="v89-progress">${s.answered}/${s.questions.length} · ${L('Pasangkan kata dengan artinya','Match words with meanings','単語と意味を組み合わせる')}</div><progress max="${s.questions.length}" value="${s.answered}"></progress><div class="v89-match"><div>${m.words.map(i=>button(esc(m.group[i].prompt)+(lang==='jp'&&hintMode!=='off'&&(hintMode==='always'||hintShown)&&readingAid(m.group[i].card)?`<small class="v90-hint">${esc(readingAid(m.group[i].card))}</small>`:''),'match-word',`data-i="${i}" aria-pressed="${m.picked===i}" ${m.done.has(i)?'disabled class="v89-passed"':''}`)).join('')}</div><div>${m.meanings.map(i=>button(esc(m.group[i].answer),'match-meaning',`data-i="${i}" ${m.done.has(i)||m.picked===null?'disabled':''} ${m.done.has(i)?'class="v89-passed"':''}`)).join('')}</div></div>${lang==='jp'&&hintMode==='ask'?button(L('Bantuan bacaan','Reading aid','読み補助'),'quiz-hint'):''}<p aria-live="polite">${esc(m.feedback)}</p>${m.done.size===m.group.length?button(L('Lanjut','Continue','次へ'),'match-next'):''}${button(L('Akhiri sesi','End session','終了'),'quiz-home','class="v90-end"')}`;
     }
 const q=s.questions[s.index],r=s.result;
-    return `<div class="v89-progress">${L('Soal','Question','問題')} ${s.index+1}/${s.questions.length} · ${L('Benar','Correct','正解')}: ${s.correct}</div><progress max="${s.questions.length}" value="${s.answered}"></progress><div class="v89-hero"><small>${kind==='listen'?(isChallenge()?L('Dengarkan lalu pilih kosakata','Listen and choose the word','聞いて単語を選択'):L('Dengarkan lalu pilih arti','Listen and choose the meaning','聞いて意味を選択')):isChallenge()?(q.card.proofLabel==='shape'?L('Pilih Kanji yang sesuai','Choose the matching kanji','対応する漢字を選択'):q.card.proofLabel==='reading'?L('Pilih bacaan kata','Choose the word reading','単語の読みを選択'):L('Pilih arti Kanji','Choose the kanji meaning','漢字の意味を選択')):L('Apa jawabannya?','What is the answer?','答えは何ですか？')}</small>${kind==='listen'&&!r?button('🔊 '+L('Putar audio','Play audio','音声を再生'),'listen'): `<strong>${esc(q.prompt)}</strong>`}${!isChallenge()&&lang==='jp'&&kind!=='listen'&&direction==='forward'&&readingAid(q.card)&&hintMode!=='off'?`${hintMode==='always'||hintShown||r?`<small class="v90-hint">${esc(readingAid(q.card))}</small>`:''}${hintMode==='ask'&&!r?button(L('Bantuan bacaan','Reading aid','読み補助'),'quiz-hint'):''}`:''}</div>${kind==='type'?`<form id="v89-answer-form"><input id="v89-answer" type="text" autocomplete="off" maxlength="300" placeholder="${L('Ketik jawaban','Type your answer','答えを入力')}" ${r?'disabled':''} value="${esc(r?.input||'')}"><button type="submit" ${r?'disabled':''}>${L('Periksa','Check','確認')}</button></form>`:`<div class="v89-choices">${q.options.map((x,i)=>button(esc(x),'answer',`data-i="${i}" ${r?'disabled':''} class="${r?(norm(x)===norm(q.answer)?'v89-passed':i===r.index?'v89-failed':''):''}"`)).join('')}</div>`}${r?`<div class="${r.correct?'v89-passed':'v89-failed'} v89-feedback">${r.correct?L('Benar!','Correct!','正解！'):L('Jawaban:','Answer:','答え：')} ${esc(q.answer)}${!isChallenge()&&q.card.romaji?' · '+esc(q.card.romaji):''}</div>${isChallenge()?kanjiAnswerAid(q):''}${button(L('Lanjut','Next','次へ'),'quiz-next')}`:''}${button(L('Akhiri sesi','End session','終了'),'quiz-home','class="v90-end"')}`;
+    return `<div class="v89-progress">${L('Soal','Question','問題')} ${s.index+1}/${s.questions.length} · ${L('Benar','Correct','正解')}: ${s.correct}</div><progress max="${s.questions.length}" value="${s.answered}"></progress><div class="v89-hero"><small>${kind==='listen'?(isChallenge()?L('Dengarkan lalu pilih kosakata','Listen and choose the word','聞いて単語を選択'):L('Dengarkan lalu pilih arti','Listen and choose the meaning','聞いて意味を選択')):isChallenge()?(q.card.proofLabel==='shape'?L('Pilih Kanji yang sesuai','Choose the matching kanji','対応する漢字を選択'):q.card.proofLabel==='reading'?L('Pilih bacaan kata','Choose the word reading','単語の読みを選択'):L('Pilih arti Kanji','Choose the kanji meaning','漢字の意味を選択')):L('Apa jawabannya?','What is the answer?','答えは何ですか？')}</small>${kind==='listen'&&!r?button('🔊 '+L('Putar audio','Play audio','音声を再生'),'listen'): `<strong class="v89-quiz-prompt">${esc(q.prompt)}</strong>`}${!isChallenge()&&lang==='jp'&&kind!=='listen'&&direction==='forward'&&readingAid(q.card)&&hintMode!=='off'?`${hintMode==='always'||hintShown||r?`<small class="v90-hint">${esc(readingAid(q.card))}</small>`:''}${hintMode==='ask'&&!r?button(L('Bantuan bacaan','Reading aid','読み補助'),'quiz-hint'):''}`:''}</div>${kind==='type'?`<form id="v89-answer-form"><input id="v89-answer" type="text" autocomplete="off" maxlength="300" placeholder="${L('Ketik jawaban','Type your answer','答えを入力')}" ${r?'disabled':''} value="${esc(r?.input||'')}"><button type="submit" ${r?'disabled':''}>${L('Periksa','Check','確認')}</button></form>`:`<div class="v89-choices">${q.options.map((x,i)=>button(esc(x),'answer',`data-i="${i}" ${r?'disabled':''} class="${r?(norm(x)===norm(q.answer)?'v89-passed':i===r.index?'v89-failed':''):''}"`)).join('')}</div>`}${r?`<div class="${r.correct?'v89-passed':'v89-failed'} v89-feedback">${r.correct?L('Benar!','Correct!','正解！'):L('Jawaban:','Answer:','答え：')} ${esc(q.answer)}${!isChallenge()&&q.card.romaji?' · '+esc(q.card.romaji):''}</div>${isChallenge()?kanjiAnswerAid(q):''}${button(L('Lanjut','Next','次へ'),'quiz-next')}`:''}${button(L('Akhiri sesi','End session','終了'),'quiz-home','class="v90-end"')}`;
   }
 function answer(input,index){
     const s=session,q=s?.questions[s.index];
@@ -929,7 +929,7 @@ async function click(e){
     if(b.dataset.mode){
       if(mode===b.dataset.mode)return;
       if(mode==='kanji'&&(learningMode||reviewMode)&&kanji){
-        if(!await kanjiDialog(t('SYSTEM NOTIFICATION','SYSTEM NOTIFICATION','システム通知'),t('Tutup sesi Kanji? Progres tersimpan tetap aman.','Close Kanji session? Saved progress is kept.','漢字セッションを終了しますか？保存済みの進捗は残ります。')))return;
+        if(!await kanjiDialog(t('SYSTEM NOTIFICATION','SYSTEM NOTIFICATION','システム通知'),t('Tutup sesi Kanji? Progres tersimpan tetap aman.','Close Kanji session? Saved progress is kept.','漢字セッションを終了しますか？保存済みの進捗は残ります。'),true,L('Akhiri sesi','End session','終了')))return;
         learningMode=false;
         learnCheck=false;
         reviewMode=false;
@@ -938,7 +938,7 @@ async function click(e){
         kanjiQueue=[];
         kanji=null;
       }
-      if(isQuiz()&&session&&!session.finished&&!await kanjiDialog(t('SYSTEM NOTIFICATION','SYSTEM NOTIFICATION','システム通知'),t('Akhiri sesi ini? Reward sesi belum selesai tidak diberikan.','End this session? Unfinished sessions earn no reward.','このセッションを終了しますか？未完了の報酬はありません。')))return;
+      if(isQuiz()&&session&&!session.finished&&!await kanjiDialog(t('SYSTEM NOTIFICATION','SYSTEM NOTIFICATION','システム通知'),t('Akhiri sesi ini? Reward sesi belum selesai tidak diberikan.','End this session? Unfinished sessions earn no reward.','このセッションを終了しますか？未完了の報酬はありません。'),true,L('Akhiri sesi','End session','終了')))return;
       stopSpeech();
       session=null;
       if(isChallenge()&&b.dataset.mode==='quiz'){
@@ -967,7 +967,7 @@ async function click(e){
         startQuiz(true);
         return;
       case 'quiz-home':
-        if(session&&!session.finished&&!await kanjiDialog(t('SYSTEM NOTIFICATION','SYSTEM NOTIFICATION','システム通知'),t('Akhiri sesi?','End session?','終了しますか？')))return;
+        if(session&&!session.finished&&!await kanjiDialog(t('SYSTEM NOTIFICATION','SYSTEM NOTIFICATION','システム通知'),t('Akhiri sesi?','End session?','終了しますか？'),true,L('Akhiri sesi','End session','終了')))return;
         stopSpeech();
         session=null;
         break;
@@ -1052,7 +1052,7 @@ case 'kanji-review':
           break;
         }
       case 'kanji-end':
-        if(!await kanjiDialog(t('Akhiri sesi','End session','終了'),t('Progres yang sudah disimpan tetap aman.','Saved progress is kept.','保存済みの進捗は残ります。')))return;
+        if(!await kanjiDialog(t('Akhiri sesi','End session','終了'),t('Progres yang sudah disimpan tetap aman.','Saved progress is kept.','保存済みの進捗は残ります。'),true,L('Akhiri sesi','End session','終了')))return;
         learningMode=false;
         learnCheck=false;
         reviewMode=false;
