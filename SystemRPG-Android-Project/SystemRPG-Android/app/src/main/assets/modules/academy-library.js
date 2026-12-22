@@ -917,7 +917,7 @@ async function click(e){
     const act=b.dataset.act;
     if(paused&&activeSession()){
       if(act==='r363-resume'){if(!window.R363Academy.consume('academy'))return;paused=false;if(kind==='listen')listenVoice=voices()[0]||null;render();}
-      else if(act==='r363-discard'&&await window.R363Academy?.discard()&&paused&&window.R363Academy.consume('academy')){paused=false;session=null;learningMode=false;learnCheck=false;reviewMode=false;reviewStarted=0;trainingStats=null;kanjiQueue=[];kanji=null;render();}
+      else if(act==='r363-discard'){const ok=await (window.R363Academy?.discardNoConfirm?.()??window.R363Academy?.discard?.());if(ok&&paused&&window.R363Academy.consume('academy')){paused=false;session=null;learningMode=false;learnCheck=false;reviewMode=false;reviewStarted=0;trainingStats=null;kanjiQueue=[];kanji=null;render();}}
       return;
     }
     if(session&&session.owner!==gameState||reviewOwner&&reviewOwner!==gameState){
