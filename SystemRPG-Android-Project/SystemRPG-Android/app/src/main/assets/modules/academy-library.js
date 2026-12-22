@@ -967,10 +967,9 @@ async function click(e){
         startQuiz(true);
         return;
       case 'quiz-home':
-        if(session&&!session.finished&&!await kanjiDialog(t('SYSTEM NOTIFICATION','SYSTEM NOTIFICATION','システム通知'),t('Akhiri sesi?','End session?','終了しますか？'),true,L('Akhiri sesi','End session','終了')))return;
-        stopSpeech();
-        session=null;
-        break;
+      stopSpeech();
+      session=null;
+      break;
       case 'answer':
         answer(session.questions[session.index].options[i],i);
         return;
@@ -1052,16 +1051,15 @@ case 'kanji-review':
           break;
         }
       case 'kanji-end':
-        if(!await kanjiDialog(t('Akhiri sesi','End session','終了'),t('Progres yang sudah disimpan tetap aman.','Saved progress is kept.','保存済みの進捗は残ります。'),true,L('Akhiri sesi','End session','終了')))return;
-        learningMode=false;
-        learnCheck=false;
-        reviewMode=false;
-        reviewStarted=0;
-        trainingStats=null;
-        kanjiQueue=[];
-        kanji=null;
-        drawn=[];
-        break;
+      learningMode=false;
+      learnCheck=false;
+      reviewMode=false;
+      reviewStarted=0;
+      trainingStats=null;
+      kanjiQueue=[];
+      kanji=null;
+      drawn=[];
+      break;
       case 'kanji-weak':
         {
           const list=data.filter(k=>weakRecord(krecord(k)));
