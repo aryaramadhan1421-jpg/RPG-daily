@@ -1288,7 +1288,7 @@ const shopCosmeticKeywords = {
 function cosmeticMatchesShop(item,currency,...labels){
     return shopSearchMatches(item.name,item.kind,...labels,t(...shopCosmeticKeywords[item.kind]),currency);
 }
-function r345CurrencyIcon(kind){return kind==='gold'?'<svg class="r345-currency-icon r345-currency-gold" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ae7a27" stroke="#f8d27a"/><circle cx="12" cy="12" r="7.5" fill="#d6a54a" stroke="#ffe6a5"/><path d="M12 6.5 16 12l-4 5.5L8 12Z" fill="#ffe5a0" stroke="#ad7528"/></svg>':'<svg class="r345-currency-icon r345-currency-crystal" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 1.5 21 8l-3 9-6 5.5L6 17 3 8Z" fill="#287b9c" stroke="#91def3"/><path d="M12 1.5 12 11 3 8ZM12 11 21 8 12 22.5Z" fill="#8adbe9"/><path d="M12 1.5 21 8 12 11Z" fill="#d0f8ff"/></svg>';}
+function r345CurrencyIcon(kind){return kind==='gold'?'<svg class="r345-currency-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ae7a27" stroke="#f8d27a"/><circle cx="12" cy="12" r="7.5" fill="#d6a54a" stroke="#ffe6a5"/><path d="M12 6.5 16 12l-4 5.5L8 12Z" fill="#ffe5a0" stroke="#ad7528"/></svg>':'<svg class="r345-currency-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 21 8l-3 9-6 5.5L6 17 3 8Z" fill="#6e50c7" stroke="#bfaeff"/><path d="M12 1.5 12 11 3 8ZM12 11 21 8 12 22.5Z" fill="#9f85f5"/><path d="M12 1.5 21 8 12 11Z" fill="#e4dcff"/></svg>';}
 function renderStarterCollection(){
     if(!shopSearchQuery&&cosmeticKind!=='weapons')return '';
     const v=state(),items=R351_STARTERS.filter(i=>cosmeticMatchesShop(i,t('gratis senjata awal','free starter weapon','無料初期武器')));
